@@ -12,3 +12,8 @@ Every playable build that reaches a human gets an entry, newest first. Keanu's o
 - Where they died / got stuck / got confused:
 - What they said unprompted:
 - Actions for the team (link issues in KNOWN_ISSUES.md):
+
+## 2026-12-12 - M0 PoC performance on Keanu's PC
+- Build: branch `m0/poc`, `godot --path game -- --perf`. Hardware: Windows x64, RTX 3060 Ti.
+- Result: 165 FPS stable (V-Sync capped), ~6 ms per frame, 8 characters, moon + torch with shadows, no errors.
+- Verdict: passes the 60 FPS criterion of the ADR 0007 engine exit test.

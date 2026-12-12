@@ -5,7 +5,7 @@ session and Keanu's Windows PC. Status: not verified / verified / rejected, with
 
 | Tool | Purpose | Checks | Status |
 | --- | --- | --- | --- |
-| Godot 4.7.2 (editor + headless) | Engine | Opens `game/`, runs headless import, exports a Windows build | cloud verified 2026-12-12 (official build, SHA512 matched, headless import + tests + replay OK); Windows PC and export not verified |
+| Godot 4.7.2 (editor + headless) | Engine | Opens `game/`, runs headless import, exports a Windows build | cloud verified 2026-12-12 (official build, SHA512 matched, headless import + tests + replay OK); Windows PC verified 2026-12-12 (reported by Keanu: `--perf` 165 FPS V-Sync capped, ~6 ms/frame, RTX 3060 Ti, 8 characters, 2 shadowed lights, no errors); Windows export not verified |
 | GdUnit4 | Tests | Runs a sample test headless on 4.7.2 (listed build targets 4.5) | not verified; M0 uses a dependency-free runner `game/tests/run_tests.gd` instead |
 | gdtoolkit (gdlint/gdformat) | Lint hook | Parses typed GDScript 4.x without false errors | not verified |
 | godot-mcp (Coding-Solo) | Run/debug from Claude | Launches project, captures errors on Windows | not verified |
