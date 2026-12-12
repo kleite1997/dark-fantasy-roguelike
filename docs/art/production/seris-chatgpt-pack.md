@@ -24,6 +24,7 @@ semi-realistic anime face (defined nose bridge, natural lips, detailed irises), 
 with sheen. Soft form shading, rim light, ambient occlusion in folds, varied line weight, high detail density on trim,
 stitching, buckles and wear that still reads at small size. Convincing materials: felted wool, blackened steel with
 worn-bright edges and verdigris, cracked oiled leather, tarnished gold filigree, glass. Muted dark-fantasy palette.
+Use only invented symbols (bells, a closed eye above a flame); no crosses or real-world religious symbols.
 Neutral mid-grey studio background, no scenery, no text, no logo, no watermark, whole figure visible head to boots.
 ```
 
