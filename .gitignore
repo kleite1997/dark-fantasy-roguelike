@@ -18,3 +18,7 @@ Thumbs.db
 # Claude Code local-only settings
 .claude/settings.local.json
 game/data/build.json
+
+# Secrets
+.env
+*.env

@@ -1,0 +1,118 @@
+# Seris Vaun: art production pack for ChatGPT (round 1)
+
+Owner: Keanu generates in ChatGPT (Plus). Claude directs, validates, processes and integrates.
+Status: round 1 = 8 proposals. No rigging or animation until Keanu approves the design AND the sprite.
+Quality bar (described in words, never named in prompts): premium JRPG dark-fantasy illustration for concept and portrait;
+high-end anime gacha battle sprite for the playable character; isometric tactics read for the battlefield.
+
+## 0. How to run it in ChatGPT (read once)
+1. One proposal per new chat. Old chats drift towards earlier images.
+2. Paste the **Style block** + one **Proposal block**. Ask for one image. If the first result is weak, say
+   "Regenerate, keep the design, fix: <issue>" at most twice. Then move on.
+3. Size: ask for **portrait 1024x1536** (2:3) unless the block says otherwise. Download the **PNG** (not a screenshot).
+4. Never upload images of existing games, characters or artists as references, and never name them in a prompt.
+   Originality is a non-negotiable (CLAUDE.md), and it keeps the ChatGPT output yours under OpenAI's terms.
+5. Name each file `seris_<ID>_chatgpt_v<N>.png` (example `seris_P3_chatgpt_v2.png`) and send it to me
+   in the thread (upload). I run intake, scoring and the side-by-side sheet.
+6. Limits: Plus has a usage limit for images. 8 proposals x up to 3 tries = up to 24 images over a few days is fine.
+
+## 1. Style block (paste at the start of every round-1 prompt)
+```
+Original character design for a dark fantasy tactical JRPG. Premium painted anime illustration with semi-realistic
+proportions: credible adult anatomy (defined knees, hands with five articulated fingers, clear ribcage and hips),
+semi-realistic anime face (defined nose bridge, natural lips, detailed irises), hair rendered as heavy strand clusters
+with sheen. Soft form shading, rim light, ambient occlusion in folds, varied line weight, high detail density on trim,
+stitching, buckles and wear that still reads at small size. Convincing materials: felted wool, blackened steel with
+worn-bright edges and verdigris, cracked oiled leather, tarnished gold filigree, glass. Muted dark-fantasy palette.
+Neutral mid-grey studio background, no scenery, no text, no logo, no watermark, whole figure visible head to boots.
+```
+
+## 2. Character constants (all proposals keep these)
+- **Seris Vaun, the Lantern Warden.** Adult woman, late twenties, tall and lean, warrior posture.
+- Face: narrow tired **amber** eyes, faint scars across one cheekbone, pale skin with cool shadows, expression of composed grief.
+- Hair: long **ash-silver**, heavy, slightly damp, asymmetric bangs leaving one eye clear.
+- Palette roles: **oxblood** wool (~45%), **blackened steel** (~25%), **bone-white** linen (~15%), **aged gold** trim (~10%),
+  **teal** soul-light (~5%, lantern and magic only).
+- Props: a glass **lantern holding a trapped teal soul-flame**; weapon **Vigil**, a long, slightly curved single-edged blade with
+  a dark spine, a polished edge, a guard shaped like half of a bronze bell and a visible **hinge knuckle** at the base.
+- Theme: warden of a drowned chapel. Bells, prayer cords, salt-stained hems, water damage. No gore, no sexualised armour.
+
+## 3. Round 1: eight proposals (asset type A = concept, B = portrait, C = sprite read)
+Each block is pasted after the Style block.
+
+**P1 Bell Warden (baseline).** Type A, 1024x1536, standing 3/4 front view, weight on one leg.
+```
+Seris Vaun, the Lantern Warden: [constants]. Oxblood wool greatcoat split at the hips into two long tattered tails, one huge
+layered pauldron shaped like an inverted bell on the sword side, high standing collar, bone-white tabard with embroidered rows
+of small bells, rope belt, glass lantern with a teal soul-flame hanging on a chain at the left hip. Holding Vigil lowered
+in the right hand, the blade with a half-bell bronze guard and a visible hinge knuckle. Full body, 3/4 front view.
+```
+**P2 Drowned Abbess.** Type A. `... waterlogged ecclesiastical robes layered over light plate, salt-crusted hems, a veil-like hood
+pushed back off the hair, rosary of rusted bell clappers across the chest, holding the teal lantern low so it lights her jaw from below,
+Vigil sheathed diagonally across the back ...`
+**P3 Funeral Knight.** Type A. `... heavier armour: blackened steel cuirass and greaves with gold mourning filigree, short oxblood
+capelet over one shoulder, high gorget collar, the lantern mounted on her back like a reliquary, Vigil held point down with both hands
+on the pommel ...`
+**P4 Ferryman's Duelist.** Type A. `... light and agile: fitted oxblood leather long coat, single asymmetric steel pauldron, forearms
+bound in prayer cord, many small bells sewn onto cords along the coat tails, lantern on a long chain at the hip, dynamic ready stance
+with Vigil held low behind her ...`
+**P5 Vigil, reaper form.** Type A. Same outfit as P1. `... wielding Vigil in its reaper form: the blade has folded 90 degrees at the
+hinge knuckle and locked onto a long telescoping haft wrapped in prayer cord, with a lantern hook at the butt end. Mid-guard combat stance,
+coat tails swinging ...`
+**P6 Back identity.** Type A, **3/4 back view**, same outfit as P1. `... seen from behind at 3/4: large gold-embroidered sigil on the coat
+back (a closed eye above a flame), hair gathered in three heavy locks bound with a bell-shaped clasp, coat tails, lantern visible at the hip,
+Vigil resting on the shoulder ...` (The isometric camera mostly sees her back: this view matters as much as the front.)
+**P7 Bust portrait.** Type B, 1024x1024. `... chest-up portrait, head turned slightly, composed grief expression, teal under-light from
+the lantern, a few damp strands across the face, warm gold reflections on the collar trim, dark soft background ...`
+**P8 Battle sprite read.** Type C, 1024x1536, **transparent background**. `Same character as P1, drawn as a high-end anime gacha battle
+sprite: about 6.5 heads tall, slightly larger head and hands for readability, crisp silhouette, clean cel-plus-soft shading with strong
+rim light, seen from a 30-degree high camera angle in 3/4 front view (as if from an isometric tactics camera), idle combat stance,
+Vigil in blade form, whole figure, transparent background, no ground shadow.`
+
+## 4. After Keanu approves a direction (round 2, not before)
+Attach the approved image as reference in a new chat and start with
+`Same character and exact same design as the attached image. Keep face, hair, colours, costume and weapon identical.`
+- **R1 Turnaround / model sheet** (1536x1024): `orthographic character turnaround on one sheet: front, 3/4 front, side, 3/4 back, back,
+  same pose (A-pose with arms slightly away from the body), same scale, aligned feet on one baseline, flat even lighting, mid-grey background.`
+- **R2 Expressions** (1024x1024): `expression sheet, 6 heads in a 3x2 grid: neutral, determined, pain, battle cry, grief, faint smile.`
+- **R3 Sprite, 2 facings** (1024x1536 each, transparent): front-3/4 (facing down-right) and back-3/4 (facing up-right), same 30-degree
+  high camera, same scale. Left facings are mirrored in engine; asymmetric details (pauldron, lantern side) are handled by the rig.
+- **R4 Rig parts sheet** (1536x1536, transparent): `the same sprite separated into body parts for 2D skeletal animation, laid out apart
+  with space between them, each part complete including areas normally hidden by overlap: head, front hair, back hair, neck, torso,
+  pelvis, upper arms, forearms, hands, thighs, shins, boots, coat tail left, coat tail right, pauldron, lantern, Vigil blade, Vigil haft.`
+  Image models often fail this one. Fallback: I cut the R3 sprite into parts (segmentation) and repaint hidden areas, locally with ComfyUI
+  later, with a human paint-over budget for joints.
+- **R5 Key poses for drawn frames**: anticipation, heavy-sweep impact (smear), dodge, hurt. Used as hand-drawn keyframes over the rig.
+
+## 5. Intake and validation (what happens to each image)
+`python tools/art_pipeline/intake.py <folder-or-files> --character seris`
+1. Copies files to `game/assets/characters/seris/source/gen/<ID>/` (ignored by Godot), hashes them, records provider, model,
+   cost and prompt ID in `gen/manifest.json` (provenance, ADR 0005).
+2. Technical checks: PNG, minimum size, aspect ratio per asset type, alpha channel present for C/R3/R4, background flat enough to key,
+   no clipped figure (subject touching the canvas edge).
+3. Flat grey or white backgrounds are keyed to alpha (corner flood fill). Sprite files get trimmed and get a feet baseline.
+4. Builds `compare_<round>.png`: all proposals side by side, labelled with ID, provider/model, cost, size and checks, plus a
+   140 px silhouette strip and a greyscale strip (readability at camera distance).
+5. The art-director and red-team score each one against the gate below. Keanu decides.
+
+## 6. Quality gate (round 1). Score 1-5 each; proposal passes only with average >= 4 and no item <= 2
+Anatomy, face, hair, costume design, materials, silhouette (140 px black), colour identity, finish (no artefacts: fingers, fused
+straps, melted details), originality (no obvious resemblance to an existing character), fit with the drowned-chapel concept.
+The current vector Seris scored 2.6/10 for reference.
+
+## 7. Providers and costs (checked 2026-12-12)
+| Route | Status | Cost | Notes |
+| --- | --- | --- | --- |
+| ChatGPT Plus, manual (this pack) | **active, round 1** | included in Plus limits | OpenAI Terms of Use: the user owns Output. Model gpt-image-2. |
+| Codex with ChatGPT sign-in | official, not installed | included in Plus Codex limits | OpenAI docs list built-in image generation (gpt-image-2) in Codex; it uses Codex limits about 3-5x faster than normal turns. Could automate generation on Keanu's PC through Remote Control under his own official login. Needs install approval. Not verified by us yet. |
+| OpenAI API | not used | paid separately | Different product from ChatGPT Plus. |
+| Vercel AI Gateway | staged, no account yet | about 0.02-0.07 USD/image (FLUX 3.1, Seedream 5.5, FLUX 3); gpt-image-2 token priced | For objective model comparison with the same prompts. Cap 10 USD. |
+| ComfyUI local | approved earlier, not installed | free (8 GB VRAM) | Segmentation, layer split (Qwen-Image-Layered), inpainting of hidden areas, fixes. |
+| Higgsfield | not used | paid plan | Kept as a later option. |
+
+### Vercel setup (Keanu, only when we move to API comparison)
+1. Create a Vercel account/team and buy **10 USD** of AI Gateway credits. Leave **auto-recharge off** (it is opt-in).
+2. Create an AI Gateway API key with a **budget of 10 USD, refresh period `none`** (cumulative). Gateway rejects calls with 402 once
+   reached. Vercel notes the check runs before each request, so the last call can overshoot by one image.
+3. Put the key in this cloud environment's **secrets** as `AI_GATEWAY_API_KEY`. Never in the repo, chat or a file.
+   `tools/art_pipeline/providers.json` only names the variable.
