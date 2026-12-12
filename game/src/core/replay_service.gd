@@ -1,11 +1,12 @@
 extends Node
 ## Records or plays back gameplay input per physics frame.
 ## Gameplay code reads `current` instead of `Input`, so a replay reproduces a session exactly.
-## File format: { "version": 1, "seed": int, "frames": { "<frame>": {"move": [x, y], "pressed": [..], "cmds": [..]} } }
+## File format: { "version": 2, "seed": int, "build": "<git sha or dev>", "frames": { "<frame>": {"move": [x, y],
+## "pressed": [..], "held": [..], "cmds": [..]} } }. Version 1 files (no "held") still play.
 
 enum Mode { LIVE, RECORD, PLAY }
 
-const EMPTY_FRAME: Dictionary = {"move": [0.0, 0.0], "pressed": [], "cmds": []}
+const EMPTY_FRAME: Dictionary = {"move": [0.0, 0.0], "pressed": [], "held": [], "cmds": []}
 
 var mode: Mode = Mode.LIVE
 var frame: int = 0
@@ -57,6 +58,10 @@ func just_pressed(action: String) -> bool:
 	return action in current.get("pressed", [])
 
 
+func held(action: String) -> bool:
+	return action in current.get("held", [])
+
+
 func commands() -> Array:
 	return current.get("cmds", [])
 
@@ -68,7 +73,8 @@ func save() -> void:
 	if f == null:
 		push_error("Replay: cannot write %s" % _record_path)
 		return
-	f.store_string(JSON.stringify({"version": 1, "seed": Rng.seed_value, "frames": _frames}, "  "))
+	var build := build_id()
+	f.store_string(JSON.stringify({"version": 2, "seed": Rng.seed_value, "build": build, "frames": _frames}, "  "))
 	print("Replay saved: %s (%d active frames)" % [_record_path, _frames.size()])
 
 
@@ -83,12 +89,18 @@ func _sample_live() -> Dictionary:
 	for action: String in InputSetup.RECORDED_PRESSES:
 		if Input.is_action_just_pressed(action):
 			pressed.append(action)
-	return {"move": [snappedf(v.x, 0.001), snappedf(v.y, 0.001)], "pressed": pressed, "cmds": _pending_cmds.duplicate(true)}
+	var held_now: Array = []
+	for action: String in InputSetup.RECORDED_HOLDS:
+		if Input.is_action_pressed(action):
+			held_now.append(action)
+	return {"move": [snappedf(v.x, 0.001), snappedf(v.y, 0.001)], "pressed": pressed, "held": held_now,
+		"cmds": _pending_cmds.duplicate(true)}
 
 
 func _is_empty(f: Dictionary) -> bool:
 	var m: Array = f["move"]
-	return m[0] == 0.0 and m[1] == 0.0 and (f["pressed"] as Array).is_empty() and (f["cmds"] as Array).is_empty()
+	return m[0] == 0.0 and m[1] == 0.0 and (f["pressed"] as Array).is_empty() and (f["cmds"] as Array).is_empty() \
+		and (f.get("held", []) as Array).is_empty()
 
 
 func _load(path: String) -> void:
@@ -100,4 +112,12 @@ func _load(path: String) -> void:
 	mode = Mode.PLAY
 	_frames = data.get("frames", {})
 	Rng.reset(int(data.get("seed", 1337)))
-	print("Replay loaded: %s (%d active frames)" % [path, _frames.size()])
+	print("Replay loaded: %s (%d active frames, build %s)" % [path, _frames.size(), data.get("build", "unknown")])
+
+
+## Git commit of this build, stamped by tools/stamp_build.py into res://data/build.json ("dev" if not stamped).
+static func build_id() -> String:
+	if not FileAccess.file_exists("res://data/build.json"):
+		return "dev"
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/build.json"))
+	return str((d as Dictionary).get("commit", "dev")) if d is Dictionary else "dev"

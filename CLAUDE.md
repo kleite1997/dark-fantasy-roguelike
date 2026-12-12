@@ -41,9 +41,10 @@ Visual claims need evidence from the pipeline in `docs/tech/visual-validation.md
 - Root: `STATE.md`, `BACKLOG.md`, `KNOWN_ISSUES.md`, `PLAYTESTS.md`. Production: `docs/production/` (milestones, metrics).
 
 ## Commands
-- Run tests (headless): `godot --headless --path game -s res://tests/run_tests.gd`
-- Full M0 check (tests + replay determinism, `--render` adds screenshots): `python tools/check_poc.py --godot <path-to-godot> [--render]`
-- Play a replay: `godot --path game -- --replay=res://tests/fixtures/poc_smoke.replay.json`
+- Run tests (headless): `godot --headless --path game res://tests/run_tests.tscn`
+- Full check (tests + M0 and Combat Lab replay determinism, `--render` adds screenshots): `python tools/check_poc.py --godot <path-to-godot> [--render]`
+- Play a replay: `godot --path game -- --replay=res://tests/fixtures/lab_A.replay.json` (M0 PoC: add `res://scenes/main.tscn` after `--path game`)
+- Record a playtest replay: `godot --path game -- --record=C:/path/fight.replay.json` (stamp the build first: `python tools/stamp_build.py`)
 - Import check: `godot --headless --path game --import`
 - Python tools: `python tools/<tool>/main.py`
 

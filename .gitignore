@@ -17,3 +17,4 @@ Thumbs.db
 .vscode/
 # Claude Code local-only settings
 .claude/settings.local.json
+game/data/build.json

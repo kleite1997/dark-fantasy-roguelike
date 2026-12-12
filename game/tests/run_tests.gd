@@ -1,14 +1,15 @@
-extends SceneTree
+extends Node
 ## Minimal dependency-free test runner (GdUnit4 not yet verified on 4.7.2; see docs/tech/tool-verification.md).
-## Run: godot --headless --path game -s res://tests/run_tests.gd
+## Runs as a scene so autoloads (Replay, TimeService, ...) exist:
+## godot --headless --path game res://tests/run_tests.tscn
 
 var _failures: int = 0
 var _passed: int = 0
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	var arena := Arena.new()
-	root.add_child(arena)
+	add_child(arena)
 	arena.load_from_json("res://data/arenas/poc_arena.json")
 	var grid := TacticalGrid.new(arena)
 
@@ -34,9 +35,11 @@ func _initialize() -> void:
 	_check("reachable respects range", r.values().max() <= 5)
 	_check("reachable excludes holes", not r.has(Vector2i(5, 5)))
 
-	print("\n%d passed, %d failed" % [_passed, _failures])
 	arena.queue_free()
-	quit(1 if _failures > 0 else 0)
+	_combat_tests()
+	_mode_tests()
+	print("\n%d passed, %d failed" % [_passed, _failures])
+	get_tree().quit(1 if _failures > 0 else 0)
 
 
 func _check(name: String, cond: bool) -> void:
@@ -46,3 +49,128 @@ func _check(name: String, cond: bool) -> void:
 	else:
 		_failures += 1
 		print("FAIL  " + name)
+
+
+func _new_world(mode: LabMode) -> CombatWorld:
+	var rig := CameraRig.new()
+	add_child(rig)
+	var w := CombatWorld.new()
+	add_child(w)
+	w.setup(rig, mode, false)
+	return w
+
+
+func _free_world(w: CombatWorld) -> void:
+	w.rig.queue_free()
+	w.queue_free()
+
+
+func _combat_tests() -> void:
+	var w := _new_world(ModePause.new())
+	var s: Unit = w.party[0]
+	var g: Unit = w.party[1]
+	var c: Unit = w.party[2]
+	_check("lab spawns 3 party members", w.party.size() == 3 and s.role == "striker" and c.role == "caster")
+	_check("lab spawns wave 1 (3 grunts + elite)", w.enemies.size() == 4)
+	var grunt: Unit = w.enemies[0]
+	var elite: Unit = w.enemies[3]
+	_check("elite cannot climb (step limit 0)", int(elite.stats["max_climb_steps"]) == 0)
+
+	var hp0 := grunt.hp
+	w._hit(s, grunt, {"damage": 10, "poise": 5}, false)
+	_check("hit removes hp", is_equal_approx(grunt.hp, hp0 - 10.0))
+	w._hit(s, grunt, {"damage": 1, "poise": 30}, false)
+	_check("poise break staggers an enemy", grunt.state == Unit.State.HURT)
+
+	grunt.state = Unit.State.DODGE
+	s.state = Unit.State.DODGE
+	s.state_time = 3.0
+	s.iframes = Vector2(2, 10)
+	var shp := s.hp
+	w._hit(grunt, s, {"damage": 8}, true)
+	_check("i-frames make a dodge invulnerable", is_equal_approx(s.hp, shp))
+	_check("perfect dodge is counted", int(w.telemetry["perfect_dodges"]) == 1)
+	s.state = Unit.State.IDLE
+
+	w._hit(grunt, s, {"damage": 8}, true)
+	_check("telegraphed hit on party is logged", int(w.telemetry["hits_taken_telegraphed"]) == 1)
+
+	# Resonance: caster marks, striker hits the mark, R fires Ashbrand and cancels a slam.
+	g.global_position = s.global_position
+	c.global_position = s.global_position + Vector3(1, 0, 0)
+	elite.hp = 900.0
+	w._hit(c, elite, {"damage": 1, "poise": 0}, false)
+	_check("caster hit kindles the target", elite.kindle_time > 0.0)
+	_check("no Resonance before the striker hits", not w.resonance_available())
+	w._hit(s, elite, {"damage": 1, "poise": 0}, false)
+	_check("striker hit on a kindled target opens Ashbrand", w.resonance_available())
+	elite.start_action("grave_slam", elite.global_position)
+	_check("grave slam shows a telegraph", w._telegraphs.size() >= 1)
+	elite.global_position = s.global_position + Vector3(1.5, 0, 0)
+	_check("Ashbrand fires", w.try_resonate())
+	_check("Ashbrand costs both specials", s.cooldown("special") > 0.0 and c.cooldown("special") > 0.0)
+	w.fire_action(s, "ashbrand", s.action, s.action_target)
+	_check("Ashbrand cancels the slam", int(w.telemetry["slam_cancels"]) == 1 and elite.state == Unit.State.HURT)
+	_check("Resonance goes on cooldown", not w.resonance_available() and w.resonance_cooldown > 0.0)
+
+	# Elevation bonus: 2 steps above = +20 %.
+	var a := {"damage": 10, "poise": 0}
+	var before := grunt.hp
+	grunt.state = Unit.State.IDLE
+	w.arena.heights[s.cell().y][s.cell().x] = 2
+	w._hit(s, grunt, a, false)
+	_check("attacking from 2 steps above deals +20 %", is_equal_approx(before - grunt.hp, 12.0))
+
+	var o := {"kind": "move", "cell": [1, 1]}
+	w.give_order(g, o, false, 2)
+	w.give_order(g, o, true, 2)
+	w.give_order(g, o, true, 2)
+	_check("order queue respects the mode limit", g.orders.size() == 2)
+	_check("frozen time does not advance the fight", _frozen_step(w))
+	_free_world(w)
+
+
+func _frozen_step(w: CombatWorld) -> bool:
+	var t := w.fight_time
+	w.step(0.0)
+	return is_equal_approx(w.fight_time, t)
+
+
+func _mode_tests() -> void:
+	var a := ModePause.new()
+	var w := _new_world(a)
+	_check("A runs at full speed until paused", a.sim_scale() == 1.0 and not a.planning_active())
+	a.paused = true
+	_check("A pause freezes and plans", a.sim_scale() == 0.0 and a.planning_active())
+	_free_world(w)
+
+	var b := ModeDilation.new()
+	w = _new_world(b)
+	b.dilated = true
+	_check("B slows time to 0.25", is_equal_approx(b.sim_scale(), 0.25))
+	_check("B allows one order per ally", b.max_queue() == 1)
+	var f0 := b.focus
+	b.on_perfect_dodge(w.party[0])
+	_check("B perfect dodge refunds Focus (capped at 100)", b.focus >= minf(100.0, f0))
+	_free_world(w)
+
+	var cm := ModeExecution.new()
+	w = _new_world(cm)
+	_check("C starts in Plan (frozen)", cm.planning and cm.sim_scale() == 0.0)
+	cm.planning = false
+	cm.clash_left = 1.0
+	cm.post_step(1.0)
+	_check("C returns to Plan when the Clash ends", cm.planning)
+	_free_world(w)
+
+	var d := ModeLive.new()
+	w = _new_world(d)
+	_check("D never changes time", d.sim_scale() == 1.0)
+	_free_world(w)
+
+	var e := ModeAnchors.new()
+	w = _new_world(e)
+	_check("E anchors every character you are not playing", w.party[1].anchored and w.party[2].anchored and not w.party[0].anchored)
+	e.on_swap(w.party[0], w.party[1])
+	_check("E: swapping away leaves an anchor", w.party[0].anchored and not w.party[1].anchored)
+	_free_world(w)

@@ -77,6 +77,9 @@ func _process(_delta: float) -> void:
 
 
 func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
+	if not PlaceholderArt.FRAMES.has(anim):  # M1 names (heavy_attack, hurt, special) on placeholder art
+		anim = {"heavy_attack": "attack", "special": "attack", "hurt": "dodge"}.get(anim, "idle")
+		index = mini(index, int(PlaceholderArt.FRAMES[anim]) - 1)
 	var tex := PlaceholderArt.texture(palette, anim, view, mirrored, index)
 	if _puppet != null:
 		_puppet.show_pose(anim, view, mirrored, index)
