@@ -35,6 +35,10 @@ Neutral mid-grey studio background, no scenery, no text, no logo, no watermark, 
   **teal** soul-light (~5%, lantern and magic only).
 - Props: a glass **lantern holding a trapped teal soul-flame**; weapon **Vigil**, a long, slightly curved single-edged blade with
   a dark spine, a polished edge, a guard shaped like half of a bronze bell and a visible **hinge knuckle** at the base.
+- **Weapon construction (gate item):** the grip is straight and on the same axis as the blade; the blade curves gently with the
+  **cutting edge on the convex (outer) side** and the dark spine on the concave side; the edge faces away from the wielder's forearm;
+  the blade is clean polished steel, not rusted. Add this sentence to every prompt that shows Vigil:
+  `Vigil is mechanically correct: a straight grip aligned with the blade, the cutting edge on the outer convex curve, the spine on the inner curve, the edge facing forward away from her arm, clean polished steel.`
 - Theme: warden of a drowned chapel. Bells, prayer cords, salt-stained hems, water damage. No gore, no sexualised armour.
 
 ## 3. Round 1: eight proposals (asset type A = concept, B = portrait, C = sprite read)
@@ -97,7 +101,7 @@ Attach the approved image as reference in a new chat and start with
 
 ## 6. Quality gate (round 1). Score 1-5 each; proposal passes only with average >= 4 and no item <= 2
 Anatomy, face, hair, costume design, materials, silhouette (140 px black), colour identity, finish (no artefacts: fingers, fused
-straps, melted details), originality (no obvious resemblance to an existing character), fit with the drowned-chapel concept.
+straps, melted details), **weapon construction** (straight grip, edge on the convex side, hinge visible, correct hand; any error = fail), originality (no obvious resemblance to an existing character), fit with the drowned-chapel concept.
 The current vector Seris scored 2.6/10 for reference.
 
 ## 7. Providers and costs (checked 2026-12-12)
@@ -116,3 +120,9 @@ The current vector Seris scored 2.6/10 for reference.
    reached. Vercel notes the check runs before each request, so the last call can overshoot by one image.
 3. Put the key in this cloud environment's **secrets** as `AI_GATEWAY_API_KEY`. Never in the repo, chat or a file.
    `tools/art_pipeline/providers.json` only names the variable.
+
+## 8. Fix prompts (send in the same chat as the image, so it edits rather than redesigns)
+**P1 v2:** `Keep this exact character, face, hair, colours, costume, pose and background. Fix only these: (1) move the large bell-shaped
+pauldron to her RIGHT shoulder, the sword arm side; (2) rebuild the sword: a straight grip on the same axis as the blade, a gently curved
+single-edged blade with the cutting edge on the outer convex curve and the dark spine on the inner curve, edge facing forward, clean polished
+steel, slightly wider blade; (3) show a visible hinge knuckle where the blade meets the bell-shaped guard. Same 1024x1536 format.`
