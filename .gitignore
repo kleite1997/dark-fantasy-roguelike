@@ -1,0 +1,19 @@
+# Godot
+.godot/
+game/.godot/
+*.translation
+export_presets.cfg
+/android/
+# Builds
+build/
+dist/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+# Claude Code local-only settings
+.claude/settings.local.json
