@@ -1,0 +1,362 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="820" viewBox="0 0 600 820">
+<defs><radialGradient id="soulglow" cx="0.5" cy="0.55" r="0.6"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#7ff5e4"/><stop offset="1" stop-color="#1f9c94"/></radialGradient><linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b5a17"/><stop offset="1" stop-color="#f6d47a"/></linearGradient></defs>
+<g id="part_cape">
+<defs><path id="s12" d="M252,212 C280,202 324,202 350,212 C372,300 384,420 392,560 L382,600 L370,578 L362,640 L348,610 L322,656 L300,620 L276,654 L250,612 L232,640 L224,584 L212,604 L206,560 C214,420 228,300 252,212 Z"/><clipPath id="cs12"><use href="#s12"/></clipPath></defs>
+<use href="#s12" fill="#3a0f18"/>
+<g clip-path="url(#cs12)">
+<path d="M200,200 L246,210 C236,320 226,440 220,600 L200,600 Z" fill="#2a2630"/>
+<path d="M356,210 L400,200 L400,600 L384,600 C380,440 370,320 356,210 Z" fill="#18151d"/>
+</g>
+<use href="#s12" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_hair_back">
+<defs><path id="s13" d="M262,118 C246,160 242,232 248,300 C252,334 258,356 264,374 L276,346 L286,382 L298,350 L310,388 L320,350 L334,372 C346,306 348,220 338,136 Z"/><clipPath id="cs13"><use href="#s13"/></clipPath></defs>
+<use href="#s13" fill="#8f8aa5"/>
+<g clip-path="url(#cs13)">
+<path d="M300,100 L360,100 L360,400 L316,400 C330,300 326,200 300,100 Z" fill="#6c6784"/>
+<path d="M272,170 C268,240 272,300 280,340" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M298,180 C296,250 298,310 304,350" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M320,170 C324,240 324,300 320,340" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s13" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_coat_back">
+<defs><path id="s14" d="M262,394 L338,394 C350,460 362,560 372,650 L352,640 L340,662 L322,644 L300,668 L280,646 L258,664 L240,644 L226,652 C236,560 250,460 262,394 Z"/><clipPath id="cs14"><use href="#s14"/></clipPath></defs>
+<use href="#s14" fill="#3a0f18"/>
+<g clip-path="url(#cs14)">
+<path d="M300,394 L380,394 L380,670 L300,670 Z" fill="#33101a"/>
+<path d="M300,400 L300,660" fill="none" stroke="#33101a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s14" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M228,646 L240,638 L258,658 L280,640 L300,662 L322,638 L340,656 L352,634 L370,644" fill="none" stroke="#7d5e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="part_thigh_n">
+<defs><path id="s15" d="M262,410 C282,404 300,408 304,418 C302,480 296,540 292,596 L260,596 C258,540 258,470 262,410 Z"/><clipPath id="cs15"><use href="#s15"/></clipPath></defs>
+<use href="#s15" fill="#221c27"/>
+<g clip-path="url(#cs15)">
+<path d="M250,400 L276,404 C272,480 270,540 270,600 L250,600 Z" fill="#141018"/>
+</g>
+<use href="#s15" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_shin_n">
+<defs><path id="s16" d="M258,586 L294,586 C296,640 294,700 296,738 C306,746 320,754 322,768 L256,770 C258,740 256,690 258,640 Z"/><clipPath id="cs16"><use href="#s16"/></clipPath></defs>
+<use href="#s16" fill="#1c1720"/>
+<g clip-path="url(#cs16)">
+<path d="M250,580 L270,580 C268,660 268,720 266,772 L250,772 Z" fill="#100d13"/>
+<path d="M286,640 C288,690 288,720 290,738 L294,738 C292,710 292,680 292,640 Z" fill="#4a4252"/>
+</g>
+<use href="#s16" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M259,624 C270,628 284,628 295,624" fill="none" stroke="#c39a45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s17" d="M257,578 C268,566 288,566 299,579 C297,600 290,612 278,616 C266,612 259,600 257,578 Z"/><clipPath id="cs17"><use href="#s17"/></clipPath></defs>
+<use href="#s17" fill="#3d3d4b"/>
+<g clip-path="url(#cs17)">
+<path d="M250,570 L276,570 L272,620 L250,620 Z" fill="#24242e"/>
+<path d="M268,580 C276,574 286,574 292,582" fill="none" stroke="#9a9aae" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s17" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_thigh_f">
+<defs><path id="s18" d="M306,412 C322,406 336,410 340,420 C342,480 342,540 342,592 L312,592 C310,540 306,470 306,412 Z"/><clipPath id="cs18"><use href="#s18"/></clipPath></defs>
+<use href="#s18" fill="#141018"/>
+<g clip-path="url(#cs18)">
+<path d="M300,400 L318,404 C316,480 318,540 320,600 L300,600 Z" fill="#0d0a10"/>
+</g>
+<use href="#s18" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_shin_f">
+<defs><path id="s19" d="M312,582 L342,582 C344,640 342,700 344,736 C352,742 362,750 364,762 L312,764 C312,700 310,640 312,582 Z"/><clipPath id="cs19"><use href="#s19"/></clipPath></defs>
+<use href="#s19" fill="#1c1720"/>
+<g clip-path="url(#cs19)">
+<path d="M306,580 L322,580 C320,660 320,720 320,772 L306,772 Z" fill="#100d13"/>
+<path d="M336,640 C338,690 338,716 340,734 L342,734 C342,700 342,670 342,640 Z" fill="#4a4252"/>
+</g>
+<use href="#s19" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M313,620 C322,623 334,623 343,620" fill="none" stroke="#c39a45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s20" d="M311,575 C320,565 336,565 345,576 C343,596 337,606 328,610 C318,606 312,596 311,575 Z"/><clipPath id="cs20"><use href="#s20"/></clipPath></defs>
+<use href="#s20" fill="#3d3d4b"/>
+<g clip-path="url(#cs20)">
+<path d="M306,570 L326,570 L322,616 L306,616 Z" fill="#24242e"/>
+<path d="M320,578 C326,572 334,572 340,580" fill="none" stroke="#9a9aae" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s20" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_coat_far">
+<defs><path id="s21" d="M322,398 L338,396 C348,470 356,560 364,626 L352,620 L342,640 C338,560 330,470 322,398 Z"/><clipPath id="cs21"><use href="#s21"/></clipPath></defs>
+<use href="#s21" fill="#33101a"/>
+<use href="#s21" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M343,638 L352,620 L363,625" fill="none" stroke="#7d5e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="part_arm_f">
+<defs><path id="s7" d="M326,222 C338,214 350,218 352,230 C354,260 352,290 350,316 L332,316 C330,290 328,256 326,222 Z"/><clipPath id="cs7"><use href="#s7"/></clipPath></defs>
+<use href="#s7" fill="#33101a"/>
+<use href="#s7" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s8" d="M326,216 C334,206 350,206 357,220 L355,237 C345,232 334,232 326,236 Z"/><clipPath id="cs8"><use href="#s8"/></clipPath></defs>
+<use href="#s8" fill="#3d3d4b"/>
+<g clip-path="url(#cs8)">
+<path d="M320,200 L336,200 L334,240 L320,240 Z" fill="#24242e"/>
+</g>
+<use href="#s8" fill="none" stroke="#1a1016" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<g id="part_fore_f">
+<defs><path id="s9" d="M332,312 L352,312 C354,340 356,370 356,394 L338,396 C336,370 334,340 332,312 Z"/><clipPath id="cs9"><use href="#s9"/></clipPath></defs>
+<use href="#s9" fill="#33101a"/>
+<use href="#s9" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s10" d="M334,346 L354,346 L356,392 L338,393 Z"/><clipPath id="cs10"><use href="#s10"/></clipPath></defs>
+<use href="#s10" fill="#24242e"/>
+<g clip-path="url(#cs10)">
+<path d="M335,360 L355,359" fill="none" stroke="#7d5e22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s10" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_hand_f">
+<defs><path id="s11" d="M336,391 L357,391 C361,402 359,414 351,420 C343,421 337,413 336,391 Z"/><clipPath id="cs11"><use href="#s11"/></clipPath></defs>
+<use href="#s11" fill="#22160f"/>
+<use href="#s11" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_lantern">
+<path d="M334,400 L334,418" fill="none" stroke="#1a1016" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s22" d="M325,418 L343,418 L346,425 L322,425 Z"/><clipPath id="cs22"><use href="#s22"/></clipPath></defs>
+<use href="#s22" fill="#c39a45"/>
+<use href="#s22" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<rect x="324" y="425" width="20" height="25" rx="3" fill="url(#soulglow)" stroke="#1a1016" stroke-width="2"/>
+<path d="M331,425 L331,450" fill="none" stroke="#7d5e22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M337,425 L337,450" fill="none" stroke="#7d5e22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s23" d="M322,450 L346,450 L342,457 L326,457 Z"/><clipPath id="cs23"><use href="#s23"/></clipPath></defs>
+<use href="#s23" fill="#c39a45"/>
+<use href="#s23" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="part_torso">
+<defs><path id="s24" d="M288,178 L285,210 L313,212 L311,182 Z"/><clipPath id="cs24"><use href="#s24"/></clipPath></defs>
+<use href="#s24" fill="#f2dcd0"/>
+<g clip-path="url(#cs24)">
+<path d="M280,178 L300,178 L298,200 L280,212 Z" fill="#d3a597"/>
+</g>
+<use href="#s24" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<defs><path id="s25" d="M266,216 C286,208 318,208 340,216 C346,240 346,262 340,282 C334,302 326,322 324,342 L276,342 C274,320 268,300 264,280 C260,258 260,236 266,216 Z"/><clipPath id="cs25"><use href="#s25"/></clipPath></defs>
+<use href="#s25" fill="#5a1a26"/>
+<g clip-path="url(#cs25)">
+<path d="M255,210 L284,210 C276,250 278,300 290,345 L255,345 Z" fill="#33101a"/>
+</g>
+<use href="#s25" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s26" d="M272,228 C290,222 318,222 336,230 C338,256 334,290 320,318 L290,320 C278,296 270,262 272,228 Z"/><clipPath id="cs26"><use href="#s26"/></clipPath></defs>
+<use href="#s26" fill="#3d3d4b"/>
+<g clip-path="url(#cs26)">
+<path d="M262,222 L292,222 C286,252 288,290 298,330 L262,330 Z" fill="#24242e"/>
+<path d="M322,232 C330,250 330,272 324,292 L330,292 C336,272 336,250 330,232 Z" fill="#9a9aae"/>
+<path d="M314,227 C316,262 312,292 306,318" fill="none" stroke="#9a9aae" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s26" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M273,229 C290,223 318,223 335,231" fill="none" stroke="#c39a45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s27" d="M318,250 C313,257 315,264 318,267 C321,264 323,257 318,250 Z"/><clipPath id="cs27"><use href="#s27"/></clipPath></defs>
+<use href="#s27" fill="#c39a45"/>
+<path d="M307,268 C313,261 323,261 329,268 C323,273 313,273 307,268 Z" fill="none" stroke="#c39a45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s28" d="M276,204 C290,197 312,197 328,204 L331,219 C312,212 292,212 273,219 Z"/><clipPath id="cs28"><use href="#s28"/></clipPath></defs>
+<use href="#s28" fill="#3d3d4b"/>
+<g clip-path="url(#cs28)">
+<path d="M270,200 L292,200 L290,222 L270,222 Z" fill="#24242e"/>
+</g>
+<use href="#s28" fill="none" stroke="#1a1016" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M276,205 C290,198 312,198 328,205" fill="none" stroke="#c39a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="part_abdomen">
+<defs><path id="s29" d="M276,334 L324,334 C328,356 332,376 334,396 L264,398 C266,376 270,356 276,334 Z"/><clipPath id="cs29"><use href="#s29"/></clipPath></defs>
+<use href="#s29" fill="#5a1a26"/>
+<g clip-path="url(#cs29)">
+<path d="M262,330 L286,330 C282,356 284,380 290,400 L262,400 Z" fill="#33101a"/>
+<path d="M310,338 L314,392" fill="none" stroke="#c39a45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s29" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s30" d="M261,386 C288,380 314,380 339,386 L339,404 C314,398 288,398 261,404 Z"/><clipPath id="cs30"><use href="#s30"/></clipPath></defs>
+<use href="#s30" fill="#3b2a22"/>
+<g clip-path="url(#cs30)">
+<path d="M258,394 L342,392 L342,408 L258,408 Z" fill="#22160f"/>
+</g>
+<use href="#s30" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s31" d="M302,382 L318,381 L319,399 L303,400 Z"/><clipPath id="cs31"><use href="#s31"/></clipPath></defs>
+<use href="#s31" fill="#c39a45"/>
+<g clip-path="url(#cs31)">
+<path d="M310,380 L320,380 L320,400 L311,400 Z" fill="#7d5e22"/>
+</g>
+<use href="#s31" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<path d="M307,387 L314,386 L314,394 L307,395 Z" fill="#22160f"/>
+</g>
+<g id="part_tabard">
+<defs><path id="s32" d="M296,398 L322,398 L327,520 L319,550 L312,532 L304,552 L294,520 Z"/><clipPath id="cs32"><use href="#s32"/></clipPath></defs>
+<use href="#s32" fill="#d9d2c0"/>
+<g clip-path="url(#cs32)">
+<path d="M292,396 L304,396 L302,556 L292,556 Z" fill="#a39a85"/>
+</g>
+<use href="#s32" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s33" d="M311,440 C306,448 308,456 311,459 C314,456 316,448 311,440 Z"/><clipPath id="cs33"><use href="#s33"/></clipPath></defs>
+<use href="#s33" fill="#5a1a26"/>
+<path d="M300,462 C306,455 316,455 322,462 C316,467 306,467 300,462 Z" fill="none" stroke="#5a1a26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M298,412 L324,412" fill="none" stroke="#5a1a26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300,504 L325,504" fill="none" stroke="#5a1a26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="part_coat_near">
+<defs><path id="s34" d="M262,396 L294,398 C290,470 290,560 296,632 L278,626 L264,646 L250,628 L232,636 C238,560 248,470 262,396 Z"/><clipPath id="cs34"><use href="#s34"/></clipPath></defs>
+<use href="#s34" fill="#5a1a26"/>
+<g clip-path="url(#cs34)">
+<path d="M226,396 L258,396 C250,480 246,560 246,640 L226,640 Z" fill="#33101a"/>
+<path d="M280,420 C282,500 284,570 288,628 L294,628 C290,560 290,480 292,420 Z" fill="#7d2a37"/>
+</g>
+<use href="#s34" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M234,634 L250,626 L264,644 L278,624 L295,630" fill="none" stroke="#c39a45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="part_arm_n">
+<defs><path id="s1" d="M254,224 C266,214 284,218 288,232 C286,262 280,292 277,320 L249,318 C247,290 249,256 254,224 Z"/><clipPath id="cs1"><use href="#s1"/></clipPath></defs>
+<use href="#s1" fill="#5a1a26"/>
+<g clip-path="url(#cs1)">
+<path d="M240,220 L262,220 C258,262 256,292 258,322 L240,322 Z" fill="#33101a"/>
+</g>
+<use href="#s1" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s2" d="M242,228 C248,206 278,200 293,214 C295,226 291,238 285,246 C270,240 254,240 243,245 Z"/><clipPath id="cs2"><use href="#s2"/></clipPath></defs>
+<use href="#s2" fill="#3d3d4b"/>
+<g clip-path="url(#cs2)">
+<path d="M236,200 L262,200 C256,220 252,232 250,250 L236,250 Z" fill="#24242e"/>
+<path d="M272,208 C282,212 288,218 290,226 L286,228 C282,220 278,216 270,212 Z" fill="#9a9aae"/>
+</g>
+<use href="#s2" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s3" d="M243,245 C256,240 272,242 285,247 L283,261 C270,255 256,255 245,259 Z"/><clipPath id="cs3"><use href="#s3"/></clipPath></defs>
+<use href="#s3" fill="#3d3d4b"/>
+<g clip-path="url(#cs3)">
+<path d="M240,240 L258,240 L258,262 L240,262 Z" fill="#24242e"/>
+</g>
+<use href="#s3" fill="none" stroke="#1a1016" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M244,244 C256,239 272,241 285,246" fill="none" stroke="#c39a45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="part_fore_n">
+<defs><path id="s4" d="M249,314 L277,316 C279,346 281,376 281,400 L255,402 C253,376 251,346 249,314 Z"/><clipPath id="cs4"><use href="#s4"/></clipPath></defs>
+<use href="#s4" fill="#5a1a26"/>
+<g clip-path="url(#cs4)">
+<path d="M240,310 L260,310 L262,404 L240,404 Z" fill="#33101a"/>
+</g>
+<use href="#s4" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s5" d="M251,344 L280,344 L281,397 L255,399 Z"/><clipPath id="cs5"><use href="#s5"/></clipPath></defs>
+<use href="#s5" fill="#3d3d4b"/>
+<g clip-path="url(#cs5)">
+<path d="M245,340 L262,340 L264,402 L245,402 Z" fill="#24242e"/>
+<path d="M253,358 L280,357" fill="none" stroke="#c39a45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254,384 L281,383" fill="none" stroke="#c39a45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s5" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_hand_n">
+<defs><path id="s6" d="M255,397 L283,397 C287,406 287,418 281,426 C273,431 262,429 258,421 C253,412 253,404 255,397 Z"/><clipPath id="cs6"><use href="#s6"/></clipPath></defs>
+<use href="#s6" fill="#3b2a22"/>
+<g clip-path="url(#cs6)">
+<path d="M250,396 L264,396 L264,432 L250,432 Z" fill="#22160f"/>
+<path d="M262,412 L280,411" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262,419 L279,419" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s6" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+</g>
+<g id="part_head">
+<defs><path id="s35" d="M270,112 C262,128 260,150 266,166 C272,178 288,187 305,190 C313,188 319,180 323,168 C327,156 329,138 327,118 C312,104 284,102 270,112 Z"/><clipPath id="cs35"><use href="#s35"/></clipPath></defs>
+<use href="#s35" fill="#f2dcd0"/>
+<g clip-path="url(#cs35)">
+<path d="M258,112 L292,114 C282,124 277,138 280,152 C283,166 292,178 306,191 L258,191 Z" fill="#d3a597"/>
+</g>
+<use href="#s35" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s36" d="M268,140 C258,137 255,152 259,160 C262,166 266,167 269,164 Z"/><clipPath id="cs36"><use href="#s36"/></clipPath></defs>
+<use href="#s36" fill="#d3a597"/>
+<use href="#s36" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<path d="M276,146 C279,140 289,139 294,143 L293,152 C287,154 280,153 277,150 Z" fill="#f4efe9"/>
+<ellipse cx="288" cy="147.5" rx="4.6" ry="6" fill="url(#iris)"/>
+<ellipse cx="288.6" cy="148" rx="2" ry="3.1" fill="#2a120a"/>
+<circle cx="286.6" cy="145" r="1.4" fill="#ffffff"/>
+<path d="M273,146 C277,137 290,135 297,141 L296,145 C290,140 281,141 276,148 Z" fill="#1a1016"/>
+<path d="M279,153 C284,155 290,154 293,152" fill="none" stroke="#1a1016" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M307,145 C310,140 318,140 321,143 L320,150 C316,152 310,151 308,149 Z" fill="#f4efe9"/>
+<ellipse cx="315.2" cy="146.5" rx="3.3" ry="5.4" fill="url(#iris)"/>
+<ellipse cx="315.6" cy="147" rx="1.5" ry="2.8" fill="#2a120a"/>
+<circle cx="314.2" cy="144.4" r="1.1" fill="#ffffff"/>
+<path d="M305,144 C309,137 319,136 323,141 L322,144 C318,140 311,140 307,147 Z" fill="#1a1016"/>
+<path d="M273,133 C281,128 289,128 296,132" fill="none" stroke="#1a1016" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M306,132 C313,128 319,128 324,131" fill="none" stroke="#1a1016" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M321,151 L324,160 L319,162" fill="none" stroke="#d3a597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M302,175 C305,173.5 309,173.5 313,175" fill="none" stroke="#b9756c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279,157 L285,168" fill="none" stroke="#b5776d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<defs><path id="s37" d="M254,152 C246,114 266,86 298,84 C330,84 346,106 340,138 C338,146 334,152 330,156 C328,138 322,122 306,114 C288,108 272,114 266,126 C262,136 260,146 258,156 Z"/><clipPath id="cs37"><use href="#s37"/></clipPath></defs>
+<use href="#s37" fill="#c9c6d3"/>
+<g clip-path="url(#cs37)">
+<path d="M250,150 L280,110 C270,130 266,144 266,156 Z" fill="#8f8aa5"/>
+</g>
+<use href="#s37" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M268,102 C284,92 312,92 332,104 L330,110 C312,100 288,100 270,108 Z" fill="#f1eef8"/>
+<defs><path id="s38" d="M266,108 C276,120 280,132 278,148 C286,132 291,118 292,106 Z"/><clipPath id="cs38"><use href="#s38"/></clipPath></defs>
+<use href="#s38" fill="#c9c6d3"/>
+<g clip-path="url(#cs38)">
+<path d="M266,108 L280,120 L278,150 L270,150 Z" fill="#8f8aa5"/>
+</g>
+<use href="#s38" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<defs><path id="s39" d="M286,103 C296,118 300,132 300,146 C306,130 310,115 308,100 Z"/><clipPath id="cs39"><use href="#s39"/></clipPath></defs>
+<use href="#s39" fill="#c9c6d3"/>
+<g clip-path="url(#cs39)">
+<path d="M300,146 L296,120 L304,118 Z" fill="#8f8aa5"/>
+</g>
+<use href="#s39" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<defs><path id="s40" d="M302,99 C316,112 323,125 327,142 C330,124 327,108 318,96 Z"/><clipPath id="cs40"><use href="#s40"/></clipPath></defs>
+<use href="#s40" fill="#c9c6d3"/>
+<g clip-path="url(#cs40)">
+<path d="M318,120 L327,142 L330,124 Z" fill="#8f8aa5"/>
+</g>
+<use href="#s40" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<defs><path id="s41" d="M262,118 C254,144 256,172 266,200 C271,182 273,160 272,138 Z"/><clipPath id="cs41"><use href="#s41"/></clipPath></defs>
+<use href="#s41" fill="#c9c6d3"/>
+<g clip-path="url(#cs41)">
+<path d="M262,118 L268,120 L266,200 L254,200 Z" fill="#8f8aa5"/>
+</g>
+<use href="#s41" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<defs><path id="s42" d="M327,118 C336,140 339,168 334,192 C330,174 327,154 323,138 Z"/><clipPath id="cs42"><use href="#s42"/></clipPath></defs>
+<use href="#s42" fill="#8f8aa5"/>
+<use href="#s42" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="part_w_shaft">
+<defs><path id="s47" d="M62,695 L270,695 L270,705 L62,705 Z"/><clipPath id="cs47"><use href="#s47"/></clipPath></defs>
+<use href="#s47" fill="#2e2630"/>
+<g clip-path="url(#cs47)">
+<path d="M60,701 L272,701 L272,706 L60,706 Z" fill="#1b151d"/>
+<path d="M180,695 L180,705" fill="none" stroke="#c39a45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100,695 L100,705" fill="none" stroke="#c39a45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s47" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s48" d="M50,700 L62,693 L62,707 Z"/><clipPath id="cs48"><use href="#s48"/></clipPath></defs>
+<use href="#s48" fill="#c39a45"/>
+<use href="#s48" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="part_w_grip">
+<defs><path id="s43" d="M272,694 L326,694 L326,706 L272,706 Z"/><clipPath id="cs43"><use href="#s43"/></clipPath></defs>
+<use href="#s43" fill="#3b2a22"/>
+<g clip-path="url(#cs43)">
+<path d="M280,694 L286,706" fill="none" stroke="#22160f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M288,694 L294,706" fill="none" stroke="#22160f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296,694 L302,706" fill="none" stroke="#22160f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304,694 L310,706" fill="none" stroke="#22160f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M312,694 L318,706" fill="none" stroke="#22160f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M320,694 L326,706" fill="none" stroke="#22160f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s43" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<defs><path id="s44" d="M262,700 C262,691 272,690 272,700 C272,710 262,709 262,700 Z"/><clipPath id="cs44"><use href="#s44"/></clipPath></defs>
+<use href="#s44" fill="#c39a45"/>
+<use href="#s44" fill="none" stroke="#1a1016" stroke-width="2" stroke-linejoin="round"/>
+<defs><path id="s45" d="M324,689 L342,689 L342,711 L324,711 Z"/><clipPath id="cs45"><use href="#s45"/></clipPath></defs>
+<use href="#s45" fill="#3d3d4b"/>
+<g clip-path="url(#cs45)">
+<path d="M324,702 L342,702 L342,712 L324,712 Z" fill="#24242e"/>
+</g>
+<use href="#s45" fill="none" stroke="#1a1016" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="333" cy="700" r="3.2" fill="#c39a45" stroke="#1a1016" stroke-width="1.4"/>
+</g>
+<g id="part_w_blade">
+<defs><path id="s46" d="M338,690 L550,687 L574,696 C568,705 550,711 528,713 L338,710 Z"/><clipPath id="cs46"><use href="#s46"/></clipPath></defs>
+<use href="#s46" fill="#4b4d5c"/>
+<g clip-path="url(#cs46)">
+<path d="M338,704 L580,698 L580,716 L338,716 Z" fill="#d8dbe6"/>
+<path d="M338,686 L580,686 L580,692 L338,694 Z" fill="#2c2d37"/>
+<path d="M360,698 L500,696" fill="none" stroke="#c39a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#s46" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="370" cy="698" r="2.6" fill="#7ff5e4"/>
+</g>
+</svg>
