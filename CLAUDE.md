@@ -36,12 +36,14 @@ Visual claims need evidence from the pipeline in `docs/tech/visual-validation.md
 ## Layout
 - `docs/design|narrative|art|audio|tech/` bibles and specs. `docs/decisions/` numbered ADRs (append-only).
 - `game/` Godot project: `src/` scripts by system, `scenes/`, `data/` (data-driven content), `assets/`.
-- `tests/` GdUnit4 tests. `tools/` simulators and validators (Python). `research/` reference studies.
+- `game/tests/` tests (dependency-free runner until GdUnit4 is verified). `tools/` simulators and validators (Python). `research/` reference studies.
 - `audits/` audit reports. `prototypes/` throwaway experiments, never imported by the game.
 - Root: `STATE.md`, `BACKLOG.md`, `KNOWN_ISSUES.md`, `PLAYTESTS.md`. Production: `docs/production/` (milestones, metrics).
 
 ## Commands
-- Run tests (headless): `godot --headless --path game -s addons/gdUnit4/bin/GdUnitCmdTool.gd --run-tests` (once GdUnit4 is installed)
+- Run tests (headless): `godot --headless --path game -s res://tests/run_tests.gd`
+- Full M0 check (tests + replay determinism, `--render` adds screenshots): `python tools/check_poc.py --godot <path-to-godot> [--render]`
+- Play a replay: `godot --path game -- --replay=res://tests/fixtures/poc_smoke.replay.json`
 - Import check: `godot --headless --path game --import`
 - Python tools: `python tools/<tool>/main.py`
 

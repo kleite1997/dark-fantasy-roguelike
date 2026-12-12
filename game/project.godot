@@ -1,15 +1,31 @@
 ; Engine configuration file.
-; Minimal project for the scaffold. Rendering/texture-filter settings are decided after the
-; art style is chosen in Phase 1 (pixel art vs painted needs different filtering).
+; Cloud capture overrides the renderer with --rendering-method gl_compatibility (software GL).
 
 config_version=5
 
 [application]
 
-config/name="Dark Fantasy Roguelike"
+config/name="Dark Fantasy Tactical Roguelike"
+run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7")
+
+[autoload]
+
+TimeService="*res://src/core/time_service.gd"
+Rng="*res://src/core/rng_service.gd"
+Replay="*res://src/core/replay_service.gd"
+Capture="*res://src/core/capture_service.gd"
 
 [debug]
 
 gdscript/warnings/untyped_declaration=1
 gdscript/warnings/inferred_declaration=0
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[physics]
+
+common/physics_ticks_per_second=60

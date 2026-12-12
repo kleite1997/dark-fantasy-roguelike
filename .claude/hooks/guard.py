@@ -6,7 +6,7 @@ from _common import block, project_dir, read_input, rel_path
 
 AUDITOR_SCOPES = {
     "red-team": ("audits/",),
-    "qa-engineer": ("audits/", "tests/"),
+    "qa-engineer": ("audits/", "tests/", "game/tests/"),
 }
 
 

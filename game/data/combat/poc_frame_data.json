@@ -1,0 +1,6 @@
+{
+  "comment": "Frames at 60 Hz. Placeholder numbers for the PoC, not tuned.",
+  "move_speed": 4.5,
+  "light_attack": { "startup": 6, "active": 4, "recovery": 12, "damage": 10, "range": 1.6, "arc_degrees": 100 },
+  "dodge": { "duration": 12, "invulnerable": 9, "speed": 9.0, "cooldown": 30 }
+}
