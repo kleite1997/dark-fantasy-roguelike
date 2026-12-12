@@ -25,9 +25,18 @@ and 2 shadowed lights, no errors. The 60 FPS part of the ADR 0007 engine exit te
 3. GdUnit4 and gdtoolkit verification (needs install approval).
 4. M0 exit review (T3) incl. engine test; re-estimate timelines. Then M1 Combat Lab (variants V1-V4).
 
+## M1 Art Lab (branch `claude/project-thread-81pw8h`, 2026-12-12)
+Original character Seris Vaun (draft vector art by Claude, not final quality) on a data-driven rig
+(`ArtPuppet`, ADR 0008 proposed): 25 bones, skinned cloth, deterministic spring hair/cape, transformable
+weapon, 8 clips, 4 facings, VFX; ruined-chapel set. Play: `godot --path game res://scenes/art_lab.tscn`
+(`-- --demo` for the showcase); `-- --sprite=art` in combat scenes. Pipeline and AI tool research:
+`docs/art/art-lab-pipeline.md`. Cloud verified (tests, contact sheets, screenshots, video); PC FPS not yet.
+Next: Keanu plays it and chooses the real-art route (local open models vs illustrator).
+
 ## Open decisions (need Keanu)
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
+- Real character art route (Art Lab): local open models (ComfyUI, needs install approval) and/or a paid illustrator.
 
 ## Metrics
 First weekly entry due at end of M0 week 1 (`docs/production/metrics.md`).

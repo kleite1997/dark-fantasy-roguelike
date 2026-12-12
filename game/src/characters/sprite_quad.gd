@@ -3,7 +3,8 @@ extends MeshInstance3D
 ## A 2D character drawn on a Y-billboarded quad that is lit (ADR 0007).
 ## Technique is chosen per run with `-- --sprite=b` (default, baked frames as textures) or
 ## `-- --sprite=a` (live 2D scene rendered through a SubViewport each frame), or `-- --sprite=rig`
-## (option A with a Godot-native Skeleton2D rig, see RigPuppet).
+## (option A with a Godot-native Skeleton2D rig, see RigPuppet), or `-- --sprite=art` (M1 Art Lab: painted
+## layers on a data-driven rig, see ArtPuppet, with 3D effects from ArtVfx; `--character=<id>`, default seris).
 ## Alpha scissor keeps sorting opaque (no transparency sorting artefacts).
 ##
 ## Readability fixes from the first M0 screenshots:
@@ -20,6 +21,8 @@ const FLASH: Color = Color(1.0, 0.3, 0.2)
 
 var palette: Dictionary = {}
 var live: bool = false
+## Set before setup() to use the art rig regardless of --sprite (Art Lab scene).
+var force_art: bool = false
 var _mat: StandardMaterial3D
 var _shadow: MeshInstance3D
 var _shadow_mat: StandardMaterial3D
@@ -31,10 +34,29 @@ var _puppet: RigPuppet
 
 static var _blob_tex: Texture2D
 
+## Art mode only: animation events from the puppet (slash, transform, ...), already played as VFX.
+signal anim_event(event_name: String)
+
+const ART_VIEWPORT: Vector2i = Vector2i(1000, 900)
+const ART_SCALE: float = 0.75
+const ART_FEET_MARGIN: float = 40.0
+
+var art: ArtPuppet
+var vfx: ArtVfx
+## Optional: the owner's horizontal facing, used to orient effects. Zero = guessed from view and mirror.
+var facing_hint: Vector3 = Vector3.ZERO
+var _art_view: String = "front"
+var _art_mirrored: bool = false
+var _prev_pos: Vector3 = Vector3.INF
+var _px_per_m: float = 1.0
+
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
 	palette = p_palette
 	var mode := Args.get_value("sprite", "b")
+	if force_art or mode == "art":
+		_setup_art(height)
+		return
 	live = mode == "a" or mode == "rig"
 	var q := QuadMesh.new()
 	q.size = Vector2(height * PlaceholderArt.W / PlaceholderArt.H, height)
@@ -77,6 +99,11 @@ func _process(_delta: float) -> void:
 
 
 func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
+	if art != null:
+		_art_view = view
+		_art_mirrored = mirrored
+		art.show_pose(anim, view, mirrored, index)
+		return
 	if not PlaceholderArt.FRAMES.has(anim):  # M1 names (heavy_attack, hurt, special) on placeholder art
 		anim = {"heavy_attack": "attack", "special": "attack", "hurt": "dodge"}.get(anim, "idle")
 		index = mini(index, int(PlaceholderArt.FRAMES[anim]) - 1)
@@ -159,7 +186,10 @@ func _build_live_sprite() -> void:
 	_viewport.add_child(_live_weapon)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if art != null:
+		_step_art(delta)
+		return
 	if not live or TimeService.tactical:
 		return
 	if _puppet != null:
@@ -167,3 +197,94 @@ func _physics_process(_delta: float) -> void:
 		return
 	_live_time += 1
 	_live_weapon.rotation = sin(_live_time * 0.12) * 0.35 - 0.3
+
+
+# --- art mode (M1 Art Lab) ------------------------------------------------------------------------
+
+func _setup_art(height: float) -> void:
+	live = true
+	_viewport = SubViewport.new()
+	_viewport.size = ART_VIEWPORT
+	_viewport.transparent_bg = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_viewport)
+	art = ArtPuppet.new()
+	_viewport.add_child(art)
+	art.setup(Args.get_value("character", "seris"))
+	art.scale = Vector2(ART_SCALE, ART_SCALE)
+	art.position = Vector2(ART_VIEWPORT.x * 0.5, ART_VIEWPORT.y - ART_FEET_MARGIN)
+	var m_per_px := height / (art.height_px * ART_SCALE)
+	var q := QuadMesh.new()
+	q.size = Vector2(ART_VIEWPORT) * m_per_px
+	q.center_offset = Vector3(0.0, (ART_VIEWPORT.y * 0.5 - ART_FEET_MARGIN) * m_per_px, 0.0)
+	mesh = q
+	_mat = _card_material()
+	_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_mat.backlight_enabled = true
+	_mat.backlight = Color(0.22, 0.22, 0.26)
+	_mat.emission_enabled = true
+	_mat.emission = SELF_LIT
+	_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	material_override = _mat
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shadow = MeshInstance3D.new()
+	_shadow.mesh = q
+	_shadow_mat = _card_material()
+	_shadow_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	_shadow.material_override = _shadow_mat
+	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(_shadow)
+	_add_blob(height)
+	var vt := _viewport.get_texture()
+	_mat.albedo_texture = vt
+	_mat.emission_texture = vt
+	_shadow_mat.albedo_texture = vt
+	vfx = ArtVfx.new()
+	vfx.card = self
+	vfx.card_texture = vt
+	add_child(vfx)
+	art.anim_event.connect(_on_art_event)
+	_px_per_m = art.height_px / height
+
+
+func _step_art(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var pos := global_position
+	var v := Vector3.ZERO if _prev_pos == Vector3.INF else (pos - _prev_pos) / delta
+	_prev_pos = pos
+	if TimeService.tactical:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		var screen_x := v.dot(cam.global_basis.x) * _px_per_m
+		art.external_velocity = Vector2(-screen_x if _art_mirrored else screen_x, 0.0)
+	art.step(delta)
+
+
+## Art mode: fit an animation clip to a gameplay action length (frames at 60 Hz). No-op in other modes.
+func set_clip_frames(anim: String, frames: int) -> void:
+	if art != null:
+		art.clip_frames[anim] = frames
+
+
+func art_facing() -> Vector3:
+	if facing_hint != Vector3.ZERO:
+		return facing_hint
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return Vector3.FORWARD
+	var right := cam.global_basis.x * (-1.0 if _art_mirrored else 1.0)
+	var toward := cam.global_basis.z * (1.0 if _art_view == "front" else -1.0)
+	var f := right + toward
+	f.y = 0.0
+	return f.normalized()
+
+
+func _on_art_event(event_name: String) -> void:
+	vfx.play(event_name, global_position, art_facing())
+	if event_name == "hurt":
+		set_flash(true)
+		get_tree().create_timer(0.1, true, true).timeout.connect(set_flash.bind(false))
+	anim_event.emit(event_name)
