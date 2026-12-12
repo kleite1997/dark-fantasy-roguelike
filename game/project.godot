@@ -1,0 +1,15 @@
+; Engine configuration file.
+; Minimal project for the scaffold. Rendering/texture-filter settings are decided after the
+; art style is chosen in Phase 1 (pixel art vs painted needs different filtering).
+
+config_version=5
+
+[application]
+
+config/name="Dark Fantasy Roguelike"
+config/features=PackedStringArray("4.7")
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+gdscript/warnings/inferred_declaration=0
