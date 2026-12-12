@@ -1,0 +1,10 @@
+{
+  "_note": "Provider registry for generated art. Prices in USD per image, checked 2026-12-12 via Vercel AI Gateway model list. Never store API keys here: keys come from environment variables only.",
+  "chatgpt": {"kind": "manual", "model": "gpt-image-2 (ChatGPT Plus)", "cost_per_image": 0.0, "cost_note": "included in ChatGPT Plus usage limits", "licence": "OpenAI Terms of Use: user owns Output"},
+  "vercel:bfl/flux-3.1-image": {"kind": "api", "env_key": "AI_GATEWAY_API_KEY", "cost_per_image": 0.021, "cost_note": "1536x1536"},
+  "vercel:bfl/flux-3-image": {"kind": "api", "env_key": "AI_GATEWAY_API_KEY", "cost_per_image": 0.07, "cost_note": "1536x1536"},
+  "vercel:bytedance/seedream-5.5": {"kind": "api", "env_key": "AI_GATEWAY_API_KEY", "cost_per_image": 0.02, "cost_note": "<=2.6 MP"},
+  "vercel:openai/gpt-image-2": {"kind": "api", "env_key": "AI_GATEWAY_API_KEY", "cost_per_image": null, "cost_note": "token priced: 5 USD/M in, 30 USD/M out; measure per call"},
+  "vercel:recraft/recraft-v4.1": {"kind": "api", "env_key": "AI_GATEWAY_API_KEY", "cost_per_image": 0.035},
+  "comfyui": {"kind": "local", "model": "set per workflow", "cost_per_image": 0.0, "cost_note": "local GPU"}
+}
