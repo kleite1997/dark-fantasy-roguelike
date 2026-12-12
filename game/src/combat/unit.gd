@@ -48,6 +48,8 @@ var display_height: float = 1.7
 var combo_index: int = 0
 var combo_timer: float = 0.0
 var fall_speed: float = 0.0
+var ai_target: Unit = null
+var ai_next_think: float = 0.0
 
 var _sprite: SpriteQuad
 var _hp_label: Label3D
@@ -109,7 +111,7 @@ func steps_above(other: Unit) -> int:
 
 
 func is_invulnerable() -> bool:
-	return state == State.DODGE and state_time >= iframes.x and state_time < iframes.y
+	return (state == State.DODGE or state == State.ACTION) and state_time >= iframes.x and state_time < iframes.y
 
 
 func ready_to_act() -> bool:
@@ -197,6 +199,10 @@ func start_action(key: String, aim: Vector3) -> void:
 			data["recovery"] = data.get("finisher_recovery", data["recovery"])
 	if key == "special":
 		armed_special = false
+	# Cooldowns start when the action starts, so an interrupted move (e.g. a cancelled slam) still pays it.
+	if float(data.get("cooldown", 0)) > 0.0:
+		cooldowns[key] = float(data["cooldown"])
+	iframes = Vector2(-1, -1)
 	action_name = key
 	action = data
 	action_target = aim
@@ -218,7 +224,7 @@ func start_dodge(dir: Vector3) -> void:
 	if d.get("type", "") == "blink":
 		var target := global_position + dodge_dir * float(d.get("distance", 3))
 		var c: Vector2i = world.arena.world_to_cell(target)
-		if world.arena.is_walkable(c) and absi(world.arena.height_steps(c) - world.arena.height_steps(cell())) <= 1:
+		if world.can_blink(self, c):
 			global_position = Vector3(target.x, world.arena.cell_top(c) + 0.05, target.z)
 		dodge_dir = Vector3.ZERO
 	_enter(State.DODGE)
@@ -247,9 +253,6 @@ func _tick_action(dt: float) -> void:
 		if action_name == "light":
 			combo_index = (combo_index + 1) % 3 if combo_timer > 0.0 else 1
 			combo_timer = 30.0
-		var cd := float(action.get("cooldown", 0))
-		if cd > 0.0:
-			cooldowns[action_name] = cd
 		_enter(State.IDLE)
 	if action_name == "special" and action.get("id", "") == "rend":
 		_tick_rend_dash(dt, startup)
@@ -329,7 +332,8 @@ func take_hit(dmg: float, poise: float, knockback: Vector3, stagger_frames: floa
 			global_position.y = -50.0
 		return
 	if team == "party":
-		if state != State.DODGE:
+		# Super-armor during Ashbrand: the Resonance cost is paid up front, so a poke must not waste it.
+		if state != State.DODGE and not (state == State.ACTION and action_name == "ashbrand"):
 			_hurt_total = maxf(10.0, stagger_frames)
 			_enter(State.KNOCKDOWN if stagger_frames >= 30.0 else State.HURT)
 	elif poise_damage >= float(stats.get("poise", 20)):

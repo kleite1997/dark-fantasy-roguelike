@@ -78,9 +78,9 @@ func _combat_tests() -> void:
 	_check("elite cannot climb (step limit 0)", int(elite.stats["max_climb_steps"]) == 0)
 
 	var hp0 := grunt.hp
-	w._hit(s, grunt, {"damage": 10, "poise": 5}, false)
+	w._hit(s, grunt, {"damage": 10, "poise": 5}, 0.0)
 	_check("hit removes hp", is_equal_approx(grunt.hp, hp0 - 10.0))
-	w._hit(s, grunt, {"damage": 1, "poise": 30}, false)
+	w._hit(s, grunt, {"damage": 1, "poise": 30}, 0.0)
 	_check("poise break staggers an enemy", grunt.state == Unit.State.HURT)
 
 	grunt.state = Unit.State.DODGE
@@ -88,26 +88,27 @@ func _combat_tests() -> void:
 	s.state_time = 3.0
 	s.iframes = Vector2(2, 10)
 	var shp := s.hp
-	w._hit(grunt, s, {"damage": 8}, true)
+	w._hit(grunt, s, {"damage": 8}, 24.0)
 	_check("i-frames make a dodge invulnerable", is_equal_approx(s.hp, shp))
 	_check("perfect dodge is counted", int(w.telemetry["perfect_dodges"]) == 1)
 	s.state = Unit.State.IDLE
 
-	w._hit(grunt, s, {"damage": 8}, true)
+	w._hit(grunt, s, {"damage": 8}, 24.0)
 	_check("telegraphed hit on party is logged", int(w.telemetry["hits_taken_telegraphed"]) == 1)
 
 	# Resonance: caster marks, striker hits the mark, R fires Ashbrand and cancels a slam.
 	g.global_position = s.global_position
 	c.global_position = s.global_position + Vector3(1, 0, 0)
 	elite.hp = 900.0
-	w._hit(c, elite, {"damage": 1, "poise": 0}, false)
+	w._hit(c, elite, {"damage": 1, "poise": 0}, 0.0)
 	_check("caster hit kindles the target", elite.kindle_time > 0.0)
 	_check("no Resonance before the striker hits", not w.resonance_available())
-	w._hit(s, elite, {"damage": 1, "poise": 0}, false)
+	w._hit(s, elite, {"damage": 1, "poise": 0}, 0.0)
 	_check("striker hit on a kindled target opens Ashbrand", w.resonance_available())
 	elite.start_action("grave_slam", elite.global_position)
 	_check("grave slam shows a telegraph", w._telegraphs.size() >= 1)
 	elite.global_position = s.global_position + Vector3(1.5, 0, 0)
+	s.state = Unit.State.IDLE
 	_check("Ashbrand fires", w.try_resonate())
 	_check("Ashbrand costs both specials", s.cooldown("special") > 0.0 and c.cooldown("special") > 0.0)
 	w.fire_action(s, "ashbrand", s.action, s.action_target)
@@ -119,7 +120,7 @@ func _combat_tests() -> void:
 	var before := grunt.hp
 	grunt.state = Unit.State.IDLE
 	w.arena.heights[s.cell().y][s.cell().x] = 2
-	w._hit(s, grunt, a, false)
+	w._hit(s, grunt, a, 0.0)
 	_check("attacking from 2 steps above deals +20 %", is_equal_approx(before - grunt.hp, 12.0))
 
 	var o := {"kind": "move", "cell": [1, 1]}
@@ -150,9 +151,9 @@ func _mode_tests() -> void:
 	b.dilated = true
 	_check("B slows time to 0.25", is_equal_approx(b.sim_scale(), 0.25))
 	_check("B allows one order per ally", b.max_queue() == 1)
-	var f0 := b.focus
+	b.focus = 50.0
 	b.on_perfect_dodge(w.party[0])
-	_check("B perfect dodge refunds Focus (capped at 100)", b.focus >= minf(100.0, f0))
+	_check("B perfect dodge refunds 15 Focus", is_equal_approx(b.focus, 65.0))
 	_free_world(w)
 
 	var cm := ModeExecution.new()

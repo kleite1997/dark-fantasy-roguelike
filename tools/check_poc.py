@@ -35,9 +35,11 @@ def main() -> int:
     a = ap.parse_args()
     ok = True
 
-    out, code = run([a.godot, "--headless", "--path", GAME, "res://tests/run_tests.tscn"])
-    print(out.strip().splitlines()[-1] if out.strip() else out)
-    ok &= code == 0
+    for suite in ["res://tests/run_tests.tscn", "res://tests/audit_m1_combat.tscn"]:
+        out, code = run([a.godot, "--headless", "--path", GAME, suite])
+        last = out.strip().splitlines()[-1] if out.strip() else out
+        print(f"{suite}: {last}")
+        ok &= code == 0 and " 0 failed" in last
 
     hashes = []
     for _ in range(2):
@@ -54,7 +56,7 @@ def main() -> int:
         errors = False
         for _ in range(2):
             out, code = run([a.godot, "--headless", "--path", GAME, "--fixed-fps", "60", "--",
-                             f"--replay=res://tests/fixtures/lab_{m}.replay.json", "--quit-at=900"])
+                             f"--replay=res://tests/fixtures/lab_{m}.replay.json", "--quit-at=2400"])
             lab_hashes.append(state_hash(out))
             errors |= "SCRIPT ERROR" in out or code != 0
         same = lab_hashes[0] != "" and lab_hashes[0] == lab_hashes[1] and not errors

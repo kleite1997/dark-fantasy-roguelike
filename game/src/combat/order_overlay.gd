@@ -25,10 +25,12 @@ func setup(world: CombatWorld, cam: Camera3D) -> void:
 	_mat_tile = CombatWorld._unshaded(Color(0.35, 0.85, 1.0, 0.18), true)
 	_mat_hover = CombatWorld._unshaded(Color(1.0, 0.85, 0.3, 0.6), true)
 	_mat_order = CombatWorld._unshaded(Color(0.4, 0.95, 1.0, 0.85), true)
+	var start: Vector2i = w.party[0].cell()
+	var reach: Dictionary = w.grid.reachable(start, 999)  # only cells a party member can walk to
 	for z: int in w.arena.depth:
 		for x: int in w.arena.width:
 			var c := Vector2i(x, z)
-			if not w.arena.is_walkable(c) or w.arena.height_steps(c) >= 4:
+			if not reach.has(c):
 				continue
 			var t := MeshInstance3D.new()
 			var pm := PlaneMesh.new()
@@ -129,7 +131,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Replay.push_command({"type": "select", "index": w.party.find(_hover_unit)})
 		return
 	var is_move_click := mb.button_index == MOUSE_BUTTON_RIGHT or (mb.button_index == MOUSE_BUTTON_LEFT and w.mode.mouse_orders_lmb_move())
-	if not is_move_click or _hover.x < 0:
+	if not is_move_click or not w.arena.in_bounds(_hover):
 		return
 	var queue := mb.shift_pressed
 	if _hover_unit != null and _hover_unit.team == "enemy" and mb.button_index == MOUSE_BUTTON_RIGHT:
