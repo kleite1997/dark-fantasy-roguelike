@@ -2,7 +2,8 @@ class_name SpriteQuad
 extends MeshInstance3D
 ## A 2D character drawn on a Y-billboarded quad that is lit (ADR 0007).
 ## Technique is chosen per run with `-- --sprite=b` (default, baked frames as textures) or
-## `-- --sprite=a` (live 2D scene rendered through a SubViewport each frame).
+## `-- --sprite=a` (live 2D scene rendered through a SubViewport each frame), or `-- --sprite=rig`
+## (option A with a Godot-native Skeleton2D rig, see RigPuppet).
 ## Alpha scissor keeps sorting opaque (no transparency sorting artefacts).
 ##
 ## Readability fixes from the first M0 screenshots:
@@ -26,13 +27,15 @@ var _viewport: SubViewport
 var _live_sprite: Sprite2D
 var _live_weapon: Polygon2D
 var _live_time: int = 0
+var _puppet: RigPuppet
 
 static var _blob_tex: Texture2D
 
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
 	palette = p_palette
-	live = Args.get_value("sprite", "b") == "a"
+	var mode := Args.get_value("sprite", "b")
+	live = mode == "a" or mode == "rig"
 	var q := QuadMesh.new()
 	q.size = Vector2(height * PlaceholderArt.W / PlaceholderArt.H, height)
 	q.center_offset = Vector3(0.0, height * 0.5, 0.0)
@@ -54,7 +57,7 @@ func setup(p_palette: Dictionary, height: float = 1.7) -> void:
 	add_child(_shadow)
 	_add_blob(height)
 	if live:
-		_build_viewport()
+		_build_viewport(mode == "rig")
 
 
 func _card_material() -> StandardMaterial3D:
@@ -75,6 +78,9 @@ func _process(_delta: float) -> void:
 
 func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
 	var tex := PlaceholderArt.texture(palette, anim, view, mirrored, index)
+	if _puppet != null:
+		_puppet.show_pose(anim, view, mirrored, index)
+		return
 	if live:
 		_live_sprite.texture = tex
 		_live_weapon.scale.x = -1.0 if mirrored else 1.0
@@ -119,20 +125,18 @@ func _add_blob(height: float) -> void:
 
 ## Option A: a live 2D scene (here a frame sprite plus a procedurally swung weapon standing in for a
 ## skeletal rig) rendered to a SubViewport every frame and used as the card texture.
-func _build_viewport() -> void:
+func _build_viewport(rig: bool) -> void:
 	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(PlaceholderArt.W, PlaceholderArt.H)
+	_viewport.size = RigPuppet.SIZE if rig else Vector2i(PlaceholderArt.W, PlaceholderArt.H)
 	_viewport.transparent_bg = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_viewport)
-	_live_sprite = Sprite2D.new()
-	_live_sprite.centered = false
-	_viewport.add_child(_live_sprite)
-	_live_weapon = Polygon2D.new()
-	_live_weapon.polygon = PackedVector2Array([Vector2(0, -3), Vector2(46, -2), Vector2(50, 0), Vector2(46, 2), Vector2(0, 3)])
-	_live_weapon.color = Color(0.8, 0.82, 0.9)
-	_live_weapon.position = Vector2(PlaceholderArt.W * 0.5 + 18, 108)
-	_viewport.add_child(_live_weapon)
+	if rig:
+		_puppet = RigPuppet.new()
+		_viewport.add_child(_puppet)
+		_puppet.setup(palette)
+	else:
+		_build_live_sprite()
 	var vt := _viewport.get_texture()
 	_mat.albedo_texture = vt
 	_mat.emission_texture = vt
@@ -141,8 +145,22 @@ func _build_viewport() -> void:
 	_shadow_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 
 
+func _build_live_sprite() -> void:
+	_live_sprite = Sprite2D.new()
+	_live_sprite.centered = false
+	_viewport.add_child(_live_sprite)
+	_live_weapon = Polygon2D.new()
+	_live_weapon.polygon = PackedVector2Array([Vector2(0, -3), Vector2(46, -2), Vector2(50, 0), Vector2(46, 2), Vector2(0, 3)])
+	_live_weapon.color = Color(0.8, 0.82, 0.9)
+	_live_weapon.position = Vector2(PlaceholderArt.W * 0.5 + 18, 108)
+	_viewport.add_child(_live_weapon)
+
+
 func _physics_process(_delta: float) -> void:
 	if not live or TimeService.tactical:
+		return
+	if _puppet != null:
+		_puppet.step(1.0 / 60.0)
 		return
 	_live_time += 1
 	_live_weapon.rotation = sin(_live_time * 0.12) * 0.35 - 0.3
