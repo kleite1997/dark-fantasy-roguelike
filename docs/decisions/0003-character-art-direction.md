@@ -1,14 +1,14 @@
 # 0003 — Character art: high-end anime illustration, original IP
 
-- Status: proposed (direction accepted by Keanu 2026-12-12; animation method pending his choice)
+- Status: accepted (Keanu, 2026-12-12: anime direction + hybrid animation)
 
 ## Decision
 Characters use high-quality anime illustration in the family of premium gacha RPGs (Keanu's
 reference: Epic Seven), fused with the game's dark fantasy tone. Characters, designs, palettes and UI
 are original; the reference informs quality bar and genre conventions only, never specific looks.
 
-## Animation method (recommended, pending)
-Hybrid:
+## Animation method
+Hybrid (chosen by Keanu):
 - Gameplay characters and enemies: illustrated parts animated with skeletal/mesh deformation
   (Spine Professional, USD 379 per person, or Godot's free Skeleton2D/Polygon2D; to evaluate in Phase 1).
 - Hand-drawn frame-by-frame only where the player looks longest: ultimates/skill cut-ins, summon reveals,
