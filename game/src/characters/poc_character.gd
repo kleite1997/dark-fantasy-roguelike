@@ -173,7 +173,7 @@ func _tick_attack() -> void:
 	_slash.visible = is_active
 	if is_active:
 		_slash.position = facing * 0.8 + Vector3(0.0, 0.8, 0.0)
-		_slash.rotation.y = atan2(facing.x, facing.z) + PI * 0.5
+		_slash.rotation.y = atan2(facing.x, facing.z)  # long axis across facing
 		for n: Node in get_tree().get_nodes_in_group("hittable"):
 			if n in _hit_this_attack:
 				continue
