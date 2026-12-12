@@ -19,10 +19,11 @@ void fragment() {
 	float ticks = band(r, 0.885, 0.04) * step(0.82, fract(ang * 24.0 / 6.2831853));
 	float glyphs = band(r, 0.64, 0.09) * step(0.55, fract(ang * 9.0 / 6.2831853)) * step(fract(ang * 27.0 / 6.2831853), 0.6);
 	float star = 0.0;
-	for (int i = 0; i < 5; i++) {
-		float a0 = float(i) * 6.2831853 / 5.0 + spin;
+	// seven-pointed {7/3} star: the seven bells of the drowned chapel
+	for (int i = 0; i < 7; i++) {
+		float a0 = float(i) * 6.2831853 / 7.0 + spin;
 		vec2 d = vec2(cos(a0), sin(a0));
-		vec2 e = vec2(cos(a0 + 2.513274), sin(a0 + 2.513274));
+		vec2 e = vec2(cos(a0 + 2.6927937), sin(a0 + 2.6927937));
 		vec2 pa = p - d * 0.82;
 		vec2 ba = (e - d) * 0.82;
 		float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);

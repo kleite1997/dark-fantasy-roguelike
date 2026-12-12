@@ -35,11 +35,11 @@ func play(event_name: String, origin: Vector3, facing: Vector3) -> void:
 		"slash_light":
 			# overhead vertical arc, tilted toward the camera side so it reads in isometric views
 			var b := Basis(facing, Vector3.UP, facing.cross(Vector3.UP)).rotated(facing, deg_to_rad(20.0))
-			_arc(Transform3D(b, origin + Vector3.UP * 1.05), 0.55, 1.55, 160.0, -45.0, STEEL, 9, 14)
+			_arc(Transform3D(b, origin + Vector3.UP * 1.05), 1.05, 1.6, 160.0, -45.0, STEEL, 8, 14)
 			_light(origin + Vector3.UP * 1.2 + facing * 0.6, STEEL, 1.4, 2.5, 10)
 		"slash_heavy":
 			var b := Basis(facing, side, Vector3.UP)
-			_arc(Transform3D(b, origin + Vector3.UP * 0.75), 0.6, 2.4, -170.0, 70.0, Color(0.75, 0.95, 1.0), 10, 20)
+			_arc(Transform3D(b, origin + Vector3.UP * 0.75), 1.4, 2.4, -170.0, 70.0, Color(0.75, 0.95, 1.0), 10, 20)
 			_sparks(origin + Vector3.UP * 0.8 + facing * 1.4, Color(0.8, 1.0, 1.0), 26, 3.5)
 			_light(origin + Vector3.UP * 0.8 + facing * 1.0, Color(0.7, 0.95, 1.0), 2.5, 4.0, 14)
 			shake.emit(0.12)
@@ -59,8 +59,11 @@ func play(event_name: String, origin: Vector3, facing: Vector3) -> void:
 			_light(origin + Vector3.UP * 1.0 + facing * 1.0, SOUL, 6.0, 9.0, 30)
 			shake.emit(0.35)
 		"dodge":
-			for k: int in 4:
-				_fx.append({"kind": "ghost_spawn", "age": -k * 3, "life": 1, "pos": origin})
+			# one GPU readback per dodge, shared by its afterimages
+			var snap := _snapshot()
+			if snap != null:
+				for k: int in 4:
+					_fx.append({"kind": "ghost_spawn", "age": -k * 3, "life": 1, "tex": snap})
 		"hurt":
 			_sparks(origin + Vector3.UP * 1.1, Color(1.0, 0.35, 0.3), 16, 3.0)
 			_light(origin + Vector3.UP * 1.1, Color(1.0, 0.3, 0.25), 1.5, 3.0, 10)
@@ -86,7 +89,7 @@ func _physics_process(_delta: float) -> void:
 				var m: ShaderMaterial = e["mat"]
 				var sweep := float(e["sweep"])
 				m.set_shader_parameter("head", clampf(age / sweep, 0.0, 1.0) * 1.0 + 0.0)
-				m.set_shader_parameter("fade", clampf((age - sweep) / float(int(e["life"]) - sweep), 0.0, 1.0))
+				m.set_shader_parameter("fade", clampf((age - sweep) / maxf(float(int(e["life"]) - sweep), 1.0), 0.0, 1.0))
 			"light":
 				var l: OmniLight3D = e["node"]
 				var peak := float(e["energy"])
@@ -104,7 +107,7 @@ func _physics_process(_delta: float) -> void:
 			"ghost":
 				(e["mat"] as ShaderMaterial).set_shader_parameter("fade", t)
 			"ghost_spawn":
-				_ghost()
+				_ghost(e["tex"])
 		if age >= int(e["life"]):
 			if e.has("node"):
 				(e["node"] as Node).queue_free()
@@ -261,18 +264,20 @@ func _ring(pos: Vector3, life: int) -> void:
 	_fx.append({"kind": "ring", "node": mi, "mat": m, "age": 0, "life": life})
 
 
-func _ghost() -> void:
+func _snapshot() -> Texture2D:
 	if card == null or card_texture == null:
-		return
+		return null
 	var img := card_texture.get_image()
-	if img == null:
-		return
+	return ImageTexture.create_from_image(img) if img != null else null
+
+
+func _ghost(tex: Texture2D) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = card.mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new()
 	m.shader = GHOST_SHADER
-	m.set_shader_parameter("tex", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("tex", tex)
 	mi.material_override = m
 	add_child(mi)
 	var cam := get_viewport().get_camera_3d()

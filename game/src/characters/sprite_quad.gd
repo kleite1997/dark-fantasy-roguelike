@@ -219,7 +219,7 @@ func _setup_art(height: float) -> void:
 	_mat = _card_material()
 	_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_mat.backlight_enabled = true
-	_mat.backlight = Color(0.3, 0.3, 0.34)
+	_mat.backlight = Color(0.22, 0.22, 0.26)
 	_mat.emission_enabled = true
 	_mat.emission = SELF_LIT
 	_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
@@ -246,6 +246,8 @@ func _setup_art(height: float) -> void:
 
 
 func _step_art(delta: float) -> void:
+	if delta <= 0.0:
+		return
 	var pos := global_position
 	var v := Vector3.ZERO if _prev_pos == Vector3.INF else (pos - _prev_pos) / delta
 	_prev_pos = pos
@@ -256,6 +258,12 @@ func _step_art(delta: float) -> void:
 		var screen_x := v.dot(cam.global_basis.x) * _px_per_m
 		art.external_velocity = Vector2(-screen_x if _art_mirrored else screen_x, 0.0)
 	art.step(delta)
+
+
+## Art mode: fit an animation clip to a gameplay action length (frames at 60 Hz). No-op in other modes.
+func set_clip_frames(anim: String, frames: int) -> void:
+	if art != null:
+		art.clip_frames[anim] = frames
 
 
 func art_facing() -> Vector3:

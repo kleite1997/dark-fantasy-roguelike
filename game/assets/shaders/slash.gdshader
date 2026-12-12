@@ -7,7 +7,7 @@ uniform vec4 color : source_color = vec4(1.0, 0.85, 0.6, 1.0);
 uniform vec4 edge_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float head = 1.0;
 uniform float fade = 0.0;
-uniform float intensity = 1.6;
+uniform float intensity = 1.1;
 uniform float tail = 0.55;
 
 void fragment() {

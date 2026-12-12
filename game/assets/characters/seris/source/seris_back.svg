@@ -24,16 +24,16 @@
 <path d="M276,205 C290,198 312,198 328,205" fill="none" stroke="#c39a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="part_head_back">
-<defs><path id="s52" d="M254,156 C246,112 268,84 298,84 C330,84 348,108 342,150 C340,172 334,190 326,204 L272,204 C262,190 256,174 254,156 Z"/><clipPath id="cs52"><use href="#s52"/></clipPath></defs>
+<defs><path id="s52" d="M254,152 C246,114 266,86 298,84 C330,84 346,106 340,138 C338,160 332,182 322,200 C308,206 288,206 276,200 C264,186 256,170 254,152 Z"/><clipPath id="cs52"><use href="#s52"/></clipPath></defs>
 <use href="#s52" fill="#c9c6d3"/>
 <g clip-path="url(#cs52)">
-<path d="M298,84 L350,84 L350,210 L300,210 C318,170 318,120 298,84 Z" fill="#8f8aa5"/>
-<path d="M276,110 C268,140 270,170 278,200" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M298,100 C294,140 296,170 300,204" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M320,110 C326,140 324,172 318,202" fill="none" stroke="#1a1016" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300,84 L350,84 L350,210 L306,210 C322,170 320,120 300,84 Z" fill="#8f8aa5"/>
+<path d="M282,120 C276,150 278,178 286,198" fill="none" stroke="#1a1016" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M314,122 C320,150 318,178 312,198" fill="none" stroke="#1a1016" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <use href="#s52" fill="none" stroke="#1a1016" stroke-width="2.6" stroke-linejoin="round"/>
-<path d="M268,104 C284,94 312,94 332,106 L330,112 C312,102 288,102 270,110 Z" fill="#f1eef8"/>
+<path d="M266,104 C284,93 312,93 334,106 L331,113 C312,102 288,102 268,111 Z" fill="#f1eef8"/>
+<path d="M262,128 C268,122 274,122 278,128" fill="none" stroke="#6c6784" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="part_cape_back">
 <defs><path id="s53" d="M252,212 C280,202 324,202 350,212 C372,300 384,420 392,560 L382,600 L370,578 L362,640 L348,610 L322,656 L300,620 L276,654 L250,612 L232,640 L224,584 L212,604 L206,560 C214,420 228,300 252,212 Z"/><clipPath id="cs53"><use href="#s53"/></clipPath></defs>

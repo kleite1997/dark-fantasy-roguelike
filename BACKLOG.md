@@ -14,6 +14,9 @@ Organised by milestone (`docs/production/milestones.md`). New features pass `/sc
 - [ ] Variants V1-V4 switchable in one scene; party of 3 with orders; Resonance
 - [ ] Skeleton run: 3 encounters + reward
 - [ ] Three animated in-engine art style tests (one AI-assisted, ADR 0005)
+  - [x] Art Lab pipeline + Seris Vaun draft (vector, by Claude) in a dark fantasy set, 8 clips, VFX
+  - [ ] Real-art test on the same rig: local open models (needs install approval) and/or illustrator
+  - [ ] Card normal maps (torch rim light); PC FPS with art rigs
 - [ ] Playtests per variant; red-team comparison; Keanu picks
 
 ## Later (M2+)

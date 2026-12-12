@@ -137,13 +137,48 @@ def head_front() -> str:
 
 
 def head_back() -> str:
-    d = ("M254,156 C246,112 268,84 298,84 C330,84 348,108 342,150 C340,172 334,190 326,204 "
-         "L272,204 C262,190 256,174 254,156 Z")
+    d = ("M254,152 C246,114 266,86 298,84 C330,84 346,106 340,138 C338,160 332,182 322,200 "
+         "C308,206 288,206 276,200 C264,186 256,170 254,152 Z")
     return part("head_back", shape(d, P["hair"], shades=[
-        ("M298,84 L350,84 L350,210 L300,210 C318,170 318,120 298,84 Z", P["hair_sh"]),
-    ], lines=["M276,110 C268,140 270,170 278,200", "M298,100 C294,140 296,170 300,204",
-              "M320,110 C326,140 324,172 318,202"], line_w=1.2),
-        fill("M268,104 C284,94 312,94 332,106 L330,112 C312,102 288,102 270,110 Z", P["hair_hi"]))
+        ("M300,84 L350,84 L350,210 L306,210 C322,170 320,120 300,84 Z", P["hair_sh"]),
+    ], lines=["M282,120 C276,150 278,178 286,198", "M314,122 C320,150 318,178 312,198"], line_w=1.1),
+        fill("M266,104 C284,93 312,93 334,106 L331,113 C312,102 288,102 268,111 Z", P["hair_hi"]),
+        line("M262,128 C268,122 274,122 278,128", P["hair_dk"], 1.2))
+
+
+def portrait_svg() -> str:
+    """Bust portrait: the same layers at large scale plus a portrait-only detail layer and painted backdrop."""
+    a = arms()
+    defs = SOUL_DEFS + (
+        '<radialGradient id="bg" cx="0.35" cy="0.75" r="0.9"><stop offset="0" stop-color="#1d4a4c"/>'
+        '<stop offset="0.45" stop-color="#151320"/><stop offset="1" stop-color="#07060b"/></radialGradient>'
+        '<radialGradient id="warm" cx="0.95" cy="0.2" r="0.6"><stop offset="0" stop-color="#ff9a4a" stop-opacity="0.35"/>'
+        '<stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="vig" x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stop-color="#000" stop-opacity="0"/>'
+        '<stop offset="1" stop-color="#000" stop-opacity="0.7"/></linearGradient>')
+    detail = part("portrait_detail",
+                  line("M274,104 C284,118 286,130 284,142", P["hair_sh"], 0.8),
+                  line("M296,100 C302,114 303,126 301,140", P["hair_sh"], 0.8),
+                  line("M312,100 C320,112 324,122 326,132", P["hair_sh"], 0.8),
+                  line("M264,128 C262,150 264,172 268,190", P["hair_sh"], 0.7),
+                  '<circle cx="289.6" cy="149.6" r="0.7" fill="#ffffff"/>',
+                  '<circle cx="316.2" cy="148.8" r="0.55" fill="#ffffff"/>',
+                  line("M275,145 L272,142", OL, 0.9), line("M296,141 L299,139", OL, 0.9),
+                  line("M321,140 L324,138", OL, 0.8),
+                  line("M304,176.5 C306,177.5 309,177.3 311,176.6", "#e8b5aa", 0.7),
+                  line("M284,186 C290,191 300,193 306,191", P["skin_sh"], 0.8),
+                  f'<ellipse cx="334" cy="437" rx="30" ry="30" fill="{P["soul"]}" opacity="0.18"/>')
+    body = [cape(), hair_back(), *a[3:], torso(), *a[:3], head_front(), detail]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1125" viewBox="200 70 200 250">\n'
+            f"<defs>{defs}</defs>\n"
+            "<style>use[stroke] { stroke-width: 1.3px; }</style>\n"
+            '<rect x="200" y="70" width="200" height="250" fill="url(#bg)"/>'
+            '<rect x="200" y="70" width="200" height="250" fill="url(#warm)"/>'
+            + "\n".join(body) +
+            '<rect x="200" y="70" width="200" height="250" fill="url(#vig)"/>'
+            '<rect x="203" y="73" width="194" height="244" fill="none" stroke="#c39a45" stroke-width="1.2"/>'
+            '<rect x="205.5" y="75.5" width="189" height="239" fill="none" stroke="#c39a45" stroke-width="0.4"/>'
+            "\n</svg>\n")
 
 
 # ---------------------------------------------------------------------------------------------- body
@@ -356,7 +391,8 @@ def back_svg() -> str:
 
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
-    for name, text in (("seris_front.svg", front_svg()), ("seris_back.svg", back_svg())):
+    for name, text in (("seris_front.svg", front_svg()), ("seris_back.svg", back_svg()),
+                       ("seris_portrait.svg", portrait_svg())):
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
             f.write(text)
         print("wrote", name)

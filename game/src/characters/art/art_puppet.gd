@@ -28,6 +28,10 @@ var reaper: float = 0.0
 ## Velocity of the character in puppet pixels per second, in the puppet's own (facing) space: +x is forward.
 var external_velocity: Vector2 = Vector2.ZERO
 var height_px: float = 680.0
+## Optional per-animation duration in physics frames (gameplay frame data); the clip is time-scaled to fit.
+var clip_frames: Dictionary = {}
+var _speed: float = 1.0
+var _clip_time: float = 0.0
 
 var _origin: Vector2
 var _space: Dictionary = {}
@@ -78,7 +82,8 @@ func setup(character_id: String) -> void:
 	_apply_view()
 
 
-## Same contract as SpriteQuad.show_frame. A one-shot clip restarts when asked again with index 0 after it began.
+## Same contract as SpriteQuad.show_frame. Like RigPuppet, only `attack` restarts when asked again with index 0
+## (combo chains); other clips restart only when the animation name changes.
 func show_pose(anim: String, p_view: String, p_mirrored: bool, index: int) -> void:
 	if not player.has_animation(anim):
 		anim = "idle"
@@ -87,7 +92,7 @@ func show_pose(anim: String, p_view: String, p_mirrored: bool, index: int) -> vo
 		_apply_view()
 	mirrored = p_mirrored
 	scale.x = -absf(scale.x) if mirrored else absf(scale.x)
-	var restart := index == 0 and anim == current and not _loops(anim) and player.current_animation_position > 0.1
+	var restart := index == 0 and anim == "attack" and anim == current and player.current_animation_position > 0.1
 	if anim != current or restart:
 		current = anim
 		var blend := float((anims[anim] as Dictionary).get("blend_in", 0.08))
@@ -95,11 +100,22 @@ func show_pose(anim: String, p_view: String, p_mirrored: bool, index: int) -> vo
 			player.stop()
 		player.play(anim, blend)
 		player.advance(0.0)
+		_clip_time = -0.001
+		_speed = 1.0
+		if clip_frames.has(anim) and int(clip_frames[anim]) > 0:
+			_speed = animation_length(anim) / (int(clip_frames[anim]) / 60.0)
 
 
 func step(delta: float) -> void:
 	_frame += 1
-	player.advance(delta)
+	var before := _clip_time
+	player.advance(delta * _speed)
+	var now := player.current_animation_position
+	if now < before:  # looped
+		_fire_events(current, before, animation_length(current) + 0.001)
+		before = -0.001
+	_fire_events(current, before, now)
+	_clip_time = now
 	_apply_weapon_form()
 	_step_springs(delta)
 
@@ -130,11 +146,18 @@ static func _v(a: Array) -> Vector2:
 	return Vector2(float(a[0]), float(a[1]))
 
 
+static var _tex_cache: Dictionary = {}
+
+
 static func _texture(path: String) -> Texture2D:
+	if _tex_cache.has(path):
+		return _tex_cache[path]
 	var img := (load(path) as Texture2D).get_image()
 	img.decompress()
 	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
+	var tex := ImageTexture.create_from_image(img)
+	_tex_cache[path] = tex
+	return tex
 
 
 func _build_bones() -> void:
@@ -258,15 +281,10 @@ func _build_library() -> AnimationLibrary:
 				var t2 := _value_track(a, path + ":position", interp)
 				for k: Array in tr["pos"]:
 					a.track_insert_key(t2, float(k[0]), bone.position + Vector2(float(k[1]), float(k[2])))
-		if d.has("reaper"):
-			var tw := _value_track(a, ".:reaper", interp)
-			for k: Array in d["reaper"]:
-				a.track_insert_key(tw, float(k[0]), float(k[1]))
-		if d.has("events"):
-			var te := a.add_track(Animation.TYPE_METHOD)
-			a.track_set_path(te, NodePath("."))
-			for k: Array in d["events"]:
-				a.track_insert_key(te, float(k[0]), {"method": "_emit_event", "args": [str(k[1])]})
+		# every clip owns the weapon form, so cancelling a reaper move (dodge, hurt) returns to the blade
+		var tw := _value_track(a, ".:reaper", Animation.INTERPOLATION_LINEAR)
+		for k: Array in d.get("reaper", [[0.0, 0.0]]):
+			a.track_insert_key(tw, float(k[0]), float(k[1]))
 		lib.add_animation(anim_name, a)
 	return lib
 
@@ -279,8 +297,13 @@ func _value_track(a: Animation, path: String, interp: Animation.InterpolationTyp
 	return t
 
 
-func _emit_event(event_name: String) -> void:
-	anim_event.emit(event_name)
+## Fires the clip's events whose time falls in (from, to]. Done here rather than with method tracks so events
+## fire exactly once per pass on the manual, fixed-tick advance (method tracks did not fire with manual mode).
+func _fire_events(anim: String, from: float, to: float) -> void:
+	for k: Array in (anims[anim] as Dictionary).get("events", []):
+		var t := float(k[0])
+		if (t > from and t <= to) or (from < 0.0 and t <= 0.0 and to >= 0.0):
+			anim_event.emit(str(k[1]))
 
 
 ## Weapon transformation: the blade folds 90 degrees at the hinge into a reaper's edge, the shaft
@@ -293,12 +316,14 @@ func _apply_weapon_form() -> void:
 	shaft.scale = Vector2(lerpf(0.02, 1.0, e), 1.0)
 	shaft.visible = e > 0.01
 	var w: Bone2D = bones["weapon"]
-	w.position = _weapon_rest.origin + _weapon_rest.x.normalized() * REAPER_SLIDE * e
+	w.position = _weapon_rest.origin + Vector2.RIGHT.rotated(w.rotation) * REAPER_SLIDE * e
 
 
 # --- secondary motion -----------------------------------------------------------------------------
 
 func _step_springs(dt: float) -> void:
+	if dt <= 0.0:
+		return
 	var inv := (get_global_transform()).affine_inverse()
 	var t := _frame * dt
 	for s: Dictionary in _springs:
@@ -313,6 +338,10 @@ func _step_springs(dt: float) -> void:
 		var acc := (vel - (s["vel"] as Vector2)) / dt
 		s["prev"] = anchor
 		s["vel"] = vel
+		if not vel.is_finite():
+			vel = Vector2.ZERO
+			s["vel"] = vel
+			acc = Vector2.ZERO
 		var rel_v := vel.x + external_velocity.x
 		var parent_rot := local.get_rotation()
 		var limit := float(p["limit"])
@@ -326,6 +355,9 @@ func _step_springs(dt: float) -> void:
 			var om: float = s["omega"][i]
 			om += (float(p["stiffness"][i]) * (target - th) - float(p["damping"][i]) * om) * dt
 			th += om * dt
+			if not is_finite(th) or not is_finite(om):
+				th = 0.0
+				om = 0.0
 			s["theta"][i] = th
 			s["omega"][i] = om
 			chain[i].rotation = deg_to_rad(th)

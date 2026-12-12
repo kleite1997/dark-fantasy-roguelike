@@ -34,6 +34,8 @@ func _initialize() -> void:
 	_check("reachable respects range", r.values().max() <= 5)
 	_check("reachable excludes holes", not r.has(Vector2i(5, 5)))
 
+	ArtPuppetTest.run(root, _check)
+
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	arena.queue_free()
 	quit(1 if _failures > 0 else 0)

@@ -1,0 +1,10 @@
+{
+  "comment": "Art Lab move set for Seris (placeholder numbers, not balanced; Combat Lab owns real tuning). Damage lands on the named animation event.",
+  "move_speed": 4.5,
+  "dodge_speed": 9.0,
+  "moves": {
+    "attack": {"event": "slash_light", "damage": 10, "range": 1.7, "arc_degrees": 110, "lunge": 1.2},
+    "heavy_attack": {"event": "slash_heavy", "damage": 25, "range": 2.5, "arc_degrees": 240, "lunge": 2.0},
+    "special": {"event": "special_release", "damage": 40, "range": 3.4, "arc_degrees": 360, "lunge": 1.0}
+  }
+}
