@@ -12,16 +12,18 @@ solo + Claude base scenario (ADR 0004); anime character art with hybrid skeletal
 (ADR 0006); 2.5D art pipeline direction, technique chosen after M0 spikes (ADR 0007).
 
 ## Last validated checkpoint
-Repository scaffold. Evidence: hook scripts gave the expected result on 13 sample inputs.
-Not yet validated: Godot project never opened (KI-001).
+M0 first playable slice (branch `m0/poc`): isometric lit arena with heights and holes, option B placeholder
+character (move, attack, dodge, climb), training dummies, 4 camera angles, Tactical Mode with grid overlay
+and move orders, input replay, debug overlay, screenshot and video capture.
+Evidence (cloud, 2026-12-12): `python tools/check_poc.py --render` passed (14 tests, replay hash identical
+over 2 runs, 8 screenshots byte-identical). Windows PC (Keanu, 2026-12-12): `--perf` ran at 165 FPS (V-Sync cap, ~6 ms/frame) on an RTX 3060 Ti with 8 characters
+and 2 shadowed lights, no errors. The 60 FPS part of the ADR 0007 engine exit test is met. Not yet validated: option A, sorting review, Windows export.
 
 ## Next steps (in dependency order)
 1. Keanu merges scaffold PR #1.
-2. M0 tooling spikes: Godot 4.7.2 on PC + cloud headless, GdUnit4, gdtoolkit (`docs/tech/tool-verification.md`).
-3. M0 rendering spike: isometric lit arena, 4 camera angles; character via ADR 0007 option A vs B; 8-character perf scene.
-4. M0 control spike: action move/attack/dodge; pause into Tactical Mode with grid overlay and a move order.
-5. M0 pipeline: input replay, screenshot + video capture, debug overlay.
-6. M0 exit review (T3) incl. engine test; re-estimate timelines. Then M1 Combat Lab (variants V1-V4).
+2. Fix KI-002 (blob/proxy shadows) and KI-003 (rim light), then the option A (SubViewport) spike for comparison.
+3. Spine vs Godot native skeletal test; GdUnit4 and gdtoolkit verification.
+4. M0 exit review (T3) incl. engine test; re-estimate timelines. Then M1 Combat Lab (variants V1-V4).
 
 ## Open decisions (need Keanu)
 - Whether Godot and Claude Code are installed on Keanu's PC (needed for step 2).

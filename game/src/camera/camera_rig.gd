@@ -1,0 +1,49 @@
+class_name CameraRig
+extends Node3D
+## Orthographic isometric camera with 4 fixed rotations (Q/E), following a target.
+
+const PITCH_DEG: float = -35.264
+const DISTANCE: float = 24.0
+
+var target: Node3D
+var yaw_index: int = 0
+var camera: Camera3D
+
+
+func _ready() -> void:
+	camera = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 11.0
+	camera.near = 0.1
+	camera.far = 100.0
+	add_child(camera)
+	_apply()
+
+
+func _physics_process(_delta: float) -> void:
+	if Replay.just_pressed("cam_left"):
+		yaw_index = (yaw_index + 3) % 4
+	if Replay.just_pressed("cam_right"):
+		yaw_index = (yaw_index + 1) % 4
+	_apply()
+
+
+## Ground-plane basis for camera-relative movement.
+func ground_forward() -> Vector3:
+	var f := -camera.global_transform.basis.z
+	f.y = 0.0
+	return f.normalized()
+
+
+func ground_right() -> Vector3:
+	var r := camera.global_transform.basis.x
+	r.y = 0.0
+	return r.normalized()
+
+
+func _apply() -> void:
+	var focus := target.global_position if target else Vector3.ZERO
+	rotation_degrees = Vector3(0.0, 45.0 + 90.0 * yaw_index, 0.0)
+	global_position = focus
+	camera.rotation_degrees = Vector3(PITCH_DEG, 0.0, 0.0)
+	camera.position = Vector3(0.0, 0.0, DISTANCE).rotated(Vector3.RIGHT, deg_to_rad(PITCH_DEG))

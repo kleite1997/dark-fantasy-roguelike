@@ -4,4 +4,6 @@ Open problems that are not fixed yet, most severe first. Remove an entry when it
 
 | ID | Severity | Area | Problem | Reproduce (replay file or steps) | Found | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| KI-001 | medium | tooling | Godot project never opened yet; hooks not yet run in a live Claude Code session on Windows | Open `game/project.godot` in Godot 4.7.2 | 2026-12-12 | main session |
+| KI-002 | medium | rendering | Option B billboard sprites cast thin line shadows when the light is side-on | `tools/check_poc.py --render`, frame 426 | 2026-12-12 | developer |
+| KI-003 | medium | rendering | Sprites facing away from the key light read almost black; needs rim light or minimum light | same, frames 300 and 426 | 2026-12-12 | art-director |
+| KI-005 | low | tooling | Hooks not yet run in a live Claude Code session on Windows; Windows export not tested | Run a Claude Code session on the PC | 2026-12-12 | main session |
