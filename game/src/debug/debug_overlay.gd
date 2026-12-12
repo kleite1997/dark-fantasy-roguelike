@@ -24,7 +24,16 @@ func _ready() -> void:
 	_banner.position = Vector2(12, 680)
 	_banner.visible = false
 	add_child(_banner)
-	TimeService.tactical_changed.connect(func(a: bool) -> void: _banner.visible = a)
+	var help := Label.new()
+	help.text = "WASD move   Left click / J attack   Space dodge   Tab tactical   Q/E camera   F3 debug"
+	help.add_theme_font_size_override("font_size", 14)
+	help.add_theme_color_override("font_outline_color", Color.BLACK)
+	help.add_theme_constant_override("outline_size", 4)
+	help.position = Vector2(12, 652)
+	add_child(help)
+	TimeService.tactical_changed.connect(func(a: bool) -> void:
+		_banner.visible = a
+		help.visible = not a)
 
 
 func _process(delta: float) -> void:
