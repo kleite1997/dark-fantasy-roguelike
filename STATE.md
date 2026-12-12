@@ -21,7 +21,7 @@ and 2 shadowed lights, no errors. The 60 FPS part of the ADR 0007 engine exit te
 
 ## Next steps (in dependency order)
 1. Character technique (ADR 0007 A/B/C) deferred by Keanu (2026-12-12) until real animated art is tested in M1; keep both A and B selectable (`--sprite=a|b`). Performance does not decide it: on his PC A ~1730 FPS, B ~1950 FPS uncapped with 8 characters.
-2. Godot native Skeleton2D rig test inside option A (free); Spine only if Keanu approves its licence cost.
+2. Godot native Skeleton2D rig works inside option A (`--sprite=rig`, cloud verified). Next: Keanu checks its FPS on PC; test with real painted art in M1. Spine only if native rigging proves too slow to author and Keanu approves its licence cost.
 3. GdUnit4 and gdtoolkit verification (needs install approval).
 4. M0 exit review (T3) incl. engine test; re-estimate timelines. Then M1 Combat Lab (variants V1-V4).
 
