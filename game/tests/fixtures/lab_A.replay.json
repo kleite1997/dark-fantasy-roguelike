@@ -1,0 +1,1085 @@
+{
+ "version": 2,
+ "seed": 1337,
+ "build": "scripted",
+ "frames": {
+  "2": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "mode_a"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "3": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "4": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "5": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "6": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "7": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "8": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "9": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "10": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "11": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "12": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "13": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "14": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "15": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "16": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "17": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "18": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "19": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "20": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "21": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "22": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "23": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "24": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "25": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "26": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "27": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "28": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "29": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "30": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "31": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "32": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "33": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "34": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "35": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "36": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "37": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "38": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "39": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "40": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "41": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "42": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "43": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "44": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "45": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "46": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "47": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "48": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "49": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "50": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "51": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "52": {
+   "move": [
+    0.707,
+    -0.707
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": []
+  },
+  "53": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "71": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "89": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "107": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "125": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "143": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack",
+    "dodge"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "161": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "179": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "197": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "215": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "233": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "251": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "269": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "287": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "305": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "323": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "341": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "359": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "377": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "395": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "413": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "431": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "449": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "467": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "485": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "503": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "521": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "539": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "557": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "575": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "593": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack",
+    "dodge"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "611": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "629": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "647": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "665": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "683": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "attack"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "64": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "154": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "244": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "334": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "424": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "514": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "604": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "694": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "heavy"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "293": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "dodge"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "443": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "dodge"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "120": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "toggle_tactical"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "124": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": [
+    {
+     "type": "order",
+     "unit": 1,
+     "kind": "move",
+     "queue": false,
+     "cell": [
+      4,
+      6
+     ]
+    }
+   ]
+  },
+  "126": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": [
+    {
+     "type": "aim",
+     "cell": [
+      7,
+      5
+     ]
+    }
+   ]
+  },
+  "128": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "swap_3"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "130": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "special"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "132": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [],
+   "held": [],
+   "cmds": [
+    {
+     "type": "order",
+     "unit": 2,
+     "kind": "attack",
+     "queue": true,
+     "target": 6
+    }
+   ]
+  },
+  "150": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "toggle_tactical"
+   ],
+   "held": [],
+   "cmds": []
+  },
+  "400": {
+   "move": [
+    0.0,
+    0.0
+   ],
+   "pressed": [
+    "resonate"
+   ],
+   "held": [],
+   "cmds": []
+  }
+ }
+}

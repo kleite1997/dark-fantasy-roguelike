@@ -1,0 +1,252 @@
+{
+ "id": "m1_lab",
+ "comment": "Placeholder, hand-estimated, not simulated. Tune from telemetry.",
+ "rules": {
+  "hitstop": {
+   "light": 3,
+   "heavy": 6,
+   "resonance": 10
+  },
+  "input_buffer": 6,
+  "swap_lockout": 30,
+  "elevation": {
+   "damage_bonus_per_step_above": 0.1,
+   "max_bonus": 0.3,
+   "ranged_range_per_step": 0.5
+  },
+  "perfect_dodge_window": 6,
+  "pit": {
+   "grunt": "kill",
+   "elite": "cannot_enter",
+   "party_damage": 20,
+   "party_respawn": 60
+  },
+  "downed": "out_for_fight",
+  "win": "all_enemies_dead",
+  "lose": "all_party_downed",
+  "lab_cap_seconds": 180
+ },
+ "ally_ai": {
+  "reaction": 36,
+  "follow_distance": 3,
+  "engage_radius": {
+   "aggressive": 4,
+   "defensive": 2
+  },
+  "leave_telegraph": true,
+  "leave_telegraph_except": "hold",
+  "use_special": "only_when_ordered"
+ },
+ "party": {
+  "striker": {
+   "hp": 100,
+   "move_speed": 5.0,
+   "element": "steel",
+   "light": {
+    "startup": 5,
+    "active": 3,
+    "recovery": 10,
+    "combo_damage": [
+     9,
+     9,
+     14
+    ],
+    "finisher_recovery": 18,
+    "range": 1.6,
+    "arc": 100,
+    "poise": 8
+   },
+   "heavy": {
+    "startup": 18,
+    "active": 5,
+    "recovery": 22,
+    "damage": 26,
+    "range": 1.8,
+    "arc": 140,
+    "poise": 30
+   },
+   "dodge": {
+    "duration": 12,
+    "iframes": [
+     2,
+     10
+    ],
+    "speed": 9.0,
+    "cooldown": 30
+   },
+   "special": {
+    "id": "rend",
+    "startup": 8,
+    "dash_cells": 4,
+    "iframes": 12,
+    "damage": 20,
+    "poise": 25,
+    "cooldown": 480
+   }
+  },
+  "guardian": {
+   "hp": 160,
+   "move_speed": 3.8,
+   "element": "stone",
+   "light": {
+    "startup": 8,
+    "active": 4,
+    "recovery": 14,
+    "damage": 8,
+    "range": 1.5,
+    "arc": 120,
+    "poise": 10
+   },
+   "heavy": {
+    "startup": 22,
+    "active": 6,
+    "recovery": 26,
+    "damage": 22,
+    "range": 1.7,
+    "arc": 160,
+    "poise": 40,
+    "knockback": 1.5
+   },
+   "dodge": {
+    "duration": 14,
+    "iframes": [
+     3,
+     8
+    ],
+    "speed": 7.0,
+    "cooldown": 36
+   },
+   "special": {
+    "id": "bulwark",
+    "startup": 12,
+    "radius": 3,
+    "duration": 240,
+    "taunt": true,
+    "damage_taken_mult": 0.5,
+    "cooldown": 900
+   }
+  },
+  "caster": {
+   "hp": 80,
+   "move_speed": 4.2,
+   "element": "fire",
+   "light": {
+    "startup": 10,
+    "active": 1,
+    "recovery": 14,
+    "damage": 7,
+    "range": 6,
+    "projectile_speed": 14,
+    "poise": 4
+   },
+   "heavy": {
+    "startup": 30,
+    "active": 4,
+    "recovery": 20,
+    "damage": 24,
+    "range": 6,
+    "radius": 1.2,
+    "poise": 20
+   },
+   "dodge": {
+    "type": "blink",
+    "duration": 10,
+    "iframes": [
+     0,
+     8
+    ],
+    "distance": 3,
+    "cooldown": 45
+   },
+   "special": {
+    "id": "cinder_field",
+    "startup": 20,
+    "range": 6,
+    "radius": 1.5,
+    "tick": 30,
+    "tick_damage": 6,
+    "duration": 240,
+    "slow": 0.4,
+    "cooldown": 840
+   }
+  }
+ },
+ "enemies": {
+  "grunt": {
+   "count": 5,
+   "hp": 50,
+   "move_speed": 3.2,
+   "poise": 20,
+   "stagger": 30,
+   "aggro_radius": 6,
+   "attack_tokens_per_target": 2,
+   "attack": {
+    "startup": 24,
+    "active": 4,
+    "recovery": 30,
+    "damage": 8,
+    "range": 1.4,
+    "arc": 90
+   }
+  },
+  "elite": {
+   "count": 1,
+   "hp": 900,
+   "move_speed": 2.8,
+   "max_climb_steps": 0,
+   "poise": 120,
+   "poise_regen_per_s": 10,
+   "poise_regen_delay": 180,
+   "stagger": 120,
+   "cleave": {
+    "startup": 28,
+    "active": 5,
+    "recovery": 30,
+    "damage": 18,
+    "range": 2.0,
+    "arc": 120,
+    "cooldown": 180
+   },
+   "grave_slam": {
+    "target": "self_after_closing_on_controlled_character",
+    "radius": 2.5,
+    "telegraph": 75,
+    "active": 6,
+    "damage": 35,
+    "knockdown": 40,
+    "recovery": 80,
+    "cooldown": 600,
+    "first_use": 480,
+    "immune_if_steps_above": 2,
+    "interrupted_by": [
+     "resonance",
+     "stagger"
+    ]
+   }
+  }
+ },
+ "resonance": {
+  "pair": [
+   "caster",
+   "striker"
+  ],
+  "mark": "kindle",
+  "mark_applied_by": "caster_any_hit",
+  "mark_duration": 120,
+  "trigger": "striker_hits_marked_target",
+  "ready_window": 60,
+  "input": "resonate",
+  "max_pair_distance": 6,
+  "startup": 20,
+  "rooted_both": true,
+  "radius": 2.0,
+  "damage": 45,
+  "poise": 80,
+  "interrupts_telegraph": true,
+  "cost": {
+   "both_specials_to_full_cooldown": true
+  },
+  "cooldown": 900,
+  "requires_both_alive": true
+ }
+}
