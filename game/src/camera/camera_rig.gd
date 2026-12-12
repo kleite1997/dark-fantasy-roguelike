@@ -17,6 +17,7 @@ func _ready() -> void:
 	camera.near = 0.1
 	camera.far = 100.0
 	add_child(camera)
+	yaw_index = int(Args.get_value("camera", "0")) % 4  # start angle, for visual checks
 	_apply()
 
 
