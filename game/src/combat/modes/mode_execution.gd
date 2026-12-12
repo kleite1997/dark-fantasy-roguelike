@@ -9,6 +9,7 @@ var clash_left: float = 0.0
 
 func _init() -> void:
 	code = "C"
+	allows_precommit = true
 	title = "C  Plan & Clash"
 	help = "PLAN: 1/2/3 select, RMB ground = move, RMB enemy = attack, Shift+RMB queue (2), F special, R pre-commit Resonance, Tab = start the Clash (10 s)."
 
@@ -55,3 +56,7 @@ func hud_lines() -> Array[String]:
 	if planning:
 		return ["PLAN - set orders, Tab to start the Clash" + ("   Resonance pre-committed" if auto_resonate else "")]
 	return ["CLASH %.1fs" % (clash_left / 60.0)]
+
+
+func debug_state() -> String:
+	return "C plan=%s clash=%.2f" % [planning, clash_left]

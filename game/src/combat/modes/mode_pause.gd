@@ -5,6 +5,7 @@ extends LabMode
 
 func _init() -> void:
 	code = "A"
+	allows_precommit = true
 	title = "A  Tactical Pause"
 	help = "Tab pause/resume. In pause: 1/2/3 select, RMB ground = move, RMB enemy = attack, Shift+RMB queue, F special at cursor, wheel stance, R Resonate."
 
@@ -36,3 +37,7 @@ func planning_active() -> bool:
 
 func hud_lines() -> Array[String]:
 	return ["PAUSED - plan your orders, Tab to resume" if paused else "Tab to pause"]
+
+
+func debug_state() -> String:
+	return "A paused=%s" % paused

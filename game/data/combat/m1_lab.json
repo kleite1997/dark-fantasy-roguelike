@@ -248,5 +248,20 @@
   },
   "cooldown": 900,
   "requires_both_alive": true
+ },
+ "modes": {
+  "B": {
+   "min_start": 20,
+   "drain_per_real_s": 25,
+   "regen_per_game_s": 4,
+   "perfect_dodge": 15,
+   "per_hit": 2,
+   "slow": 0.25
+  },
+  "C": {
+   "clash_frames": 600,
+   "min_clash_before_skip": 180,
+   "orders_per_char": 2
+  }
  }
 }

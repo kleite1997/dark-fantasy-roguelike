@@ -43,6 +43,8 @@ var telemetry: Dictionary = {}
 var _waves_spawned: int = 0
 var _next_id: int = 0
 var _tokens: Dictionary = {}  # target id -> Array of grunt ids attacking
+var _token_granted: Dictionary = {}  # grunt id -> fight_time of the grant
+var _buffer: Dictionary = {}  # player action -> real frames left (input buffer, also counts during hitstop)
 var _projectiles: Array[Dictionary] = []
 var _fields: Array[Dictionary] = []
 var _telegraphs: Array[Dictionary] = []  # {unit, node, radius, until}
@@ -177,12 +179,16 @@ func aggro_bonus(_e: Unit) -> float:
 func take_attack_token(g: Unit, t: Unit) -> bool:
 	var cap := int(g.stats.get("attack_tokens_per_target", 2))
 	var holders: Array = _tokens.get(t.id, [])
+	# A token is held from the tick it is granted until the grunt's attack ends (brains all decide before
+	# any unit ticks, so a grant from earlier this tick must still count).
 	holders = holders.filter(func(gid: int) -> bool:
 		var gu := unit_by_id(gid)
-		return gu != null and gu.alive() and gu.state == Unit.State.ACTION)
+		return gu != null and gu.alive() and ((gu.state == Unit.State.ACTION and gu.action_name == "attack") \
+			or float(_token_granted.get(gid, -1.0)) == fight_time))
 	if g.id in holders or holders.size() < cap:
 		if not g.id in holders:
 			holders.append(g.id)
+		_token_granted[g.id] = fight_time
 		_tokens[t.id] = holders
 		return true
 	_tokens[t.id] = holders
@@ -204,13 +210,49 @@ func steer(u: Unit, target: Vector3) -> Vector3:
 	return dir.normalized() if dir.length() > 0.05 else Vector3.ZERO
 
 
+## Allies notice a telegraph only after their reaction time (ally_ai.reaction frames).
 func escape_telegraph(u: Unit) -> Vector3:
+	var reaction := float(data["ally_ai"].get("reaction", 36))
 	for t: Dictionary in _telegraphs:
-		var c: Vector3 = t["center"]
-		var d := _flat(u.global_position - c)
-		if d.length() < float(t["radius"]) + 0.3:
+		if fight_time - float(t["born"]) < reaction:
+			continue
+		if in_telegraph(t, u.global_position, 0.35):
+			var d := _flat(u.global_position - (t["center"] as Vector3))
 			return d.normalized() if d.length() > 0.05 else Vector3(1, 0, 0)
 	return Vector3.ZERO
+
+
+func in_telegraph(t: Dictionary, p: Vector3, margin: float) -> bool:
+	var d := _flat(p - (t["center"] as Vector3))
+	if d.length() > float(t["radius"]) + margin:
+		return false
+	if float(t["arc"]) >= 360.0 or d.length() < 0.3:
+		return true
+	return rad_to_deg((t["facing"] as Vector3).angle_to(d.normalized())) <= float(t["arc"]) * 0.5 + 10.0
+
+
+# --- input buffer (controlled character) ---------------------------------------------------------
+
+const BUFFERED: Array[String] = ["attack", "heavy", "dodge", "special"]
+
+
+func _update_buffer() -> void:
+	var n := int(data["rules"].get("input_buffer", 6))
+	for k: String in _buffer.keys():
+		_buffer[k] = int(_buffer[k]) - 1
+		if int(_buffer[k]) <= 0:
+			_buffer.erase(k)
+	for a: String in BUFFERED:
+		if Replay.just_pressed(a):
+			_buffer[a] = n
+
+
+func buffered(action: String) -> bool:
+	return _buffer.has(action)
+
+
+func consume_buffer(action: String) -> void:
+	_buffer.erase(action)
 
 
 # --- frame step -----------------------------------------------------------------------------------
@@ -224,6 +266,7 @@ func step(dt: float) -> void:
 		telemetry["frames_scale_slow"] += 1
 	else:
 		telemetry["frames_scale_1"] += 1
+	_update_buffer()
 	if result != "" or dt <= 0.0:
 		_update_visuals()
 		return
@@ -267,17 +310,22 @@ func _update_visuals() -> void:
 # --- actions --------------------------------------------------------------------------------------
 
 func on_action_started(u: Unit, key: String) -> void:
+	if u == controlled():
+		consume_buffer({"light": "attack", "heavy": "heavy", "special": "special"}.get(key, key))
 	if u.team != "enemy":
 		return
 	var a: Dictionary = u.action
 	if key == "grave_slam":
-		_add_telegraph(u, u.global_position, float(a["radius"]), float(a["telegraph"]), "SLAM")
+		_add_telegraph(u, u.global_position, u.facing, float(a["radius"]), 360.0, float(a["telegraph"]), "SLAM")
 	else:
-		var center := u.global_position + u.facing * float(a.get("range", 1.4)) * 0.6
-		_add_telegraph(u, center, float(a.get("range", 1.4)) * 0.6, float(a.get("startup", 20)), key.to_upper())
+		# The decal is the exact hitbox used by _melee: a sector of the attack's range and arc.
+		_add_telegraph(u, u.global_position, u.facing, float(a.get("range", 1.4)), float(a.get("arc", 100)),
+			float(a.get("startup", 20)), key.to_upper())
 
 
 func on_dodge(u: Unit) -> void:
+	if u == controlled():
+		consume_buffer("dodge")
 	if u.team == "party":
 		mode.on_party_dodge(u)
 
@@ -332,7 +380,7 @@ func melee_sweep(u: Unit, a: Dictionary, hit_set: Array) -> void:
 			continue
 		if _flat(t.global_position - u.global_position).length() <= float(a.get("range", 1.2)):
 			hit_set.append(t)
-			_hit(u, t, a, false)
+			_hit(u, t, a, 0.0)
 
 
 func _melee(u: Unit, a: Dictionary) -> void:
@@ -341,9 +389,9 @@ func _melee(u: Unit, a: Dictionary) -> void:
 		if not t.alive():
 			continue
 		var to := _flat(t.global_position - u.global_position)
-		var reach := float(a.get("range", 1.5)) + (0.4 if t.role == "elite" else 0.0)
+		var reach := float(a.get("range", 1.5)) + (0.4 if t.role == "elite" else 0.0)  # elite body is wider
 		if to.length() <= reach and (to.length() < 0.3 or rad_to_deg(u.facing.angle_to(to.normalized())) <= float(a.get("arc", 100)) * 0.5):
-			_hit(u, t, a, u.team == "enemy")
+			_hit(u, t, a, float(a.get("startup", 0)) if u.team == "enemy" else 0.0)
 			hit_any = true
 	if u.team == "party":
 		_spawn_slash(u, float(a.get("range", 1.5)), hit_any)
@@ -357,13 +405,14 @@ func _area_hit(u: Unit, center: Vector3, radius: float, a: Dictionary, is_slam: 
 			continue
 		if is_slam and t.steps_above(u) >= int(a.get("immune_if_steps_above", 2)):
 			continue
-		_hit(u, t, a, u.team == "enemy")
+		_hit(u, t, a, float(a.get("telegraph", 0)) if u.team == "enemy" else 0.0)
 		if is_slam:
 			telemetry["slam_hits"] += 1
 	_spawn_ring(center, radius, Color(1, 0.2, 0.2) if u.team == "enemy" else Color(1, 0.7, 0.3), 12.0)
 
 
-func _hit(src: Unit, t: Unit, a: Dictionary, telegraphed: bool) -> void:
+## tele_frames: how long the attack's danger zone was shown before it hit (0 = no telegraph).
+func _hit(src: Unit, t: Unit, a: Dictionary, tele_frames: float) -> void:
 	if t.is_invulnerable():
 		if t.team == "party" and t.state_time <= float(data["rules"]["perfect_dodge_window"]) + t.iframes.x:
 			telemetry["perfect_dodges"] += 1
@@ -384,11 +433,17 @@ func _hit(src: Unit, t: Unit, a: Dictionary, telegraphed: bool) -> void:
 	t.take_hit(dmg, float(a.get("poise", 10)), kb, stagger)
 	if t.team == "party":
 		telemetry["hits_taken"] += 1
-		if telegraphed:
+		if tele_frames >= 20.0:
 			telemetry["hits_taken_telegraphed"] += 1
+		if tele_frames >= 75.0:
+			telemetry_add("hits_taken_telegraph_75", 1)
+		if src.role == "elite":
+			telemetry_add("elite_hits_taken", 1)
 	else:
 		mode.on_party_hit_landed(src)
-	_hitstop = float(data["rules"]["hitstop"].get("heavy" if dmg >= 20.0 else "light", 3))
+	if src == controlled() or t == controlled():
+		var hs: Dictionary = data["rules"]["hitstop"]
+		_hitstop = maxf(_hitstop, float(hs.get("resonance", 10)) if a.get("resonance", false) else float(hs.get("heavy" if dmg >= 20.0 else "light", 3)))
 	_resonance_hit(src, t)
 
 
@@ -427,8 +482,10 @@ func try_resonate() -> bool:
 	var r: Dictionary = data["resonance"]
 	var s := _party_role("striker")
 	var c := _party_role("caster")
+	if not s.ready_to_act():
+		return false
 	var a := {"startup": r["startup"], "active": 1, "recovery": 12, "damage": r["damage"], "poise": r["poise"],
-		"radius": r["radius"]}
+		"radius": r["radius"], "resonance": true}
 	s.action_name = "ashbrand"
 	s.action = a
 	s.action_target = resonance_target.global_position
@@ -480,7 +537,7 @@ func _tick_projectiles(dt: float) -> void:
 				hit = t
 				break
 		if hit != null:
-			_hit(p["owner"], hit, p["a"], false)
+			_hit(p["owner"], hit, p["a"], 0.0)
 		if hit != null or float(p["left"]) <= 0.0:
 			(p["node"] as Node3D).queue_free()
 			_projectiles.erase(p)
@@ -499,7 +556,7 @@ func _tick_fields(_dt: float) -> void:
 			f["next"] = float(f["next"]) + float(f["tick"])
 			for t: Unit in enemies:
 				if t.alive() and _flat(t.global_position - (f["center"] as Vector3)).length() <= float(f["radius"]):
-					_hit(f["owner"], t, {"damage": f["damage"], "poise": 2}, false)
+					_hit(f["owner"], t, {"damage": f["damage"], "poise": 2}, 0.0)
 
 
 func _tick_buffs(_dt: float) -> void:
@@ -508,25 +565,20 @@ func _tick_buffs(_dt: float) -> void:
 			_buffs.erase(b)
 
 
-func _add_telegraph(u: Unit, center: Vector3, radius: float, frames: float, label: String) -> void:
+func _add_telegraph(u: Unit, center: Vector3, facing: Vector3, radius: float, arc: float, frames: float, label: String) -> void:
 	_remove_telegraph(u)
 	var node := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = radius
-	cm.bottom_radius = radius
-	cm.height = 0.02
-	node.mesh = cm
-	node.material_override = _unshaded(Color(0.9, 0.1, 0.1, 0.35), true)
-	node.position = Vector3(center.x, arena.cell_top(arena.world_to_cell(center)) + 0.03, center.z)
+	node.mesh = _sector_mesh(radius, arc)
+	node.material_override = _unshaded(Color(0.9, 0.1, 0.1, 0.3), true)
+	node.position = Vector3(center.x, arena.cell_top(arena.world_to_cell(center)) + 0.04, center.z)
+	node.rotation.y = atan2(facing.x, facing.z)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var inner := MeshInstance3D.new()
-	var im := CylinderMesh.new()
-	im.top_radius = radius
-	im.bottom_radius = radius
-	im.height = 0.03
-	inner.mesh = im
-	inner.material_override = _unshaded(Color(1.0, 0.25, 0.1, 0.5), true)
+	inner.mesh = _sector_mesh(radius, arc)
+	inner.material_override = _unshaded(Color(1.0, 0.3, 0.1, 0.45), true)
+	inner.position.y = 0.01
 	inner.scale = Vector3(0.01, 1, 0.01)
+	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(inner)
 	var lbl := Label3D.new()
 	lbl.position.y = 0.4
@@ -538,8 +590,26 @@ func _add_telegraph(u: Unit, center: Vector3, radius: float, frames: float, labe
 	lbl.modulate = Color(1, 0.6, 0.5)
 	node.add_child(lbl)
 	_fx.add_child(node)
-	_telegraphs.append({"unit": u, "node": node, "inner": inner, "label": lbl, "radius": radius, "center": center,
-		"frames": frames, "start": u.state_time, "name": label})
+	_telegraphs.append({"unit": u, "node": node, "inner": inner, "label": lbl, "radius": radius, "arc": arc,
+		"center": center, "facing": facing.normalized(), "frames": frames, "name": label, "born": fight_time})
+
+
+static func _sector_mesh(radius: float, arc: float) -> ArrayMesh:
+	var segs := maxi(8, int(arc / 10.0))
+	var verts := PackedVector3Array()
+	var half := deg_to_rad(minf(arc, 360.0)) * 0.5
+	for i: int in segs:
+		var a0 := -half + 2.0 * half * i / segs
+		var a1 := -half + 2.0 * half * (i + 1) / segs
+		verts.append(Vector3.ZERO)
+		verts.append(Vector3(sin(a1), 0, cos(a1)) * radius)
+		verts.append(Vector3(sin(a0), 0, cos(a0)) * radius)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return m
 
 
 func _remove_telegraph(u: Unit) -> void:
@@ -643,20 +713,48 @@ func swap_to(index: int) -> bool:
 
 
 func swap_to_next_alive() -> void:
+	var old := controlled()
 	for k: int in party.size():
 		var idx := (controlled_index + 1 + k) % party.size()
 		if party[idx].alive():
 			controlled_index = idx
 			rig.target = party[idx]
+			telemetry["swaps"] += 1
+			mode.on_swap(old, party[idx])
 			return
 
 
 func give_order(u: Unit, order: Dictionary, queue: bool, max_queue: int) -> void:
-	if not queue:
+	if order.has("cell") and not order_cell_ok(u, Vector2i(int(order["cell"][0]), int(order["cell"][1]))):
+		telemetry_add("orders_rejected", 1)
+		return
+	if not queue or max_queue <= 1:
 		u.orders.clear()
 	if u.orders.size() < max_queue:
 		u.orders.append(order)
 		telemetry["orders"] += 1
+
+
+## A cell an ally can actually reach (in bounds, walkable, connected by the grid).
+func order_cell_ok(u: Unit, c: Vector2i) -> bool:
+	if not arena.in_bounds(c) or not arena.is_walkable(c):
+		return false
+	return c == u.cell() or not grid.path(u.cell(), c).is_empty()
+
+
+func can_blink(u: Unit, c: Vector2i) -> bool:
+	if not arena.in_bounds(c) or not arena.is_walkable(c):
+		return false
+	if c == u.cell():
+		return true
+	var p := grid.path(u.cell(), c)
+	return not p.is_empty() and p.size() <= 6
+
+
+## True if the unit can walk to the target's cell (or is already in melee reach).
+func reachable(u: Unit, t: Unit) -> bool:
+	var g := elite_grid if u.role == "elite" else grid
+	return u.cell() == t.cell() or not g.path(u.cell(), t.cell()).is_empty()
 
 
 func _check_end() -> void:
@@ -704,4 +802,11 @@ static func _unshaded(c: Color, transparent: bool = false) -> StandardMaterial3D
 
 
 func get_state_string() -> String:
-	return "world t=%.2f res=%s" % [fight_time, result]
+	var orders := 0
+	var cds := 0.0
+	for u: Unit in units:
+		orders += u.orders.size()
+		for v: float in u.cooldowns.values():
+			cds += v
+	return "world t=%.2f res=%s orders=%d cds=%.2f res_cd=%.2f mode=%s tel=%s" % [fight_time, result, orders, cds,
+		resonance_cooldown, mode.debug_state(), JSON.stringify(telemetry).md5_text()]

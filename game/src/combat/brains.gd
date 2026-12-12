@@ -11,12 +11,13 @@ static func player(u: Unit, w: Node) -> Dictionary:
 	var i := {"move": move.limit_length(1.0), "aim": w.aim_point_for(u)}
 	if w.mode.blocks_player_move():
 		i["move"] = Vector3.ZERO
+	if not w.mode.blocks_player_dodge():
+		i["dodge"] = w.buffered("dodge")
 	if w.mode.blocks_player_attacks():
 		return i
-	i["light"] = Replay.just_pressed("attack")
-	i["heavy"] = Replay.just_pressed("heavy")
-	i["dodge"] = Replay.just_pressed("dodge")
-	i["special"] = w.mode.player_casts_special() and Replay.just_pressed("special")
+	i["light"] = w.buffered("attack")
+	i["heavy"] = w.buffered("heavy")
+	i["special"] = w.mode.player_casts_special() and w.buffered("special")
 	if i["light"] or i["heavy"]:
 		var t: Unit = w.soft_lock(u, float(u.stats["light"].get("range", 1.6)) * 1.6)
 		if t != null:
@@ -43,7 +44,11 @@ static func ally(u: Unit, w: Node) -> Dictionary:
 	var range := _attack_range(u)
 	var target: Unit = w.focus_target if w.focus_target != null and w.focus_target.alive() else null
 	if target == null:
-		target = w.nearest_enemy(u, engage + range)
+		# Re-evaluate the target only every `reaction` frames (no superhuman instant retargeting).
+		if u.ai_target == null or not u.ai_target.alive() or w.fight_time >= u.ai_next_think:
+			u.ai_target = w.nearest_enemy(u, engage + range)
+			u.ai_next_think = w.fight_time + float(cfg.get("reaction", 36))
+		target = u.ai_target
 	if target != null and u.stance != "hold":
 		return _attack(u, target, range, i)
 	if u.stance == "hold":
@@ -103,7 +108,12 @@ static func _run_order(u: Unit, w: Node, o: Dictionary, i: Dictionary) -> Dictio
 
 static func _anchor(u: Unit, w: Node, i: Dictionary) -> Dictionary:
 	var range := _attack_range(u)
-	var t: Unit = w.nearest_enemy(u, range + 0.2)
+	var t: Unit = null
+	if w.focus_target != null and w.focus_target.alive() \
+			and CombatWorld._flat(w.focus_target.global_position - u.global_position).length() <= range + 0.2:
+		t = w.focus_target
+	if t == null:
+		t = w.nearest_enemy(u, range + 0.2)
 	if t == null:
 		return i
 	if u.armed_special and u.cooldown("special") <= 0.0 and u.ready_to_act():
@@ -176,6 +186,19 @@ static func _elite(u: Unit, w: Node, i: Dictionary) -> Dictionary:
 		return i
 	var d := t.global_position - u.global_position
 	d.y = 0.0
+	if d.length() > float(u.stats["cleave"]["range"]) * 0.9 and not w.reachable(u, t):
+		# Cannot walk to the chosen target (ledge): go for the nearest party member it can reach.
+		var best: Unit = null
+		var best_d := 1e9
+		for p: Unit in w.party:
+			if p.alive() and w.reachable(u, p):
+				var pd := CombatWorld._flat(p.global_position - u.global_position).length()
+				if pd < best_d:
+					best_d = pd
+					best = p
+		if best != null:
+			t = best
+			d = CombatWorld._flat(t.global_position - u.global_position)
 	i["aim"] = t.global_position
 	var slam: Dictionary = u.stats["grave_slam"]
 	var cleave: Dictionary = u.stats["cleave"]

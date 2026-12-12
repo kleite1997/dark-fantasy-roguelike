@@ -8,7 +8,9 @@ var code: String = "?"
 var title: String = ""
 var help: String = ""
 var w: CombatWorld
-var auto_resonate: bool = false  # C: pre-committed Resonance fires itself when Ready
+var auto_resonate: bool = false  # pre-committed Resonance fires itself when Ready
+var allows_precommit: bool = false  # spec: only A and C can pre-commit Resonance in planning
+var wheel_sets_stance: bool = true  # D uses the wheel to pick the commanded ally instead
 
 
 func attach(world: CombatWorld) -> void:
@@ -26,6 +28,11 @@ func planning_active() -> bool:
 
 func blocks_player_attacks() -> bool:
 	return planning_active()
+
+
+## Mouse buttons give orders while planning, so attacks are blocked; dodge (Space) can stay free.
+func blocks_player_dodge() -> bool:
+	return blocks_player_attacks()
 
 
 func blocks_player_move() -> bool:
@@ -70,13 +77,13 @@ func _shared_input() -> void:
 			else:
 				w.swap_to(k)
 	if Replay.just_pressed("resonate"):
-		if not w.try_resonate() and planning_active():
+		if not w.try_resonate() and planning_active() and allows_precommit:
 			auto_resonate = true
 	if auto_resonate and w.try_resonate():
 		auto_resonate = false
 	if planning_active():
 		var sel := w.party[w.selected_index]
-		if Replay.just_pressed("stance_next") or Replay.just_pressed("stance_prev"):
+		if wheel_sets_stance and (Replay.just_pressed("stance_next") or Replay.just_pressed("stance_prev")):
 			var order := ["aggressive", "defensive", "hold"]
 			var step := 1 if Replay.just_pressed("stance_next") else 2
 			sel.stance = order[(order.find(sel.stance) + step) % 3]
@@ -117,3 +124,8 @@ func on_party_hit_landed(_u: Unit) -> void:
 
 func hud_lines() -> Array[String]:
 	return []
+
+
+## Mode-specific state for the replay hash (Focus, phase, ...).
+func debug_state() -> String:
+	return code

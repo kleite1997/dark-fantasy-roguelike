@@ -1,4 +1,4 @@
-"""Scripted smoke replays for the M1 Combat Lab, one per variant (A-E). They exercise each mode's time rules
+"""Scripted smoke replays (2400 frames: wave 2 arrives at 30 s of game time) for the M1 Combat Lab, one per variant (A-E). They exercise each mode's time rules
 and order paths so tests and screenshots cover every variant. Not a balance test: inputs are blind.
 Usage: python tools/replay/make_lab_replays.py   -> game/tests/fixtures/lab_<mode>.replay.json"""
 import json
@@ -55,7 +55,7 @@ def build(mode):
     fr = {}
     press(fr, 2, "mode_" + mode.lower())
     if mode == "A":
-        brawl(fr, 3, 700)
+        brawl(fr, 3, 2300)
         press(fr, 120, "toggle_tactical")
         cmd(fr, 124, order(GUARDIAN, "move", [4, 6]))
         cmd(fr, 126, {"type": "aim", "cell": [7, 5]})
@@ -65,8 +65,9 @@ def build(mode):
         press(fr, 150, "toggle_tactical")
         press(fr, 400, "resonate")
     elif mode == "B":
-        brawl(fr, 3, 700)
+        brawl(fr, 3, 2300)
         hold(fr, 120, 200, "dilate")
+        hold(fr, 900, 1300, "dilate")  # runs Focus dry
         cmd(fr, 130, order(GUARDIAN, "attack", target=ELITE))
         cmd(fr, 140, {"type": "aim", "cell": [7, 5]})
         press(fr, 150, "swap_3")
@@ -83,9 +84,14 @@ def build(mode):
         brawl(fr, 13, 610)
         cmd(fr, 640, order(GUARDIAN, "attack", target=ELITE))
         press(fr, 650, "toggle_tactical")
-        brawl(fr, 651, 900)
+        brawl(fr, 651, 1250)
+        for k, f in enumerate(range(1280, 2300, 640)):
+            cmd(fr, f, order(CASTER, "attack", target=ELITE))
+            press(fr, f + 4, "resonate")
+            press(fr, f + 8, "toggle_tactical")
+            brawl(fr, f + 9, f + 620)
     elif mode == "D":
-        brawl(fr, 3, 700)
+        brawl(fr, 3, 2300)
         hold(fr, 120, 180, "toggle_tactical")
         cmd(fr, 125, order(GUARDIAN, "move", [4, 5]))
         press(fr, 130, "stance_next")
@@ -97,7 +103,7 @@ def build(mode):
         press(fr, 120, "swap_3")
         press(fr, 125, "special")
         press(fr, 160, "swap_1")
-        brawl(fr, 161, 700)
+        brawl(fr, 161, 2300)
         press(fr, 420, "toggle_tactical")
     return {"version": 2, "seed": 1337, "build": "scripted", "frames": fr}
 

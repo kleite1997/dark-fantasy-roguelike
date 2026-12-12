@@ -9,6 +9,7 @@ var commanding: bool = false
 
 func _init() -> void:
 	code = "D"
+	wheel_sets_stance = false
 	title = "D  Live Command"
 	help = "Hold Tab: command overlay at full speed. LMB ground = move, RMB enemy = attack, wheel = next ally, F = ally special at cursor. You can walk, not attack."
 

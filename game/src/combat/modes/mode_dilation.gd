@@ -46,6 +46,11 @@ func planning_active() -> bool:
 	return dilated
 
 
+## B's bet: perfect dodges while slowed. Attacks stay blocked (the mouse is giving orders).
+func blocks_player_dodge() -> bool:
+	return false
+
+
 func max_queue() -> int:
 	return 1
 
@@ -68,3 +73,7 @@ func hud_lines() -> Array[String]:
 	for k: int in 20:
 		bar += "|" if focus >= (k + 1) * 5 else "."
 	return ["FOCUS [%s] %d%s" % [bar, int(focus), "   SLOWED" if dilated else "   hold Shift"]]
+
+
+func debug_state() -> String:
+	return "B focus=%.3f dil=%s" % [focus, dilated]
