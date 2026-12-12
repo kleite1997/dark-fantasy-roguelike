@@ -21,7 +21,7 @@ and 2 shadowed lights, no errors. The 60 FPS part of the ADR 0007 engine exit te
 
 ## Next steps (in dependency order)
 1. Keanu merges scaffold PR #1.
-2. Fix KI-002 (blob/proxy shadows) and KI-003 (rim light), then the option A (SubViewport) spike for comparison.
+2. Keanu compares option A (`-- --sprite=a --perf`) and B on his PC: FPS and look. KI-002/003 fixed on `m0/readability`.
 3. Spine vs Godot native skeletal test; GdUnit4 and gdtoolkit verification.
 4. M0 exit review (T3) incl. engine test; re-estimate timelines. Then M1 Combat Lab (variants V1-V4).
 

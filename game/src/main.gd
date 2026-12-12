@@ -95,6 +95,8 @@ func _build_environment() -> void:
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
 	add_child(sun)
+	var travel := -sun.basis.z
+	SpriteQuad.key_light_dir = Vector3(travel.x, 0.0, travel.z).normalized()
 	var torch := OmniLight3D.new()
 	torch.name = "Torch"
 	torch.position = Vector3(8.5, 2.2, 2.5)
