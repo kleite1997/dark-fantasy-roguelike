@@ -21,7 +21,7 @@ and 2 shadowed lights, no errors. The 60 FPS part of the ADR 0007 engine exit te
 
 ## Next steps (in dependency order)
 1. Keanu merges scaffold PR #1.
-2. Keanu picks option A, B or hybrid C by look (ADR 0007). Performance does not decide it: on his PC A ~1730 FPS, B ~1950 FPS uncapped with 8 characters.
+2. Character technique (ADR 0007 A/B/C) deferred by Keanu (2026-12-12) until real animated art is tested in M1; keep both A and B selectable (`--sprite=a|b`). Performance does not decide it: on his PC A ~1730 FPS, B ~1950 FPS uncapped with 8 characters.
 3. Spine vs Godot native skeletal test; GdUnit4 and gdtoolkit verification.
 4. M0 exit review (T3) incl. engine test; re-estimate timelines. Then M1 Combat Lab (variants V1-V4).
 
