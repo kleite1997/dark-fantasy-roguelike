@@ -17,3 +17,8 @@ Every playable build that reaches a human gets an entry, newest first. Keanu's o
 - Build: branch `m0/poc`, `godot --path game -- --perf`. Hardware: Windows x64, RTX 3060 Ti.
 - Result: 165 FPS stable (V-Sync capped), ~6 ms per frame, 8 characters, moon + torch with shadows, no errors.
 - Verdict: passes the 60 FPS criterion of the ADR 0007 engine exit test.
+
+## 2026-12-12 - Option A vs B performance on Keanu's PC
+- Build: `main` at 33aadb6, `--perf` (8 characters, 2 shadowed lights), RTX 3060 Ti.
+- V-Sync on: both 165 FPS. V-Sync off: option A ~1730 FPS, option B ~1950 FPS (A ~11% slower).
+- Verdict: both far above 60 FPS; the choice between A and B is visual and pipeline-driven, not performance.
