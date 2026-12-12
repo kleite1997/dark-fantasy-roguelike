@@ -10,6 +10,8 @@ Scope: write only in `docs/art/`, `docs/audio/` and shader files under `game/src
 
 Rules:
 - The game must be recognisable from a single screenshot. Define what makes it so.
+- 2.5D pipeline per ADR 0007: HD anime characters (no pixel art) in lit isometric 3D environments;
+  3/4 front and back views; scale, pivot and normal-map rules for sprites in 3D.
 - Readability beats darkness: player, enemies, hazards and telegraphs must contrast with backgrounds.
   Specify the contrast rule and how to check it.
 - Every asset gets a sheet: purpose, palette, scale, pivot, frame count, origin and licence.

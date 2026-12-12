@@ -1,24 +1,33 @@
 # Vision
 
-_Owner: Keanu (final authority on creative vision and strategy). Draft v0, 2026-12-12._
+_Owner: Keanu (final authority on creative vision and strategy). Draft v1, 2026-12-12._
 
 ## The game in one sentence (draft)
-A 2D dark fantasy action roguelite where the condemned fight through a world that throws people away,
-and every death, summon and sacrifice changes what you understand about it.
+A dark fantasy **tactical action roguelike RPG in 2.5D**: you lead a party of the condemned through
+isometric 3D battlefields, thinking like a tactician and fighting like a duelist, in a world that throws
+people away.
 
-## What the player should feel
-Dread, grief and defiance; the satisfaction of mastering a demanding fight; the urge to dig for the
-truth behind the world; attachment to characters you can lose.
+## Pillars of the experience (hypotheses until the Proof of Concept proves them)
+- Tactical depth: positioning, terrain, elevation, classes, orders to allies.
+- Action mastery: direct control of one character at a time, free movement, combos, dodges, counters.
+- Bonds as power: combined abilities between characters, elemental synergies, narrative relationships.
+- Roguelike runs with transformable weapons, build variety, and a summoning system earned only by playing.
+
+The combat model (Tactical / Action / Resonance) is **a hypothesis, not a decision**. At least three
+integration variants are built and tested against each other (`docs/design/combat-variants.md`).
+The goal is a system that is distinctive, fun and sustainable to produce, not a mix of references.
 
 ## Reference DNA (principles, never elements)
-- Story tone: Gachiakuta, Monster, Berserk, Hell's Paradise: Jigokuraku (`research/narrative-references.md`).
-- Character art: premium anime illustration (Epic Seven quality bar), fused with dark fantasy (ADR 0003).
-- Play: skill-based 2D action roguelite (Dead Cells, Hades, Blasphemous, Hollow Knight as craft benchmarks).
+- Final Fantasy Tactics: isometric readability, positioning, terrain and elevation, class depth.
+- Epic Seven: HD anime 2D characters, proportions, animation, cinematic skills.
+- Final Fantasy (series): semi-realistic anime illustration, character and costume design, architecture, worldbuilding.
+- Hades: combat flow, roguelike progression, build variety.
+- Valkyria Chronicles, Final Fantasy VII Rebirth: integrating strategy and action.
+- Story tone: Gachiakuta, Monster, Berserk, Hell's Paradise (`research/narrative-references.md`).
 
-## What makes it ours
-_To be found and proven in the Prototype. One screenshot must be enough to recognise it._
+## Art direction in one line
+HD anime 2D characters (no pixel art) inside lit, isometric 3D environments, with semi-realistic anime
+illustration for portraits, key art and cut-ins (ADR 0007).
 
 ## Strategy
-Prototype first, documents just in time. Build incrementally: Proof of Concept -> Prototype ->
-Vertical Slice -> Commercial MVP -> Full Game (`docs/production/milestones.md`). The original ambition stays;
-it is reached by shipping playable steps, not by writing about them.
+Playable proof first, documents just in time (ADR 0004). Milestones in `docs/production/milestones.md`.

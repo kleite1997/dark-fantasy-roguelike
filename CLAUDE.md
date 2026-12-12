@@ -1,6 +1,8 @@
 # Project constitution
 
-2D dark fantasy roguelike with a gacha system earned only through play. Engine: Godot 4.7.x, typed GDScript.
+Dark fantasy tactical action roguelike RPG in 2.5D (HD anime 2D characters in isometric 3D battlefields),
+with a summoning (gacha) system earned only through play. Engine: Godot 4.7.x, typed GDScript.
+Combat mechanics are hypotheses under test (`docs/design/combat-variants.md`), not decisions.
 Read `STATE.md` at the start of every session. Update it (via `/session-handoff`) before ending one.
 Keanu has final authority on creative vision and strategy. Vision: `VISION.md`. Pillars: `PILLARS.md`.
 What we refuse to do: `ANTI_GOALS.md`. **Build the game, not documents about it:** prefer a playable test
