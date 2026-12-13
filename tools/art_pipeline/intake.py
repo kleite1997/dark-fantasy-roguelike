@@ -97,6 +97,15 @@ def validate(path: Path, asset_id: str) -> tuple[dict, Image.Image]:
     checks["alpha_native"] = bool(has_alpha)
     if rule["alpha"]:
         checks["alpha_ok"] = bool(has_alpha) or checks.get("bg_flat_ok", False)
+    if has_alpha:
+        # Generators often add a soft dark glow/halo with low alpha around the figure: strip it.
+        arr = np.asarray(keyed).copy()
+        al = arr[:, :, 3]
+        halo = (al > 0) & (al < 96)
+        checks["halo_fraction"] = round(float(halo.mean()), 3)
+        al[al < 96] = 0
+        al[al >= 240] = 255
+        keyed = Image.fromarray(arr)
     a = np.asarray(keyed)[:, :, 3] > 0
     edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
     checks["not_clipped"] = bool(edge.mean() < 0.02) if t != "B" else True
