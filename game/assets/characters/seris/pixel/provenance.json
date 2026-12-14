@@ -78,6 +78,19 @@
       "sha256": "8d694b4ac4ae69a888cbed53c7acf756616edb3b03de67b5030d98fa93a461e3"
     },
     {
+      "id": "PX7",
+      "file": "seris_PX7_BL_chatgpt_v2.png",
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "game_titles_in_prompt": false,
+      "cost_usd": 0.0,
+      "reference_attached": "same chat as PX6 (PX2 master + R4d)",
+      "prompt_summary": "Correction of PX6: same back-left sheet with sides fixed (sabre and pauldron on viewer's right, lantern on viewer's left).",
+      "result": "accepted as back_left",
+      "sha256": "2b77e702f756d8bff4787b59a719d7de39f1b7f090f7848d117e3bfde86692dc"
+    },
+    {
       "id": "PL1",
       "file": "(not imported)",
       "provider": "pixellab",
