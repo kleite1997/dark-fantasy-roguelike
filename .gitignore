@@ -26,3 +26,4 @@ game/data/build.json
 # Generated art binaries live in project files until Git LFS is set up; manifest is tracked
 game/assets/characters/*/source/gen/**/*.png
 game/assets/characters/*/source/gen/*.png
+game/assets/characters/*/source/gen/**/parts/
