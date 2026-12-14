@@ -605,6 +605,57 @@
       },
       "scores": {},
       "status": "pending-review"
+    },
+    {
+      "file": "R4d/seris_R4d_chatgpt_v3.png",
+      "id": "R4d",
+      "version": 3,
+      "round": "r3",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "6406460c08abce186f2550bb09c8e4e48c170ac62d35f4cf8f210d2dde1e9ae5",
+      "imported": "2026-12-14T11:54:28+00:00",
+      "checks": {
+        "type": "C",
+        "size": "1024x1536",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "alpha_ok": true,
+        "halo_fraction": 0.026,
+        "defringe_fraction": 0.0001,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R4d/seris_R4d_retouch_v1.png",
+      "id": "R4d",
+      "version": 1,
+      "round": "r3",
+      "provider": "retouch",
+      "model": "unknown",
+      "cost_usd": null,
+      "sha256": "14bb7647861abeb3749c406380fc15915eece5c893c648f1789e3d1beae83641",
+      "imported": "2026-12-14T11:56:07+00:00",
+      "checks": {
+        "type": "C",
+        "size": "1024x1536",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "alpha_ok": true,
+        "halo_fraction": 0.035,
+        "defringe_fraction": 0.0001,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review",
+      "note": "Retouch of seris_R4d_chatgpt_v1.png by the main session (pixel script): removed extra arcs from the back sigil so it is a closed eye; removed scar from visible left cheek. No generated content added."
     }
   ]
 }
