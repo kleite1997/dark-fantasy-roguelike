@@ -1,0 +1,182 @@
+{
+ "comment": "Placement of R5 parts (seris_R5_chatgpt_v1) on the R4a front-right canvas (1024x1536). c = centre after scale s and rotation rot (degrees, counter-clockwise). First fit by masked template matching (/tmp script), then adjusted by hand.",
+ "canvas": [
+  1024,
+  1536
+ ],
+ "order": [
+  "hair_back",
+  "coat_tail_l",
+  "coat_tail_r",
+  "thigh_l",
+  "thigh_r",
+  "shin_l",
+  "shin_r",
+  "upper_arm_l",
+  "forearm_l",
+  "hand_l_open",
+  "neck",
+  "torso",
+  "lantern",
+  "head",
+  "ponytail",
+  "upper_arm_r",
+  "forearm_r",
+  "hand_r_grip",
+  "pauldron"
+ ],
+ "parts": {
+  "head": {
+   "c": [
+    554,
+    184
+   ],
+   "s": 0.95,
+   "rot": 0
+  },
+  "hair_back": {
+   "c": [
+    540,
+    430
+   ],
+   "s": 1.45,
+   "rot": 0
+  },
+  "ponytail": {
+   "c": [
+    422,
+    182
+   ],
+   "s": 0.95,
+   "rot": 0
+  },
+  "neck": {
+   "c": [
+    555,
+    262
+   ],
+   "s": 0.95,
+   "rot": 0
+  },
+  "pauldron": {
+   "c": [
+    394,
+    400
+   ],
+   "s": 0.85,
+   "rot": 0
+  },
+  "upper_arm_r": {
+   "c": [
+    300,
+    554
+   ],
+   "s": 0.8,
+   "rot": 10
+  },
+  "upper_arm_l": {
+   "c": [
+    722,
+    514
+   ],
+   "s": 0.8,
+   "rot": 10
+  },
+  "forearm_r": {
+   "c": [
+    238,
+    608
+   ],
+   "s": 0.95,
+   "rot": -10
+  },
+  "forearm_l": {
+   "c": [
+    800,
+    596
+   ],
+   "s": 0.9,
+   "rot": 12
+  },
+  "hand_r_grip": {
+   "c": [
+    190,
+    708
+   ],
+   "s": 0.85,
+   "rot": -5
+  },
+  "hand_l_open": {
+   "c": [
+    858,
+    698
+   ],
+   "s": 0.8,
+   "rot": 5
+  },
+  "torso": {
+   "c": [
+    550,
+    674
+   ],
+   "s": 1.2,
+   "rot": 0
+  },
+  "coat_tail_l": {
+   "c": [
+    345,
+    975
+   ],
+   "s": 1.55,
+   "rot": 0
+  },
+  "coat_tail_r": {
+   "c": [
+    750,
+    975
+   ],
+   "s": 1.55,
+   "rot": 0
+  },
+  "thigh_r": {
+   "c": [
+    455,
+    925
+   ],
+   "s": 1.15,
+   "rot": 3
+  },
+  "thigh_l": {
+   "c": [
+    600,
+    925
+   ],
+   "s": 1.15,
+   "rot": -3
+  },
+  "shin_r": {
+   "c": [
+    425,
+    1295
+   ],
+   "s": 1.15,
+   "rot": 0
+  },
+  "shin_l": {
+   "c": [
+    610,
+    1295
+   ],
+   "s": 1.15,
+   "rot": 0
+  },
+  "lantern": {
+   "c": [
+    702,
+    694
+   ],
+   "s": 0.95,
+   "rot": 6
+  }
+ }
+}

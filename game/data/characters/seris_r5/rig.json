@@ -1,0 +1,560 @@
+{
+ "comment": "Seris Vaun rig built from ChatGPT parts sheet R5 on the R4a front-right canvas (1024x1536). Front view only for now (back parts not made yet). Near = her right side (viewer left). No weapon parts yet (Vigil sheet R6 pending).",
+ "id": "seris_r5",
+ "source": "res://assets/characters/seris_r5/",
+ "canvas": [
+  1024,
+  1536
+ ],
+ "origin": [
+  525,
+  1500
+ ],
+ "height_px": 1460,
+ "bones": [
+  {
+   "name": "hip",
+   "parent": "",
+   "at": [
+    550,
+    640
+   ]
+  },
+  {
+   "name": "spine",
+   "parent": "hip",
+   "at": [
+    550,
+    630
+   ]
+  },
+  {
+   "name": "chest",
+   "parent": "spine",
+   "at": [
+    550,
+    470
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "at": [
+    555,
+    268
+   ]
+  },
+  {
+   "name": "hair1",
+   "parent": "head",
+   "at": [
+    545,
+    200
+   ]
+  },
+  {
+   "name": "hair2",
+   "parent": "hair1",
+   "at": [
+    545,
+    480
+   ]
+  },
+  {
+   "name": "cape0",
+   "parent": "hip",
+   "at": [
+    550,
+    640
+   ]
+  },
+  {
+   "name": "cape1",
+   "parent": "cape0",
+   "at": [
+    550,
+    850
+   ]
+  },
+  {
+   "name": "cape2",
+   "parent": "cape1",
+   "at": [
+    550,
+    1050
+   ]
+  },
+  {
+   "name": "tab1",
+   "parent": "spine",
+   "at": [
+    560,
+    700
+   ]
+  },
+  {
+   "name": "tab2",
+   "parent": "tab1",
+   "at": [
+    560,
+    900
+   ]
+  },
+  {
+   "name": "lantern",
+   "parent": "spine",
+   "at": [
+    690,
+    560
+   ]
+  },
+  {
+   "name": "arm_n",
+   "parent": "chest",
+   "at": [
+    380,
+    460
+   ]
+  },
+  {
+   "name": "fore_n",
+   "parent": "arm_n",
+   "at": [
+    285,
+    580
+   ]
+  },
+  {
+   "name": "hand_n",
+   "parent": "fore_n",
+   "at": [
+    205,
+    690
+   ]
+  },
+  {
+   "name": "weapon",
+   "parent": "hand_n",
+   "at": [
+    195,
+    700
+   ],
+   "rot": 75,
+   "frame": [
+    195,
+    1000
+   ]
+  },
+  {
+   "name": "shaft",
+   "parent": "weapon",
+   "at": [
+    195,
+    1000
+   ]
+  },
+  {
+   "name": "blade",
+   "parent": "weapon",
+   "at": [
+    300,
+    1000
+   ]
+  },
+  {
+   "name": "arm_f",
+   "parent": "chest",
+   "at": [
+    690,
+    450
+   ]
+  },
+  {
+   "name": "fore_f",
+   "parent": "arm_f",
+   "at": [
+    772,
+    560
+   ]
+  },
+  {
+   "name": "hand_f",
+   "parent": "fore_f",
+   "at": [
+    845,
+    670
+   ]
+  },
+  {
+   "name": "thigh_n",
+   "parent": "hip",
+   "at": [
+    462,
+    780
+   ]
+  },
+  {
+   "name": "shin_n",
+   "parent": "thigh_n",
+   "at": [
+    435,
+    1100
+   ]
+  },
+  {
+   "name": "thigh_f",
+   "parent": "hip",
+   "at": [
+    598,
+    780
+   ]
+  },
+  {
+   "name": "shin_f",
+   "parent": "thigh_f",
+   "at": [
+    610,
+    1100
+   ]
+  }
+ ],
+ "springs": {
+  "cape": {
+   "bones": [
+    "cape0",
+    "cape1",
+    "cape2"
+   ],
+   "stiffness": [
+    70,
+    45,
+    30
+   ],
+   "damping": [
+    10,
+    7,
+    5
+   ],
+   "drag": [
+    0.02,
+    0.035,
+    0.05
+   ],
+   "inertia": [
+    0.0015,
+    0.0025,
+    0.0035
+   ],
+   "gravity": 0.8,
+   "wind": [
+    1.2,
+    2.0,
+    3.0
+   ],
+   "limit": 55
+  },
+  "hair": {
+   "bones": [
+    "hair1",
+    "hair2"
+   ],
+   "stiffness": [
+    90,
+    60
+   ],
+   "damping": [
+    11,
+    8
+   ],
+   "drag": [
+    0.015,
+    0.03
+   ],
+   "inertia": [
+    0.0012,
+    0.002
+   ],
+   "gravity": 0.7,
+   "wind": [
+    1.0,
+    2.0
+   ],
+   "limit": 45
+  },
+  "tabard": {
+   "bones": [
+    "tab1",
+    "tab2"
+   ],
+   "stiffness": [
+    80,
+    55
+   ],
+   "damping": [
+    9,
+    6
+   ],
+   "drag": [
+    0.02,
+    0.035
+   ],
+   "inertia": [
+    0.0015,
+    0.0025
+   ],
+   "gravity": 0.9,
+   "wind": [
+    1.5,
+    2.5
+   ],
+   "limit": 50
+  },
+  "lantern": {
+   "bones": [
+    "lantern"
+   ],
+   "stiffness": [
+    40
+   ],
+   "damping": [
+    3
+   ],
+   "drag": [
+    0.02
+   ],
+   "inertia": [
+    0.003
+   ],
+   "gravity": 1.0,
+   "wind": [
+    0.5
+   ],
+   "limit": 60
+  }
+ },
+ "parts": [
+  {
+   "name": "hair_back",
+   "z": {
+    "front": -20
+   },
+   "mesh": {
+    "cols": 4,
+    "rows": 7,
+    "bones": [
+     [
+      "head",
+      545,
+      120
+     ],
+     [
+      "hair1",
+      545,
+      480
+     ],
+     [
+      "hair2",
+      545,
+      800
+     ]
+    ]
+   }
+  },
+  {
+   "name": "coat_tail_l",
+   "z": {
+    "front": -16
+   },
+   "mesh": {
+    "cols": 4,
+    "rows": 8,
+    "bones": [
+     [
+      "hip",
+      380,
+      700
+     ],
+     [
+      "cape0",
+      360,
+      850
+     ],
+     [
+      "cape1",
+      340,
+      1050
+     ],
+     [
+      "cape2",
+      330,
+      1290
+     ]
+    ]
+   }
+  },
+  {
+   "name": "coat_tail_r",
+   "z": {
+    "front": -16
+   },
+   "mesh": {
+    "cols": 4,
+    "rows": 8,
+    "bones": [
+     [
+      "hip",
+      720,
+      700
+     ],
+     [
+      "cape0",
+      740,
+      850
+     ],
+     [
+      "cape1",
+      760,
+      1050
+     ],
+     [
+      "cape2",
+      770,
+      1290
+     ]
+    ]
+   }
+  },
+  {
+   "name": "thigh_l",
+   "bone": "thigh_f",
+   "z": {
+    "front": -14
+   }
+  },
+  {
+   "name": "shin_l",
+   "bone": "shin_f",
+   "z": {
+    "front": -14
+   }
+  },
+  {
+   "name": "thigh_r",
+   "bone": "thigh_n",
+   "z": {
+    "front": -13
+   }
+  },
+  {
+   "name": "shin_r",
+   "bone": "shin_n",
+   "z": {
+    "front": -13
+   }
+  },
+  {
+   "name": "upper_arm_l",
+   "bone": "arm_f",
+   "z": {
+    "front": -11
+   }
+  },
+  {
+   "name": "forearm_l",
+   "bone": "fore_f",
+   "z": {
+    "front": -11
+   }
+  },
+  {
+   "name": "hand_l_open",
+   "bone": "hand_f",
+   "z": {
+    "front": -10
+   }
+  },
+  {
+   "name": "neck",
+   "bone": "chest",
+   "z": {
+    "front": -7
+   }
+  },
+  {
+   "name": "torso",
+   "z": {
+    "front": -6
+   },
+   "mesh": {
+    "cols": 4,
+    "rows": 8,
+    "bones": [
+     [
+      "hip",
+      550,
+      1110
+     ],
+     [
+      "spine",
+      550,
+      470
+     ],
+     [
+      "chest",
+      550,
+      250
+     ]
+    ]
+   }
+  },
+  {
+   "name": "lantern",
+   "bone": "lantern",
+   "z": {
+    "front": -4
+   }
+  },
+  {
+   "name": "head",
+   "bone": "head",
+   "z": {
+    "front": 1
+   }
+  },
+  {
+   "name": "ponytail",
+   "bone": "head",
+   "z": {
+    "front": 2
+   }
+  },
+  {
+   "name": "upper_arm_r",
+   "bone": "arm_n",
+   "z": {
+    "front": 3
+   }
+  },
+  {
+   "name": "forearm_r",
+   "bone": "fore_n",
+   "z": {
+    "front": 4
+   }
+  },
+  {
+   "name": "hand_r_grip",
+   "bone": "hand_n",
+   "z": {
+    "front": 5
+   }
+  },
+  {
+   "name": "pauldron",
+   "bone": "arm_n",
+   "z": {
+    "front": 6
+   }
+  }
+ ]
+}
