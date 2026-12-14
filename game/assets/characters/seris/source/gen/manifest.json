@@ -309,6 +309,127 @@
       },
       "scores": {},
       "status": "pending-review"
+    },
+    {
+      "file": "R3b/seris_R3b_chatgpt_v1.png",
+      "id": "R3b",
+      "version": 1,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "e493b0d4a65562ce6b4c9ea1ba627403f5b828d109c833496aae7dfa00f9a7f7",
+      "imported": "2026-12-14T10:07:57+00:00",
+      "checks": {
+        "type": "C",
+        "size": "1024x1536",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "alpha_ok": true,
+        "halo_fraction": 0.045,
+        "defringe_fraction": 0.0002,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R2/seris_R2_chatgpt_v1.png",
+      "id": "R2",
+      "version": 1,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "c67e5f0ae6da46a0ad6ec3c3fb3f506f964192d4b1ac15f5cce6ee4eb9b7a05b",
+      "imported": "2026-12-14T10:07:58+00:00",
+      "checks": {
+        "type": "E",
+        "size": "1254x1254",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "halo_fraction": 0.038,
+        "defringe_fraction": 0.0005,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R2/seris_R2_chatgpt_v2.png",
+      "id": "R2",
+      "version": 2,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "d0a1fff07fa0301c9573c5eee3dfcda09d51eb86ffe5f57cda7877e57a7b5625",
+      "imported": "2026-12-14T10:07:58+00:00",
+      "checks": {
+        "type": "E",
+        "size": "1254x1254",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "halo_fraction": 0.047,
+        "defringe_fraction": 0.0007,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R7/seris_R7_chatgpt_v1.png",
+      "id": "R7",
+      "version": 1,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "723da422def6d299a7ad68e87b74cfa2b4531c8b5ce3ac409111b0c953b55db3",
+      "imported": "2026-12-14T10:08:00+00:00",
+      "checks": {
+        "type": "B",
+        "size": "1254x1254",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "bg_keyed_fraction": 0.156,
+        "bg_flat_ok": true,
+        "alpha_native": false,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R7/seris_R7_chatgpt_v2.png",
+      "id": "R7",
+      "version": 2,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "d6e3e4c4e8bbb05bc3b22f3a4f10bad704e587a0ffc31fb0c6378712f49798ab",
+      "imported": "2026-12-14T10:08:01+00:00",
+      "checks": {
+        "type": "B",
+        "size": "1254x1254",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "bg_keyed_fraction": 0.191,
+        "bg_flat_ok": true,
+        "alpha_native": false,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
     }
   ]
 }
