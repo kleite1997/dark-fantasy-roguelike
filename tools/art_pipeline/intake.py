@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVIDERS = json.loads((Path(__file__).parent / "providers.json").read_text())
-NAME_RE = re.compile(r"^(?P<char>[a-z0-9]+)_(?P<id>[A-Z]+\d+)_(?P<prov>[a-z0-9\-]+)(?:_(?P<model>[a-z0-9.\-]+))?_v(?P<ver>\d+)$")
+NAME_RE = re.compile(r"^(?P<char>[a-z0-9]+)_(?P<id>[A-Z]+\d+[a-z]?)_(?P<prov>[a-z0-9\-]+)(?:_(?P<model>[a-z0-9.\-]+))?_v(?P<ver>\d+)$")
 # Asset types per ID prefix: A concept, B portrait, C sprite, R1 turnaround, R2 expressions, R3 sprite facings, R4 parts.
 TYPE_RULES = {
     "A": {"min_side": 1000, "aspect": (0.55, 0.8), "alpha": False},
@@ -44,7 +44,7 @@ def gen_dir(character: str) -> Path:
 
 
 def asset_type(asset_id: str) -> str:
-    return SPRITE_IDS.get(asset_id, "A")
+    return SPRITE_IDS.get(asset_id.rstrip("abcdefghijklmnopqrstuvwxyz"), "A")
 
 
 def key_background(img: Image.Image, tol: int = 18) -> tuple[Image.Image, float]:
