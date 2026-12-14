@@ -239,6 +239,76 @@
       },
       "scores": {},
       "status": "pending-review"
+    },
+    {
+      "file": "R1/seris_R1_chatgpt_v1.png",
+      "id": "R1",
+      "version": 1,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "af9f7e5ea0f4e18047e06d020f5280b41573770fd18a255c03c8638a238627e0",
+      "imported": "2026-12-14T08:18:36+00:00",
+      "checks": {
+        "type": "T",
+        "size": "1536x1024",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "halo_fraction": 0.081,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R1/seris_R1_chatgpt_v2.png",
+      "id": "R1",
+      "version": 2,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "7878e4eb11a4761b4d11766662f8cb28257d39ebf62f1a8f026ef11c035f528a",
+      "imported": "2026-12-14T08:31:47+00:00",
+      "checks": {
+        "type": "T",
+        "size": "1536x1024",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "halo_fraction": 0.063,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
+    },
+    {
+      "file": "R3a/seris_R3a_chatgpt_v1.png",
+      "id": "R3a",
+      "version": 1,
+      "round": "r2",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "04de4706117ccc8905023d37ca80e02b287c0d0aad6e5ae6f1c74fdd93e041bb",
+      "imported": "2026-12-14T08:44:09+00:00",
+      "checks": {
+        "type": "C",
+        "size": "1024x1536",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "alpha_ok": true,
+        "halo_fraction": 0.04,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
     }
   ]
 }

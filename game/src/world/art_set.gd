@@ -111,7 +111,7 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.9
 	env.glow_bloom = 0.08
-	env.glow_hdr_threshold = 0.9
+	env.glow_hdr_threshold = 1.2
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.07, 0.08, 0.12)
@@ -290,8 +290,9 @@ func _build_prop(p: Dictionary) -> void:
 			g.rotation_degrees = Vector3(float(p.get("tilt", 0.0)), float(p.get("tilt", 0.0)) * 3.0, float(p.get("tilt", 0.0)) * 0.5)
 			_mesh(_box(Vector3(0.55, 0.65, 0.14)), stone, Vector3(0, 0.32, 0), Vector3.ZERO, g)
 			_mesh(_cyl(0.275, 0.275, 0.14, 14), stone, Vector3(0, 0.65, 0), Vector3(90, 0, 0), g)
-			_mesh(_box(Vector3(0.06, 0.3, 0.16)), _iron, Vector3(0, 0.55, 0.01), Vector3.ZERO, g)
-			_mesh(_box(Vector3(0.22, 0.06, 0.16)), _iron, Vector3(0, 0.6, 0.01), Vector3.ZERO, g)
+			# Iron mourning bell on a hook (the order's own symbol; no real-world religious marks).
+			_mesh(_box(Vector3(0.03, 0.08, 0.03)), _iron, Vector3(0, 0.66, 0.1), Vector3.ZERO, g)
+			_mesh(_cyl(0.035, 0.09, 0.15, 12), _iron, Vector3(0, 0.55, 0.1), Vector3.ZERO, g)
 		"tree":
 			var bark := StandardMaterial3D.new()
 			bark.albedo_color = Color(0.09, 0.075, 0.08)

@@ -284,6 +284,8 @@ func _setup_still(height: float) -> void:
 	_shadow.mesh = q
 	_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_shadow_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Painted sprites carry their own shading: less light through the card keeps hues from washing out.
+	_mat.backlight = Color(0.1, 0.1, 0.12)
 	_show_still("front", false)
 
 
