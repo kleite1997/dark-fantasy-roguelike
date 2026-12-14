@@ -28,8 +28,10 @@ TYPE_RULES = {
     "A": {"min_side": 1000, "aspect": (0.55, 0.8), "alpha": False},
     "B": {"min_side": 1000, "aspect": (0.75, 1.34), "alpha": False},
     "C": {"min_side": 1000, "aspect": (0.55, 0.8), "alpha": True},
+    "T": {"min_side": 1000, "aspect": (1.3, 1.7), "alpha": False},  # turnaround sheet
+    "E": {"min_side": 1000, "aspect": (0.75, 1.34), "alpha": False},  # expression sheet
 }
-SPRITE_IDS = {"P8": "C", "P9": "C", "P7": "B"}
+SPRITE_IDS = {"P8": "C", "P9": "C", "P7": "B", "R1": "T", "R2": "E", "R3": "C", "R7": "B"}
 
 
 def gen_dir(character: str) -> Path:
@@ -108,7 +110,7 @@ def validate(path: Path, asset_id: str) -> tuple[dict, Image.Image]:
         keyed = Image.fromarray(arr)
     a = np.asarray(keyed)[:, :, 3] > 0
     edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
-    checks["not_clipped"] = bool(edge.mean() < 0.02) if t != "B" else True
+    checks["not_clipped"] = bool(edge.mean() < 0.02) if t not in ("B", "E") else True
     checks["pass"] = all(v for k, v in checks.items() if k.endswith("_ok") or k == "not_clipped")
     return checks, keyed
 
