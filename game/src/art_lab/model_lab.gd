@@ -1,0 +1,105 @@
+extends "res://src/art_lab/art_lab.gd"
+## Art Lab with a 3D character model (ADR 0010) in place of the 2D sprite, to judge the toon look in the
+## isometric scene. Run: godot --path game res://scenes/model_lab.tscn [-- --model=res://...glb --height=1.7]
+## Shows the model twice: toon shader + outline at the hero's spot, original material one cell to the right.
+
+const DEFAULT_MODEL: String = "res://assets/characters/seris3d/source/seris_trellis1_v1.glb"
+const TOON: Shader = preload("res://assets/shaders/toon.gdshader")
+const OUTLINE: Shader = preload("res://assets/shaders/toon_outline.gdshader")
+
+var toon_model: Node3D
+var plain_model: Node3D
+
+
+func _ready() -> void:
+	super()
+	hero.sprite.visible = false
+	var path := Args.get_value("model", DEFAULT_MODEL)
+	var height := float(Args.get_value("height", "1.7"))
+	toon_model = _spawn(path, height, true)
+	toon_model.position = hero.position
+	plain_model = _spawn(path, height, false)
+	plain_model.position = hero.position + rig.ground_right() * 1.1
+	_zoomed = Args.has("close")
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	toon_model.position = hero.position
+	var face := atan2(hero.facing.x, hero.facing.z)
+	toon_model.rotation.y = face
+	plain_model.rotation.y = face
+
+
+func _spawn(path: String, height: float, toon: bool) -> Node3D:
+	var scene := load(path) as PackedScene
+	var root := scene.instantiate() as Node3D
+	var holder := Node3D.new()
+	holder.add_child(root)
+	add_child(holder)
+	var aabb := _aabb(root, Transform3D.IDENTITY)
+	var s := height / maxf(aabb.size.y, 0.001)
+	root.scale = Vector3.ONE * s
+	root.position = Vector3(-aabb.get_center().x * s, -aabb.position.y * s, -aabb.get_center().z * s)
+	_fix_mesh(root)
+	if toon:
+		_apply_toon(root)
+	return holder
+
+
+## TRELLIS GLBs have no normals (glTF then means flat shading) and default to metallic 1.0:
+## rebuild smooth normals (vertices welded by position) and make the original material non-metallic.
+func _fix_mesh(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		var out := ArrayMesh.new()
+		for i: int in mi.mesh.get_surface_count():
+			var st := SurfaceTool.new()
+			st.create_from(mi.mesh, i)
+			st.set_smooth_group(0)
+			st.index()
+			st.generate_normals()
+			st.commit(out)
+			var mat := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat != null:
+				mat = mat.duplicate() as BaseMaterial3D
+				mat.metallic = 0.0
+				out.surface_set_material(i, mat)
+		mi.mesh = out
+	for c: Node in n.get_children():
+		_fix_mesh(c)
+
+
+func _apply_toon(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		for i: int in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i) as BaseMaterial3D
+			var m := ShaderMaterial.new()
+			m.shader = TOON
+			if src != null and src.albedo_texture != null:
+				m.set_shader_parameter("albedo_tex", src.albedo_texture)
+			var o := ShaderMaterial.new()
+			o.shader = OUTLINE
+			m.next_pass = o
+			mi.set_surface_override_material(i, m)
+	for c: Node in n.get_children():
+		_apply_toon(c)
+
+
+func _aabb(n: Node, xf: Transform3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var t := xf
+	if n is Node3D:
+		t = xf * (n as Node3D).transform
+	if n is MeshInstance3D:
+		var b := t * (n as MeshInstance3D).get_aabb()
+		out = b
+		first = false
+	for c: Node in n.get_children():
+		var cb := _aabb(c, t)
+		if cb.size != Vector3.ZERO:
+			out = cb if first else out.merge(cb)
+			first = false
+	return out

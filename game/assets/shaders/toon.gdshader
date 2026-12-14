@@ -23,12 +23,14 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float lit = smoothstep(shade_threshold - shade_softness, shade_threshold + shade_softness, ndl);
-	lit *= step(0.5, ATTENUATION);
+	// Distance falloff and shadows stay smooth; only the N.L terminator is banded.
+	float atten = clamp(ATTENUATION, 0.0, 1.0);
+	lit *= smoothstep(0.35, 0.55, atten);
 	vec3 band = mix(shade_color.rgb, vec3(1.0), lit);
-	DIFFUSE_LIGHT += ALBEDO * band * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += ALBEDO * band * LIGHT_COLOR * max(atten, 0.35) / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float spec = step(1.0 - spec_size, dot(NORMAL, h)) * lit;
-	SPECULAR_LIGHT += spec * spec_strength * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += spec * spec_strength * LIGHT_COLOR * atten / PI;
 	float rim = smoothstep(1.0 - rim_width, 1.0, 1.0 - dot(NORMAL, VIEW)) * lit;
-	SPECULAR_LIGHT += rim * rim_strength * rim_color.rgb * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += rim * rim_strength * rim_color.rgb * LIGHT_COLOR * atten / PI;
 }
