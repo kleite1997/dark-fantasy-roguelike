@@ -49,6 +49,10 @@ var _art_view: String = "front"
 var _art_mirrored: bool = false
 var _prev_pos: Vector3 = Vector3.INF
 var _px_per_m: float = 1.0
+## Still-image preview (`--still=<png> [--still-back=<png>]`): a generated sprite shown on the art card,
+## to judge scale, camera angle and lighting in engine before any rigging. The rig keeps running unseen.
+var _still_front: Texture2D
+var _still_back: Texture2D
 
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
@@ -103,6 +107,8 @@ func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
 		_art_view = view
 		_art_mirrored = mirrored
 		art.show_pose(anim, view, mirrored, index)
+		if _still_front != null:
+			_show_still(view, mirrored)
 		return
 	if not PlaceholderArt.FRAMES.has(anim):  # M1 names (heavy_attack, hurt, special) on placeholder art
 		anim = {"heavy_attack": "attack", "special": "attack", "hurt": "dodge"}.get(anim, "idle")
@@ -246,6 +252,49 @@ func _setup_art(height: float) -> void:
 	add_child(vfx)
 	art.anim_event.connect(_on_art_event)
 	_px_per_m = art.height_px / height
+	if Args.has("still"):
+		_setup_still(height)
+
+
+func _load_still(path: String) -> Texture2D:
+	var img := Image.load_from_file(path)
+	if img == null or img.is_empty():
+		push_error("SpriteQuad: cannot load still image %s" % path)
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	var used := img.get_used_rect()
+	if used.size.x > 0:
+		img = img.get_region(used)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _setup_still(height: float) -> void:
+	_still_front = _load_still(Args.get_value("still"))
+	if _still_front == null:
+		return
+	var back_path := Args.get_value("still-back", "")
+	_still_back = _load_still(back_path) if back_path != "" else _still_front
+	# The cropped image spans head (hair) to boots: map its height to the character height.
+	var size := _still_front.get_size()
+	var q := QuadMesh.new()
+	q.size = Vector2(height * size.x / size.y, height)
+	q.center_offset = Vector3(0.0, height * 0.5, 0.0)
+	mesh = q
+	_shadow.mesh = q
+	_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_shadow_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_show_still("front", false)
+
+
+func _show_still(view: String, mirrored: bool) -> void:
+	var tex := _still_back if view == "back" else _still_front
+	var flip := Vector3(-1.0 if mirrored else 1.0, 1.0, 1.0)
+	for m: StandardMaterial3D in [_mat, _shadow_mat]:
+		m.albedo_texture = tex
+		m.uv1_scale = flip
+		m.uv1_offset = Vector3(1.0 if mirrored else 0.0, 0.0, 0.0)
+	_mat.emission_texture = tex
 
 
 func _step_art(delta: float) -> void:
