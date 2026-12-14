@@ -31,7 +31,7 @@ TYPE_RULES = {
     "T": {"min_side": 1000, "aspect": (1.3, 1.7), "alpha": False},  # turnaround sheet
     "E": {"min_side": 1000, "aspect": (0.75, 1.34), "alpha": False},  # expression sheet
 }
-SPRITE_IDS = {"P8": "C", "P9": "C", "P7": "B", "R1": "T", "R2": "E", "R3": "C", "R7": "B"}
+SPRITE_IDS = {"P8": "C", "P9": "C", "P7": "B", "R1": "T", "R2": "E", "R3": "C", "R4": "C", "R5": "T", "R6": "T", "R7": "B"}
 
 
 def gen_dir(character: str) -> Path:
@@ -81,6 +81,44 @@ def key_background(img: Image.Image, tol: int = 18) -> tuple[Image.Image, float]
     return Image.fromarray(out), float(mask.mean())
 
 
+def _shift(a: np.ndarray, dy: int, dx: int) -> np.ndarray:
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = a[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+    return out
+
+
+def defringe(arr: np.ndarray, passes: int = 2, jump: int = 60) -> tuple[np.ndarray, float]:
+    """Choke the light rim that generators leave outside the dark line art.
+
+    Outer pixels (next to transparency) that are much brighter than the darkest solid pixel around them
+    sit outside the outline: they read as a pale halo on dark tiles. Make them transparent, at most
+    `passes` pixels deep, so the line art itself stays. Returns the array and the removed fraction.
+    """
+    out = arr.copy()
+    al = out[:, :, 3]
+    lum = out[:, :, :3].astype(np.int32) @ np.array([299, 587, 114]) // 1000
+    removed = np.zeros(al.shape, bool)
+    for _ in range(passes):
+        t = al == 0
+        near_t = np.zeros_like(t)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            near_t |= _shift(t, dy, dx)
+        dark = np.full(lum.shape, 255, np.int32)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy or dx:
+                    nl = _shift(np.where(al > 0, lum, 255), dy, dx)
+                    nl[_shift(al == 0, dy, dx) | (_shift(np.ones_like(t), dy, dx) == 0)] = 255
+                    dark = np.minimum(dark, nl)
+        rim = (al > 0) & near_t & (lum > dark + jump)
+        if not rim.any():
+            break
+        al[rim] = 0
+        removed |= rim
+    return out, float(removed.mean())
+
+
 def validate(path: Path, asset_id: str) -> tuple[dict, Image.Image]:
     img = Image.open(path)
     t = asset_type(asset_id)
@@ -107,6 +145,8 @@ def validate(path: Path, asset_id: str) -> tuple[dict, Image.Image]:
         checks["halo_fraction"] = round(float(halo.mean()), 3)
         al[al < 96] = 0
         al[al >= 240] = 255
+        arr, frac = defringe(arr)
+        checks["defringe_fraction"] = round(frac, 4)
         keyed = Image.fromarray(arr)
     a = np.asarray(keyed)[:, :, 3] > 0
     edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
