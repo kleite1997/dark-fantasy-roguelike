@@ -185,7 +185,8 @@ def _load_palette(path):
     return pal
 
 
-def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=(), height=0, palette_png="", box=False, teal=False):
+def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=(), height=0, palette_png="", box=False, teal=False, counts=None, cell_w=0):
+    counts = counts or {}
     os.makedirs(out, exist_ok=True)
     im = Image.open(sheet).convert("RGB")
     rgb = np.array(im)
@@ -201,7 +202,18 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=(), height
     frames_by_anim = {}
     cells = []
     for (y0, y1), anim in zip(rows, anims):
-        cols = [c for c in _runs(mask[y0:y1].sum(0), 6) if c[1] - c[0] > 20]
+        # ignore thin ground-shadow lines that can bridge frames: a column needs more than a few sprite pixels
+        prof = mask[y0:y1].sum(0)
+        cols = [c for c in _runs(prof > max(8, (y1 - y0) // 25), 6) if c[1] - c[0] > 20]
+        want = counts.get(anim, 0)
+        while want and len(cols) < want:  # frames touching: split the widest run at its thinnest column
+            i = max(range(len(cols)), key=lambda k: cols[k][1] - cols[k][0])
+            a0, a1 = cols[i]
+            q = (a1 - a0) // 4
+            cut = a0 + q + int(np.argmin(prof[a0 + q:a1 - q]))
+            cols[i:i + 1] = [(a0, cut), (cut, a1)]
+        if want and len(cols) != want:
+            raise SystemExit(f"{anim}: found {len(cols)} frames, expected {want}")
         frames_by_anim[anim] = [(x0, y0, x1, y1) for x0, x1 in cols]
         cells += frames_by_anim[anim]
     # common cell: tallest sprite and widest sprite, feet on the bottom, centred on the sprite's mass
@@ -211,16 +223,19 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=(), height
     print(f"source px per art px: {px:.2f}")
     wmax = max(_bbox(mask, c)[2] - _bbox(mask, c)[0] for c in cells)
     out_h = round(hmax / px) + 2
-    out_w = round(wmax / px) * 2  # room for the foot anchor to sit in the middle
+    out_w = cell_w or round(wmax / px) * 2  # room for the foot anchor to sit in the middle
     meta["pixel_height"] = out_h - 2
     meta["facings"][facing] = {}
     alpha = np.dstack([rgb, (mask * 255).astype(np.uint8)])
     for anim, cs in frames_by_anim.items():
         meta["facings"][facing][anim] = []
+        row_px = px
+        if height:  # AI sheets often draw each row at a different scale: lock every row to the same height
+            row_px = max(_bbox(mask, c)[3] - _bbox(mask, c)[1] for c in cs) / height
         for i, c in enumerate(cs):
             x0, y0, x1, y1 = _bbox(mask, c)
             crop = Image.fromarray(alpha[y0:y1, x0:x1])
-            w, h = round((x1 - x0) / px), round((y1 - y0) / px)
+            w, h = round((x1 - x0) / row_px), round((y1 - y0) / row_px)
             # box: average each source block (less smear than picking one sample), then palette snap
             small = np.array(crop.resize((w, h), Image.BOX if box else Image.NEAREST))
             small[..., 3] = np.where(small[..., 3] > 127, 255, 0)
@@ -254,7 +269,9 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=(), height
 
 def _bbox(mask, cell):
     x0, y0, x1, y1 = cell
-    ys, xs = np.nonzero(mask[y0:y1, x0:x1])
+    sub = mask[y0:y1, x0:x1]
+    keep = sub.sum(1) > 2  # drop shadow-only rows at the bottom
+    ys, xs = np.nonzero(sub & keep[:, None])
     return x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1
 
 
@@ -277,6 +294,8 @@ def main():
     s.add_argument("--fill", default="", help="comma list of facings to fill with this one until they are drawn")
     s.add_argument("--height", type=int, default=0, help="lock the tallest frame to this many art px (0 = from grid)")
     s.add_argument("--palette", default="", help="locked master palette PNG (from the palette command)")
+    s.add_argument("--counts", default="", help="expected frames per row, e.g. idle=6,run=8")
+    s.add_argument("--cell-width", type=int, default=0, help="fixed output cell width (same for every facing)")
     s.add_argument("--teal", action="store_true", help="canon fix: shift lime-green pixels to teal")
     s.add_argument("--box", action="store_true", help="average source blocks instead of nearest sampling")
     s.add_argument("--pixel", type=float, default=0.0, help="fake-pixel size in source px (0 = estimate)")
@@ -294,7 +313,8 @@ def main():
         fps = {k: int(v) for k, v in (p.split("=") for p in a.fps.split(","))}
         slice_sheet(a.sheet, a.out, a.facing, a.anims.split(","), fps,
                     tuple(int(v) for v in a.key.split(",")), a.tol, a.pixel,
-                    [f for f in a.fill.split(",") if f], a.height, a.palette, a.box, a.teal)
+                    [f for f in a.fill.split(",") if f], a.height, a.palette, a.box, a.teal,
+                    {k: int(v) for k, v in (p.split("=") for p in a.counts.split(",") if p)}, a.cell_width)
 
 
 if __name__ == "__main__":

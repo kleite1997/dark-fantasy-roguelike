@@ -1,0 +1,91 @@
+{
+ "facings": {
+  "front_right": {
+   "idle": [
+    "front_right_idle_0.png",
+    "front_right_idle_1.png",
+    "front_right_idle_2.png",
+    "front_right_idle_3.png",
+    "front_right_idle_4.png",
+    "front_right_idle_5.png"
+   ],
+   "run": [
+    "front_right_run_0.png",
+    "front_right_run_1.png",
+    "front_right_run_2.png",
+    "front_right_run_3.png",
+    "front_right_run_4.png",
+    "front_right_run_5.png",
+    "front_right_run_6.png",
+    "front_right_run_7.png"
+   ]
+  },
+  "front_left": {
+   "idle": [
+    "front_left_idle_0.png",
+    "front_left_idle_1.png",
+    "front_left_idle_2.png",
+    "front_left_idle_3.png",
+    "front_left_idle_4.png",
+    "front_left_idle_5.png"
+   ],
+   "run": [
+    "front_left_run_0.png",
+    "front_left_run_1.png",
+    "front_left_run_2.png",
+    "front_left_run_3.png",
+    "front_left_run_4.png",
+    "front_left_run_5.png",
+    "front_left_run_6.png",
+    "front_left_run_7.png"
+   ]
+  },
+  "back_right": {
+   "idle": [
+    "front_right_idle_0.png",
+    "front_right_idle_1.png",
+    "front_right_idle_2.png",
+    "front_right_idle_3.png",
+    "front_right_idle_4.png",
+    "front_right_idle_5.png"
+   ],
+   "run": [
+    "front_right_run_0.png",
+    "front_right_run_1.png",
+    "front_right_run_2.png",
+    "front_right_run_3.png",
+    "front_right_run_4.png",
+    "front_right_run_5.png",
+    "front_right_run_6.png",
+    "front_right_run_7.png"
+   ]
+  },
+  "back_left": {
+   "idle": [
+    "front_left_idle_0.png",
+    "front_left_idle_1.png",
+    "front_left_idle_2.png",
+    "front_left_idle_3.png",
+    "front_left_idle_4.png",
+    "front_left_idle_5.png"
+   ],
+   "run": [
+    "front_left_run_0.png",
+    "front_left_run_1.png",
+    "front_left_run_2.png",
+    "front_left_run_3.png",
+    "front_left_run_4.png",
+    "front_left_run_5.png",
+    "front_left_run_6.png",
+    "front_left_run_7.png"
+   ]
+  }
+ },
+ "source": "sliced from seris_PX3_FL_chatgpt_v1.png",
+ "fps": {
+  "idle": 6,
+  "run": 10
+ },
+ "pixel_height": 107,
+ "note": "back facings reuse front until drawn"
+}
