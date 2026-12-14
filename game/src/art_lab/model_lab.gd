@@ -145,7 +145,18 @@ func _aabb(n: Node, xf: Transform3D) -> AABB:
 	if n is Node3D:
 		t = xf * (n as Node3D).transform
 	if n is MeshInstance3D:
-		var b := t * (n as MeshInstance3D).get_aabb()
+		var mi := n as MeshInstance3D
+		var mt := t
+		## Skinned meshes are drawn in skeleton space via bind poses, not with their node transform.
+		var skel := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if mi.skin != null and skel != null and skel == mi.get_parent() and mi.skin.get_bind_count() > 0:
+			var bone := mi.skin.get_bind_bone(0)
+			if bone < 0:
+				bone = skel.find_bone(mi.skin.get_bind_name(0))
+			if bone >= 0:
+				var skel_t := t * mi.transform.affine_inverse()
+				mt = skel_t * skel.get_bone_global_rest(bone) * mi.skin.get_bind_pose(0)
+		var b := mt * mi.get_aabb()
 		out = b
 		first = false
 	for c: Node in n.get_children():
