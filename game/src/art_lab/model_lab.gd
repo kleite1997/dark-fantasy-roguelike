@@ -74,6 +74,7 @@ func _spawn(path: String, height: float, toon: bool) -> Node3D:
 	add_child(holder)
 	var aabb := _aabb(root, Transform3D.IDENTITY)
 	var s := height / maxf(aabb.size.y, 0.001)
+	print("[model_lab] %s aabb=%s scale=%.4f toon=%s" % [path, aabb, s, toon])
 	root.scale = Vector3.ONE * s
 	root.position = Vector3(-aabb.get_center().x * s, -aabb.position.y * s, -aabb.get_center().z * s)
 	_fix_mesh(root)
@@ -89,6 +90,19 @@ func _spawn(path: String, height: float, toon: bool) -> Node3D:
 func _fix_mesh(n: Node) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
+		var has_normals: bool = mi.mesh.get_surface_count() > 0 \
+				and (mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_NORMAL) != 0
+		if has_normals:
+			## Already exported with normals (Blender/Mixamo, possibly skinned): keep the mesh, fix metallic only.
+			for i: int in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(i) as BaseMaterial3D
+				if m != null:
+					m = m.duplicate() as BaseMaterial3D
+					m.metallic = 0.0
+					mi.set_surface_override_material(i, m)
+			for c: Node in n.get_children():
+				_fix_mesh(c)
+			return
 		var out := ArrayMesh.new()
 		for i: int in mi.mesh.get_surface_count():
 			var st := SurfaceTool.new()
