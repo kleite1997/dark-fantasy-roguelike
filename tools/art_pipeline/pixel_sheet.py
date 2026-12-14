@@ -144,7 +144,7 @@ def _grid_size(mask):
     return float(np.percentile(lengths, 10))
 
 
-def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel):
+def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=()):
     os.makedirs(out, exist_ok=True)
     im = Image.open(sheet).convert("RGB")
     rgb = np.array(im)
@@ -167,7 +167,7 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel):
     hmax = max(_bbox(mask, c)[3] - _bbox(mask, c)[1] for c in cells)
     wmax = max(_bbox(mask, c)[2] - _bbox(mask, c)[0] for c in cells)
     out_h = round(hmax / px) + 2
-    out_w = round(wmax / px) + 6
+    out_w = round(wmax / px) * 2  # room for the foot anchor to sit in the middle
     meta["pixel_height"] = out_h - 2
     meta["facings"][facing] = {}
     alpha = np.dstack([rgb, (mask * 255).astype(np.uint8)])
@@ -179,12 +179,21 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel):
             w, h = round((x1 - x0) / px), round((y1 - y0) / px)
             small = np.array(crop.resize((w, h), Image.NEAREST))
             small[..., 3] = np.where(small[..., 3] > 127, 255, 0)
+            # defringe: drop leftover key-coloured pixels (magenta-ish) on the sprite
+            r, g, b = (small[..., k].astype(int) for k in range(3))
+            fringe = (np.abs(r - key[0]) + np.abs(g - key[1]) + np.abs(b - key[2])) < 260
+            small[fringe & (g < np.minimum(r, b) - 60), 3] = 0
+            # anchor on the feet (lowest rows), not the bbox, so hair and coat sway do not make the body jitter
+            ys, xs = np.nonzero(small[..., 3])
+            foot_x = int(round(xs[ys >= ys.max() - max(3, h // 12)].mean()))
             canvas = np.zeros((out_h, out_w, 4), np.uint8)
-            cx = (out_w - w) // 2
+            cx = min(max(out_w // 2 - foot_x, 0), out_w - w)
             canvas[out_h - 1 - h:out_h - 1, cx:cx + w] = small
             name = f"{facing}_{anim}_{i}.png"
             Image.fromarray(canvas).save(os.path.join(out, name))
             meta["facings"][facing][anim].append(name)
+    for other in fill:  # test only: show this facing where no sheet exists yet (never mirrored)
+        meta["facings"].setdefault(other, meta["facings"][facing])
     with open(meta_path, "w") as f:
         json.dump(meta, f, indent=1)
     print(f"{sum(len(v) for v in frames_by_anim.values())} frames, cell {out_w}x{out_h}")
@@ -212,6 +221,7 @@ def main():
     s.add_argument("--fps", default="idle=5,run=9")
     s.add_argument("--key", default="255,0,255", help="background key colour")
     s.add_argument("--tol", type=int, default=90)
+    s.add_argument("--fill", default="", help="comma list of facings to fill with this one until they are drawn")
     s.add_argument("--pixel", type=float, default=0.0, help="fake-pixel size in source px (0 = estimate)")
     a = ap.parse_args()
     if a.cmd == "baseline":
@@ -219,7 +229,8 @@ def main():
     else:
         fps = {k: int(v) for k, v in (p.split("=") for p in a.fps.split(","))}
         slice_sheet(a.sheet, a.out, a.facing, a.anims.split(","), fps,
-                    tuple(int(v) for v in a.key.split(",")), a.tol, a.pixel)
+                    tuple(int(v) for v in a.key.split(",")), a.tol, a.pixel,
+                    [f for f in a.fill.split(",") if f])
 
 
 if __name__ == "__main__":
