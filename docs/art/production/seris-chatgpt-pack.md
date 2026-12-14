@@ -127,3 +127,16 @@ The current vector Seris scored 2.6/10 for reference.
 pauldron to her RIGHT shoulder, the sword arm side; (2) rebuild the sword: a straight grip on the same axis as the blade, a gently curved
 single-edged blade with the cutting edge on the outer convex curve and the dark spine on the inner curve, edge facing forward, clean polished
 steel, slightly wider blade; (3) show a visible hinge knuckle where the blade meets the bell-shaped guard. Same 1024x1536 format.`
+
+## 9. Round 2 (P9 approved as master design by Keanu, 2026-12-14)
+Master reference: `seris_P9_chatgpt_v1.png`. **Attach it to every round-2 chat** (or continue the chat that made it).
+Every prompt starts with the lock line:
+`Same character and exact same design as the attached image: same face, scars, amber eyes, ash-silver hair with bell clasp and red ribbon, oxblood coat with gold trim and bell-hemmed tails, bell-shaped black steel pauldron with closed-eye-over-flame sigil on HER RIGHT shoulder (viewer's left in front view), rope belt, bone-white tabard, glass lantern with teal soul-flame on HER LEFT hip (viewer's right in front view), sword Vigil in HER RIGHT hand with bell guard and visible hinge knuckle, straight grip, cutting edge on the outer convex curve. Same clean anime game-art style and palette. Transparent background.`
+
+| ID | Asset | Size | Variable part |
+| --- | --- | --- | --- |
+| R1 | Turnaround | 1536x1024 | `Character turnaround sheet in one image: front, 3/4 front, side, 3/4 back, back. Neutral A-pose, arms slightly away from the body, sword held point-down at her side. Same scale, feet on one baseline, flat even lighting. Add felted wool texture and faint salt stains on the coat hems.` |
+| R2 | Expressions | 1024x1024 | `Expression sheet, 6 heads in a 3x2 grid, same angle: neutral, determined, pain, battle cry, grief, faint smile.` |
+| R3a | Sprite front-3/4 | 1024x1536 | `Battle sprite, idle stance, 3/4 front view facing down-right, seen from a 30-degree high camera as in an isometric tactics game, about 6.5 heads tall, subtle wool texture and salt-stained hems.` |
+| R3b | Sprite back-3/4 | 1024x1536 | `Same as the front sprite but 3/4 BACK view facing up-right, from the same 30-degree high camera. Coat back shows the large gold closed-eye-over-flame sigil framed by bell rows; hair gathered with the bell clasp.` |
+| R7 | Portrait | 1024x1024 | `Chest-up portrait in the same anime style as the attached sprite (not realistic), composed grief, teal lantern light from below.` |
