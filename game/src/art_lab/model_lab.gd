@@ -3,6 +3,7 @@ extends "res://src/art_lab/art_lab.gd"
 ## isometric scene. Run: godot --path game res://scenes/model_lab.tscn [-- --model=res://...glb --height=1.7]
 ## Shows the model twice: toon shader + outline at the hero's spot, original material one cell to the right.
 ## If the GLB carries animations named "idle" and "walk" (test rig), they loop: walk while the hero moves.
+## N cycles through every clip in the GLB (looped, for review), B goes back to automatic idle/walk.
 
 const DEFAULT_MODEL: String = "res://assets/characters/seris3d/source/seris_trellis1_v1.glb"
 const TOON: Shader = preload("res://assets/shaders/toon.gdshader")
@@ -12,6 +13,8 @@ var toon_model: Node3D
 var plain_model: Node3D
 var _players: Array[AnimationPlayer] = []
 var _last_pos: Vector3
+var _clips: PackedStringArray = []
+var _clip_index: int = -1
 
 
 func _ready() -> void:
@@ -25,6 +28,8 @@ func _ready() -> void:
 	plain_model.position = hero.position + rig.ground_right() * 1.1
 	_zoomed = Args.has("close")
 	_last_pos = hero.position
+	if not _players.is_empty():
+		_clips = _players[0].get_animation_list()
 	_play("idle")
 
 
@@ -36,7 +41,22 @@ func _physics_process(delta: float) -> void:
 	plain_model.rotation.y = face
 	var moving := hero.position.distance_to(_last_pos) > 0.2 * delta
 	_last_pos = hero.position
-	_play("walk" if moving else "idle")
+	if _clip_index < 0:
+		_play("walk" if moving else "idle")
+	if _hud != null and not _clips.is_empty():
+		var clip := "auto (idle/walk)" if _clip_index < 0 else _clips[_clip_index]
+		_hud.text += "\nCLIP %s   [N next, B auto]   %d clips" % [clip, _clips.size()]
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or _clips.is_empty():
+		return
+	if k.keycode == KEY_N:
+		_clip_index = (_clip_index + 1) % _clips.size()
+		_play(_clips[_clip_index])
+	elif k.keycode == KEY_B:
+		_clip_index = -1
 
 
 func _play(anim: String) -> void:
