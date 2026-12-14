@@ -42,22 +42,22 @@
   },
   "back_right": {
    "idle": [
-    "front_right_idle_0.png",
-    "front_right_idle_1.png",
-    "front_right_idle_2.png",
-    "front_right_idle_3.png",
-    "front_right_idle_4.png",
-    "front_right_idle_5.png"
+    "back_right_idle_0.png",
+    "back_right_idle_1.png",
+    "back_right_idle_2.png",
+    "back_right_idle_3.png",
+    "back_right_idle_4.png",
+    "back_right_idle_5.png"
    ],
    "run": [
-    "front_right_run_0.png",
-    "front_right_run_1.png",
-    "front_right_run_2.png",
-    "front_right_run_3.png",
-    "front_right_run_4.png",
-    "front_right_run_5.png",
-    "front_right_run_6.png",
-    "front_right_run_7.png"
+    "back_right_run_0.png",
+    "back_right_run_1.png",
+    "back_right_run_2.png",
+    "back_right_run_3.png",
+    "back_right_run_4.png",
+    "back_right_run_5.png",
+    "back_right_run_6.png",
+    "back_right_run_7.png"
    ]
   },
   "back_left": {
@@ -81,7 +81,7 @@
    ]
   }
  },
- "source": "sliced from seris_PX4_FL_chatgpt_v2.png",
+ "source": "sliced from seris_PX5_BR_chatgpt_v1.png",
  "fps": {
   "idle": 6,
   "run": 10
