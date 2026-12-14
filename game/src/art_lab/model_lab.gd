@@ -2,6 +2,7 @@ extends "res://src/art_lab/art_lab.gd"
 ## Art Lab with a 3D character model (ADR 0010) in place of the 2D sprite, to judge the toon look in the
 ## isometric scene. Run: godot --path game res://scenes/model_lab.tscn [-- --model=res://...glb --height=1.7]
 ## Shows the model twice: toon shader + outline at the hero's spot, original material one cell to the right.
+## If the GLB carries animations named "idle" and "walk" (test rig), they loop: walk while the hero moves.
 
 const DEFAULT_MODEL: String = "res://assets/characters/seris3d/source/seris_trellis1_v1.glb"
 const TOON: Shader = preload("res://assets/shaders/toon.gdshader")
@@ -9,6 +10,8 @@ const OUTLINE: Shader = preload("res://assets/shaders/toon_outline.gdshader")
 
 var toon_model: Node3D
 var plain_model: Node3D
+var _players: Array[AnimationPlayer] = []
+var _last_pos: Vector3
 
 
 func _ready() -> void:
@@ -21,6 +24,8 @@ func _ready() -> void:
 	plain_model = _spawn(path, height, false)
 	plain_model.position = hero.position + rig.ground_right() * 1.1
 	_zoomed = Args.has("close")
+	_last_pos = hero.position
+	_play("idle")
 
 
 func _physics_process(delta: float) -> void:
@@ -29,6 +34,16 @@ func _physics_process(delta: float) -> void:
 	var face := atan2(hero.facing.x, hero.facing.z)
 	toon_model.rotation.y = face
 	plain_model.rotation.y = face
+	var moving := hero.position.distance_to(_last_pos) > 0.2 * delta
+	_last_pos = hero.position
+	_play("walk" if moving else "idle")
+
+
+func _play(anim: String) -> void:
+	for p: AnimationPlayer in _players:
+		if p.has_animation(anim) and p.current_animation != anim:
+			p.get_animation(anim).loop_mode = Animation.LOOP_LINEAR
+			p.play(anim, 0.2)
 
 
 func _spawn(path: String, height: float, toon: bool) -> Node3D:
@@ -42,6 +57,8 @@ func _spawn(path: String, height: float, toon: bool) -> Node3D:
 	root.scale = Vector3.ONE * s
 	root.position = Vector3(-aabb.get_center().x * s, -aabb.position.y * s, -aabb.get_center().z * s)
 	_fix_mesh(root)
+	for p: Node in root.find_children("*", "AnimationPlayer", true, false):
+		_players.append(p as AnimationPlayer)
 	if toon:
 		_apply_toon(root)
 	return holder
