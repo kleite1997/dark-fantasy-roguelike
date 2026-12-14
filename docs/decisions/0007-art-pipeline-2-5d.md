@@ -1,6 +1,7 @@
 # 0007 — Art and rendering pipeline for 2.5D
 
 - Status: accepted as direction (Keanu, 2026-12-12); technique chosen after the M0 spikes.
+- Partly superseded by ADR 0011 (2026-12-14): in-combat characters are now pixel art.
 - Supersedes ADR 0003 for in-game characters (0003's anime direction and hand-drawn cut-ins remain).
 
 ## Direction
