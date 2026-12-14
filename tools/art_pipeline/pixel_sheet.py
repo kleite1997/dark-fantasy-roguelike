@@ -183,6 +183,8 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=()):
             r, g, b = (small[..., k].astype(int) for k in range(3))
             fringe = (np.abs(r - key[0]) + np.abs(g - key[1]) + np.abs(b - key[2])) < 260
             small[fringe & (g < np.minimum(r, b) - 60), 3] = 0
+            # magenta-tinted shadow lines AI sheets draw under the feet: strong red+blue over green, r close to b
+            small[(r - g > 45) & (b - g > 45) & (np.abs(r - b) < 70), 3] = 0
             # anchor on the feet (lowest rows), not the bbox, so hair and coat sway do not make the body jitter
             ys, xs = np.nonzero(small[..., 3])
             foot_x = int(round(xs[ys >= ys.max() - max(3, h // 12)].mean()))
