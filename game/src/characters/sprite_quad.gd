@@ -40,6 +40,8 @@ signal anim_event(event_name: String)
 const ART_VIEWPORT: Vector2i = Vector2i(1000, 900)
 const ART_SCALE: float = 0.75
 const ART_FEET_MARGIN: float = 40.0
+## Puppet height (canvas px) that ART_SCALE was tuned for (the first Seris rig).
+const ART_REF_HEIGHT_PX: float = 680.0
 
 var art: ArtPuppet
 var vfx: ArtVfx
@@ -218,9 +220,11 @@ func _setup_art(height: float) -> void:
 	art = ArtPuppet.new()
 	_viewport.add_child(art)
 	art.setup(Args.get_value("character", "seris"))
-	art.scale = Vector2(ART_SCALE, ART_SCALE)
+	# Puppets are authored at different canvas sizes: fit every one to the same on-screen height.
+	var art_scale := ART_SCALE * ART_REF_HEIGHT_PX / art.height_px
+	art.scale = Vector2(art_scale, art_scale)
 	art.position = Vector2(ART_VIEWPORT.x * 0.5, ART_VIEWPORT.y - ART_FEET_MARGIN)
-	var m_per_px := height / (art.height_px * ART_SCALE)
+	var m_per_px := height / (art.height_px * art_scale)
 	var q := QuadMesh.new()
 	q.size = Vector2(ART_VIEWPORT) * m_per_px
 	q.center_offset = Vector3(0.0, (ART_VIEWPORT.y * 0.5 - ART_FEET_MARGIN) * m_per_px, 0.0)

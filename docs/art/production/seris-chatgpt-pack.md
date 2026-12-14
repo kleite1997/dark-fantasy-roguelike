@@ -140,3 +140,24 @@ Every prompt starts with the lock line:
 | R3a | Sprite front-3/4 | 1024x1536 | `Battle sprite, idle stance, 3/4 front view facing down-right, seen from a 30-degree high camera as in an isometric tactics game, about 6.5 heads tall, subtle wool texture and salt-stained hems.` |
 | R3b | Sprite back-3/4 | 1024x1536 | `Same as the front sprite but 3/4 BACK view facing up-right, from the same 30-degree high camera. Coat back shows the large gold closed-eye-over-flame sigil framed by bell rows; hair gathered with the bell clasp.` |
 | R7 | Portrait | 1024x1024 | `Chest-up portrait in the same anime style as the attached sprite (not realistic), composed grief, teal lantern light from below.` |
+
+## 10. Round 3: rig sources (set approved by Keanu 2026-12-14; four drawn facings, ADR 0009)
+Why: red-team rig-readiness audit (`audits/m1/2026-12-14-seris-r2-audit-red-team.md`) found loose hair over the
+arms, the sword crossing the body and hidden joints. These assets give the rig clean, separable shapes.
+Attach `seris_R3a_chatgpt_v1.png` (and P9) to every round-3 chat. Start every prompt with the section 9 lock line,
+replacing its last sentence about the sword with: `Hands empty (sword drawn separately), right hand in a loose grip pose.`
+Then add the rig line:
+`Rig reference pose: A-pose, arms 30 degrees away from the body, elbows slightly bent and fully visible, legs apart at shoulder width so both knees show, long hair gathered behind the shoulders so it does not cover the arms or the pauldron, coat tails hanging straight and apart from the legs. Same camera as the attached battle sprite. Same scale, full body with feet visible. Do not mirror the image: her right and left sides stay as described.`
+
+| ID | Asset | Size | Variable part |
+| --- | --- | --- | --- |
+| R4a | Rig pose front-right | 1024x1536 | `3/4 front view, she faces down-right (toward the viewer's right).` |
+| R4b | Rig pose front-left | 1024x1536 | `3/4 front view, she faces down-left (toward the viewer's left). She still faces the viewer, so her right shoulder with the pauldron stays on the viewer's left (now the far shoulder) and her left hip with the lantern stays on the viewer's right (now the near side).` |
+| R4c | Rig pose back-right | 1024x1536 | `3/4 back view, she faces up-right (away from the viewer, toward the right). Coat back shows the gold closed-eye-over-flame sigil.` |
+| R4d | Rig pose back-left | 1024x1536 | `3/4 back view, she faces up-left (away from the viewer, toward the left). Coat back shows the gold closed-eye-over-flame sigil.` |
+| R5 | Parts sheet (front-right) | 1536x1024 | `Character parts sheet for 2D skeletal animation, from the front-right rig pose: each part drawn separately on a transparent background with space between parts, including the areas normally hidden under other parts. Parts: head with face and no loose hair, front hair, back hair mass, ponytail with bell clasp and ribbon, neck, torso with tabard, pauldron, upper arms, forearms with bell cuffs, hands (open and grip), coat tail left, coat tail right, thighs, shins, boots, lantern with its chain. Joints (shoulders, elbows, hips, knees) painted with round overlapping ends so they bend without gaps.` |
+| R6 | Weapon sheet Vigil | 1536x1024 | `Weapon design sheet of the sword Vigil only, no character: two side views laid horizontally on a transparent background. Top: blade form, a single-edged curved sword, straight grip aligned with the blade, bell-shaped guard, visible hinge knuckle at the base of the blade, cutting edge on the outer convex curve. Bottom: the same weapon unfolded into its reaper form at the hinge. Clean edges, same style and palette.` |
+
+Gate for round 3: section 9 gate plus: (1) arms, elbows, knees and pauldron are not covered by hair; (2) sides are correct for
+that facing (pauldron on HER right, lantern on HER left hip); (3) same height and line weight as R3a within 5 %;
+(4) for R5, every part is separate, complete and recognisable.
