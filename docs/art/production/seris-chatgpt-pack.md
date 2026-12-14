@@ -152,7 +152,7 @@ Then add the rig line:
 | ID | Asset | Size | Variable part |
 | --- | --- | --- | --- |
 | R4a | Rig pose front-right | 1024x1536 | `3/4 front view, she faces down-right (toward the viewer's right).` |
-| R4b | Rig pose front-left | 1024x1536 | `3/4 front view, she faces down-left (toward the viewer's left). Her right shoulder with the pauldron is now the far shoulder; her left hip with the lantern is the near side.` |
+| R4b | Rig pose front-left | 1024x1536 | `3/4 front view, she faces down-left (toward the viewer's left). She still faces the viewer, so her right shoulder with the pauldron stays on the viewer's left (now the far shoulder) and her left hip with the lantern stays on the viewer's right (now the near side).` |
 | R4c | Rig pose back-right | 1024x1536 | `3/4 back view, she faces up-right (away from the viewer, toward the right). Coat back shows the gold closed-eye-over-flame sigil.` |
 | R4d | Rig pose back-left | 1024x1536 | `3/4 back view, she faces up-left (away from the viewer, toward the left). Coat back shows the gold closed-eye-over-flame sigil.` |
 | R5 | Parts sheet (front-right) | 1536x1024 | `Character parts sheet for 2D skeletal animation, from the front-right rig pose: each part drawn separately on a transparent background with space between parts, including the areas normally hidden under other parts. Parts: head with face and no loose hair, front hair, back hair mass, ponytail with bell clasp and ribbon, neck, torso with tabard, pauldron, upper arms, forearms with bell cuffs, hands (open and grip), coat tail left, coat tail right, thighs, shins, boots, lantern with its chain. Joints (shoulders, elbows, hips, knees) painted with round overlapping ends so they bend without gaps.` |
