@@ -3,7 +3,8 @@ extends Node3D
 ## Run: godot --path game res://scenes/art_lab.tscn   (add `-- --demo` for the scripted showcase).
 ## Keys: WASD move, J / left click light attack, L / right click heavy (reaper form), Space dodge,
 ## R Last Rite (special), F weapon form shift, H take a hit, Q/E rotate camera, Z close-up, F3 debug.
-## The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
+## Pixel-art test: `-- --pixel=<dir>` (sheet.json + frames); Z toggles 1x / 2x pixel scale, `--pixel-demo` walks
+## the four facings. The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
 
 const ARENA_PATH: String = "res://data/arenas/chapel_ruin.json"
 const KEYS: Dictionary = {
@@ -17,6 +18,12 @@ const DEMO: Array = [
 	[530, "special"], [650, "zoom", 1], [680, "attack"], [710, "heavy_attack"], [790, "move", [-1.0, -0.2]],
 	[815, "stop"], [825, "dodge"], [860, "special"], [990, "zoom", 0],
 ]
+## Pixel-art test: idle and walk only, every facing, at 2x then 1x pixel scale.
+const PIXEL_DEMO: Array = [
+	[60, "move", [1.0, 0.0]], [130, "stop"], [190, "move", [0.0, 1.0]], [260, "stop"], [320, "move", [-1.0, 0.0]],
+	[390, "stop"], [450, "move", [0.0, -1.0]], [520, "stop"], [560, "zoom", 0], [600, "move", [0.7, 0.7]],
+	[700, "move", [-0.7, -0.7]], [800, "stop"],
+]
 
 var arena: Arena
 var art_set: ArtSet
@@ -27,6 +34,7 @@ var _demo_move: Vector2 = Vector2.ZERO
 var _zoomed: bool = false
 var _shake: float = 0.0
 var _hud: Label
+var _pixel: bool = false
 
 
 func _ready() -> void:
@@ -58,7 +66,9 @@ func _ready() -> void:
 		dummy.position = arena.cell_center(Vector2i(int(d[0]), int(d[1])))
 		add_child(dummy)
 		i += 1
-	_demo = Args.has("demo")
+	_pixel = Args.has("pixel")
+	_zoomed = _pixel
+	_demo = Args.has("demo") or Args.has("pixel-demo")
 	_build_hud()
 
 
@@ -79,7 +89,7 @@ func _register_keys() -> void:
 func _physics_process(_delta: float) -> void:
 	var stick := Vector2.ZERO
 	if _demo:
-		for step: Array in DEMO:
+		for step: Array in (PIXEL_DEMO if Args.has("pixel-demo") else DEMO):
 			if int(step[0]) == Replay.frame:
 				_demo_step(step)
 		stick = _demo_move
@@ -95,11 +105,18 @@ func _physics_process(_delta: float) -> void:
 		if Input.is_action_just_pressed("art_zoom"):
 			_zoomed = not _zoomed
 	hero.move_input = (rig.ground_right() * stick.x + rig.ground_forward() * stick.y).limit_length(1.0)
-	rig.camera.size = lerpf(rig.camera.size, 4.4 if _zoomed else 6.8, 0.12)
+	if _pixel:  # whole-pixel scales only: no lerp, so art pixels never land on fractional screen pixels
+		rig.camera.size = hero.sprite.pixel_camera_size(2 if _zoomed else 1, get_viewport().get_visible_rect().size.y)
+	else:
+		rig.camera.size = lerpf(rig.camera.size, 4.4 if _zoomed else 6.8, 0.12)
 	# camera shake: deterministic, decays each tick
 	_shake = maxf(_shake - 0.02, 0.0)
 	rig.camera.h_offset = sin(Replay.frame * 1.9) * _shake * 0.5
 	rig.camera.v_offset = cos(Replay.frame * 2.3) * _shake * 0.4 + (0.55 if _zoomed else 0.3)
+	if _pixel:
+		_hud.text = "SERIS VAUN — PIXEL TEST (%s)    %s    %dx    %d FPS\nWASD move · Z 1x/2x · Q/E camera" % [
+			Args.get_value("pixel").get_file(), hero.anim.to_upper(), 2 if _zoomed else 1, Engine.get_frames_per_second()]
+		return
 	_hud.text = "SERIS VAUN — The Lantern Warden    %s    %d FPS\n%s" % [hero.anim.to_upper(), Engine.get_frames_per_second(),
 		"DEMO" if _demo else "WASD move · J/LMB light · L/RMB heavy · Space dodge · R Last Rite · F form · H hit · Q/E camera · Z close-up"]
 

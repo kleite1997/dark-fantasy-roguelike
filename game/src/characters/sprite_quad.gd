@@ -55,6 +55,11 @@ var _px_per_m: float = 1.0
 ## to judge scale, camera angle and lighting in engine before any rigging. The rig keeps running unseen.
 var _still_front: Texture2D
 var _still_back: Texture2D
+## Pixel-art test (`--pixel=<dir with sheet.json>`): frame-by-frame pixel sprites, 4 drawn facings (no mirroring),
+## nearest filtering and an integer on-screen scale. The art rig keeps running unseen for clip lengths.
+var _pixel_meta: Dictionary = {}
+var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
+var _pixel_world_h: float = 1.75
 
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
@@ -111,6 +116,8 @@ func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
 		art.show_pose(anim, view, mirrored, index)
 		if _still_front != null:
 			_show_still(view, mirrored)
+		if not _pixel_tex.is_empty():
+			_show_pixel(anim, index)
 		return
 	if not PlaceholderArt.FRAMES.has(anim):  # M1 names (heavy_attack, hurt, special) on placeholder art
 		anim = {"heavy_attack": "attack", "special": "attack", "hurt": "dodge"}.get(anim, "idle")
@@ -258,6 +265,8 @@ func _setup_art(height: float) -> void:
 	_px_per_m = art.height_px / height
 	if Args.has("still"):
 		_setup_still(height)
+	if Args.has("pixel"):
+		_setup_pixel(height)
 
 
 func _load_still(path: String) -> Texture2D:
@@ -343,3 +352,78 @@ func _on_art_event(event_name: String) -> void:
 		set_flash(true)
 		get_tree().create_timer(0.1, true, true).timeout.connect(set_flash.bind(false))
 	anim_event.emit(event_name)
+
+
+# --- pixel-art test -------------------------------------------------------------------------------
+
+func _setup_pixel(height: float) -> void:
+	var dir := Args.get_value("pixel")
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("sheet.json")))
+	if not meta is Dictionary:
+		push_error("SpriteQuad: cannot read %s/sheet.json" % dir)
+		return
+	_pixel_meta = meta
+	var size := Vector2.ZERO
+	for facing: String in _pixel_meta["facings"]:
+		_pixel_tex[facing] = {}
+		for anim: String in _pixel_meta["facings"][facing]:
+			var frames: Array[Texture2D] = []
+			for f: String in _pixel_meta["facings"][facing][anim]:
+				var img := Image.load_from_file(dir.path_join(f))
+				img.convert(Image.FORMAT_RGBA8)
+				size = Vector2(img.get_size())
+				frames.append(ImageTexture.create_from_image(img))
+			_pixel_tex[facing][anim] = frames
+	# The camera looks down at PITCH_DEG and the card only turns around Y, so it is foreshortened by cos(pitch):
+	# make the card taller by 1/cos so every art pixel lands on a whole number of screen pixels (see pixel_camera_size).
+	_pixel_world_h = height * size.y / float(_pixel_meta["pixel_height"])
+	var card_h := _pixel_world_h / cos(deg_to_rad(absf(CameraRig.PITCH_DEG)))
+	var q := QuadMesh.new()
+	q.size = Vector2(card_h * size.x / size.y, card_h)
+	q.center_offset = Vector3(0.0, card_h * 0.5, 0.0)
+	mesh = q
+	_shadow.mesh = q
+	for m: StandardMaterial3D in [_mat, _shadow_mat]:
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		m.uv1_scale = Vector3.ONE
+		m.uv1_offset = Vector3.ZERO
+	# Pixel art carries its own palette and shading: draw it unshaded (slightly dimmed to sit in the night scene),
+	# because scene lighting on a lit card washed the 40-colour palette out to pink.
+	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat.albedo_color = Color(0.86, 0.84, 0.88)
+	_pixel_size_px = size.y
+
+
+var _pixel_size_px: float = 1.0
+
+
+## Orthographic camera size that shows one art pixel as `scale` screen pixels (pixel mode only).
+func pixel_camera_size(scale: int, viewport_h: float) -> float:
+	var px_per_m := _pixel_size_px * scale / _pixel_world_h
+	return viewport_h / px_per_m
+
+
+func _show_pixel(anim: String, index: int) -> void:
+	var facing := _pixel_facing()
+	var anims: Dictionary = _pixel_tex.get(facing, {})
+	var key := anim if anims.has(anim) else "idle"
+	var frames: Array = anims.get(key, [])
+	if frames.is_empty():
+		return
+	var fps := float((_pixel_meta["fps"] as Dictionary).get(key, 8))
+	var tex: Texture2D = frames[int(index * fps / 60.0) % frames.size()]
+	_mat.albedo_texture = tex
+	_mat.emission_texture = tex
+	_shadow_mat.albedo_texture = tex
+
+
+func _pixel_facing() -> String:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or facing_hint == Vector3.ZERO:
+		return "front_right"
+	var right := cam.global_basis.x
+	var away := -cam.global_basis.z
+	away.y = 0.0
+	var side := "right" if facing_hint.dot(right) >= 0.0 else "left"
+	var depth := "back" if facing_hint.dot(away.normalized()) > 0.0 else "front"
+	return "%s_%s" % [depth, side]
