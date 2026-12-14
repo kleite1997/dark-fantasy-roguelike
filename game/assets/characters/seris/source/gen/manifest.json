@@ -555,6 +555,31 @@
       },
       "scores": {},
       "status": "pending-review"
+    },
+    {
+      "file": "R4d/seris_R4d_chatgpt_v1.png",
+      "id": "R4d",
+      "version": 1,
+      "round": "r3",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "2515fd27a863b133e683527b186555f746e7e138c468e837c04a725e77f0c815",
+      "imported": "2026-12-14T11:35:25+00:00",
+      "checks": {
+        "type": "C",
+        "size": "1024x1536",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "alpha_ok": true,
+        "halo_fraction": 0.035,
+        "defringe_fraction": 0.0001,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
     }
   ]
 }
