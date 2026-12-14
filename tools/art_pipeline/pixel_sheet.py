@@ -4,6 +4,9 @@ baseline: downscale + palette-quantise the approved 4-facing Seris art into pixe
           idle (breathing) and walk (leg lift + bob) frames made by shifting pixel rows. Not hand-drawn.
 slice:    cut an AI-generated sprite sheet (sprites on a flat key colour, rows = animations) into frames,
           snap it to its real pixel grid, align every frame on one ground line and write sheet.json.
+          Cleanup options: --height (lock size across sheets), --palette (locked master palette),
+          --teal (canon lantern colour), plus automatic defringe of the key colour.
+palette:  build the locked master palette from a set of frames (+ forced canon colours).
 
 Output is a folder the Art Lab reads with `-- --pixel=<dir>` (see SpriteQuad._setup_pixel).
 """
@@ -144,7 +147,45 @@ def _grid_size(mask):
     return float(np.percentile(lengths, 10))
 
 
-def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=()):
+def _apply_palette(small, palette):
+    """Snap opaque pixels to the locked master palette (no dithering)."""
+    if palette is None:
+        return small
+    rgb = Image.fromarray(small[..., :3])
+    q = np.array(rgb.quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB"))
+    out = small.copy()
+    out[..., :3] = q
+    return out
+
+
+def build_palette(frames_dir, out_png, colours, keep=()):
+    """Master palette from every frame of a cleaned set: one locked palette for all facings and clips."""
+    pix = []
+    for name in sorted(os.listdir(frames_dir)):
+        if name.endswith(".png"):
+            a = np.array(Image.open(os.path.join(frames_dir, name)).convert("RGBA"))
+            pix.append(a[a[..., 3] > 0][:, :3])
+    allpix = np.concatenate(pix)[None, ...]
+    pal = Image.fromarray(allpix.astype(np.uint8)).quantize(colours, method=Image.Quantize.MEDIANCUT)
+    cols = np.array(pal.getpalette()[: colours * 3], np.uint8).reshape(-1, 3)
+    # canon colours that are rare in pixel count (lantern flame, eyes, outline) must survive median cut
+    extra = np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in keep], np.uint8).reshape(-1, 3)
+    cols = np.concatenate([cols, extra])[None, ...]
+    Image.fromarray(cols).save(out_png)
+    print(f"palette: {cols.shape[1]} colours -> {out_png}")
+
+
+def _load_palette(path):
+    if not path:
+        return None
+    cols = np.array(Image.open(path).convert("RGB")).reshape(-1, 3)
+    pal = Image.new("P", (1, 1))
+    flat = list(cols.flatten()) + [0] * (768 - cols.size)
+    pal.putpalette(flat)
+    return pal
+
+
+def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=(), height=0, palette_png="", box=False, teal=False):
     os.makedirs(out, exist_ok=True)
     im = Image.open(sheet).convert("RGB")
     rgb = np.array(im)
@@ -153,7 +194,7 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=()):
     if len(rows) != len(anims):
         raise SystemExit(f"found {len(rows)} sprite rows, expected {len(anims)} ({anims})")
     px = pixel or _grid_size(mask)
-    print(f"fake pixel size ~{px:.2f} source px")
+    palette = _load_palette(palette_png)
     meta_path = os.path.join(out, "sheet.json")
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {"facings": {}}
     meta.update({"source": f"sliced from {os.path.basename(sheet)}", "fps": fps})
@@ -165,6 +206,9 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=()):
         cells += frames_by_anim[anim]
     # common cell: tallest sprite and widest sprite, feet on the bottom, centred on the sprite's mass
     hmax = max(_bbox(mask, c)[3] - _bbox(mask, c)[1] for c in cells)
+    if height:  # lock the character height across sheets/facings: tallest frame = height px
+        px = hmax / height
+    print(f"source px per art px: {px:.2f}")
     wmax = max(_bbox(mask, c)[2] - _bbox(mask, c)[0] for c in cells)
     out_h = round(hmax / px) + 2
     out_w = round(wmax / px) * 2  # room for the foot anchor to sit in the middle
@@ -177,8 +221,15 @@ def slice_sheet(sheet, out, facing, anims, fps, key, tol, pixel, fill=()):
             x0, y0, x1, y1 = _bbox(mask, c)
             crop = Image.fromarray(alpha[y0:y1, x0:x1])
             w, h = round((x1 - x0) / px), round((y1 - y0) / px)
-            small = np.array(crop.resize((w, h), Image.NEAREST))
+            # box: average each source block (less smear than picking one sample), then palette snap
+            small = np.array(crop.resize((w, h), Image.BOX if box else Image.NEAREST))
             small[..., 3] = np.where(small[..., 3] > 127, 255, 0)
+            if teal:  # canon fix: Seris's lantern flame is teal-green; AI sheets drift to lime
+                r0, g0, b0 = (small[..., k].astype(int) for k in range(3))
+                lime = (g0 > r0 + 25) & (g0 > b0 + 25) & (small[..., 3] > 0)
+                small[lime, 0] = (r0[lime] * 0.35).astype(np.uint8)
+                small[lime, 2] = np.clip(g0[lime] * 0.85, 0, 255).astype(np.uint8)
+            small = _apply_palette(small, palette)
             # defringe: drop leftover key-coloured pixels (magenta-ish) on the sprite
             r, g, b = (small[..., k].astype(int) for k in range(3))
             fringe = (np.abs(r - key[0]) + np.abs(g - key[1]) + np.abs(b - key[2])) < 260
@@ -224,15 +275,26 @@ def main():
     s.add_argument("--key", default="255,0,255", help="background key colour")
     s.add_argument("--tol", type=int, default=90)
     s.add_argument("--fill", default="", help="comma list of facings to fill with this one until they are drawn")
+    s.add_argument("--height", type=int, default=0, help="lock the tallest frame to this many art px (0 = from grid)")
+    s.add_argument("--palette", default="", help="locked master palette PNG (from the palette command)")
+    s.add_argument("--teal", action="store_true", help="canon fix: shift lime-green pixels to teal")
+    s.add_argument("--box", action="store_true", help="average source blocks instead of nearest sampling")
     s.add_argument("--pixel", type=float, default=0.0, help="fake-pixel size in source px (0 = estimate)")
+    pp = sub.add_parser("palette")
+    pp.add_argument("frames_dir")
+    pp.add_argument("--out", required=True)
+    pp.add_argument("--colours", type=int, default=56)
+    pp.add_argument("--keep", default="", help="comma list of hex colours to force into the palette")
     a = ap.parse_args()
     if a.cmd == "baseline":
         baseline(a.src, a.out, a.height, a.colours)
+    elif a.cmd == "palette":
+        build_palette(a.frames_dir, a.out, a.colours, [c.strip("#") for c in a.keep.split(",") if c])
     else:
         fps = {k: int(v) for k, v in (p.split("=") for p in a.fps.split(","))}
         slice_sheet(a.sheet, a.out, a.facing, a.anims.split(","), fps,
                     tuple(int(v) for v in a.key.split(",")), a.tol, a.pixel,
-                    [f for f in a.fill.split(",") if f])
+                    [f for f in a.fill.split(",") if f], a.height, a.palette, a.box, a.teal)
 
 
 if __name__ == "__main__":
