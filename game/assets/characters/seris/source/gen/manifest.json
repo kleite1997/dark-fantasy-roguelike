@@ -215,6 +215,30 @@
       },
       "scores": {},
       "status": "pending-review"
+    },
+    {
+      "file": "P9/seris_P9_chatgpt_v1.png",
+      "id": "P9",
+      "version": 1,
+      "round": "r1",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "24d5002711359b732f49deff9c22b14ac54cc222bc8cd95941e606ff5f7d5299",
+      "imported": "2026-12-14T08:11:31+00:00",
+      "checks": {
+        "type": "C",
+        "size": "1024x1536",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "alpha_ok": true,
+        "halo_fraction": 0.041,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
     }
   ]
 }

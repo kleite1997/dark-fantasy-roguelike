@@ -29,7 +29,7 @@ TYPE_RULES = {
     "B": {"min_side": 1000, "aspect": (0.75, 1.34), "alpha": False},
     "C": {"min_side": 1000, "aspect": (0.55, 0.8), "alpha": True},
 }
-SPRITE_IDS = {"P8": "C", "P7": "B"}
+SPRITE_IDS = {"P8": "C", "P9": "C", "P7": "B"}
 
 
 def gen_dir(character: str) -> Path:
