@@ -1,6 +1,8 @@
 # 0010 — Playable characters as 3D models with an anime (toon) shader
 
 - Status: accepted as direction (Keanu, 2026-12-14, decision card); technique gated by the test below.
+- Update 2026-12-14: gate step 2 NOT passed (TRELLIS v1 model, rigs v1-v3 rejected by Keanu). Paused pending
+  a direction decision. Record: `docs/art/production/seris-3d-experiment.md`.
 - Supersedes ADR 0007's "HD anime 2D sprites" for playable characters. ADR 0003's anime direction,
   2D illustration for portraits, key art, summons and cut-ins, and ADR 0009 (four facings, which a 3D model
   gives for free) remain.
