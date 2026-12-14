@@ -656,6 +656,30 @@
       "scores": {},
       "status": "pending-review",
       "note": "Retouch of seris_R4d_chatgpt_v1.png by the main session (pixel script): removed extra arcs from the back sigil so it is a closed eye; removed scar from visible left cheek. No generated content added."
+    },
+    {
+      "file": "R5/seris_R5_chatgpt_v1.png",
+      "id": "R5",
+      "version": 1,
+      "round": "r3",
+      "provider": "chatgpt",
+      "model": "gpt-image-2 (ChatGPT Plus)",
+      "cost_usd": 0.0,
+      "sha256": "7db3ba10b30558048e5ff84bdd1c21e88b8462de1de08424894e7e01bc1fada1",
+      "imported": "2026-12-14T12:44:38+00:00",
+      "checks": {
+        "type": "T",
+        "size": "1536x1024",
+        "min_side_ok": true,
+        "aspect_ok": true,
+        "alpha_native": true,
+        "halo_fraction": 0.141,
+        "defringe_fraction": 0.0003,
+        "not_clipped": true,
+        "pass": true
+      },
+      "scores": {},
+      "status": "pending-review"
     }
   ]
 }
