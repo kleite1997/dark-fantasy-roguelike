@@ -504,7 +504,7 @@ def clips() -> dict:
 
 
 LOOPS = {"idle": 5, "run": 16}      # drawings per second; one-shots hold each drawing for its ticks
-HITS = {"attack": 6, "heavy_attack": 25, "special": 42}
+HITS = {"attack": 6, "heavy_attack": 25, "special": 77}
 
 
 def main() -> None:
@@ -527,9 +527,13 @@ def main() -> None:
                 Image.fromarray(w).save(OUT / "weapon" / name)
                 files += [name] * ticks
                 look.setdefault(clip, {}).setdefault(facing, []).append((b, w))
+            if clip == "special":                   # cut out for 90 ticks with the hit at 42; the drawn one takes 120
+                files = [files[int(t * 42 / 77) if t < 77 else 42 + int((t - 77) * 48 / 43)] for t in range(120)]
             sheet["facings"][facing][clip] = files
     import heavy_attack                             # drawn clips replace the cut-out ones, facing by facing
     heavy_attack.export(sheet)
+    import special_attack
+    special_attack.export(sheet)
     (OUT / "sheet.json").write_text(json.dumps(sheet, indent=1) + "\n")
     for arg in sys.argv[1:]:
         if arg.startswith("--sheet="):

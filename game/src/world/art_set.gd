@@ -141,6 +141,7 @@ func _build_environment() -> void:
 	add_child(moon)
 	var travel := -moon.basis.z
 	SpriteQuad.key_light_dir = Vector3(travel.x, 0.0, travel.z).normalized()
+	SpriteQuad.key_light_reach = Vector2(travel.x, travel.z).length() / absf(travel.y)
 
 
 func _build_abyss() -> void:
@@ -344,6 +345,7 @@ func _fire(pos: Vector3, size: float, energy: float, light_range: float, shadows
 	l.omni_range = light_range
 	l.omni_attenuation = 1.4
 	l.shadow_enabled = shadows
+	l.shadow_caster_mask &= ~SpriteQuad.SHADOW_LAYER
 	add_child(l)
 	l.position = pos + Vector3(0, 0.25, 0)
 	_flames.append({"light": l, "energy": energy, "phase": float(_flames.size()) * 1.37})

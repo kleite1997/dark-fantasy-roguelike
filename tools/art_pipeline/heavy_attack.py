@@ -101,8 +101,9 @@ def drag(img: np.ndarray, loose: list, swing: tuple) -> np.ndarray:
 HEAD = None
 
 
-def scythe(grip: tuple, axis: tuple, reach: float, butt: float, hot: float) -> np.ndarray:
-    """The approved scythe in the picture plane: blade root `reach` past the grip, blade on the side it cuts to."""
+def scythe(grip: tuple, axis: tuple, reach: float, butt: float, hot: float, flip: bool = False) -> np.ndarray:
+    """The approved scythe in the picture plane: blade root `reach` past the grip, blade on the side it cuts to (flip:
+    the other side)."""
     global HEAD
     if HEAD is None:
         src = load("scythe_1x")
@@ -112,7 +113,7 @@ def scythe(grip: tuple, axis: tuple, reach: float, butt: float, hot: float) -> n
         HEAD[10:22, :14] = src[10:22, :14]
     img = np.zeros((H, W, 4), np.uint8)
     ax, ay = axis
-    bx, by = -ay, ax
+    bx, by = (ay, -ax) if flip else (-ay, ax)
     for i in range(int(-butt * 2), int(reach * 2)):
         x, y = round(grip[0] + ax * i / 2), round(grip[1] + ay * i / 2)
         if 0 <= x < W and 0 <= y < H:
@@ -168,7 +169,7 @@ def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: floa
     was_pole[oy:oy + pole.shape[0], ox:ox + pole.shape[1]] = pole[:H - oy]
     lead, back = p["fists"]
     gap = math.hypot(lead[0] - back[0], lead[1] - back[1])
-    arm = scythe((ox + lead[0], oy + lead[1]), p["axis"], p["reach"], gap + p["butt"], hot)
+    arm = scythe((ox + lead[0], oy + lead[1]), p["axis"], p["reach"], gap + p["butt"], hot, p.get("flip", False))
     if name in ("p4_impact", "q5_settle", "q6_wrench"):     # the blade is in the ground
         arm[int(FLOOR + 9):] = 0
     keep = np.zeros((H, W), bool)
@@ -190,10 +191,11 @@ def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: floa
 
 
 # --- light
-def arc(img: np.ndarray, center: tuple, radius: float, a0: float, a1: float, width: float, t: float, burn: float) -> None:
+def arc(img: np.ndarray, center: tuple, radius: float, a0: float, a1: float, width: float, t: float, burn: float,
+        squash: float = .94) -> None:
     """The cut: a broad crescent of fire from a0 to a1 (degrees, clockwise), white inside, ragged behind, eaten away
     as burn goes from 0 to 1."""
-    dx, dy = XX - center[0], (YY - center[1]) / .94
+    dx, dy = XX - center[0], (YY - center[1]) / squash
     r = np.hypot(dx, dy)
     a = (np.degrees(np.arctan2(dy, dx)) - a0) % 360
     span = a1 - a0
@@ -215,18 +217,19 @@ def arc(img: np.ndarray, center: tuple, radius: float, a0: float, a1: float, wid
             q = rng.random()
             rr = radius + rng.uniform(-8, 6) + burn * rng.uniform(4, 22)
             aa = math.radians(a0 + span * (.15 + .85 * q) + burn * 14)
-            x, y = int(center[0] + rr * math.cos(aa)), int(center[1] + rr * math.sin(aa) * .94 - burn * 8 * rng.random())
+            x, y = int(center[0] + rr * math.cos(aa)), int(center[1] + rr * math.sin(aa) * squash - burn * 8 * rng.random())
             s = 1 if burn > .6 or rng.random() < .5 else 2
             if rng.random() > burn * .8 and 0 <= x < W - 2 and 0 <= y < H - 2:
                 img[y:y + s, x:x + s] = MINT if rng.random() < .4 else TEAL
 
 
-def flames(img: np.ndarray, x0: float, y0: float, t: float) -> None:
+def flames(img: np.ndarray, x0: float, y0: float, t: float, size: float = 1.) -> None:
     """Spirit fire bursting out of the crack in the ground, t ticks after the hit."""
     if t > 22:
         return
     rise = min(1., (t + 1.5) / 4) * max(0., 1 - max(0., t - 7) / 15) ** .7
     for cx, high, wide in ((0, 78, 12), (-14, 40, 9), (15, 48, 10), (28, 24, 8), (-26, 20, 7)):
+        cx, high, wide = cx * size, high * size, wide * size
         tall = high * rise * (.8 + .35 * noise(np.array([t * .5 + cx]), np.array([1.]), 4)[0])
         if tall < 2:
             continue
@@ -235,7 +238,7 @@ def flames(img: np.ndarray, x0: float, y0: float, t: float) -> None:
         half = wide * (1 - np.clip(up, 0, 1)) ** .75 * (.55 + .6 * noise(YY / 7 + t * .8, XX * 0 + cx + 5, 22)) * (1 if t < 9 else 1 - (t - 9) / 18)
         d = abs(XX - x0 - cx - sway) / np.maximum(half, .01)
         ash = noise(XX / 4, YY / 5 + t * .6, 23)
-        alive = (up >= 0) & (up <= 1) & (d <= 1) & (ash > (t - 6) / 16)
+        alive = (up * tall >= 3 * d * d) & (up <= 1) & (d <= 1) & (ash > (t - 6) / 16)
         heat = 1.25 - d * .8 - up * .55 - t * .04
         for low, color in ((-9, DARK), (.12, DEEP), (.3, TEAL), (.5, MINT), (.75, WHITE)):
             paint(img, alive & (heat >= low), color)

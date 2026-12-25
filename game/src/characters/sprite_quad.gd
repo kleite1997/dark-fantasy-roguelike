@@ -15,6 +15,8 @@ extends MeshInstance3D
 
 ## Horizontal direction the key light travels (set by the scene from the main DirectionalLight3D).
 static var key_light_dir: Vector3 = Vector3(0.5, 0.0, 0.85)
+## How far along key_light_dir that light carries a shadow per metre of height.
+static var key_light_reach: float = 0.8
 
 const SELF_LIT: Color = Color(0.12, 0.12, 0.14)
 const FLASH: Color = Color(1.0, 0.3, 0.2)
@@ -24,6 +26,13 @@ var live: bool = false
 ## Set before setup() to use the art rig regardless of --sprite (Art Lab scene).
 var force_art: bool = false
 var _mat: StandardMaterial3D
+## Render layer of pixel characters' shadow cards; torches leave it out of their shadow maps.
+const SHADOW_LAYER: int = 1 << 9
+## Shadow length on the ground, in heights of the character.
+const SHADOW_LENGTH: float = 0.55
+## Camera shake for sets whose drawings carry their own effects.
+const PIXEL_SHAKE: Dictionary = {"slash_heavy": 0.2, "special_release": 0.45, "hurt": 0.12}
+
 var _shadow: MeshInstance3D
 var _shadow_mat: StandardMaterial3D
 var _viewport: SubViewport
@@ -32,6 +41,10 @@ var _live_weapon: Polygon2D
 var _live_time: int = 0
 var _puppet: RigPuppet
 
+var _blob: MeshInstance3D
+## Whole-screen impact frames: drawing -> true when the ground is dark (sheet.json "impact").
+var _impacts: Dictionary = {}
+var _impact_frame: ImpactFrame
 static var _blob_tex: Texture2D
 
 ## Art mode only: animation events from the puppet (slash, transform, ...), already played as VFX.
@@ -112,6 +125,17 @@ func _card_material() -> StandardMaterial3D:
 func _process(_delta: float) -> void:
 	# Shadow twin faces the key light so its shadow is the full silhouette, whatever the camera angle.
 	var d := key_light_dir
+	var cam := get_viewport().get_camera_3d()
+	if not _pixel_tex.is_empty() and cam != null:
+		# Pixel sets stand wide, so the twin's foot line must be the drawing's, or the shadow leaves her boots. Seen
+		# from here the moon shines almost along that line and would leave a sliver: the twin leans until the moon
+		# throws a short, full silhouette towards the camera.
+		var near := Vector3(cam.global_basis.z.x, 0.0, cam.global_basis.z.z).normalized()
+		var lands := d * SHADOW_LENGTH + near * SHADOW_LENGTH * 0.9
+		_shadow.global_basis = Basis(Vector3.UP.cross(near), Vector3.UP + lands - d * key_light_reach, near)
+		_shadow.global_position = global_position - near * 0.1  # the shadow map eats the first centimetres at her boots
+		_blob.global_rotation = Vector3(0.0, atan2(near.x, near.z), 0.0)
+		return
 	_shadow.global_rotation = Vector3(0.0, atan2(d.x, d.z), 0.0)
 
 
@@ -178,6 +202,7 @@ func _add_blob(height: float) -> void:
 	blob.material_override = bm
 	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(blob)
+	_blob = blob
 
 
 ## Option A: a live 2D scene (here a frame sprite plus a procedurally swung weapon standing in for a
@@ -361,6 +386,8 @@ func art_facing() -> Vector3:
 func _on_art_event(event_name: String) -> void:
 	if not (_pixel_tex.get("front_right", {}) as Dictionary).has("heavy_attack"):  # else the frames carry their own smears
 		vfx.play(event_name, global_position, art_facing())
+	elif PIXEL_SHAKE.has(event_name):
+		vfx.shake.emit(PIXEL_SHAKE[event_name])
 	if event_name == "hurt":
 		set_flash(true)
 		get_tree().create_timer(0.1, true, true).timeout.connect(set_flash.bind(false))
@@ -388,6 +415,12 @@ func _setup_pixel(height: float) -> void:
 				frames.append(loaded[f])
 				size = (loaded[f] as Texture2D).get_size()
 			_pixel_tex[facing][anim] = frames
+			for span: Array in ((_pixel_meta.get("impact", {}) as Dictionary).get(facing, {}) as Dictionary).get(anim, []):
+				for tick: int in int(span[1]):  # [first tick, ticks, 0 light or 1 dark ground]
+					_impacts[frames[int(span[0]) + tick]] = int(span[2]) == 1
+	if not _impacts.is_empty():
+		_impact_frame = ImpactFrame.new()
+		add_child(_impact_frame)
 	# The camera looks down at PITCH_DEG and the card only turns around Y, so it is foreshortened by cos(pitch):
 	# make the card taller by 1/cos so every art pixel lands on a whole number of screen pixels (see pixel_camera_size).
 	_pixel_world_h = height * size.y / float(_pixel_meta["pixel_height"])
@@ -416,6 +449,8 @@ func _setup_pixel(height: float) -> void:
 	# because scene lighting on a lit card washed the 40-colour palette out to pink.
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat.albedo_color = PIXEL_TINT
+	_blob.scale = Vector3(1.7, 1.0, 0.9)
+	_shadow.layers = SHADOW_LAYER  # the moon only: a second shadow from every torch hides her footing
 	_shadow_mat.alpha_scissor_threshold = 0.97  # effects are stored a little under full alpha: they cast no shadow
 	_pixel_size_px = size.y
 
@@ -457,6 +492,12 @@ func _set_pixel_texture(tex: Texture2D) -> void:
 	_mat.albedo_texture = tex
 	_mat.emission_texture = tex
 	_shadow_mat.albedo_texture = tex
+	if _impacts.has(tex):
+		var cam := get_viewport().get_camera_3d()
+		var px := get_viewport().get_visible_rect().size.y / cam.size * _pixel_world_h / _pixel_size_px if cam != null else 1.0
+		_impact_frame.flash(tex, mesh, _impacts[tex], roundf(px))
+	elif _impact_frame != null:
+		_impact_frame.clear()
 
 
 func has_pixels() -> bool:

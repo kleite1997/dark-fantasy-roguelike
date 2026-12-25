@@ -4,7 +4,7 @@ extends Node3D
 ## Keys: WASD move, J / left click light attack, L / right click heavy (reaper form), Space dodge,
 ## R Last Rite (special), F weapon form shift, H take a hit, Q/E rotate camera, Z close-up, F3 debug.
 ## Pixel-art test: `-- --pixel=<dir>` (sheet.json + frames); Z toggles the pixel scale, `--pixel-demo` plays
-## every clip in the four facings. The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
+## every clip in the four facings and `--pixel-demo=special` one clip, without the text on screen. The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
 
 const ARENA_PATH: String = "res://data/arenas/chapel_ruin.json"
 const KEYS: Dictionary = {
@@ -21,10 +21,10 @@ const DEMO: Array = [
 ## Pixel-art showcase: every clip facing the camera, then every clip from behind, then the other two sides further away.
 const PIXEL_DEMO: Array = [
 	[20, "move", [0.7, -0.7]], [44, "stop"], [70, "attack"], [100, "attack"], [140, "heavy_attack"], [210, "dodge"],
-	[240, "hurt"], [285, "form_shift"], [365, "special"], [475, "move", [-0.7, 0.7]], [499, "stop"], [515, "attack"],
-	[555, "heavy_attack"], [625, "dodge"], [655, "hurt"], [700, "special"], [800, "zoom", 0],
-	[805, "move", [-0.7, -0.7]], [829, "heavy_attack"], [830, "stop"], [895, "move", [0.7, 0.7]], [919, "attack"],
-	[920, "stop"], [950, "special"],
+	[240, "hurt"], [285, "form_shift"], [365, "special"], [505, "move", [-0.7, 0.7]], [529, "stop"], [545, "attack"],
+	[585, "heavy_attack"], [655, "dodge"], [685, "hurt"], [730, "special"], [860, "zoom", 0],
+	[865, "move", [-0.7, -0.7]], [889, "heavy_attack"], [890, "stop"], [955, "move", [0.7, 0.7]], [979, "attack"],
+	[980, "stop"], [1010, "special"],
 ]
 const PIXEL_DEMO_START: Vector3 = Vector3(5.2, 0.05, 5.8)
 
@@ -33,6 +33,7 @@ var art_set: ArtSet
 var rig: CameraRig
 var hero: ArtLabHero
 var _demo: bool = false
+var _demo_steps: Array = DEMO
 var _demo_move: Vector2 = Vector2.ZERO
 var _zoomed: bool = false
 var _shake: float = 0.0
@@ -76,7 +77,11 @@ func _ready() -> void:
 		for d: Node in get_tree().get_nodes_in_group("hittable"):
 			d.queue_free()  # attacks turn towards dummies; the showcase needs fixed facings
 	_demo = Args.has("demo") or Args.has("pixel-demo")
+	if Args.has("pixel-demo"):
+		var only := Args.get_value("pixel-demo")
+		_demo_steps = PIXEL_DEMO if only == "true" else [[60, only]]
 	_build_hud()
+	_hud.get_parent().visible = Args.get_value("pixel-demo", "true") == "true"
 
 
 func _register_keys() -> void:
@@ -96,7 +101,7 @@ func _register_keys() -> void:
 func _physics_process(_delta: float) -> void:
 	var stick := Vector2.ZERO
 	if _demo:
-		for step: Array in (PIXEL_DEMO if Args.has("pixel-demo") else DEMO):
+		for step: Array in _demo_steps:
 			if int(step[0]) == Replay.frame:
 				_demo_step(step)
 		stick = _demo_move
