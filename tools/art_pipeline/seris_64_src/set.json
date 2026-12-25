@@ -1,0 +1,64 @@
+{
+ "body_frame": [
+  64,
+  64
+ ],
+ "weapon_canvas": [
+  144,
+  96
+ ],
+ "body_offset_in_weapon_canvas": [
+  40,
+  32
+ ],
+ "ground_row": 62,
+ "weapon_drawn": "behind the body",
+ "palette": [
+  "#310c13",
+  "#340a14",
+  "#561222",
+  "#5ed6a2",
+  "#698c6b",
+  "#6a1a2a",
+  "#812632",
+  "#8f4052",
+  "#91b47d",
+  "#98e9af",
+  "#ae5f66",
+  "#b04c41",
+  "#bb2a3d",
+  "#ca5e56",
+  "#ca7f80",
+  "#ce6933",
+  "#e1a2a3",
+  "#e98240",
+  "#e9ad78",
+  "#f69b4d",
+  "#f7bfad",
+  "#f9f2d9",
+  "#fbb653",
+  "#fde79c",
+  "#b295a4",
+  "#86626f",
+  "#face72",
+  "#40c092"
+ ],
+ "hand_px": {
+  "front_right": [
+   24,
+   39
+  ],
+  "front_left": [
+   28,
+   39
+  ],
+  "back_right": [
+   47,
+   39
+  ],
+  "back_left": [
+   50,
+   39
+  ]
+ }
+}

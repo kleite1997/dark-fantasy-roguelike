@@ -1,0 +1,6 @@
+{
+ "drawings": "tools/art_pipeline/seris_64_src (ChatGPT image generation, prompts and originals listed in its provenance.json)",
+ "approved": "front-right base approved by Keanu on 2026-12-25",
+ "animation": "tools/art_pipeline/animate_set.py: whole-pixel moves of the approved drawings; swinging arm, smears, dash streaks and the special's ring drawn by code",
+ "licence_note": "AI-made asset, experimental under ADR 0005: still needs the Steam disclosure and its gates before release"
+}

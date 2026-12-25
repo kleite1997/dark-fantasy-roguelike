@@ -52,7 +52,7 @@ var ai_target: Unit = null
 var ai_next_think: float = 0.0
 
 ## Pixel-art set of the striker, Seris. Empty = placeholder art; `--pixel=<dir>` shows another set.
-const SERIS_SET: String = ""
+const SERIS_SET: String = "res://assets/characters/seris/pixel/seris_64"
 var _sprite: SpriteQuad
 var _hp_label: Label3D
 var _anim_clock: float = 0.0

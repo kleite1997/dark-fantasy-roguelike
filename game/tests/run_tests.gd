@@ -191,8 +191,12 @@ func _teal(img: Image) -> int:
 
 func _pixel_tests() -> void:
 	var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/seris/anims.json"))
-	var dir := "res://assets/characters/seris/pixel/seris_small/"
-	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "sheet.json"))
+	var dir := Unit.SERIS_SET + "/"
+	var found: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir + "sheet.json"))
+	_check("the game's pixel set can be read", found is Dictionary)
+	if not found is Dictionary:
+		return
+	var sheet: Dictionary = found
 	var complete := true
 	var timed := true
 	var smears := true
@@ -211,9 +215,10 @@ func _pixel_tests() -> void:
 			for e: Array in events:
 				if str(e[1]) in ["slash_light", "slash_heavy", "special_release"]:
 					var file: String = sheet["facings"][facing][hit][roundi(float(e[0]) * 60.0)]
+					timed = timed and int(sheet["hits"][hit]) == roundi(float(e[0]) * 60.0)
 					smears = smears and _teal(Image.load_from_file(dir + "weapon/" + file)) > 40
 	var body := Image.load_from_file(dir + "body/front_right_idle_0.png")
 	_check("pixel body frame is 64x64", body.get_size() == Vector2i(64, 64))
 	_check("a smear is on screen at every hit, in four facings", smears)
-	_check("small pixel set has every clip in four facings", complete)
+	_check("the game's pixel set has every clip in four facings", complete)
 	_check("pixel one-shots last as long as the game's clips", timed)

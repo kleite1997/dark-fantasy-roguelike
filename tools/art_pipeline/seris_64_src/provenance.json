@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-25",
+ "image_model": "ChatGPT image generation through the Codex CLI, Keanu's plan",
+ "game_titles_in_prompt": false,
+ "base": "seris-chatgpt-64/seris_64x64.png",
+ "pictures": {
+  "fl": {
+   "prompt": "fl/prompt.txt",
+   "original": "fl/take1_original.png",
+   "sha256": "a02ae7b8692fc7237a9bcc9ca75766882f941ef854c54bd0da0003ad6324719c"
+  },
+  "br": {
+   "prompt": "br/prompt.txt",
+   "original": "br/take1_original.png",
+   "sha256": "ca524db67a08ec3bc2e8bf6376b38addd9e442eb7cf4c40f83d6fe2a44012a8b"
+  },
+  "bl": {
+   "prompt": "bl/prompt.txt",
+   "original": "bl/take1_original.png",
+   "sha256": "6c7a2e80f3fcc7617368be451c1bf1db63b9ff59b1c834d51c98d1129a50a9b4"
+  },
+  "scythe": {
+   "prompt": "scythe/prompt.txt",
+   "original": "scythe/take1_original.png",
+   "sha256": "58dc1955a424a00fdc4a2e4dc90f392acef253fc511af7cb5014a37d88a86daf"
+  }
+ },
+ "processing": "pixel-look view/pose, one shared 28-colour palette, hand edits in build_set.py: sword removed from the bodies, back-left shoulder plate removed, scythe haft redrawn straight, front-left arm taken from the scythe pose"
+}
