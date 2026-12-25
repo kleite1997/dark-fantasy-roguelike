@@ -343,7 +343,7 @@ def main() -> None:
         if whole is not None:
             img = screen((W, H), (150, 88), whole == 1, 7 + whole)
         else:
-            pic = figure_shadow(t)
+            pic = shadow_of(frame(t))
             img.alpha_composite(Image.fromarray(pic))
         s = t - HIT - 6
         ox, oy = shake(s) if s >= 0 else (0, 0)
@@ -359,9 +359,8 @@ def main() -> None:
     pics[0].save(path, save_all=True, append_images=pics[1:], duration=waits, loop=0)
 
 
-def figure_shadow(t: int) -> np.ndarray:
+def shadow_of(who: np.ndarray) -> np.ndarray:
     """Her shadow on the floor of the GIF, from the figure alone: light casts none."""
-    who = frame(t)
     solid = who[..., 3] == 255
     out = np.zeros((H, W, 4), np.uint8)
     for y, x in np.argwhere(solid):
