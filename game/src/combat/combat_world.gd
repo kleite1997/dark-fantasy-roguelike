@@ -73,6 +73,7 @@ func setup(p_rig: CameraRig, p_mode: LabMode, p_omen: bool) -> void:
 		var s: Array = starts[role]
 		var u := _spawn("party", role, data["party"][role], Vector2i(int(s[0]), int(s[1])))
 		party.append(u)
+	rig.camera.size = party[0].snap_camera_size(rig.camera.size)
 	telemetry = {"mode": mode.code, "omen": omen, "build": Replay.build_id(), "hits_taken": 0,
 		"hits_taken_telegraphed": 0, "orders": 0, "swaps": 0, "ashbrands": 0, "ready_windows": 0,
 		"slam_cancels": 0, "slam_hits": 0, "pit_kills": 0, "perfect_dodges": 0, "frames_scale_1": 0,

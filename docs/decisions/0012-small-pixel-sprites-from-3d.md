@@ -24,6 +24,6 @@
   - The larger ChatGPT set (`seris_set`, PR 13) stays in the repo as a reference until Keanu asks to remove it.
 - Open: the prompt behind the ChatGPT geometry was not saved (ADR 0005 gate 3, see `provenance.json` in the set).
   Not yet run on Keanu's PC. The Combat Lab still sends pose numbers instead of ticks
-  (`unit.gd`), so its attacks would hold the first drawing: fix that before the set goes there.
+  (`unit.gd`), so its attacks would hold the first drawing: fixed on 2026-12-25 (`SpriteQuad.show_action` lands the hit drawing on the hit tick).
 - Audit: T2, one independent review, `audits/m1/2026-12-25-small-pixel-seris-qa.md` (pass with fixes). It covers the set before
   the 64x64 layers and the redrawn face; those were checked by the author only.

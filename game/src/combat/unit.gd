@@ -51,6 +51,8 @@ var fall_speed: float = 0.0
 var ai_target: Unit = null
 var ai_next_think: float = 0.0
 
+## Pixel-art set of the striker, Seris. Empty = placeholder art; `--pixel=<dir>` shows another set.
+const SERIS_SET: String = ""
 var _sprite: SpriteQuad
 var _hp_label: Label3D
 var _anim_clock: float = 0.0
@@ -71,6 +73,8 @@ func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Di
 	name = "%s_%d" % [role, id]
 	_sprite = SpriteQuad.new()
 	add_child(_sprite)
+	if role == "striker":
+		_sprite.pixel_dir = Args.get_value("pixel", SERIS_SET)
 	_sprite.setup(palette, height)
 	_hp_label = Label3D.new()
 	_hp_label.position.y = height + 0.35
@@ -96,6 +100,14 @@ func _ready() -> void:
 	floor_snap_length = 0.3
 	last_safe = global_position
 	_update_visual()
+
+
+## Camera size near `size` that shows this unit's art pixels as whole screen pixels. Unchanged without a pixel set.
+func snap_camera_size(size: float) -> float:
+	if not _sprite.has_pixels():
+		return size
+	var view_h := get_viewport().get_visible_rect().size.y
+	return _sprite.pixel_camera_size(_sprite.pixel_scale_for(display_height * view_h / size), view_h)
 
 
 func alive() -> bool:
@@ -403,7 +415,10 @@ func update_visual(cam_fwd: Vector3, cam_right: Vector3, show_hp: bool) -> void:
 		State.HURT, State.KNOCKDOWN:
 			anim = "hurt"
 			index = 0
-	_sprite.show_frame(anim, view, mirrored, index)
+	if _sprite.has_pixels():
+		_show_pixels(anim)
+	else:
+		_sprite.show_frame(anim, view, mirrored, index)
 	_hp_label.visible = show_hp and alive() and team == "enemy"
 	var tag := ""
 	if kindle_time > 0.0:
@@ -412,6 +427,21 @@ func update_visual(cam_fwd: Vector3, cam_right: Vector3, show_hp: bool) -> void:
 		tag += " [ANCHOR]"
 	_hp_label.text = "%d%s" % [ceili(hp), tag]
 	_hp_label.modulate = Color(0.7, 0.9, 1.0) if team == "party" else Color(1.0, 0.6, 0.55)
+
+
+## Pixel sets are timed in ticks: loops run on the unit's own clock, one-shots land their hit drawing on the real hit.
+func _show_pixels(anim: String) -> void:
+	_sprite.facing_hint = facing
+	match state:
+		State.ACTION:
+			var startup := float(action.get("startup", 10))
+			_sprite.show_action(anim, state_time, startup, startup + float(action.get("active", 3)) + float(action.get("recovery", 12)))
+		State.DODGE:
+			_sprite.show_action(anim, state_time, 0.0, float(stats["dodge"]["duration"]))
+		State.HURT, State.KNOCKDOWN:
+			_sprite.show_action(anim, state_time, 0.0, maxf(_hurt_total, 1.0))
+		_:
+			_sprite.show_frame(anim, "front", false, int(_anim_clock))
 
 
 func _update_visual() -> void:

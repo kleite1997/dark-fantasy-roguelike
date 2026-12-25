@@ -57,10 +57,13 @@ var _still_front: Texture2D
 var _still_back: Texture2D
 ## Pixel-art test (`--pixel=<dir with sheet.json>`): frame-by-frame pixel sprites, 4 drawn facings (no mirroring),
 ## nearest filtering and an integer on-screen scale. The art rig keeps running unseen for clip lengths.
+const PIXEL_TINT: Color = Color(0.86, 0.84, 0.88)
 const PIXEL_LOOPS: Array[String] = ["idle", "run"]
 var _pixel_meta: Dictionary = {}
 var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
 var _pixel_world_h: float = 1.75
+## Set before setup() to show a pixel set on a plain card, without the art rig (combat units).
+var pixel_dir: String = ""
 
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
@@ -69,7 +72,7 @@ func setup(p_palette: Dictionary, height: float = 1.7) -> void:
 	if force_art or mode == "art":
 		_setup_art(height)
 		return
-	live = mode == "a" or mode == "rig"
+	live = pixel_dir == "" and (mode == "a" or mode == "rig")
 	var q := QuadMesh.new()
 	q.size = Vector2(height * PlaceholderArt.W / PlaceholderArt.H, height)
 	q.center_offset = Vector3(0.0, height * 0.5, 0.0)
@@ -92,6 +95,8 @@ func setup(p_palette: Dictionary, height: float = 1.7) -> void:
 	_add_blob(height)
 	if live:
 		_build_viewport(mode == "rig")
+	if pixel_dir != "":
+		_setup_pixel(height)
 
 
 func _card_material() -> StandardMaterial3D:
@@ -120,6 +125,9 @@ func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
 		if not _pixel_tex.is_empty():
 			_show_pixel(anim, index)
 		return
+	if not _pixel_tex.is_empty():
+		_show_pixel(anim, index)
+		return
 	if not PlaceholderArt.FRAMES.has(anim):  # M1 names (heavy_attack, hurt, special) on placeholder art
 		anim = {"heavy_attack": "attack", "special": "attack", "hurt": "dodge"}.get(anim, "idle")
 		index = mini(index, int(PlaceholderArt.FRAMES[anim]) - 1)
@@ -138,6 +146,9 @@ func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
 
 
 func set_flash(on: bool) -> void:
+	if not _pixel_tex.is_empty():  # unshaded: tint the drawing itself
+		_mat.albedo_color = PIXEL_TINT.lerp(FLASH, 0.6) if on else PIXEL_TINT
+		return
 	_mat.emission = FLASH * 0.8 if on else SELF_LIT
 
 
@@ -359,7 +370,7 @@ func _on_art_event(event_name: String) -> void:
 # --- pixel-art test -------------------------------------------------------------------------------
 
 func _setup_pixel(height: float) -> void:
-	var dir := Args.get_value("pixel")
+	var dir := pixel_dir if pixel_dir != "" else Args.get_value("pixel")
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("sheet.json")))
 	if not meta is Dictionary:
 		push_error("SpriteQuad: cannot read %s/sheet.json" % dir)
@@ -393,7 +404,7 @@ func _setup_pixel(height: float) -> void:
 	# Pixel art carries its own palette and shading: draw it unshaded (slightly dimmed to sit in the night scene),
 	# because scene lighting on a lit card washed the 40-colour palette out to pink.
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.albedo_color = Color(0.86, 0.84, 0.88)
+	_mat.albedo_color = PIXEL_TINT
 	_pixel_size_px = size.y
 
 
@@ -401,15 +412,43 @@ func _setup_pixel(height: float) -> void:
 func _load_pixel_frame(dir: String, file: String) -> Image:
 	var layers: Dictionary = _pixel_meta.get("layers", {})
 	if layers.is_empty():
-		var img := Image.load_from_file(dir.path_join(file))
-		img.convert(Image.FORMAT_RGBA8)
-		return img
+		return _load_pixel_image(dir.path_join(file))
 	var canvas := Image.create_empty(int(_pixel_meta["canvas"][0]), int(_pixel_meta["canvas"][1]), false, Image.FORMAT_RGBA8)
 	for layer: String in layers:
-		var part := Image.load_from_file(dir.path_join(layer).path_join(file))
-		part.convert(Image.FORMAT_RGBA8)
+		var part := _load_pixel_image(dir.path_join(layer).path_join(file))
 		canvas.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(int(layers[layer][0]), int(layers[layer][1])))
 	return canvas
+
+
+## Imported textures inside the project (these also exist in an exported build), plain files outside it.
+func _load_pixel_image(path: String) -> Image:
+	var img: Image = (load(path) as Texture2D).get_image() if ResourceLoader.exists(path) else Image.load_from_file(path)
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Pixel sets only: shows a one-shot so that its hit drawing lands on the action's hit tick, whatever the action's
+## length. The set names the drawing in "hits" ({clip: clip tick}); without it the clip is simply stretched.
+func show_action(anim: String, tick: float, hit_tick: float, total_ticks: float) -> void:
+	var frames: Array = (_pixel_tex.get(_pixel_facing(), {}) as Dictionary).get(anim, [])
+	if frames.is_empty():
+		_show_pixel(anim, int(tick))
+		return
+	var clip_hit := float((_pixel_meta.get("hits", {}) as Dictionary).get(anim, frames.size() * hit_tick / total_ticks))
+	var at := tick / maxf(hit_tick, 1.0) * clip_hit
+	if tick >= hit_tick:
+		at = clip_hit + (tick - hit_tick) / maxf(total_ticks - hit_tick, 1.0) * (frames.size() - clip_hit)
+	_set_pixel_texture(frames[clampi(int(at), 0, frames.size() - 1)])
+
+
+func _set_pixel_texture(tex: Texture2D) -> void:
+	_mat.albedo_texture = tex
+	_mat.emission_texture = tex
+	_shadow_mat.albedo_texture = tex
+
+
+func has_pixels() -> bool:
+	return not _pixel_tex.is_empty()
 
 
 var _pixel_size_px: float = 1.0
@@ -436,14 +475,12 @@ func _show_pixel(anim: String, index: int) -> void:
 	var fps := float((_pixel_meta["fps"] as Dictionary).get(key, 8))
 	var at := int(index * fps / 60.0)
 	if key == anim and anim not in PIXEL_LOOPS:  # one-shots fill the gameplay action and hold their last frame
-		var ticks := int(art.clip_frames.get(anim, 0))
+		var ticks := int(art.clip_frames.get(anim, 0)) if art != null else 0
 		if ticks > 0:
 			at = index * frames.size() / ticks
 		at = mini(at, frames.size() - 1)
 	var tex: Texture2D = frames[at % frames.size()]
-	_mat.albedo_texture = tex
-	_mat.emission_texture = tex
-	_shadow_mat.albedo_texture = tex
+	_set_pixel_texture(tex)
 
 
 func _pixel_facing() -> String:
