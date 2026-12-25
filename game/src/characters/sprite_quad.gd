@@ -394,9 +394,20 @@ func _setup_pixel(height: float) -> void:
 	var card_h := _pixel_world_h / cos(deg_to_rad(absf(CameraRig.PITCH_DEG)))
 	var q := QuadMesh.new()
 	q.size = Vector2(card_h * size.x / size.y, card_h)
-	q.center_offset = Vector3(0.0, card_h * 0.5, 0.0)
+	# "pivot" is the canvas pixel under her feet. What is drawn below it (dust, rings, a blade in the ground) would sink
+	# into the floor, so the card moves straight towards the camera until its lower edge is clear of the ground: the
+	# camera is orthographic, so nothing moves on screen. The shadow card stays where she stands.
+	var pivot: Array = _pixel_meta.get("pivot", [size.x * 0.5, size.y])
+	var px := card_h / size.y
+	var below := (size.y - float(pivot[1])) * px
+	var pitch := deg_to_rad(absf(CameraRig.PITCH_DEG))
+	var lift := below / sin(pitch) * 1.05
+	var feet := Vector3((size.x * 0.5 - float(pivot[0])) * px, card_h * 0.5 - below, 0.0)
+	q.center_offset = feet + Vector3(0.0, sin(pitch), cos(pitch)) * lift
 	mesh = q
-	_shadow.mesh = q
+	var shadow_card := q.duplicate() as QuadMesh
+	shadow_card.center_offset = feet
+	_shadow.mesh = shadow_card
 	for m: StandardMaterial3D in [_mat, _shadow_mat]:
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		m.uv1_scale = Vector3.ONE
@@ -411,7 +422,7 @@ func _setup_pixel(height: float) -> void:
 ## One drawing: a single image, or the set's layers stacked in order (64x64 body, then weapon and smear).
 func _load_pixel_frame(dir: String, file: String) -> Image:
 	var layers: Dictionary = _pixel_meta.get("layers", {})
-	if layers.is_empty():
+	if layers.is_empty() or file.contains("/"):  # a folder in the name: one picture on the whole canvas
 		return _load_pixel_image(dir.path_join(file))
 	var canvas := Image.create_empty(int(_pixel_meta["canvas"][0]), int(_pixel_meta["canvas"][1]), false, Image.FORMAT_RGBA8)
 	for layer: String in layers:

@@ -396,6 +396,27 @@ def frame(t: int) -> np.ndarray:
     return img
 
 
+def export(sheet: dict) -> None:
+    """Write the front-right attack and stance into the game's set: whole-canvas pictures in drawn/."""
+    out = ROOT / "game/assets/characters/seris/pixel/seris_64/drawn"
+    out.mkdir(exist_ok=True)
+    clip = []
+    steps = sorted({k[0] for k in KEYS} | set(range(0, 51, 2)))
+    for t in range(51):
+        step = [q for q in steps if q <= t][-1]
+        name = "front_right_heavy_attack_%d.png" % step
+        if step == t:
+            Image.fromarray(frame(t)).save(out / name)
+        clip.append("drawn/" + name)
+    sheet["facings"]["front_right"]["heavy_attack"] = clip
+    stance = []
+    for n in range(len(WIND)):
+        name = "front_right_idle_%d.png" % n
+        Image.fromarray(frame(-5 * (len(WIND) - n))).save(out / name)
+        stance += ["drawn/" + name]
+    sheet["facings"]["front_right"]["idle"] = stance
+
+
 def shake(s: int) -> tuple:
     if not 0 <= s < 14:
         return 0, 0

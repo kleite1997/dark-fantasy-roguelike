@@ -27,6 +27,7 @@ RED, DARK_RED, GOLD = (0xbb, 0x2a, 0x3d, 255), (0x81, 0x26, 0x32, 255), (0xfb, 0
 HAFT = (0x81, 0x26, 0x32, 255)
 IVORY, MINT, TEAL, DEEP = (0xf9, 0xf2, 0xd9, 255), (0x98, 0xe9, 0xaf, 255), (0x5e, 0xd6, 0xa2, 255), (0x40, 0xc0, 0x92, 255)
 CLEAR = (0, 0, 0, 0)
+BIG_W, BIG_H, BIG_FLOOR, FEET_X = 240, 150, 128, 104    # the canvas of the drawn attacks, which holds these too
 
 # Screen angle she faces (y down), clockwise. Her right hand is +90 from it.
 YAW = {"front_right": 45, "front_left": 135, "back_left": 225, "back_right": 315}
@@ -511,8 +512,9 @@ def main() -> None:
     for layer in ("body", "weapon"):
         (OUT / layer).mkdir(parents=True, exist_ok=True)
     sheet = {"source": "approved 64x64 drawings in tools/art_pipeline/seris_64_src, animated by tools/art_pipeline/animate_set.py",
-             "fps": {c: LOOPS.get(c, 60) for c in allclips}, "pixel_height": 60, "canvas": [W, H],
-             "layers": {"body": [OX, OY], "weapon": [0, 0]}, "hits": HITS, "facings": {}}
+             "fps": {c: LOOPS.get(c, 60) for c in allclips}, "pixel_height": 60, "canvas": [BIG_W, BIG_H],
+             "pivot": [FEET_X, BIG_FLOOR + 1], "layers": {"body": [FEET_X - 35, BIG_FLOOR - 62], "weapon": [FEET_X - 35 - OX, BIG_FLOOR - 62 - OY]},
+             "hits": HITS, "facings": {}}
     look = {}
     for facing in CUTS:
         sheet["facings"][facing] = {}
@@ -526,6 +528,8 @@ def main() -> None:
                 files += [name] * ticks
                 look.setdefault(clip, {}).setdefault(facing, []).append((b, w))
             sheet["facings"][facing][clip] = files
+    import heavy_attack                             # drawn clips replace the cut-out ones, facing by facing
+    heavy_attack.export(sheet)
     (OUT / "sheet.json").write_text(json.dumps(sheet, indent=1) + "\n")
     for arg in sys.argv[1:]:
         if arg.startswith("--sheet="):

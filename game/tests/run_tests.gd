@@ -207,7 +207,10 @@ func _pixel_tests() -> void:
 			var frames: Array = sheet["facings"][facing].get(clip, [])
 			complete = complete and not frames.is_empty()
 			for file: String in frames:
-				complete = complete and FileAccess.file_exists(dir + "body/" + file) and FileAccess.file_exists(dir + "weapon/" + file)
+				if file.contains("/"):
+					complete = complete and FileAccess.file_exists(dir + file)
+				else:
+					complete = complete and FileAccess.file_exists(dir + "body/" + file) and FileAccess.file_exists(dir + "weapon/" + file)
 			if clip not in SpriteQuad.PIXEL_LOOPS:
 				timed = timed and frames.size() == roundi(float(clips[clip]["length"]) * 60.0)
 		for hit: String in ["attack", "heavy_attack", "special"]:
@@ -216,7 +219,7 @@ func _pixel_tests() -> void:
 				if str(e[1]) in ["slash_light", "slash_heavy", "special_release"]:
 					var file: String = sheet["facings"][facing][hit][roundi(float(e[0]) * 60.0)]
 					timed = timed and int(sheet["hits"][hit]) == roundi(float(e[0]) * 60.0)
-					smears = smears and _teal(Image.load_from_file(dir + "weapon/" + file)) > 40
+					smears = smears and _teal(Image.load_from_file(dir + (file if file.contains("/") else "weapon/" + file))) > 40
 	var body := Image.load_from_file(dir + "body/front_right_idle_0.png")
 	_check("pixel body frame is 64x64", body.get_size() == Vector2i(64, 64))
 	_check("a smear is on screen at every hit, in four facings", smears)
