@@ -347,7 +347,8 @@ func art_facing() -> Vector3:
 
 
 func _on_art_event(event_name: String) -> void:
-	vfx.play(event_name, global_position, art_facing())
+	if _pixel_tex.is_empty():  # pixel sprites carry their own smears
+		vfx.play(event_name, global_position, art_facing())
 	if event_name == "hurt":
 		set_flash(true)
 		get_tree().create_timer(0.1, true, true).timeout.connect(set_flash.bind(false))
@@ -401,6 +402,11 @@ var _pixel_size_px: float = 1.0
 func pixel_camera_size(scale: int, viewport_h: float) -> float:
 	var px_per_m := _pixel_size_px * scale / _pixel_world_h
 	return viewport_h / px_per_m
+
+
+## Whole-number scale that shows the character close to `height_px` tall on screen, for sets of any resolution.
+func pixel_scale_for(height_px: float) -> int:
+	return maxi(1, roundi(height_px / float(_pixel_meta["pixel_height"])))
 
 
 func _show_pixel(anim: String, index: int) -> void:

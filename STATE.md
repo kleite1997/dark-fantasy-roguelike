@@ -33,7 +33,15 @@ weapon, 8 clips, 4 facings, VFX; ruined-chapel set. Play: `godot --path game res
 `docs/art/art-lab-pipeline.md`. Cloud verified (tests, contact sheets, screenshots, video); PC FPS not yet.
 Next: Keanu plays it and chooses the real-art route (local open models vs illustrator).
 
+## Combat look comparison (branch `claude/project-thread-t2j6rh`, 2026-12-25)
+Keanu asked to see pixel art and a simple low-poly 3D look side by side. ADR 0011 (pixel art) stands until he picks.
+Both versions come from one source: ChatGPT's Blender geometry of Seris, reshaped by `tools/art_pipeline/lowpoly_model.py`
+(skinned GLB, idle, run, scythe swing with smear) and rendered to 54 px sprites by `tools/art_pipeline/pixel_render.py`.
+Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_small --compare`.
+Cloud verified (tests, video, software GL). Not yet run on Keanu's PC.
+
 ## Open decisions (need Keanu)
+- Combat look: small pixel art or low-poly 3D, after the side-by-side video.
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
 - Real character art route (Art Lab): local open models (ComfyUI, needs install approval) and/or a paid illustrator.

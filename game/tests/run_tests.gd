@@ -38,6 +38,7 @@ func _ready() -> void:
 	arena.queue_free()
 	_combat_tests()
 	_mode_tests()
+	await _style_tests()
 	ArtPuppetTest.run(self, _check)
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -176,3 +177,40 @@ func _mode_tests() -> void:
 	e.on_swap(w.party[0], w.party[1])
 	_check("E: swapping away leaves an anchor", w.party[0].anchored and not w.party[1].anchored)
 	_free_world(w)
+
+
+## Style comparison (pixel art vs low-poly): both versions must carry the same clips, at the length the game times hits with.
+func _style_tests() -> void:
+	var clips: Array[String] = ["idle", "run", "heavy_attack"]
+	var game_clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/seris/anims.json"))
+	var length := float(game_clips["heavy_attack"]["length"])
+
+	var dir := "res://assets/characters/seris/pixel/seris_small/"
+	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "sheet.json"))
+	var complete := true
+	for facing: String in ["front_right", "front_left", "back_right", "back_left"]:
+		for clip: String in clips:
+			var frames: Array = sheet["facings"][facing].get(clip, [])
+			complete = complete and not frames.is_empty()
+			for file: String in frames:
+				complete = complete and FileAccess.file_exists(dir + file)
+	_check("small pixel set has every clip in four facings", complete)
+	var held := (sheet["facings"]["front_right"]["heavy_attack"] as Array).size() / float(sheet["fps"]["heavy_attack"])
+	_check("pixel swing lasts as long as the game's clip", absf(held - length) < 0.02)
+
+	var model := LowpolyModel.new()
+	add_child(model)
+	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_check("low-poly model has every clip", clips.all(func(c: String) -> bool: return player.has_animation(c)))
+	_check("low-poly swing lasts as long as the game's clip", absf(player.get_animation("heavy_attack").length - length) < 0.02)
+	_check("only idle and run loop", player.get_animation("run").loop_mode == Animation.LOOP_LINEAR
+			and player.get_animation("heavy_attack").loop_mode == Animation.LOOP_NONE)
+
+	var smear := model.find_children("*", "BladeSmear", true, false)[0] as BladeSmear
+	model.show_anim("heavy_attack")
+	var drawn := 0
+	for i: int in 51:
+		await get_tree().physics_frame
+		drawn += 1 if (smear.mesh as ImmediateMesh).get_surface_count() > 0 else 0
+	_check("blade smear is brief (%d ticks)" % drawn, drawn >= 4 and drawn <= 14)
+	model.queue_free()

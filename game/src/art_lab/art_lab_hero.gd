@@ -18,6 +18,9 @@ var anim: String = "idle"
 var anim_frame: int = 0
 var move_input: Vector3 = Vector3.ZERO
 var sprite: SpriteQuad
+## Set before adding to the tree to show the low-poly 3D model instead of the sprite card.
+var use_model: bool = false
+var model: LowpolyModel
 var _anim_frames: int = 0
 var _dodge_dir: Vector3 = Vector3.ZERO
 var _lunge: float = 0.0
@@ -44,6 +47,11 @@ func _ready() -> void:
 	add_child(sprite)
 	sprite.setup({"id": "seris"}, 1.75)
 	sprite.anim_event.connect(_on_anim_event)
+	if use_model:
+		sprite.visible = false  # keeps running unseen: it owns clip lengths and events
+		model = LowpolyModel.new()
+		add_child(model)
+		model.face(facing, 0.0)
 	_update_visual(true)
 
 
@@ -112,6 +120,9 @@ func _update_visual(restart: bool) -> void:
 		mirrored = not mirrored
 	sprite.facing_hint = facing
 	sprite.show_frame(anim, view, mirrored, 0 if restart else anim_frame)
+	if model != null:
+		model.show_anim(anim)
+		model.face(facing, get_physics_process_delta_time())
 
 
 func _on_anim_event(event_name: String) -> void:

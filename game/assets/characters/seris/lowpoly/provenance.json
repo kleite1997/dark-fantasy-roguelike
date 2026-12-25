@@ -1,0 +1,24 @@
+{
+  "note": "Provenance for the low-poly Seris and the small pixel set rendered from it (ADR 0005). Style test, not approved art.",
+  "geometry": {
+    "file": "tools/art_pipeline/sources/seris_vaun_hero_chatgpt.py",
+    "provider": "chatgpt",
+    "model": "ChatGPT desktop app (Keanu's Plus account), Blender script",
+    "date": "2026-12-18",
+    "reference_attached": "seris_R4d_retouch_v1.png and the approved turnaround",
+    "sha256": "f00cf933d025b142076b54fd189db911dbb0ca9d2a499b3c1d0a48c4c8f6c6b5",
+    "cost_usd": 0.0,
+    "open_check": "The prompt text was not saved with the script. Confirm it named no existing game (ADR 0005 gate 3) before this geometry is used beyond the style test."
+  },
+  "derived": [
+    {
+      "file": "seris_lowpoly.glb",
+      "by": "tools/art_pipeline/lowpoly_model.py (proportions, pixel texture, scythe, rig and clips written by Claude)"
+    },
+    {
+      "file": "../pixel/seris_small/",
+      "by": "tools/art_pipeline/pixel_render.py (rendered from the slim variant of the same model)"
+    }
+  ],
+  "style_references": "Low-poly with pixel textures, and one small pixel sprite image sent by Keanu on 2026-12-25. Style only: no shape, colour or asset was copied from it."
+}
