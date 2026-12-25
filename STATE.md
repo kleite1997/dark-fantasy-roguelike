@@ -33,14 +33,15 @@ weapon, 8 clips, 4 facings, VFX; ruined-chapel set. Play: `godot --path game res
 `docs/art/art-lab-pipeline.md`. Cloud verified (tests, contact sheets, screenshots, video); PC FPS not yet.
 Next: Keanu plays it and chooses the real-art route (local open models vs illustrator).
 
-## Combat look: small pixel art (branch `claude/project-thread-t2j6rh`, 2026-12-25)
-Keanu compared pixel art and low-poly 3D side by side and chose small pixel art (ADR 0012). Seris has 8 clips in four
-facings: idle, run, light attack, scythe swing, dodge, hurt, Last Rite, form shift. `tools/art_pipeline/pixel_render.py`
-renders them from the 3D model in `lowpoly_model.py`. The low-poly test is in `prototypes/lowpoly_seris/`.
-Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_small`
-(add `--pixel-demo` for the showcase). Cloud verified (tests, video, software GL). Not yet run on Keanu's PC.
-Next: Keanu reviews the clips; then `unit.gd` must send ticks instead of pose numbers so the set can replace the
-placeholder striker in the Combat Lab.
+## Combat look: small pixel art (branch `claude/project-thread-t2j6rh`, PR 14, 2026-12-25)
+Seris is redrawn from scratch as 64x64 pixel art (ADR 0013). Front-right clips are built from generated drawings, one per
+pose, with drag, light and falling debris worked out per tick: `heavy_attack.py` (approved standard), `special_attack.py`,
+`moves.py`, `transform.py` in `tools/art_pipeline/`. `python tools/art_pipeline/animate_set.py` rebuilds the whole set.
+The other three facings still use the older cut-out animation. The dark form (A, approved look) has a transformation and a
+stance only, in the Art Lab (T); its trigger and combat effect are not designed.
+Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_64`
+(`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--no-flash` without whole-screen impact frames).
+Next: Keanu's verdict on the front-right clips, then the other facings; independent T2 audit before merge.
 
 ## Open decisions (need Keanu)
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).

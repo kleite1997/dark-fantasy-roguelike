@@ -1,6 +1,7 @@
 {
  "drawings": "tools/art_pipeline/seris_64_src (ChatGPT image generation, prompts and originals listed in its provenance.json)",
- "approved": "front-right base approved by Keanu on 2026-12-25",
+ "approved": "front-right base approved by Keanu on 2026-12-25; heavy attack (quality standard) and dark form A approved by Keanu on 2026-12-25; the other drawn clips await a verdict",
  "animation": "tools/art_pipeline/animate_set.py: whole-pixel moves of the approved drawings; swinging arm, smears, dash streaks and the special's ring drawn by code",
- "licence_note": "AI-made asset, experimental under ADR 0005: still needs the Steam disclosure and its gates before release"
+ "licence_note": "AI-made asset, experimental under ADR 0005: still needs the Steam disclosure and its gates before release",
+ "drawn": "front-right clips in drawn/: one generated drawing per pose (action_poses in the same provenance.json); hair and coat drag, scythe, light, dust and stones by code in heavy_attack.py, special_attack.py, moves.py and transform.py"
 }
