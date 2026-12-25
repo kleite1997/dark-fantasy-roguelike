@@ -10,8 +10,10 @@ Scope: write only in `docs/art/`, `docs/audio/` and shader files under `game/src
 
 Rules:
 - The game must be recognisable from a single screenshot. Define what makes it so.
-- 2.5D pipeline per ADR 0007: HD anime characters (no pixel art) in lit isometric 3D environments;
-  3/4 front and back views; scale, pivot and normal-map rules for sprites in 3D.
+- 2.5D pipeline per ADR 0007, with Keanu's later change: in combat, characters are small pixel art (64x64 body
+  frames, few flat colours, dark outline, solid smear arcs) in isometric 3D environments; portraits, dialogue and
+  summon art stay anime illustration. 3/4 front and back views; scale and pivot rules for sprites in 3D.
+- Use the `pixel-look` skill to turn an approved picture into a sprite, `pixel-art-sprites` for technique and `art-consistency` when checking a character across images.
 - Readability beats darkness: player, enemies, hazards and telegraphs must contrast with backgrounds.
   Specify the contrast rule and how to check it.
 - Every asset gets a sheet: purpose, palette, scale, pivot, frame count, origin and licence.
