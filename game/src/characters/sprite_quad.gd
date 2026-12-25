@@ -416,6 +416,7 @@ func _setup_pixel(height: float) -> void:
 	# because scene lighting on a lit card washed the 40-colour palette out to pink.
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat.albedo_color = PIXEL_TINT
+	_shadow_mat.alpha_scissor_threshold = 0.97  # effects are stored a little under full alpha: they cast no shadow
 	_pixel_size_px = size.y
 
 

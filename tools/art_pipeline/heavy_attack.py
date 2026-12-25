@@ -19,6 +19,7 @@ W, H, FLOOR = 240, 150, 128
 WHITE, DARK = (0xf4, 0xff, 0xf6, 255), (0x1f, 0x6f, 0x6b, 255)
 DUST = [(0x9a, 0x92, 0xa8, 255), (0x70, 0x68, 0x84, 255), (0x4a, 0x44, 0x60, 255)]
 HIT = 25
+LIGHT_ALPHA = 240                            # drawn solid, but the game's shadow card only takes 255
 
 # --- the drawn poses: where they stand, the two fists, the haft's direction, reach past the leading fist and butt
 # behind the other, and the parts that hang loose: (x0, y0, x1, y1, where it is fastened)
@@ -393,6 +394,8 @@ def frame(t: int) -> np.ndarray:
             dust(img, *GROUND, s)
             debris(img, *GROUND, s)
         sparks(img, *GROUND, s)
+    solid = (who[..., 3] > 0) & (img == who).all(-1)
+    img[(img[..., 3] > 0) & ~solid, 3] = LIGHT_ALPHA         # light, dust and sparks cast no shadow in the game
     return img
 
 
