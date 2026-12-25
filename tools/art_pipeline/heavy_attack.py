@@ -23,17 +23,36 @@ HIT = 25
 # --- the drawn poses: where they stand, the two fists, the haft's direction, reach past the leading fist and butt
 # behind the other, and the parts that hang loose: (x0, y0, x1, y1, where it is fastened)
 POSES = {
-    "p1_windup": dict(x=60, fists=[(16, 19), (20, 23)], axis=(-.66, -.75), reach=33, butt=8,
+    "q1_stance": dict(x=58, base=57, fists=[(57, 26), (27, 35)], axis=(.958, -.288), reach=22, butt=5, hair=[(0, 0, 31, 26)],
+                      loose=[(0, 2, 30, 25, 36, 14), (0, 25, 26, 50, 30, 30)]),
+    "q1b_stance_high": dict(x=58, base=61, fists=[(57, 30), (27, 39)], axis=(.958, -.288), reach=22, butt=5,
+                            hair=[(0, 0, 31, 23), (31, 17, 46, 23)], loose=[(0, 0, 30, 22, 36, 18), (0, 24, 26, 40, 30, 34)]),
+    "q1c_stance_low": dict(x=58, base=57, fists=[(57, 26), (27, 35)], axis=(.958, -.288), reach=22, butt=5, hair=[(16, 13, 40, 36)],
+                           loose=[(16, 14, 30, 36, 36, 14), (12, 38, 24, 53, 28, 34)]),
+    "q2_coil": dict(x=62, base=51, fists=[(16, 35), (23, 33)], axis=(-.87, .49), reach=31, butt=12,
+                    loose=[(45, 14, 63, 29, 43, 16), (44, 28, 69, 44, 40, 32)]),
+    "q3_heave": dict(x=56, base=60, fists=[(15, 7), (23, 8)], axis=(-.99, -.12), reach=36, butt=9,
+                     loose=[(16, 22, 38, 39, 41, 22), (17, 41, 44, 54, 50, 36)]),
+    "p1_windup": dict(x=60, base=74, fists=[(16, 19), (20, 23)], axis=(-.66, -.75), reach=33, butt=8,
                       loose=[(47, 12, 62, 38, 46, 22), (42, 36, 71, 56, 38, 46)]),
-    "p2_leap": dict(x=84, up=8, fists=[(21, 15), (26, 18)], axis=(-.55, -.83), reach=36, butt=5,
-                    loose=[(0, 34, 21, 52, 23, 36), (0, 49, 22, 68, 28, 50)]),
-    "p3_strike": dict(x=84, fists=[(62, 24), (44, 24)], axis=(1., .0), reach=30, butt=9,
+    "p2_leap": dict(x=84, base=82, fists=[(21, 15), (26, 18)], axis=(-.55, -.83), reach=36, butt=5, front=True,
+                    loose=[(0, 34, 21, 52, 23, 36), (0, 53, 20, 68, 28, 50)]),
+    "q4_descend": dict(x=86, base=60, fists=[(50, 35), (41, 43)], axis=(.71, -.71), reach=33, butt=9, hair=[(8, 0, 36, 20)],
+                       loose=[(8, 0, 36, 18, 28, 24), (0, 13, 13, 45, 17, 38)]),
+    "p3_strike": dict(x=84, base=52, fists=[(62, 24), (44, 24)], axis=(1., .0), reach=30, butt=9,
                       loose=[(7, 6, 32, 23, 36, 14), (0, 26, 31, 42, 34, 32)]),
-    "p4_impact": dict(x=88, fists=[(62, 41), (43, 37)], axis=(.978, .208), reach=27, butt=9,
+    "p4_impact": dict(x=88, base=42, fists=[(62, 41), (43, 37)], axis=(.978, .208), reach=27, butt=9, front=True,
                       loose=[(17, 0, 38, 22, 42, 14), (0, 19, 28, 35, 31, 30)]),
-    "p5_recover": dict(x=74, fists=[(33, 34), (18, 32)], axis=(.993, .118), reach=33, butt=8,
+    "q5_settle": dict(x=88, base=45, fists=[(53, 39), (38, 28)], axis=(.807, .59), reach=24, butt=12,
+                      loose=[(49, 21, 60, 37, 50, 18), (10, 31, 30, 44, 34, 30)]),
+    "q6_wrench": dict(x=82, base=68, fists=[(48, 33), (40, 24)], axis=(.606, .795), reach=40, butt=5,
+                      loose=[(3, 32, 20, 45, 20, 32), (27, 34, 49, 42, 27, 35), (38, 44, 52, 54, 34, 44)]),
+    "p5_recover": dict(x=74, base=59, fists=[(33, 34), (18, 32)], axis=(.993, .118), reach=33, butt=8,
                        loose=[(45, 12, 59, 30, 42, 18), (38, 36, 63, 52, 36, 38)]),
 }
+# Some drawings shade the hair with colours that the palette read turns red or orange: back to the hair's own.
+HAIR_FIX = {(0xbb, 0x2a, 0x3d): (0xae, 0x5f, 0x66), (0xb0, 0x4c, 0x41): (0xae, 0x5f, 0x66), (0xca, 0x5e, 0x56): (0xca, 0x7f, 0x80),
+            (0x81, 0x26, 0x32): (0x8f, 0x40, 0x52)}
 
 
 def noise(x: np.ndarray, y: np.ndarray, seed: int) -> np.ndarray:
@@ -128,6 +147,10 @@ def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: floa
     """A pose with the scythe in its fists. lit: the flash of the hit thrown on her."""
     p = POSES[name]
     cells = np.array(Image.open(SRC / "heavy" / (name + ".png")))
+    for x0, y0, x1, y1 in p.get("hair", []):
+        part = cells[y0:y1, x0:x1]
+        for red, own in HAIR_FIX.items():
+            part[(part[..., :3] == red).all(-1), :3] = own
     pole = (cells[..., 0] == 255) & (cells[..., 1] == 0) & (cells[..., 2] == 255)
     for y, x in np.argwhere(pole):           # what the drawn pole hid: the nearest colour up or down, or nothing
         up = next((cells[q, x] for q in range(y, -1, -1) if not pole[q, x]), None)
@@ -137,18 +160,25 @@ def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: floa
     cells = np.pad(cells, ((pad, 0), (pad, pad), (0, 0)))
     cells = drag(cells, [tuple(v + pad for v in part) for part in p["loose"]], swing)
     h, w = cells.shape[:2]
-    ox, oy = p["x"] + dx, FLOOR - h + pad + 1 - p.get("up", 0) + dy
+    ox, oy = p["x"] + dx, FLOOR - p["base"] + 1 + dy
     img = np.zeros((H, W, 4), np.uint8)
-    img[oy - pad:oy - pad + h, ox - pad:ox - pad + w] = cells
+    img[oy - pad:oy - pad + h, ox - pad:ox - pad + w] = cells[:H - oy + pad]
+    was_pole = np.zeros((H, W), bool)
+    was_pole[oy:oy + pole.shape[0], ox:ox + pole.shape[1]] = pole[:H - oy]
     lead, back = p["fists"]
     gap = math.hypot(lead[0] - back[0], lead[1] - back[1])
     arm = scythe((ox + lead[0], oy + lead[1]), p["axis"], p["reach"], gap + p["butt"], hot)
-    if name == "p4_impact":                  # the blade is in the ground
+    if name in ("p4_impact", "q5_settle", "q6_wrench"):     # the blade is in the ground
         arm[int(FLOOR + 9):] = 0
     keep = np.zeros((H, W), bool)
     for fx, fy in p["fists"]:
         keep |= (abs(XX - ox - fx) <= 3) & (abs(YY - oy - fy) <= 3)
     show = (arm[..., 3] > 0) & ~(keep & (img[..., 3] > 0))
+    if not p.get("front"):                   # before her only where the drawing says so, else behind
+        near = was_pole.copy()
+        near[1:] |= was_pole[:-1]
+        near[:-1] |= was_pole[1:]
+        show &= near | (img[..., 3] == 0)
     img[show] = arm[show]
     if lit:
         tone = img[..., :3].astype(int).sum(-1)
@@ -245,18 +275,18 @@ def dust(img: np.ndarray, x0: float, y0: float, t: float) -> None:
 
 
 def debris(img: np.ndarray, x0: float, y0: float, t: float) -> None:
-    """Stones: thrown up, pulled down (0.34 px per tick per tick), one low bounce, then they lie still."""
+    """Stones: thrown up, pulled down (0.5 px per tick per tick), one low bounce, then they lie still."""
     rng = np.random.default_rng(17)
     for i in range(15):
-        vx, vy, s, ground = rng.uniform(-3.1, 3.1), -rng.uniform(3.2, 7.2), int(rng.integers(1, 4)), y0 + rng.uniform(-5, 9)
-        land = (-vy + math.sqrt(vy * vy + 2 * .34 * (ground - y0 + 6))) / .34
+        vx, vy, s, ground = rng.uniform(-3.1, 3.1), -rng.uniform(3.2, 7.6), int(rng.integers(1, 4)), y0 + rng.uniform(-5, 9)
+        land = (-vy + math.sqrt(vy * vy + 2 * .5 * (ground - y0 + 6))) / .5
         if t <= land:
-            x, y = x0 + vx * t, y0 - 6 + vy * t + .17 * t * t
+            x, y = x0 + vx * t, y0 - 6 + vy * t + .25 * t * t
         else:
             b, v2 = t - land, vy * .3
-            hop = -2 * v2 / .34
+            hop = -2 * v2 / .5
             x = x0 + vx * land + vx * .35 * min(b, hop)
-            y = ground + (v2 * b + .17 * b * b if b < hop else 0)
+            y = ground + (v2 * b + .25 * b * b if b < hop else 0)
         if t > 34 + i:
             continue
         x, y = int(x), int(y)
@@ -305,31 +335,41 @@ def gather(img: np.ndarray, to: tuple, t: float) -> None:
 
 # --- the clip: (first tick, pose, shift x, y, pull on hair and coat x, y, blade heat)
 KEYS = [
-    (0, "p5_recover", 0, 0, 0, 0, 0), (2, "p5_recover", -2, 1, 2, -1, 0),
-    (4, "p1_windup", 2, 0, 5, 2, 0), (7, "p1_windup", 0, 0, 2, -2, 0), (10, "p1_windup", -1, 1, -1, 1, 0),
-    (13, "p1_windup", -2, 1, -2, 2, .5), (16, "p1_windup", 0, 0, -3, 1, 1),
-    (18, "p2_leap", -6, 4, 2, -3, 1), (20, "p2_leap", 0, -3, 0, 0, 1), (22, "p2_leap", 4, -4, -1, 3, 1),
-    (23, "p3_strike", -2, -2, -2, 0, 1),
-    (25, "p4_impact", 0, 0, 0, -2, 1), (28, "p4_impact", 1, 1, 1, -4, 0), (31, "p4_impact", 1, 1, 3, 1, 0),
-    (34, "p4_impact", 0, 1, 4, 5, 0), (38, "p4_impact", 0, 0, 3, 4, 0), (42, "p4_impact", -1, 0, 2, 5, 0),
-    (44, "p5_recover", 6, 1, -4, 2, 0), (47, "p5_recover", 3, 0, 2, -2, 0), (49, "p5_recover", 1, 0, -1, 1, 0), (51, "p5_recover", 0, 0, 0, 0, 0),
+    (0, "q1_stance", 0, 1, 1, 2, 0),
+    (2, "q2_coil", 2, 0, 5, 3, 0), (5, "q2_coil", 0, 1, 1, -1, 0), (8, "q2_coil", -1, 1, -1, 2, 0),
+    (10, "q3_heave", -4, 1, 3, 3, 0), (13, "q3_heave", -1, 0, -1, 1, .5),
+    (15, "p1_windup", 2, 1, -3, 2, 1), (17, "p1_windup", 5, 0, -5, 1, 1),
+    (18, "p2_leap", -4, 4, 2, -3, 1), (20, "p2_leap", 0, -8, 0, 2, 1),
+    (21, "q4_descend", -4, -18, 0, 2, 1), (22, "q4_descend", 0, -12, 0, -3, 1),
+    (23, "p3_strike", 0, -2, -2, 0, 1),
+    (25, "p4_impact", 0, 0, 0, -2, 1), (28, "p4_impact", 1, 1, 1, -4, 0), (31, "p4_impact", 1, 1, 2, 2, 0),
+    (33, "q5_settle", 0, 0, -1, -4, 0), (35, "q5_settle", 0, 1, 1, 1, 0), (38, "q5_settle", 0, 1, 0, 0, 0),
+    (40, "q6_wrench", 4, 1, 3, 1, 0), (42, "q6_wrench", 1, 0, 0, -2, 0), (44, "q6_wrench", 0, 0, -1, 1, 0),
+    (46, "p5_recover", 3, 1, -3, 2, 0), (48, "p5_recover", 0, 0, 3, -1, 0), (50, "q1_stance", 0, 1, -3, 3, 0),
 ]
+WIND = [("q1_stance", 0, 0), ("q1_stance", -2, -3), ("q1b_stance_high", 1, 3), ("q1b_stance_high", -1, -1), ("q1b_stance_high", 1, 4),
+        ("q1_stance", -1, -2), ("q1_stance", 1, 2), ("q1c_stance_low", -2, -3), ("q1c_stance_low", 0, 1), ("q1c_stance_low", -1, -2)]
 GROUND = (178, FLOOR + 5)                   # where the blade lands
 
 
 def frame(t: int) -> np.ndarray:
     """The whole picture at tick t; the light outlasts the clip."""
     key = [k for k in KEYS if k[0] <= max(t, 0)][-1]
-    if t < 0 or t >= 51:                     # in her stance: breath and wind
-        a = t * math.tau / 48
-        key = (0, "p5_recover", 0, 0, 2.5 * math.sin(a), 2 * math.cos(a), 0)
+    if t < 0 or t >= 52:                     # in her stance: breath and wind
+        n = (t if t < 0 else t - 52) // 5
+        name, wx, wy = WIND[n % len(WIND)]
+        key = (0, name, 0, 1 if n % 10 in (3, 4, 5, 6, 7) else 0, wx, wy, 0)
     img = np.zeros((H, W, 4), np.uint8)
     s = t - HIT
     if s >= 0:
         ring(img, *GROUND, s)
     back = np.zeros_like(img)
-    if 18 <= t < 23:
+    if t in (2, 3, 4):                       # the scythe is swept back past her
+        arc(back, (100, 92), 48, -172, -20, 6, t, .5 + (t - 2) * .16)
+    if 18 <= t < 21:
         arc(back, (122, 74), 60, -150, -138 + (t - 17) * 17, 13, t, 0)
+    if t in (21, 22):
+        arc(back, (130, 74), 62, -150, -42, 20, t, 0)
     if t in (23, 24):
         arc(back, (126, 88), 66, -168, 30, 29, t, 0)
     if s >= 0 and s < 16:
@@ -343,8 +383,10 @@ def frame(t: int) -> np.ndarray:
         img[back[..., 3] > 0] = back[back[..., 3] > 0]
         edge = who[..., 3] > 0                                 # she stays readable inside the light
         img[edge & (XX < 176)] = who[edge & (XX < 176)]
-    if 5 <= t < 19:
-        gather(img, (82, 50), t - 5)
+    if 3 <= t < 19:
+        p = POSES[key[1]]
+        gather(img, (p["x"] + p["fists"][0][0] + p["axis"][0] * p["reach"],
+                     FLOOR - p["base"] + p["fists"][0][1] + p["axis"][1] * p["reach"]), t - 3)
     if s >= 0:
         flames(img, *GROUND, s)
         if s > 1:
@@ -367,7 +409,7 @@ def main() -> None:
     small = ROOT / "game/assets/characters/seris/pixel/seris_64"
     was = json.loads((small / "sheet.json").read_text())["facings"]["front_right"] if old else {}
     pics, times = [], []
-    ticks = list(range(-24, 88, 2))
+    ticks = list(range(-50, 102, 2))
     for t in ticks:
         t = HIT if t == 26 else t
         holds = 3 if t == HIT else 1                            # the pause on the hit
@@ -381,7 +423,7 @@ def main() -> None:
                 name = clip[t if 0 <= t < 51 else 0]
                 img.alpha_composite(Image.open(small / "body" / name), (56, FLOOR - 62))
                 img.alpha_composite(Image.open(small / "weapon" / name), (0, FLOOR - 94))
-            big = img.resize((img.width * 3, H * 3), Image.NEAREST)
+            big = img.resize((img.width * (3 if old else 4), H * (3 if old else 4)), Image.NEAREST)
             if old:
                 font = ImageFont.load_default(22)
                 ImageDraw.Draw(big).text((14, 8), "antes", fill="white", font=font)
