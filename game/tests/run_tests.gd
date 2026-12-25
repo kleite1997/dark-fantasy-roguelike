@@ -219,8 +219,8 @@ func _pixel_tests() -> void:
 				if str(e[1]) in ["slash_light", "slash_heavy", "special_release"]:
 					var file: String = sheet["facings"][facing][hit][roundi(float(e[0]) * 60.0)]
 					timed = timed and int(sheet["hits"][hit]) == roundi(float(e[0]) * 60.0)
-					smears = smears and _teal(Image.load_from_file(dir + (file if file.contains("/") else "weapon/" + file))) > 40
-	var body := Image.load_from_file(dir + "body/front_right_idle_0.png")
+					smears = smears and _teal((load(dir + (file if file.contains("/") else "weapon/" + file)) as Texture2D).get_image()) > 40
+	var body := (load(dir + "body/front_right_idle_0.png") as Texture2D).get_image()
 	_check("pixel body frame is 64x64", body.get_size() == Vector2i(64, 64))
 	_check("a smear is on screen at every hit, in four facings", smears)
 	_check("the game's pixel set has every clip in four facings", complete)
