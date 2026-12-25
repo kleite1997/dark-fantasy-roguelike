@@ -2,13 +2,14 @@ extends Node3D
 ## M1 Art Lab scene: Seris Vaun in the ruined chapel, to judge the art in engine and in motion.
 ## Run: godot --path game res://scenes/art_lab.tscn   (add `-- --demo` for the scripted showcase).
 ## Keys: WASD move, J / left click light attack, L / right click heavy (reaper form), Space dodge,
-## R Last Rite (special), F weapon form shift, H take a hit, Q/E rotate camera, Z close-up, F3 debug.
+## R Last Rite (special), F weapon form shift, H take a hit, T dark form (pixel set), Q/E rotate camera, Z close-up, F3 debug.
 ## Pixel-art test: `-- --pixel=<dir>` (sheet.json + frames); Z toggles the pixel scale, `--pixel-demo` plays
 ## every clip in the four facings and `--pixel-demo=special` one clip, without the text on screen. The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
 
 const ARENA_PATH: String = "res://data/arenas/chapel_ruin.json"
 const KEYS: Dictionary = {
 	"art_heavy": [KEY_L], "art_special": [KEY_R], "art_form": [KEY_F], "art_hurt": [KEY_H], "art_zoom": [KEY_Z],
+	"art_dark": [KEY_T],
 }
 ## [frame, action, arg]; "move" takes a camera-relative [x, y] stick, "stop" releases it.
 const DEMO: Array = [
@@ -111,7 +112,7 @@ func _physics_process(_delta: float) -> void:
 			hero.command("attack")
 		if Replay.just_pressed("dodge"):
 			hero.command("dodge")
-		for pair: Array in [["art_heavy", "heavy_attack"], ["art_special", "special"], ["art_form", "form_shift"], ["art_hurt", "hurt"]]:
+		for pair: Array in [["art_heavy", "heavy_attack"], ["art_special", "special"], ["art_form", "form_shift"], ["art_hurt", "hurt"], ["art_dark", "dark_shift"]]:
 			if Input.is_action_just_pressed(pair[0]):
 				hero.command(pair[1])
 		if Input.is_action_just_pressed("art_zoom"):
@@ -126,7 +127,7 @@ func _physics_process(_delta: float) -> void:
 	rig.camera.h_offset = sin(Replay.frame * 1.9) * _shake * 0.5
 	rig.camera.v_offset = cos(Replay.frame * 2.3) * _shake * 0.4 + (0.55 if _zoomed else 0.3)
 	if _pixel:
-		_hud.text = "SERIS VAUN — PIXEL ART (%s)    %s    %dx    %d FPS\nWASD move · J light · L scythe · Space dodge · R Last Rite · F form · H hit · Z zoom · Q/E camera" % [
+		_hud.text = "SERIS VAUN — PIXEL ART (%s)    %s    %dx    %d FPS\nWASD move · J light · L scythe · Space dodge · R Last Rite · F form · H hit · T dark form · Z zoom · Q/E camera" % [
 			Args.get_value("pixel").get_file(), hero.anim.to_upper(), _pixel_scale(), Engine.get_frames_per_second()]
 		return
 	_hud.text = "SERIS VAUN — The Lantern Warden    %s    %d FPS\n%s" % [hero.anim.to_upper(), Engine.get_frames_per_second(),

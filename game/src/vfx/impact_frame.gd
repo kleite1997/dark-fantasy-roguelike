@@ -33,6 +33,7 @@ func _init() -> void:
 	_card_mat = StandardMaterial3D.new()
 	_card_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_card_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_card_mat.albedo_color = SpriteQuad.PIXEL_TINT
 	_card_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_card_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_card_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -52,6 +53,7 @@ func flash(drawing: Texture2D, card: Mesh, dark: bool, screen_px_per_art_px: flo
 		return
 	_card.mesh = card
 	_card_mat.albedo_texture = drawing
+	_screen_mat.set_shader_parameter("veil", 0.0)
 	_screen_mat.set_shader_parameter("paper", INK if dark else PAPER)
 	_screen_mat.set_shader_parameter("ink", PAPER if dark else INK)
 	_screen_mat.set_shader_parameter("seed", 40.0 if dark else 0.0)
@@ -62,6 +64,14 @@ func flash(drawing: Texture2D, card: Mesh, dark: bool, screen_px_per_art_px: flo
 		var at := cam.unproject_position(global_position + Vector3.UP * 0.9 + cam.global_basis.x * 0.7)
 		var size := view.get_visible_rect().size
 		_screen_mat.set_shader_parameter("center", at / size)
+
+
+## The room goes dark around her, 0 to 1. Not a flash, so it stays on with `--no-flash`.
+func dim(drawing: Texture2D, card: Mesh, amount: float) -> void:
+	visible = true
+	_card.mesh = card
+	_card_mat.albedo_texture = drawing
+	_screen_mat.set_shader_parameter("veil", amount)
 
 
 func clear() -> void:

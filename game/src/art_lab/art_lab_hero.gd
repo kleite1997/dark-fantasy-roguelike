@@ -8,7 +8,10 @@ signal acted(action: String)
 
 const GRAVITY: float = 20.0
 const MOVES_PATH: String = "res://data/combat/art_lab_moves.json"
-const ONE_SHOTS: Array[String] = ["attack", "heavy_attack", "dodge", "hurt", "special", "form_shift"]
+const ONE_SHOTS: Array[String] = ["attack", "heavy_attack", "dodge", "hurt", "special", "form_shift", "dark_shift"]
+
+## Tick of "dark_shift" where the dark form lands (tools/art_pipeline/transform.py, after its impact frames).
+const DARK_LANDS: int = 73
 
 var rig: CameraRig
 var arena: Arena
@@ -54,6 +57,10 @@ func command(action: String) -> void:
 	if action == "dodge":
 		_dodge_dir = move_input.normalized() if move_input.length() > 0.1 else facing
 		facing = _dodge_dir
+	if action == "dark_shift":  # drawn from the front right only, so far
+		facing = (rig.ground_right() - rig.ground_forward()).normalized()
+		if sprite.pixel_ticks(action) == 0:
+			return
 	_soft_lock(action)
 	_play(action)
 	acted.emit(action)
@@ -73,8 +80,10 @@ func _physics_process(delta: float) -> void:
 		elif _lunge > 0.0 and anim_frame < 18:
 			velocity.x = facing.x * _lunge
 			velocity.z = facing.z * _lunge
+		if anim == "dark_shift" and anim_frame == DARK_LANDS:
+			sprite.vfx.shake.emit(0.45)
 		if anim_frame >= _anim_frames:
-			_play("idle")
+			_play("dark_idle" if anim == "dark_shift" else "idle")
 	elif move_input.length() > 0.1:
 		facing = move_input.normalized()
 		velocity.x = facing.x * speed
@@ -84,7 +93,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
-		if anim != "idle":
+		if anim not in ["idle", "dark_idle"]:  # no dark moves drawn yet: anything she does brings her back
 			_play("idle")
 	_step_up()
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
@@ -98,7 +107,7 @@ func _physics_process(delta: float) -> void:
 func _play(a: String) -> void:
 	anim = a
 	anim_frame = 0
-	_anim_frames = int(round(sprite.art.animation_length(a) * 60.0))
+	_anim_frames = sprite.pixel_ticks(a) if a == "dark_shift" else int(round(sprite.art.animation_length(a) * 60.0))
 	_lunge = float((moves["moves"] as Dictionary).get(a, {}).get("lunge", 0.0))
 	_update_visual(true)
 

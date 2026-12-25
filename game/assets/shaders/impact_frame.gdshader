@@ -8,6 +8,7 @@ uniform vec3 ink : source_color = vec3(0.2, 0.04, 0.09);
 uniform vec2 center = vec2(0.5, 0.5);  // screen UV of the hit
 uniform float cell = 5.0;              // screen pixels per art pixel
 uniform float seed = 0.0;
+uniform float veil = 0.0;              // above 0: no impact frame, only the room going dark by this much
 
 float value(float x, float s) {
 	float i = floor(x);
@@ -23,5 +24,6 @@ void fragment() {
 	vec2 at = (floor(FRAGCOORD.xy / cell) + 0.5) - floor(center * VIEWPORT_SIZE / cell);
 	float a = atan(at.y, at.x) * 26.0 + 200.0;
 	float line = step(0.62, value(a, seed)) * step(62.0 + 50.0 * value(a, seed + 31.0), length(at * vec2(0.75, 1.0)));
-	ALBEDO = mix(paper, ink, line);
+	ALBEDO = veil > 0.0 ? vec3(0.01, 0.012, 0.02) : mix(paper, ink, line);
+	ALPHA = veil > 0.0 ? veil : 1.0;
 }

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 import heavy_attack as base
 import moves
 import special_attack as rite
-from animate_set import DEEP, INK, MINT, TEAL
+from animate_set import DEEP, INK, MINT, ROOT, TEAL
 from heavy_attack import DARK, FLOOR, H, LIGHT_ALPHA, POSES, W, WHITE, XX, YY, dust, figure, flames, noise, paint, shake
 from special_attack import MID, burst, star, two_tone
 
@@ -129,10 +129,6 @@ def frame(t: int) -> np.ndarray:
     whole = next((mode for at, n, mode in IMPACT if at <= t < at + n), None)
     img = np.zeros((H, W, 4), np.uint8)
     if whole is not None:
-        x, y = 104, 78
-        a, d = np.arctan2(YY - y, XX - x), np.hypot(XX - x, YY - y)
-        rays = (noise(a * 9 + 60, a * 0, 101 + whole) > .55) & (d > 44)
-        img[rays] = MINT if whole == 0 else TEAL
         who = two_tone(who, whole == 1)
         img[who[..., 3] > 0] = who[who[..., 3] > 0]
         return img
@@ -185,13 +181,33 @@ def frame(t: int) -> np.ndarray:
     return img
 
 
+def dimness(t: int) -> float:
+    """The light leaves the room as the shadow climbs, and comes back slowly after she lands."""
+    return float(np.clip((t - 10) / 36, 0, 1) * (1 if t < HIT else max(0, 1 - (t - HIT) / 40)))
+
+
+def export(sheet: dict) -> None:
+    out = ROOT / "game/assets/characters/seris/pixel/seris_64/drawn"
+    clips = sheet["facings"]["front_right"]
+    clips["dark_shift"], clips["dark_idle"] = [], []
+    for t in range(LENGTH):                  # one file per tick: the dark of the room is tied to the drawing
+        Image.fromarray(frame(t)).save(out / ("front_right_dark_shift_%d.png" % t))
+        clips["dark_shift"].append("drawn/front_right_dark_shift_%d.png" % t)
+    for i in range(24):
+        Image.fromarray(frame(LENGTH + i * 2)).save(out / ("front_right_dark_idle_%d.png" % i))
+        clips["dark_idle"].append("drawn/front_right_dark_idle_%d.png" % i)
+    sheet["fps"].update(dark_shift=60, dark_idle=30)
+    sheet.setdefault("impact", {}).setdefault("front_right", {})["dark_shift"] = [list(i) for i in IMPACT]
+    sheet["dim"] = {"front_right": {"dark_shift": [round(.55 * dimness(t), 3) for t in range(LENGTH)]}}
+
+
 def main() -> None:
     path = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--gif="))
     pics, times = [], []
     ticks = list(range(-30, 0, 5)) + [t for t in range(LENGTH) if t % 2 == 0 or t in (HIT + 3, HIT + 7)] + list(range(LENGTH, LENGTH + 72, 3))
     for t in ticks:
         whole = next((mode for at, n, mode in IMPACT if at <= t < at + n), None)
-        dim = np.clip((t - 10) / 36, 0, 1) * (1 if t < HIT else max(0, 1 - (t - HIT) / 40))      # the light leaves the room
+        dim = dimness(t)
         sky, ground = [tuple(int(c * (1 - .62 * dim)) for c in rgb) + (255,) for rgb in ((43, 46, 62), (52, 55, 74))]
         img = Image.new("RGBA", (W, H), sky)
         ImageDraw.Draw(img).rectangle((0, FLOOR - 30, W, H), fill=ground)

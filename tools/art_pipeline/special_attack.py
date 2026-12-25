@@ -316,7 +316,7 @@ def export(sheet: dict) -> None:
             Image.fromarray(frame(t)).save(out / name)
         clip.append("drawn/" + name)
     sheet["facings"]["front_right"]["special"] = clip
-    sheet["impact"] = {"front_right": {"special": [list(i) for i in IMPACT]}}
+    sheet.setdefault("impact", {}).setdefault("front_right", {})["special"] = [list(i) for i in IMPACT]
 
 
 def screen(size: tuple, at: tuple, dark: bool, seed: int) -> Image.Image:

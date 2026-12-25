@@ -44,6 +44,8 @@ var _puppet: RigPuppet
 var _blob: MeshInstance3D
 ## Whole-screen impact frames: drawing -> true when the ground is dark (sheet.json "impact").
 var _impacts: Dictionary = {}
+## Drawings during which the room goes dark: drawing -> how dark, 0 to 1 (sheet.json "dim", one value per tick).
+var _dims: Dictionary = {}
 var _impact_frame: ImpactFrame
 static var _blob_tex: Texture2D
 
@@ -71,7 +73,7 @@ var _still_back: Texture2D
 ## Pixel-art test (`--pixel=<dir with sheet.json>`): frame-by-frame pixel sprites, 4 drawn facings (no mirroring),
 ## nearest filtering and an integer on-screen scale. The art rig keeps running unseen for clip lengths.
 const PIXEL_TINT: Color = Color(0.86, 0.84, 0.88)
-const PIXEL_LOOPS: Array[String] = ["idle", "run"]
+const PIXEL_LOOPS: Array[String] = ["idle", "run", "dark_idle"]
 var _pixel_meta: Dictionary = {}
 var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
 var _pixel_world_h: float = 1.75
@@ -418,7 +420,10 @@ func _setup_pixel(height: float) -> void:
 			for span: Array in ((_pixel_meta.get("impact", {}) as Dictionary).get(facing, {}) as Dictionary).get(anim, []):
 				for tick: int in int(span[1]):  # [first tick, ticks, 0 light or 1 dark ground]
 					_impacts[frames[int(span[0]) + tick]] = int(span[2]) == 1
-	if not _impacts.is_empty():
+			var dim: Array = ((_pixel_meta.get("dim", {}) as Dictionary).get(facing, {}) as Dictionary).get(anim, [])
+			for tick: int in dim.size():
+				_dims[frames[tick]] = float(dim[tick])
+	if not _impacts.is_empty() or not _dims.is_empty():
 		_impact_frame = ImpactFrame.new()
 		add_child(_impact_frame)
 	# The camera looks down at PITCH_DEG and the card only turns around Y, so it is foreshortened by cos(pitch):
@@ -496,8 +501,15 @@ func _set_pixel_texture(tex: Texture2D) -> void:
 		var cam := get_viewport().get_camera_3d()
 		var px := get_viewport().get_visible_rect().size.y / cam.size * _pixel_world_h / _pixel_size_px if cam != null else 1.0
 		_impact_frame.flash(tex, mesh, _impacts[tex], roundf(px))
+	elif float(_dims.get(tex, 0.0)) > 0.0:
+		_impact_frame.dim(tex, mesh, _dims[tex])
 	elif _impact_frame != null:
 		_impact_frame.clear()
+
+
+## Length in ticks of a one-shot in the pixel set for the way she faces, 0 when it has none.
+func pixel_ticks(anim: String) -> int:
+	return ((_pixel_tex.get(_pixel_facing(), {}) as Dictionary).get(anim, []) as Array).size()
 
 
 func has_pixels() -> bool:
