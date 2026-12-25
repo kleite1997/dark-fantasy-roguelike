@@ -26,13 +26,12 @@ const PIXEL_DEMO: Array = [
 	[700, "move", [-0.7, -0.7]], [800, "stop"],
 ]
 
-## Style comparison: run and reaper swing in the four drawn facings, then full turns, wide and close. "circle" turns the stick.
+## Style comparison: run and reaper swing in the four drawn facings, then a full turn, and one swing close up. "circle" turns the stick.
 const COMPARE_DEMO: Array = [
 	[60, "move", [0.7, -0.7]], [96, "heavy_attack"], [97, "stop"], [165, "move", [-0.7, 0.7]], [201, "heavy_attack"],
 	[202, "stop"], [270, "move", [-0.7, -0.7]], [306, "heavy_attack"], [307, "stop"], [375, "move", [0.7, 0.7]],
 	[411, "heavy_attack"], [412, "stop"], [475, "circle"], [559, "stop"], [580, "zoom", 1], [610, "move", [0.7, -0.7]],
-	[640, "heavy_attack"], [641, "stop"], [710, "circle"], [794, "move", [-0.7, -0.7]], [824, "heavy_attack"], [825, "stop"],
-	[890, "stop"],
+	[640, "heavy_attack"], [641, "stop"],
 ]
 const CIRCLE_FRAMES: float = 84.0
 const COMPARE_GAP: float = 3.0
