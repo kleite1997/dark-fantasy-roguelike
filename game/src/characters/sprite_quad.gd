@@ -57,6 +57,7 @@ var _still_front: Texture2D
 var _still_back: Texture2D
 ## Pixel-art test (`--pixel=<dir with sheet.json>`): frame-by-frame pixel sprites, 4 drawn facings (no mirroring),
 ## nearest filtering and an integer on-screen scale. The art rig keeps running unseen for clip lengths.
+const PIXEL_LOOPS: Array[String] = ["idle", "run"]
 var _pixel_meta: Dictionary = {}
 var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
 var _pixel_world_h: float = 1.75
@@ -347,7 +348,7 @@ func art_facing() -> Vector3:
 
 
 func _on_art_event(event_name: String) -> void:
-	if _pixel_tex.is_empty():  # pixel sprites carry their own smears
+	if not (_pixel_tex.get("front_right", {}) as Dictionary).has("heavy_attack"):  # else the frames carry their own smears
 		vfx.play(event_name, global_position, art_facing())
 	if event_name == "hurt":
 		set_flash(true)
@@ -365,15 +366,16 @@ func _setup_pixel(height: float) -> void:
 		return
 	_pixel_meta = meta
 	var size := Vector2.ZERO
+	var loaded: Dictionary = {}  # file -> texture; held poses repeat the same file
 	for facing: String in _pixel_meta["facings"]:
 		_pixel_tex[facing] = {}
 		for anim: String in _pixel_meta["facings"][facing]:
 			var frames: Array[Texture2D] = []
 			for f: String in _pixel_meta["facings"][facing][anim]:
-				var img := Image.load_from_file(dir.path_join(f))
-				img.convert(Image.FORMAT_RGBA8)
-				size = Vector2(img.get_size())
-				frames.append(ImageTexture.create_from_image(img))
+				if not loaded.has(f):
+					loaded[f] = ImageTexture.create_from_image(_load_pixel_frame(dir, f))
+				frames.append(loaded[f])
+				size = (loaded[f] as Texture2D).get_size()
 			_pixel_tex[facing][anim] = frames
 	# The camera looks down at PITCH_DEG and the card only turns around Y, so it is foreshortened by cos(pitch):
 	# make the card taller by 1/cos so every art pixel lands on a whole number of screen pixels (see pixel_camera_size).
@@ -395,6 +397,21 @@ func _setup_pixel(height: float) -> void:
 	_pixel_size_px = size.y
 
 
+## One drawing: a single image, or the set's layers stacked in order (64x64 body, then weapon and smear).
+func _load_pixel_frame(dir: String, file: String) -> Image:
+	var layers: Dictionary = _pixel_meta.get("layers", {})
+	if layers.is_empty():
+		var img := Image.load_from_file(dir.path_join(file))
+		img.convert(Image.FORMAT_RGBA8)
+		return img
+	var canvas := Image.create_empty(int(_pixel_meta["canvas"][0]), int(_pixel_meta["canvas"][1]), false, Image.FORMAT_RGBA8)
+	for layer: String in layers:
+		var part := Image.load_from_file(dir.path_join(layer).path_join(file))
+		part.convert(Image.FORMAT_RGBA8)
+		canvas.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(int(layers[layer][0]), int(layers[layer][1])))
+	return canvas
+
+
 var _pixel_size_px: float = 1.0
 
 
@@ -406,7 +423,7 @@ func pixel_camera_size(scale: int, viewport_h: float) -> float:
 
 ## Whole-number scale that shows the character close to `height_px` tall on screen, for sets of any resolution.
 func pixel_scale_for(height_px: float) -> int:
-	return maxi(1, roundi(height_px / float(_pixel_meta["pixel_height"])))
+	return maxi(1, roundi(height_px / float(_pixel_meta.get("pixel_height", height_px))))
 
 
 func _show_pixel(anim: String, index: int) -> void:
@@ -417,7 +434,13 @@ func _show_pixel(anim: String, index: int) -> void:
 	if frames.is_empty():
 		return
 	var fps := float((_pixel_meta["fps"] as Dictionary).get(key, 8))
-	var tex: Texture2D = frames[int(index * fps / 60.0) % frames.size()]
+	var at := int(index * fps / 60.0)
+	if key == anim and anim not in PIXEL_LOOPS:  # one-shots fill the gameplay action and hold their last frame
+		var ticks := int(art.clip_frames.get(anim, 0))
+		if ticks > 0:
+			at = index * frames.size() / ticks
+		at = mini(at, frames.size() - 1)
+	var tex: Texture2D = frames[at % frames.size()]
 	_mat.albedo_texture = tex
 	_mat.emission_texture = tex
 	_shadow_mat.albedo_texture = tex

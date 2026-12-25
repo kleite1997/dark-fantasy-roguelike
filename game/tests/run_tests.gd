@@ -38,7 +38,7 @@ func _ready() -> void:
 	arena.queue_free()
 	_combat_tests()
 	_mode_tests()
-	await _style_tests()
+	_pixel_tests()
 	ArtPuppetTest.run(self, _check)
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -179,38 +179,41 @@ func _mode_tests() -> void:
 	_free_world(w)
 
 
-## Style comparison (pixel art vs low-poly): both versions must carry the same clips, at the length the game times hits with.
-func _style_tests() -> void:
-	var clips: Array[String] = ["idle", "run", "heavy_attack"]
-	var game_clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/seris/anims.json"))
-	var length := float(game_clips["heavy_attack"]["length"])
+## Pixels of the weapon layer in the smear's colours (the lantern is on the body layer).
+func _teal(img: Image) -> int:
+	var n := 0
+	for y: int in img.get_height():
+		for x: int in img.get_width():
+			var c := img.get_pixel(x, y)
+			n += 1 if c.a > 0.5 and c.g > c.r + 0.1 else 0
+	return n
 
+
+func _pixel_tests() -> void:
+	var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/seris/anims.json"))
 	var dir := "res://assets/characters/seris/pixel/seris_small/"
 	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "sheet.json"))
 	var complete := true
+	var timed := true
+	var smears := true
 	for facing: String in ["front_right", "front_left", "back_right", "back_left"]:
 		for clip: String in clips:
+			if clip.begins_with("_"):
+				continue
 			var frames: Array = sheet["facings"][facing].get(clip, [])
 			complete = complete and not frames.is_empty()
 			for file: String in frames:
-				complete = complete and FileAccess.file_exists(dir + file)
+				complete = complete and FileAccess.file_exists(dir + "body/" + file) and FileAccess.file_exists(dir + "weapon/" + file)
+			if clip not in SpriteQuad.PIXEL_LOOPS:
+				timed = timed and frames.size() == roundi(float(clips[clip]["length"]) * 60.0)
+		for hit: String in ["attack", "heavy_attack", "special"]:
+			var events: Array = clips[hit]["events"]
+			for e: Array in events:
+				if str(e[1]) in ["slash_light", "slash_heavy", "special_release"]:
+					var file: String = sheet["facings"][facing][hit][roundi(float(e[0]) * 60.0)]
+					smears = smears and _teal(Image.load_from_file(dir + "weapon/" + file)) > 40
+	var body := Image.load_from_file(dir + "body/front_right_idle_0.png")
+	_check("pixel body frame is 64x64", body.get_size() == Vector2i(64, 64))
+	_check("a smear is on screen at every hit, in four facings", smears)
 	_check("small pixel set has every clip in four facings", complete)
-	var held := (sheet["facings"]["front_right"]["heavy_attack"] as Array).size() / float(sheet["fps"]["heavy_attack"])
-	_check("pixel swing lasts as long as the game's clip", absf(held - length) < 0.02)
-
-	var model := LowpolyModel.new()
-	add_child(model)
-	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	_check("low-poly model has every clip", clips.all(func(c: String) -> bool: return player.has_animation(c)))
-	_check("low-poly swing lasts as long as the game's clip", absf(player.get_animation("heavy_attack").length - length) < 0.02)
-	_check("only idle and run loop", player.get_animation("run").loop_mode == Animation.LOOP_LINEAR
-			and player.get_animation("heavy_attack").loop_mode == Animation.LOOP_NONE)
-
-	var smear := model.find_children("*", "BladeSmear", true, false)[0] as BladeSmear
-	model.show_anim("heavy_attack")
-	var drawn := 0
-	for i: int in 51:
-		await get_tree().physics_frame
-		drawn += 1 if (smear.mesh as ImmediateMesh).get_surface_count() > 0 else 0
-	_check("blade smear is brief (%d ticks)" % drawn, drawn >= 4 and drawn <= 14)
-	model.queue_free()
+	_check("pixel one-shots last as long as the game's clips", timed)

@@ -1,14 +1,12 @@
-"""Seris as a chunky low-poly model with pixel textures (style test against the pixel-art sprites).
+"""Seris as a small 3D model: the source her pixel-art sprites are rendered from (see pixel_render.py, ADR 0012).
 
 Reads the geometry of ChatGPT's Blender script (sources/seris_vaun_hero_chatgpt.py, the approved Seris design)
 without Blender: the modelling part of the script only does vector maths, so a small stand-in for `mathutils` and
-the script's own `mesh()` helper are enough to collect every part. Then:
-  1. drops detail that is smaller than a texel, and lowers the side count of every tube;
-  2. squashes the 7.5-head figure to about 4.5 heads (big head, short thick limbs);
-  3. bakes one small nearest-filtered pixel texture (face, sigils and cloth shading are painted here);
-  4. writes a skinned GLB with idle and run clips, ready for Godot or Blender.
+the script's own `mesh()` helper are enough to collect every part. Then it drops detail smaller than a pixel,
+changes the proportions, adds the scythe, a skeleton and every clip.
 
-Usage: python tools/art_pipeline/lowpoly_model.py [--out game/assets/characters/seris/lowpoly]
+Run directly it writes a skinned GLB with a pixel texture, to look at the model in Blender:
+python tools/art_pipeline/lowpoly_model.py [--out build/seris_model]
 """
 import argparse
 import io
@@ -142,7 +140,18 @@ DROP = ("Filament", "Flyaway", "Wisp", "Loose spiral 1", "Loose spiral 2", "Loos
         "Rope winding 1", "Arm", "Stays band", "Chest clasp", "Vamp clasp", "Pouch buckle", "Toe welt")
 
 
+# Detail that is smaller than a pixel in the small sprites, where it reads as noise, and the front locks that read
+# as a beard once the face is five pixels wide.
+SMALL_DROP = ("Cheek tendril", "Veil 3", "Swept section 3", "Tail chime", "Fold chime", "Lowest chime", "Shoulder chime",
+              "Back ", "Boot clasp", "Calf strap", "Thigh strap", "Instep strap", "Ankle fold", "Cord drop", "Tassel",
+              "Square knot", "Rope winding", "Diagonal belt", "Belt tongue", "Frame upright", "Pendant fold",
+              "Turnback", "Cuff linen", "Hair bell")
+SMALL_MATS = {"Blouse": "Hide", "Waist belt": "Brass"}
+
+
 def keep(p) -> bool:
+    if STYLE["small"] and p.label.startswith(SMALL_DROP):
+        return False
     if p.group == "Portrait" or p.label.startswith(DROP):
         return False
     if p.label.startswith("Suspension"):
@@ -154,8 +163,8 @@ def keep(p) -> bool:
 
 NECK = np.array([0.0, 0.012, 1.44])
 # "chunky" is the low-poly 3D model (about 4.5 heads). "slim" is what pixel_render.py turns into small sprites.
-STYLES = {"chunky": dict(leg=.68, torso=.84, width=1.24, head=1.62, boots=.22, rigid=1.35),
-          "slim": dict(leg=.90, torso=.92, width=1.0, head=1.42, boots=.12, rigid=1.2)}
+STYLES = {"chunky": dict(leg=.68, torso=.84, width=1.24, head=1.62, boots=.22, rigid=1.35, small=False),
+          "slim": dict(leg=.90, torso=.92, width=1.0, head=1.80, boots=.20, rigid=1.2, small=True)}
 STYLE = dict(STYLES["chunky"])
 GRIP = np.array([-0.277, -0.108, 0.848])
 LANTERN = np.array([0.218, -0.158, 0.851])
@@ -288,7 +297,8 @@ for _s, _k in ((1, "_l"), (-1, "_r")):
         "foot" + _k: ("shin" + _k, (.104 * _s, 0, .1))})
 BONES.update({"sword": ("hand_r", tuple(GRIP)), "scythe": ("hand_r", tuple(GRIP)),
               # Empty markers on the scythe blade: the slash smear is swept between them.
-              "smear_in": ("scythe", tuple(GRIP + HAFT * .62)), "smear_out": ("scythe", tuple(GRIP + HAFT * 1.0 + SWING * .30))})
+              "smear_in": ("scythe", tuple(GRIP + HAFT * .62)), "smear_out": ("scythe", tuple(GRIP + HAFT * 1.0 + SWING * .30)),
+              "edge_in": ("sword", tuple(GRIP + HAFT * .30)), "edge_out": ("sword", tuple(GRIP + HAFT * .86))})
 SOURCE_BONES = {"spine": "hips", "spine.001": "spine", "spine.002": "spine", "spine.003": "chest", "spine.004": "chest",
                 "spine.005": "head", "spine.006": "head", "upper_arm": "arm", "forearm": "fore", "hand": "hand",
                 "thigh": "thigh", "shin": "shin", "foot": "foot"}
@@ -492,29 +502,72 @@ def euler(x: float = 0, y: float = 0, z: float = 0) -> list:
     return mul(q(1, y), mul(q(2, z), q(0, x))).tolist()
 
 
-# Reaper swing, 0.85 s like the "heavy_attack" clip the game already times hits with (hit at 0.42 s).
-# time (s): yaw of hips, spine, chest; lean; crouch; arm_r x, z; fore_r x; hand_r x; arm_l x, z; fore_l x; stride
-SWING_KEYS = [
-    (.00, (0, 0, -.10, .03, 0, -.10, -.20, -.30, .10, .05, .16, -.35, 0)),
-    (.16, (-.30, -.35, -.55, -.02, -.05, -.45, -.55, -.75, .15, -.55, .10, -.85, .2)),
-    (.34, (-.45, -.55, -.85, -.08, -.09, -.60, -.75, -.80, .10, -.80, .05, -.95, .35)),
-    (.365, (-.35, -.45, -.70, .02, -.09, -.55, -.60, -.70, .05, -.70, .08, -.85, .5)),
-    (.44, (.35, .45, .75, .22, -.12, -.70, .15, -.35, 0, .20, .45, -.45, 1)),
-    (.52, (.45, .55, .95, .20, -.12, -.72, .25, -.40, 0, .45, .55, -.40, 1)),
-    (.64, (.38, .45, .80, .14, -.09, -.60, .15, -.45, 0, .40, .45, -.40, .8)),
-    (.85, (0, 0, -.10, .03, 0, -.10, -.20, -.30, .10, .05, .16, -.35, 0)),
-]
-SMEAR = (.36, .47)  # seconds during which the blade is drawn as a smear
+# Keyed clips, at the lengths the game already times hits with (game/data/characters/seris/anims.json).
+# time (s): yaw of hips, spine, chest; lean; dip of the hips; arm_r x, z; fore_r x; hand_r x; arm_l x, z; fore_l x; stride
+REST = (0, 0, -.10, .03, 0, -.10, -.20, -.30, .10, .05, .16, -.35, 0)
+KEYS = {
+    "heavy_attack": [  # reaper swing, hit at 0.42
+        (.00, REST),
+        (.16, (-.30, -.35, -.55, -.02, -.05, -.45, -.55, -.75, .15, -.55, .10, -.85, .2)),
+        (.34, (-.45, -.55, -.85, -.08, -.09, -.60, -.75, -.80, .10, -.80, .05, -.95, .35)),
+        (.365, (-.35, -.45, -.70, .02, -.09, -.55, -.60, -.70, .05, -.70, .08, -.85, .5)),
+        (.44, (.35, .45, .75, .22, -.12, -.70, .15, -.35, 0, .20, .45, -.45, 1)),
+        (.52, (.45, .55, .95, .20, -.12, -.72, .25, -.40, 0, .45, .55, -.40, 1)),
+        (.64, (.38, .45, .80, .14, -.09, -.60, .15, -.45, 0, .40, .45, -.40, .8)),
+        (.85, REST)],
+    "attack": [  # rising sword cut, hit at 0.10
+        (.00, (-.20, -.25, -.45, .06, -.05, .35, -.45, -.35, .10, -.35, .15, -.70, .3)),
+        (.07, (-.25, -.30, -.55, .08, -.07, .45, -.55, -.30, .10, -.45, .15, -.80, .5)),
+        (.135, (.25, .35, .60, .10, -.09, -1.55, .10, -.35, -.20, .35, .40, -.40, .9)),
+        (.22, (.28, .40, .65, .06, -.08, -1.75, .15, -.40, -.25, .40, .45, -.35, .9)),
+        (.367, REST)],
+    "dodge": [  # low dash
+        (.00, (.10, .10, .10, .30, -.16, .30, -.30, -.60, .30, .50, .30, -.70, .7)),
+        (.05, (.20, .20, .25, .52, -.24, .85, -.35, -.40, .40, 1.00, .35, -.50, 1.2)),
+        (.14, (.20, .20, .25, .46, -.22, .80, -.35, -.40, .40, .95, .35, -.50, 1.2)),
+        (.20, (.05, .05, 0, .16, -.09, .20, -.25, -.40, .20, .30, .25, -.50, .5))],
+    "hurt": [  # snapped back, then catches herself
+        (.00, (-.10, -.10, -.20, -.30, -.03, -.70, -.80, -.50, .10, -.80, .80, -.60, -.3)),
+        (.06, (-.15, -.20, -.30, -.46, -.05, -.95, -1.00, -.40, .10, -1.05, 1.00, -.40, -.5)),
+        (.20, (-.05, -.10, -.20, -.16, -.10, -.40, -.50, -.60, .10, -.40, .45, -.80, -.2)),
+        (.40, REST)],
+    "special": [  # Last Rite: raises the scythe, sinks, then one full turn. Charge at 0.30, release at 0.70
+        (.00, REST),
+        (.22, (-.10, -.10, -.20, -.12, .03, -2.35, -.35, -.35, .10, -.60, .35, -1.10, .1)),
+        (.42, (-.15, -.15, -.25, -.16, .04, -2.55, -.25, -.30, .10, -.80, .30, -1.30, .1)),
+        (.60, (-.55, -.45, -.70, .04, -.17, -.75, -.70, -.70, .10, -.90, .10, -1.00, .8)),
+        (.68, (-.60, -.50, -.80, .06, -.19, -.70, -.70, -.70, .10, -.90, .10, -1.00, .9)),
+        (.82, (6.28, .35, .60, .16, -.16, -.72, .05, -.40, 0, .60, .70, -.40, 1)),
+        (1.02, (6.40, .40, .70, .14, -.15, -.72, .15, -.42, 0, .60, .70, -.40, 1)),
+        (1.22, (6.30, .10, .10, .05, -.05, -.30, -.10, -.40, .10, .20, .30, -.40, .3)),
+        (1.50, (6.2832,) + REST[1:])],
+    "form_shift": [  # shows the blade, it unfolds into the scythe and folds back
+        (.00, REST),
+        (.30, (-.10, -.15, -.25, -.06, 0, -1.05, -.35, -.70, .10, -.35, .25, -1.10, .1)),
+        (.70, (-.10, -.15, -.30, -.08, .01, -1.15, -.35, -.65, .10, -.40, .25, -1.15, .1)),
+        (1.00, REST)],
+}
+SMEARS = {  # clip: seconds drawn as a smear, and the two markers it is swept between
+    "heavy_attack": (.36, .47, "smear_in", "smear_out"),
+    "special": (.68, .82, "smear_in", "smear_out"),
+    "attack": (.07, .135, "edge_in", "edge_out"),
+}
+SCYTHE = {"heavy_attack": (.06, .72), "special": (.05, 1.25), "form_shift": (.16, .72)}  # seconds: unfolds, folds back
 
 
-def swing_pose(sec: float) -> tuple:
-    k = next(i for i in range(len(SWING_KEYS) - 1) if sec <= SWING_KEYS[i + 1][0] + 1e-6)
-    (t0, a), (t1, b) = SWING_KEYS[k], SWING_KEYS[k + 1]
-    f = smooth((sec - t0) / (t1 - t0)) if not SMEAR[0] < sec < SMEAR[1] else (sec - t0) / (t1 - t0)
+def keyed_pose(clip: str, sec: float) -> tuple:
+    keys = KEYS[clip]
+    k = next((i for i in range(len(keys) - 1) if sec <= keys[i + 1][0] + 1e-6), len(keys) - 2)
+    (t0, a), (t1, b) = keys[k], keys[k + 1]
+    f = min((sec - t0) / (t1 - t0), 1.0)
+    fast = SMEARS.get(clip, (1, 0))
+    if not fast[0] < sec < fast[1]:
+        f = smooth(f)
     hy, sy, cy, lean, dip, ax, az, fx, hx, lx, lz, lf, stride = (np.array(a) * (1 - f) + np.array(b) * f).tolist()
-    drag = -(hy + sy + cy) * .35  # hair and coat trail the turn
+    yaw = (hy + sy + cy + pi) % (2 * pi) - pi
+    drag = -yaw * .35  # hair and coat trail the turn
     return {
-        "hips": euler(lean * .5, hy), "spine": euler(lean, sy), "chest": euler(lean, cy), "head": euler(-.26 - lean, -.75 * (hy + sy + cy)),
+        "hips": euler(lean * .5, hy), "spine": euler(lean, sy), "chest": euler(lean, cy), "head": euler(-.26 - lean, -.75 * yaw),
         "arm_r": euler(ax, 0, az), "fore_r": euler(fx), "hand_r": euler(hx), "arm_l": euler(lx, 0, lz), "fore_l": euler(lf),
         "thigh_l": euler(-.06 - .75 * stride, -hy, .07), "shin_l": euler(.10 + .75 * stride), "foot_l": euler(-.04 - .02 * stride, .15),
         "thigh_r": euler(.05 + .42 * stride, -hy, -.07), "shin_r": euler(.06 + .25 * stride), "foot_r": euler(-.10 + .2 * stride, -.15),
@@ -529,15 +582,16 @@ def weapon_scale(clip: str, t: float) -> dict:
     """The scythe unfolds during the windup and folds back at the end. Overshoot sells the snap."""
     sec = t * CLIPS[clip]
     out = 0.0
-    if clip == "heavy_attack":
-        out = min(smooth((sec - .06) / .10) * 1.12, 1.12 - smooth((sec - .16) / .08) * .12, 1 - smooth((sec - .72) / .08))
+    if clip in SCYTHE:
+        on, off = SCYTHE[clip]
+        out = min(smooth((sec - on) / .10) * 1.12, 1.12 - smooth((sec - on - .10) / .08) * .12, 1 - smooth((sec - off) / .08))
     return {"scythe": max(out, HIDDEN), "sword": max(1 - smooth(out * 2), HIDDEN)}
 
 
 def pose(clip: str, t: float) -> tuple:
     """Rotations per bone and hip offset at phase t (0..1). Limbs hang along -Y: negative X swings them forward."""
-    if clip == "heavy_attack":
-        return swing_pose(t * CLIPS[clip])
+    if clip in KEYS:
+        return keyed_pose(clip, t * CLIPS[clip])
     a = 2 * pi * t
     if clip == "idle":
         b = sin(a)
@@ -572,7 +626,7 @@ def pose(clip: str, t: float) -> tuple:
     return out, (0, .035 * abs(c) - .045, 0)
 
 
-CLIPS = {"idle": 2.0, "run": 0.6, "heavy_attack": 0.85}
+CLIPS = {"idle": 2.0, "run": 0.6, **{k: v[-1][0] for k, v in KEYS.items()}}
 
 
 # --- GLB -----------------------------------------------------------------------------------------------------
@@ -620,6 +674,8 @@ def build(style: str) -> dict:
     """Triangles, skin weights and joints of one style, at final scale in Blender axes."""
     STYLE.update(STYLES[style])
     parts = [p for p in collect_parts() if keep(p)] + [head_part()] + scythe_parts()
+    for p in parts if STYLE["small"] else []:
+        p.mats = [next((m for k, m in SMALL_MATS.items() if p.label.startswith(k)), mat) for mat in p.mats]
     shaped = [(p, np.array([v.co.a for v in p.data.vertices])) for p in parts]
     posed = [reshape(p, v) for p, v in shaped]
     floor = min(v[:, 2].min() for p, v in zip(parts, posed) if p.group == "Leather")
@@ -632,7 +688,7 @@ def build(style: str) -> dict:
                     - [0, 0, floor]) * scale
     grip = (squash(GRIP) - [0, 0, floor]) * scale
     joint["hand_r"] = joint["hand_r"] * .4 + grip * .6
-    for k in ("sword", "scythe", "smear_in", "smear_out"):
+    for k in ("sword", "scythe", "smear_in", "smear_out", "edge_in", "edge_out"):
         joint[k] = grip + (np.array(BONES[k][1]) - GRIP) * scale
 
     atlas = Atlas(1024)
@@ -664,7 +720,7 @@ def build(style: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=Path(__file__).parents[2] / "game/assets/characters/seris/lowpoly")
+    ap.add_argument("--out", type=Path, default=Path(__file__).parents[2] / "build/seris_model")
     out: Path = ap.parse_args().out
     out.mkdir(parents=True, exist_ok=True)
     m = build("chunky")

@@ -1,0 +1,20 @@
+{
+  "note": "Provenance for the small pixel Seris (ADR 0005, ADR 0012). Direction approved by Keanu on 2026-12-25; frames not yet approved as final.",
+  "geometry": {
+    "file": "tools/art_pipeline/sources/seris_vaun_hero_chatgpt.py",
+    "provider": "chatgpt",
+    "model": "ChatGPT desktop app (Keanu's Plus account), Blender script",
+    "date": "2026-12-18",
+    "reference_attached": "seris_R4d_retouch_v1.png and the approved turnaround",
+    "sha256": "f00cf933d025b142076b54fd189db911dbb0ca9d2a499b3c1d0a48c4c8f6c6b5",
+    "cost_usd": 0.0,
+    "open_check": "The prompt text was not saved with the script. Confirm it named no existing game (ADR 0005 gate 3) before these frames count as final."
+  },
+  "derived": [
+    {
+      "file": "*.png",
+      "by": "tools/art_pipeline/pixel_render.py, from the slim model of tools/art_pipeline/lowpoly_model.py (proportions, scythe, rig, clips and smears written by Claude)"
+    }
+  ],
+  "style_references": "One small pixel sprite image sent by Keanu on 2026-12-25. Style only: no shape, colour or asset was copied from it."
+}
