@@ -14,6 +14,7 @@
     `pixel_render.py`). A clip is keyed once and gives all four facings, on an exact pixel grid with a locked palette.
   - The render is not the final word: detail smaller than a pixel is dropped from the model, the face is a hand-placed
     pixel stamp, and smears are drawn as a crescent on screen. Keanu found the first raw render "estranha".
+  - Drawings retouched by hand live in `tools/art_pipeline/overrides/` and replace the rendered ones on every run.
   - The 3D model is a source, never shown in game. The low-poly test moved to `prototypes/lowpoly_seris/`.
 - Consequences:
   - The cleanup step of ADR 0011 (grid snap, palette, defringe) is not needed for rendered frames.

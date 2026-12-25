@@ -14,6 +14,10 @@
     {
       "file": "*.png",
       "by": "tools/art_pipeline/pixel_render.py, from the slim model of tools/art_pipeline/lowpoly_model.py (proportions, scythe, rig, clips and smears written by Claude)"
+    },
+    {
+      "file": "weapon/front_right_heavy_attack_5..9.png",
+      "by": "retouched by Claude in Aseprite (scythe blade and shaft), kept in tools/art_pipeline/overrides/seris_small"
     }
   ],
   "style_references": "One small pixel sprite image sent by Keanu on 2026-12-25. Style only: no shape, colour or asset was copied from it."

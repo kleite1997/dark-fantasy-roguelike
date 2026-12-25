@@ -10,6 +10,7 @@ Usage: python tools/art_pipeline/pixel_render.py [--out game/assets/characters/s
 """
 import argparse
 import json
+import shutil
 from math import cos, pi, radians, sin
 from multiprocessing import Pool
 from pathlib import Path
@@ -19,6 +20,7 @@ from PIL import Image
 
 import lowpoly_model as model
 
+OVERRIDES = Path(__file__).parent / "overrides" / "seris_small"
 PIXEL_HEIGHT = 54
 SS = 5                      # samples per pixel side
 BODY = 64                   # every body frame is 64x64 (Keanu, 2026-12-25)
@@ -298,7 +300,7 @@ def draw(job: tuple) -> tuple:
     # The face is drawn by hand: a head this small has no room for what a render gives.
     r, o = world["head"]
     look = r @ np.array([0, 0, 1.0])
-    if -sin(yaw) * look[0] + cos(yaw) * look[2] > .15:
+    if -sin(yaw) * look[0] + cos(yaw) * look[2] > 0:
         ex, ey, ed = (view(r @ (M["eye"] - model.to_gltf(M["joint"]["head"])) + o, yaw) - [0, sunk, 0]) / [SS, SS, 1]
         side = 1 if cos(yaw) * look[0] + sin(yaw) * look[2] >= 0 else -1
         x, y = int(ex), int(ey)
@@ -346,6 +348,8 @@ def main() -> None:
         for name, body, weapon in pool.imap_unordered(draw, jobs):
             Image.fromarray(body).save(out / "body" / name)
             Image.fromarray(weapon).save(out / "weapon" / name)
+    for fixed in sorted(OVERRIDES.glob("*/*.png")):  # drawings retouched by hand replace the rendered ones
+        shutil.copyfile(fixed, out / fixed.parent.name / fixed.name)
     (out / "sheet.json").write_text(json.dumps({
         "source": "rendered from the slim low-poly Seris by tools/art_pipeline/pixel_render.py", "fps": {**FPS, **{k: 60 for k in DRAWINGS}},
         "pixel_height": PIXEL_HEIGHT, "canvas": CANVAS, "layers": {"body": BODY_AT, "weapon": (0, 0)}, "facings": facings}, indent=1) + "\n", encoding="utf-8")
