@@ -235,6 +235,7 @@ func _aim(delta: float, between: float) -> void:
 			reach = maxf(2.6, far * (i - 1) / 12.0)
 			break
 	_cam_far = lerpf(_cam_far, reach, minf(1.0, delta * (14.0 if reach < _cam_far else 3.5)))
+	heart.y -= 0.95 * (1.0 - clampf((_cam_far - 2.6) / (DISTANCE * 0.8 - 2.6), 0.0, 1.0))  # up close, look at her and not over her head
 	var s := view.shake * view.shake * 0.32
 	var ms := Time.get_ticks_msec() * 0.001 if not Args.has("capture-frames") else Replay.frame / 60.0
 	cam.global_transform = Transform3D(turn, heart + turn.z * _cam_far + turn.x * sin(ms * 71.0) * s + turn.y * sin(ms * 83.0 + 1.0) * s)
