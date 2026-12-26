@@ -298,6 +298,127 @@
    "original": "seris-sombria/golpes/special4/take1.png",
    "sha256": "063bb237276a283839f988dccaa4d7a20bba58c5e5bc4914ac545b48a54be4d6",
    "cell": 13.3
+  },
+  "back_q1_stance": {
+   "prompt": "seris-64-anim/back_heavy/q1_stance/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/q1_stance/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/q1_stance/take1.png",
+   "sha256": "2d1aa948ac30777302d2da137d024a109adb2449ec56968a5bf723e66366c3cb",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_q2_coil": {
+   "prompt": "seris-64-anim/back_heavy/q2_coil/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/q2_coil/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/q2_coil/take1.png",
+   "sha256": "bef7e07c9798fd8a3f883735a0cbeefda65117442fb2b9f1746457dc142b10a7",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_q3_heave": {
+   "prompt": "seris-64-anim/back_heavy/q3_heave/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/q3_heave/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/q3_heave/take1.png",
+   "sha256": "1d09fada35ef0062d2806b7508a8febc59fa423b3f097d6a83fc7484421bd421",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_p1_windup": {
+   "prompt": "seris-64-anim/back_heavy/p1_windup/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/p1_windup/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/p1_windup/take1.png",
+   "sha256": "0a67784e1b62c0ac2d5832e94a2e7c984af8ee381a14bee40aa1bd86363fec6f",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_p2_leap": {
+   "prompt": "seris-64-anim/back_heavy/p2_leap/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/p2_leap/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/p2_leap/take1.png",
+   "sha256": "301017a01f6c7b83e24340c463cd0e2865f9eb4342e59c40d522b25cbefc6074",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_q4_descend": {
+   "prompt": "seris-64-anim/back_heavy/q4_descend/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/q4_descend/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/q4_descend/take1.png",
+   "sha256": "001b061bfda94f79ce3bd172c5d4504ec48849c0c758156a0bbf9b70e88d13a5",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_p3_strike": {
+   "prompt": "seris-64-anim/back_heavy/p3_strike/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/p3_strike/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/p3_strike/take1.png",
+   "sha256": "c52873795aa4c0e8f6c028c8096f7639c2a3fae8239b849246130bd115921ea7",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_p4_impact": {
+   "prompt": "seris-64-anim/back_heavy/p4_impact/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/p4_impact/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/p4_impact/take1.png",
+   "sha256": "97bb912cdb04c5d7e0ba0d41c80a5e5ad88adc786d069448b34485cf5741df5f",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_q5_settle": {
+   "prompt": "seris-64-anim/back_heavy/q5_settle/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/q5_settle/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/q5_settle/take1.png",
+   "sha256": "b219aaa2f3887e89e8fbf9b337387673e598da78c0d2fba65aaa17f07b62e78d",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_q6_wrench": {
+   "prompt": "seris-64-anim/back_heavy/q6_wrench/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/q6_wrench/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/q6_wrench/take1.png",
+   "sha256": "a306ba374beabe3ca580765240473ac414ad1f2388853747eba697d9b0e846cf",
+   "cell": 14.69,
+   "date": "2026-12-26"
+  },
+  "back_p5_recover": {
+   "prompt": "seris-64-anim/back_heavy/p5_recover/prompt.txt",
+   "references": [
+    "seris-64-anim/back_heavy/reference.png",
+    "seris-64-anim/back_heavy/p5_recover/pose.png"
+   ],
+   "original": "seris-64-anim/back_heavy/p5_recover/take1.png",
+   "sha256": "d3f903c01ef55a71948a62837a6d86c3ad44e5a556b0ffff78b38ef95340c33e",
+   "cell": 14.69,
+   "date": "2026-12-26"
   }
  },
  "action_poses_processing": "tools/art_pipeline/read_pose.py (dark_a: own 30-colour palette at 13.16 px a cell); the magenta pole in the prompts is replaced by the approved scythe in code"
