@@ -73,7 +73,7 @@ var _still_back: Texture2D
 ## Pixel-art test (`--pixel=<dir with sheet.json>`): frame-by-frame pixel sprites, 4 drawn facings (no mirroring),
 ## nearest filtering and an integer on-screen scale. The art rig keeps running unseen for clip lengths.
 const PIXEL_TINT: Color = Color(0.86, 0.84, 0.88)
-const PIXEL_LOOPS: Array[String] = ["idle", "run", "dark_idle"]
+const PIXEL_LOOPS: Array[String] = ["idle", "run", "dark_idle", "dark_run"]
 var _pixel_meta: Dictionary = {}
 var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
 var _pixel_world_h: float = 1.75

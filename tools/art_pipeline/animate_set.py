@@ -540,6 +540,8 @@ def main() -> None:
     moves.export(sheet)
     import transform
     transform.export(sheet)
+    import dark_moves
+    dark_moves.export(sheet)
     (OUT / "sheet.json").write_text(json.dumps(sheet, indent=1) + "\n")
     for arg in sys.argv[1:]:
         if arg.startswith("--sheet="):

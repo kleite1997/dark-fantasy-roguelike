@@ -3,7 +3,9 @@
 The models keep the look but not an exact pixel grid, so every cell takes the palette colour most of it shows, at the
 grid offset where cells are cleanest. Magenta stays in the file: it marks the haft for heavy_attack.py.
 
-    python tools/art_pipeline/read_pose.py <take.png> <out.png> [--cell=14.69]
+    python tools/art_pipeline/read_pose.py <take.png> <out.png> [--cell=14.69] [--like=<1x picture>]
+
+--cell can bring a picture that was drawn a little larger or smaller to the others' size; --like takes the palette from an earlier 1x picture (the dark form has its own).
 """
 import json
 import sys
@@ -55,5 +57,8 @@ def read(path: str, cell: float) -> np.ndarray:
 
 
 if __name__ == "__main__":
-    size = [float(a.split("=")[1]) for a in sys.argv if a.startswith("--cell=")]
-    Image.fromarray(read(sys.argv[1], size[0] if size else 14.69)).save(sys.argv[2])
+    options = dict(a[2:].split("=", 1) for a in sys.argv[3:])
+    if "like" in options:
+        own = np.array(Image.open(options["like"]).convert("RGBA")).reshape(-1, 4)
+        PALETTE = sorted({tuple(int(v) for v in c[:3]) for c in own if c[3]} - {MAGENTA}, key=sum)
+    Image.fromarray(read(sys.argv[1], float(options.get("cell", 14.69)))).save(sys.argv[2])

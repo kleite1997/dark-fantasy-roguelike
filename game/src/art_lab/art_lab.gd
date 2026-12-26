@@ -2,9 +2,10 @@ extends Node3D
 ## M1 Art Lab scene: Seris Vaun in the ruined chapel, to judge the art in engine and in motion.
 ## Run: godot --path game res://scenes/art_lab.tscn   (add `-- --demo` for the scripted showcase).
 ## Keys: WASD move, J / left click light attack, L / right click heavy (reaper form), Space dodge,
-## R Last Rite (special), F weapon form shift, H take a hit, T dark form (pixel set), Q/E rotate camera, Z close-up, F3 debug.
+## R Last Rite (special), F weapon form shift, H take a hit, T dark form and back (pixel set), Q/E rotate camera, Z close-up, F3 debug.
 ## Pixel-art test: `-- --pixel=<dir>` (sheet.json + frames); Z toggles the pixel scale, `--pixel-demo` plays
-## every clip in the four facings and `--pixel-demo=special` one clip, without the text on screen. The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
+## every clip in the four facings and `--pixel-demo=special` one clip, without the text on screen
+## (`--pixel-demo=dark`: she turns, does every dark move and comes back). The demo is frame-scripted and deterministic, for screenshots and video (`--capture-frames`, Movie Maker).
 
 const ARENA_PATH: String = "res://data/arenas/chapel_ruin.json"
 const KEYS: Dictionary = {
@@ -26,6 +27,10 @@ const PIXEL_DEMO: Array = [
 	[585, "heavy_attack"], [655, "dodge"], [685, "hurt"], [730, "special"], [860, "zoom", 0],
 	[865, "move", [-0.7, -0.7]], [889, "heavy_attack"], [890, "stop"], [955, "move", [0.7, 0.7]], [979, "attack"],
 	[980, "stop"], [1010, "special"],
+]
+const DARK_DEMO: Array = [
+	[30, "dark_shift"], [185, "attack"], [235, "heavy_attack"], [322, "dodge"], [355, "move", [0.7, -0.7]], [415, "stop"],
+	[435, "hurt"], [480, "special"], [640, "dark_shift"],
 ]
 const PIXEL_DEMO_START: Vector3 = Vector3(5.2, 0.05, 5.8)
 
@@ -80,7 +85,7 @@ func _ready() -> void:
 	_demo = Args.has("demo") or Args.has("pixel-demo")
 	if Args.has("pixel-demo"):
 		var only := Args.get_value("pixel-demo")
-		_demo_steps = PIXEL_DEMO if only == "true" else [[60, only]]
+		_demo_steps = PIXEL_DEMO if only == "true" else DARK_DEMO if only == "dark" else [[60, only]]
 	_build_hud()
 	_hud.get_parent().visible = Args.get_value("pixel-demo", "true") == "true"
 
@@ -125,7 +130,7 @@ func _physics_process(_delta: float) -> void:
 	# camera shake: deterministic, decays each tick
 	_shake = maxf(_shake - 0.02, 0.0)
 	rig.camera.h_offset = sin(Replay.frame * 1.9) * _shake * 0.5
-	rig.camera.v_offset = cos(Replay.frame * 2.3) * _shake * 0.4 + (0.55 if _zoomed else 0.3)
+	rig.camera.v_offset = cos(Replay.frame * 2.3) * _shake * 0.4 + (0.3 if not _zoomed else 1.2 if _pixel else 0.55)  # the drawn moves reach far above her
 	if _pixel:
 		_hud.text = "SERIS VAUN — PIXEL ART (%s)    %s    %dx    %d FPS\nWASD move · J light · L scythe · Space dodge · R Last Rite · F form · H hit · T dark form · Z zoom · Q/E camera" % [
 			Args.get_value("pixel").get_file(), hero.anim.to_upper(), _pixel_scale(), Engine.get_frames_per_second()]

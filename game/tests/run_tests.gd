@@ -220,6 +220,16 @@ func _pixel_tests() -> void:
 					var file: String = sheet["facings"][facing][hit][roundi(float(e[0]) * 60.0)]
 					timed = timed and int(sheet["hits"][hit]) == roundi(float(e[0]) * 60.0)
 					smears = smears and _teal((load(dir + (file if file.contains("/") else "weapon/" + file)) as Texture2D).get_image()) > 40
+	var dark := true
+	for clip: String in ["shift", "idle", "run", "attack", "heavy_attack", "dodge", "hurt", "special", "end"]:
+		var frames: Array = sheet["facings"]["front_right"].get("dark_" + clip, [])
+		dark = dark and not frames.is_empty() and (sheet["fps"] as Dictionary).has("dark_" + clip)
+		for file: String in frames:
+			dark = dark and FileAccess.file_exists(dir + file)
+	for clip: String in ArtLabHero.DARK_LANDS:
+		for land: Array in ArtLabHero.DARK_LANDS[clip]:
+			dark = dark and int(land[0]) < (sheet["facings"]["front_right"].get(clip, []) as Array).size()
+	_check("the dark form has every move, and lands inside its drawings", dark)
 	var body := (load(dir + "body/front_right_idle_0.png") as Texture2D).get_image()
 	_check("pixel body frame is 64x64", body.get_size() == Vector2i(64, 64))
 	_check("a smear is on screen at every hit, in four facings", smears)

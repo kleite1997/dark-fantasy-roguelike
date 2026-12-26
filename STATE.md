@@ -36,11 +36,12 @@ Next: Keanu plays it and chooses the real-art route (local open models vs illust
 ## Combat look: small pixel art (branch `claude/project-thread-t2j6rh`, PR 14, 2026-12-25)
 Seris is redrawn from scratch as 64x64 pixel art (ADR 0013). Front-right clips are built from generated drawings, one per
 pose, with drag, light and falling debris worked out per tick: `heavy_attack.py` (approved standard), `special_attack.py`,
-`moves.py`, `transform.py` in `tools/art_pipeline/`. `python tools/art_pipeline/animate_set.py` rebuilds the whole set.
-The other three facings still use the older cut-out animation. The dark form (A, approved look) has a transformation and a
-stance only, in the Art Lab (T); its trigger and combat effect are not designed.
+`moves.py`, `transform.py`, `dark_moves.py` in `tools/art_pipeline/`. `python tools/art_pipeline/animate_set.py` rebuilds the whole set.
+The other three facings still use the older cut-out animation. The dark form (A, approved look) has all its moves
+from the front right (`dark_moves.py`, 18 drawings) in the Art Lab (T turns her, T again brings her back); its trigger and
+combat effect are not designed, and the Combat Lab does not use it.
 Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_64`
-(`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--no-flash` without whole-screen impact frames).
+(`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--pixel-demo=dark` the whole dark form, `--no-flash` without whole-screen impact frames).
 Next: Keanu's verdict on the front-right clips, then the other facings; independent T2 audit before merge.
 
 ## Open decisions (need Keanu)

@@ -172,7 +172,7 @@ def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: floa
     arm = scythe((ox + lead[0], oy + lead[1]), p["axis"], p["reach"], gap + p["butt"], hot, p.get("flip", False))
     if "look" in p:                          # another form carries the scythe in its own colours
         arm = p["look"](arm)
-    if name in ("p4_impact", "q5_settle", "q6_wrench"):     # the blade is in the ground
+    if name in ("p4_impact", "q5_settle", "q6_wrench") or p.get("buried"):     # the blade is in the ground
         arm[int(FLOOR + 9):] = 0
     keep = np.zeros((H, W), bool)
     for fx, fy in p["fists"]:

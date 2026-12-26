@@ -1,6 +1,6 @@
 """Seris gives in to the dark: the lantern dies, the shadow climbs her from the boots, seven bells of silence, and the
-other her stands there. Same poses, scythe, drag, stones and impact frames as the other moves; the dark form is one
-drawing so far (seris_64_src/heavy/dark_a.png), alive through drag and fire.
+other her stands there. Same poses, scythe, drag, stones and impact frames as the other moves; what she does in
+the dark form is in dark_moves.py.
 
     python tools/art_pipeline/transform.py --gif=/tmp/transform.gif
 """
@@ -189,14 +189,11 @@ def dimness(t: int) -> float:
 def export(sheet: dict) -> None:
     out = ROOT / "game/assets/characters/seris/pixel/seris_64/drawn"
     clips = sheet["facings"]["front_right"]
-    clips["dark_shift"], clips["dark_idle"] = [], []
+    clips["dark_shift"] = []
     for t in range(LENGTH):                  # one file per tick: the dark of the room is tied to the drawing
         Image.fromarray(frame(t)).save(out / ("front_right_dark_shift_%d.png" % t))
         clips["dark_shift"].append("drawn/front_right_dark_shift_%d.png" % t)
-    for i in range(24):
-        Image.fromarray(frame(LENGTH + i * 2)).save(out / ("front_right_dark_idle_%d.png" % i))
-        clips["dark_idle"].append("drawn/front_right_dark_idle_%d.png" % i)
-    sheet["fps"].update(dark_shift=60, dark_idle=30)
+    sheet["fps"]["dark_shift"] = 60
     sheet.setdefault("impact", {}).setdefault("front_right", {})["dark_shift"] = [list(i) for i in IMPACT]
     sheet["dim"] = {"front_right": {"dark_shift": [round(.55 * dimness(t), 3) for t in range(LENGTH)]}}
 

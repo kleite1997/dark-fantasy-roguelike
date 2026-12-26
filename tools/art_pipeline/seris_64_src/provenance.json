@@ -196,6 +196,108 @@
    "prompt": "seris-64-anim/heavy_poses/special5/prompt.txt",
    "original": "seris-64-anim/heavy_poses/special5/take1.png",
    "sha256": "f1fb400f9c5ea275685d170979d2cb1e83407f95a4740a9fdb93b37cdb9829ad"
+  },
+  "dark_stance2": {
+   "prompt": "seris-sombria/golpes/stance2/prompt.txt",
+   "original": "seris-sombria/golpes/stance2/take1.png",
+   "sha256": "d3468319295ef24139f0884120788aa4fd50af6ebd970766ea0f02517f5f2ff9",
+   "cell": 12.8
+  },
+  "dark_stance3": {
+   "prompt": "seris-sombria/golpes/stance3/prompt.txt",
+   "original": "seris-sombria/golpes/stance3/take1.png",
+   "sha256": "09d511f7c63df58cd7ae38065440dfccd9052f150de27d70ce947bfe77a46bc3",
+   "cell": 13.5
+  },
+  "dark_glide1": {
+   "prompt": "seris-sombria/golpes/glide1/prompt.txt",
+   "original": "seris-sombria/golpes/glide1/take1.png",
+   "sha256": "30ee3cd27066dbdda63608142c42fa12ce41a42e3dbffa71963203087e56c6f6",
+   "cell": 12.2
+  },
+  "dark_glide2": {
+   "prompt": "seris-sombria/golpes/glide2/prompt.txt",
+   "original": "seris-sombria/golpes/glide2/take1.png",
+   "sha256": "7f0ea96ad873d8539960e738a8e1e9452d5fa89bf138c0488dbd29bbd6b32bea",
+   "cell": 13.1
+  },
+  "dark_light1": {
+   "prompt": "seris-sombria/golpes/light1/prompt.txt",
+   "original": "seris-sombria/golpes/light1/take1.png",
+   "sha256": "0a76fd104ba22cd8e9aa0831df6da7a53f017cc788f015cf1b5336c90696023c",
+   "cell": 12.3
+  },
+  "dark_light2": {
+   "prompt": "seris-sombria/golpes/light2/prompt.txt",
+   "original": "seris-sombria/golpes/light2/take1.png",
+   "sha256": "a1933bd66b1f3de5ceed4c384ffeed0e8e03b3e653b9ec869eddd2dfbde14a46",
+   "cell": 11.9
+  },
+  "dark_light3": {
+   "prompt": "seris-sombria/golpes/light3/prompt.txt",
+   "original": "seris-sombria/golpes/light3/take1.png",
+   "sha256": "dc1f93c233a24e2abebdf1c1ad5469a7f395ed7deb0479e6febef3757867a568",
+   "cell": 11.8
+  },
+  "dark_heavy1": {
+   "prompt": "seris-sombria/golpes/heavy1/prompt.txt",
+   "original": "seris-sombria/golpes/heavy1/take1.png",
+   "sha256": "ae6b02b44f128f0c10347c1e890dfedc926b10c7571813b52561425fed017ed1",
+   "cell": 12.3
+  },
+  "dark_heavy2": {
+   "prompt": "seris-sombria/golpes/heavy2/prompt.txt",
+   "original": "seris-sombria/golpes/heavy2/take1.png",
+   "sha256": "3e2e88462355f5989b8ddf61cb6c8fd844bec99dad7c8f561fa0223b40da9f24",
+   "cell": 12.0
+  },
+  "dark_heavy3": {
+   "prompt": "seris-sombria/golpes/heavy3/prompt.txt",
+   "original": "seris-sombria/golpes/heavy3/take1.png",
+   "sha256": "8285076fdad3275702e651eac5e30a1b169c1611493000dbd9cb0ee0eb7b64c8",
+   "cell": 12.6
+  },
+  "dark_heavy4": {
+   "prompt": "seris-sombria/golpes/heavy4/prompt.txt",
+   "original": "seris-sombria/golpes/heavy4/take1.png",
+   "sha256": "fa1b4b73f5e55d867c7b63f11b663aeee6e6ac3ed9c42329d177da3e9bc4cdc7",
+   "cell": 13.2
+  },
+  "dark_dodge1": {
+   "prompt": "seris-sombria/golpes/dodge1/prompt.txt",
+   "original": "seris-sombria/golpes/dodge1/take1.png",
+   "sha256": "d30ca3890eb520abd8130a889e1cc53cbfd1d30c49f2c99e5071c976e9a44808",
+   "cell": 12.3
+  },
+  "dark_hurt1": {
+   "prompt": "seris-sombria/golpes/hurt1/prompt.txt",
+   "original": "seris-sombria/golpes/hurt1/take1.png",
+   "sha256": "edbf93ecba7e28118caae7c5d72de3ee289078d186aef772cdd0c3a0a563412d",
+   "cell": 12.7
+  },
+  "dark_special1": {
+   "prompt": "seris-sombria/golpes/special1/prompt.txt",
+   "original": "seris-sombria/golpes/special1/take1.png",
+   "sha256": "c3adef5bb6b3b90bb5806cf187c695669b784be4ad3610aeb1a7188889f163c0",
+   "cell": 12.0
+  },
+  "dark_special2": {
+   "prompt": "seris-sombria/golpes/special2/prompt.txt",
+   "original": "seris-sombria/golpes/special2/take1.png",
+   "sha256": "f37d09f29ec62ad5b0bc356e54e418939e8199c4ae3d055c0fb951a6e008571f",
+   "cell": 11.9
+  },
+  "dark_special3": {
+   "prompt": "seris-sombria/golpes/special3/prompt.txt",
+   "original": "seris-sombria/golpes/special3/take1.png",
+   "sha256": "178fa2b765d4c70de74e7f6d8c83093ee10ac9b523d19ddfc1bc9ce72fc0e3c1",
+   "cell": 12.2
+  },
+  "dark_special4": {
+   "prompt": "seris-sombria/golpes/special4/prompt.txt",
+   "original": "seris-sombria/golpes/special4/take1.png",
+   "sha256": "063bb237276a283839f988dccaa4d7a20bba58c5e5bc4914ac545b48a54be4d6",
+   "cell": 13.3
   }
  },
  "action_poses_processing": "tools/art_pipeline/read_pose.py (dark_a: own 30-colour palette at 13.16 px a cell); the magenta pole in the prompts is replaced by the approved scythe in code"
