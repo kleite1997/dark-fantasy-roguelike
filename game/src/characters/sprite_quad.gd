@@ -515,6 +515,8 @@ func _set_pixel_texture(tex: Texture2D) -> void:
 	if _impacts.has(tex):
 		var cam := get_viewport().get_camera_3d()
 		var px := get_viewport().get_visible_rect().size.y / cam.size * _pixel_world_h / _pixel_size_px if cam != null else 1.0
+		if art_px_on_screen > 0.0:
+			px = art_px_on_screen
 		_impact_frame.flash(tex, mesh, _impacts[tex], maxf(1.0, roundf(px * get_viewport().scaling_3d_scale)))
 	elif float(_dims.get(tex, 0.0)) > 0.0:
 		_impact_frame.dim(tex, mesh, _dims[tex])
@@ -532,6 +534,8 @@ func has_pixels() -> bool:
 
 
 var _pixel_size_px: float = 1.0
+## Set by scenes with a perspective camera, where the camera's size says nothing: screen pixels per art pixel.
+var art_px_on_screen: float = 0.0
 var _mirrored: bool = false
 
 
@@ -585,6 +589,34 @@ func _mirror_pixels(on: bool) -> void:
 	for m: StandardMaterial3D in mats:
 		m.uv1_scale = Vector3(-1.0 if on else 1.0, 1.0, 1.0)
 		m.uv1_offset = Vector3(1.0 if on else 0.0, 0.0, 0.0)
+
+
+## For a camera that turns freely (Horde Lab): the card always lies parallel to the picture, and what was approved for the
+## front right stands in, turned over, for the front left and for the big moments seen from behind.
+func use_free_camera() -> void:
+	_pixel_tex["front_left"] = {}
+	for facing: String in ["back_right", "back_left"]:
+		for anim: String in ["special", "form_shift"]:
+			(_pixel_tex[facing] as Dictionary).erase(anim)
+	for m: StandardMaterial3D in [_mat, _impact_frame.card_material()]:
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_keep_scale = true
+
+
+## Free camera only: size of the card so that one art pixel is one drawn pixel, for a view of `rows` drawn rows.
+func fit_to_camera(cam: Camera3D, rows: float, pitch: float) -> void:
+	var size := (_pixel_tex["front_right"]["idle"][0] as Texture2D).get_size()
+	var pivot: Array = _pixel_meta["pivot"]
+	var below := size.y - float(pivot[1])
+	# what is drawn below her feet must clear the ground: the card comes towards the camera, and shrinks as much
+	var lift := below / tan(maxf(0.2, absf(pitch))) * 1.05
+	var per_px := 2.0 * tan(deg_to_rad(cam.fov) * 0.5) / rows
+	var depth := -(cam.global_transform.affine_inverse() * global_position).z
+	var px := depth * per_px / (1.0 + lift * per_px)
+	var q := mesh as QuadMesh
+	q.size = size * px
+	var side := size.x * 0.5 - float(pivot[0])
+	q.center_offset = Vector3(-side if _mirrored else side, size.y * 0.5 - below, lift) * px
 
 
 func _pixel_facing() -> String:
