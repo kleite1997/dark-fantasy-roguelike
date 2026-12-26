@@ -51,7 +51,7 @@ func setup(p_sim: HordeSim) -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = FOE
 		_foe_mats.append(mat)
-		_mobs[kind] = _many(HordeFoes.build(kind), mat, 260 if kind in ["husk", "cur", "bearer"] else 12, true, true)
+		_mobs[kind] = _many(_foe_mesh(kind), mat, 260 if kind in ["husk", "cur", "bearer"] else 12, true, true)
 	var soul := LowPoly.new()
 	soul.cone(Vector3.ZERO, 0.17, 0.0, 0.26, 4).cone(Vector3.ZERO, 0.17, 0.0, 0.26, 4, Vector3(PI, 0, 0))
 	_gems = _many(soul.mesh(), _flat_colour(), 270)
@@ -293,9 +293,17 @@ func tell(events: Array[Dictionary]) -> int:
 	return hold
 
 
+func _foe_mesh(kind: String) -> ArrayMesh:
+	return HordeFoes.build(kind)
+
+
+func _remains(kind: String) -> Array:
+	return {"cur": [HordeFoes.BONE, HordeFoes.FLESH], "bearer": [HordeFoes.IRON, HordeFoes.CLOTH, HordeFoes.FLESH],
+		"warden": [HordeFoes.IRON, HordeFoes.GOLD]}.get(kind, [HordeFoes.RAG, HordeFoes.CLOTH, HordeFoes.BONE])
+
+
 func _shatter(e: Dictionary) -> void:
-	var tones: Array = {"cur": [HordeFoes.BONE, HordeFoes.FLESH], "bearer": [HordeFoes.IRON, HordeFoes.CLOTH, HordeFoes.FLESH],
-		"warden": [HordeFoes.IRON, HordeFoes.GOLD]}.get(e["kind"], [HordeFoes.RAG, HordeFoes.CLOTH, HordeFoes.BONE])
+	var tones := _remains(e["kind"])
 	var many: int = {"husk": 7, "cur": 6, "bearer": 14, "warden": 34, "sexton": 90}[e["kind"]]
 	var push: Vector3 = e["push"]
 	for i: int in many:

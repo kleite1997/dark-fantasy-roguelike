@@ -3,10 +3,23 @@ shader_type spatial;
 // UV2.x = how far the part lifts before a blow. Per foe: INSTANCE_CUSTOM = (walk, flash, sunk in the ground, windup).
 render_mode specular_disabled, cull_back;
 uniform vec3 shade : source_color = vec3(1.0);  // takes the light of a darker place
+uniform float grime = 0.0;  // rot, soot and old blood over the flat colours
+uniform float heat = 2.4;
+uniform vec3 thin = vec3(2.0, 6.0, 0.0);  // from, to (metres), and what is left of them there
 uniform float her_depth = 100.0;  // the dead between the camera and Seris thin out, so she is never lost
 uniform vec2 her_spot = vec2(0.5, 0.55);
 varying vec3 paint;
 varying float hot;
+varying vec3 part;
+
+float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float noise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 
 float bayer(vec2 f) {  // 4x4 ordered dither, 0 to 1
 	ivec2 p = ivec2(f) % 4;
@@ -15,6 +28,7 @@ float bayer(vec2 f) {  // 4x4 ordered dither, 0 to 1
 }
 
 void vertex() {
+	part = VERTEX;
 	float a = sin(INSTANCE_CUSTOM.x) * UV.x - INSTANCE_CUSTOM.w * UV2.x;
 	mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 	vec2 p = turn * vec2(VERTEX.y - UV.y, VERTEX.z);
@@ -31,10 +45,21 @@ void vertex() {
 
 void fragment() {
 	vec2 off = (SCREEN_UV - her_spot) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
-	float near = smoothstep(2.0, 6.0, -VERTEX.z);
+	float near = max(smoothstep(thin.x, thin.y, -VERTEX.z), -VERTEX.z > 3.0 ? thin.z : 0.0);
 	float clear = -VERTEX.z < her_depth ? smoothstep(0.16, 0.36, length(off)) : 1.0;
 	if (min(near, max(clear, 0.08)) < bayer(FRAGCOORD.xy)) discard;
-	ALBEDO = mix(paint, vec3(1.0, 0.95, 0.88), COLOR.a);
-	EMISSION = paint * hot * 2.4 + vec3(0.9, 0.8, 0.7) * COLOR.a * 0.7 + paint * 0.16;
+	vec3 skin = paint;
+	if (grime > 0.0 && hot < 0.5) {
+		vec3 px = floor(part * 26.0) / 26.0;
+		float run = noise(px * vec3(9.0, 1.6, 9.0));  // streaks that run down
+		float spot = noise(px * 7.0) * 0.6 + hash(px) * 0.4;
+		skin *= mix(1.0, mix(0.42, 1.25, step(0.45, run * 0.55 + spot * 0.45)), grime);
+		skin = mix(skin, vec3(0.085, 0.012, 0.012), step(0.80, noise(px * vec3(4.0, 1.3, 4.0) + 5.0)) * 0.75 * grime);
+		skin *= mix(1.0, 0.35 + 0.65 * smoothstep(0.0, 1.3, part.y), grime);  // black at the feet, as if it climbed out
+	}
+	ALBEDO = mix(skin, vec3(1.0, 0.95, 0.88), COLOR.a * (1.0 - 0.45 * grime));
+	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * COLOR.a * 0.7 * (1.0 - 0.6 * grime) + skin * 0.16;
+	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * grime * (1.0 - hot);  // a cold edge: black shapes still read against black
+	EMISSION += vec3(0.09, 0.115, 0.17) * step(0.22, rim) * (0.35 + rim);
 	ROUGHNESS = 1.0;
 }

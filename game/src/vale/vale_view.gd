@@ -17,11 +17,23 @@ func _make_set() -> HordeSet:
 	return ValeSet.new()
 
 
+func _foe_mesh(kind: String) -> ArrayMesh:
+	return ValeFoes.build(kind)
+
+
+func _remains(kind: String) -> Array:
+	return ValeFoes.TONES[kind]
+
+
 func setup(p_sim: HordeSim) -> void:
 	super(p_sim)
+	ground.veil.set_shader_parameter("shroud", 1.0)
 	_light.light_energy = 0.12  # the place has light of its own: hers would wash out her shadow
 	for m: ShaderMaterial in _foe_mats:
-		m.set_shader_parameter("shade", Color(0.62, 0.62, 0.68))
+		m.set_shader_parameter("thin", Vector3(4.5, 8.5, 0.12))
+		m.set_shader_parameter("shade", Color(0.66, 0.64, 0.72))
+		m.set_shader_parameter("grime", 1.0)
+		m.set_shader_parameter("heat", 1.5)
 	var star := LowPoly.new()
 	for turn: float in [0.0, PI / 2]:
 		star.at = Transform3D(Basis(Vector3.FORWARD, turn), Vector3.ZERO)
@@ -42,6 +54,26 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 		_mark_at = pile["pos"]
 		_mark.position = _mark_at
 	_draw_glints(between, cam)
+
+
+func _draw_zones() -> void:
+	for key: int in _zone_nodes.keys():
+		if not sim.zones.any(func(z: Dictionary) -> bool: return (z["foe"] as HordeSim.Foe).id == key):
+			(_zone_nodes[key] as Node).queue_free()
+			_zone_nodes.erase(key)
+	for z: Dictionary in sim.zones:
+		var id: int = (z["foe"] as HordeSim.Foe).id
+		if not _zone_nodes.has(id):
+			var node := MeshInstance3D.new()
+			var mat := ShaderMaterial.new()
+			mat.shader = preload("res://assets/shaders/vale_doom.gdshader")
+			mat.set_shader_parameter("middle", z["pos"])
+			mat.set_shader_parameter("reach", z["r"])
+			node.mesh = ground.band(z["pos"], 0.0, z["r"])
+			node.material_override = mat
+			add_child(node)
+			_zone_nodes[id] = node
+		((_zone_nodes[id] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("grown", clampf(float(z["t"]) / float(z["len"]), 0.0, 1.0))
 
 
 ## The moment to dodge: a glint swells over whoever is about to strike.

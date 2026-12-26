@@ -90,7 +90,7 @@ func _draw_play() -> void:
 	_draw_ultimate(Vector2(w * 0.5, h - 62))
 	if v.phase == "run" and screen == "play":
 		_text(Vector2(w * 0.5, h * 0.74), _prompt(), 21, PALE, HORIZONTAL_ALIGNMENT_CENTER)
-	if _help_t > 0.0:
+	if _help_t > 0.0 and not Args.has("bot"):
 		for i: int in HELP.size():
 			var c := PALE
 			c.a = minf(1.0, _help_t)

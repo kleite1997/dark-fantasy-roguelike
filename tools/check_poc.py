@@ -73,6 +73,16 @@ def main() -> int:
     print(f"horde lab replay determinism: {'OK' if same else 'FAILED'} {horde[0]}")
     ok &= same
 
+    # The Vale: a bot that dies at the chapel and goes back for what it dropped, played back twice.
+    vale = []
+    for _ in range(2):
+        out, code = run([a.godot, "--headless", "--path", GAME, "res://scenes/vale.tscn", "--fixed-fps", "60", "--",
+                         "--replay=res://tests/fixtures/vale.replay.json", "--quit-at=4200"])
+        vale.append("" if "SCRIPT ERROR" in out or code != 0 else state_hash(out))
+    same = vale[0] != "" and vale[0] == vale[1]
+    print(f"vale replay determinism: {'OK' if same else 'FAILED'} {vale[0]}")
+    ok &= same
+
     if a.render:
         dirs = [tempfile.mkdtemp(), tempfile.mkdtemp()]
         prefix = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"] if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") else []

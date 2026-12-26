@@ -482,9 +482,7 @@ func _shake(f: Dead, much: float) -> void:
 	if f.poise <= 0.0:
 		_to(f, "broken")
 		f.windup = 0
-		for z: Dictionary in zones:
-			if z["foe"] == f:
-				z["t"] = 9998
+		zones = zones.filter(func(z: Dictionary) -> bool: return z["foe"] != f)
 		events.append({"e": "broken", "pos": f.pos, "kind": f.kind})
 
 
@@ -788,12 +786,12 @@ func _use() -> void:
 				events.append({"e": "sealed", "left": int(rules["wardens_needed"]) - wardens_slain})
 				return
 			boss_called = true
-			boss = spawn("sexton", terrain.grounded(terrain.gate + Vector3(0, 0, -1.0)))
+			boss = spawn("sexton", terrain.grounded(terrain.gate + Vector3(0, 0, 11.0)))  # he digs himself out behind her, in the open yard
 			boss.rise = 70
-			(boss as Dead).face = Vector2(0, 1)
+			(boss as Dead).face = Vector2(0, -1)
 			_to(boss as Dead, "hunt")
 			(boss as Dead).wait = 40
-			events.append({"e": "boss", "pos": terrain.gate})
+			events.append({"e": "boss", "pos": boss.pos})
 
 
 ## Souls of the slain are embers here, spent at the bells.
