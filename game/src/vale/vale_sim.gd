@@ -1,0 +1,868 @@
+class_name ValeSim
+extends HordeSim
+## The Vale as pure rules: one open region, a few dangerous dead, and blows she throws herself.
+## Movement, the ultimate and the skill tree come from HordeSim; here are stamina, light and heavy blows, stances,
+## perfect dodges, foes that think and warn, bells to rest at, relics, and the way to the Sexton.
+## The world lasts (Keanu, 2026-12-26: "Dark souls mas o loot fica no local onde morremos"). What she carries falls
+## where she dies and waits there; `rules.death` says what falls and what a second death costs. See `keep` and `recall`.
+
+const RULES: String = "res://data/vale/rules.json"
+const TREE: String = "res://data/vale/skill_tree.json"
+
+class Dead:
+	extends HordeSim.Foe
+	var home: Vector3
+	var state: String = "idle"   # idle, hunt, windup, strike, recover, broken, home
+	var state_t: int = 0
+	var wait: int = 0            # ticks before it dares again
+	var blow: Dictionary = {}
+	var landed: bool = false
+	var poise: float = 0.0
+	var max_poise: float = 1.0
+	var side: float = 1.0
+	var warden_of: String = ""
+	var called: bool = false
+
+var tree: HordeTree
+var stamina: float = 100.0
+var stamina_rest: int = 0
+var flasks: int = 0
+var heal_t: int = 0
+var combo: int = 0
+var combo_t: int = 0
+var since_dash: int = 999
+var perfects: int = 0
+var lock: Dead
+var relics: Array[Dictionary] = []
+var found: Array[String] = []        # places seen
+var slain_wardens: Array[String] = []
+var boss_slain: bool = false
+var last_bell: int = 0
+var deaths: int = 0
+var here_name: String = ""
+var _down_t: int = 0
+var _want: String = ""
+var _want_t: int = 0
+var _bag: Array = []                 # relics not found yet
+var pile: Dictionary = {}            # what she dropped: {pos, embers, relics}; empty when nothing waits
+
+
+func _init(seed_value: int, owned: Array[String] = []) -> void:
+	super(seed_value)
+	tree = HordeTree.new(TREE)
+	for key: String in ["stamina", "poise", "flask"]:
+		stats[key] = 0.0
+	tree.owned = owned.duplicate()
+	_bag = (rules["relics"] as Array).duplicate()
+	_rebuild()
+	pos = terrain.grounded(Vector3(0, 0, 90))
+	prev = pos
+	found.append("rest")
+	here_name = "rest"
+	terrain.bells[0]["done"] = true
+	_fill()
+
+
+func vale() -> ValeTerrain:
+	return terrain as ValeTerrain
+
+
+func _rules_path() -> String:
+	return RULES
+
+
+func _make_terrain(seed_value: int) -> HordeTerrain:
+	return ValeTerrain.new(rules["map"], seed_value)
+
+
+## Everything owned, added up again from nothing: nodes of the tree, then relics.
+func _rebuild() -> void:
+	nodes = tree.owned
+	for key: String in stats:
+		stats[key] = 0.0 if key in ["max_hp", "regen", "crit", "stamina", "poise", "flask"] else 1.0
+	var gifts: Array = []
+	for id: String in nodes:
+		gifts.append(tree.node(id).get("stats", {}))
+	for r: Dictionary in relics:
+		gifts.append(r["stats"])  # worn from the moment it is found, but only safe once a bell has rung over it
+	for g: Dictionary in gifts:
+		for s: String in g:
+			stats[s] += float(g[s])
+	max_hp = float(rules["player"]["hp"]) + stats["max_hp"]
+	hp = minf(hp, max_hp)
+
+
+func max_stamina() -> float:
+	return float(rules["player"]["stamina"]) + stats["stamina"]
+
+
+func max_flasks() -> int:
+	return int(rules["player"]["flask"]["count"]) + int(stats["flask"])
+
+
+## Rested: whole again, and the dead are back. Wardens and the Sexton stay down once they fall.
+func _fill() -> void:
+	hp = max_hp
+	stamina = max_stamina()
+	flasks = max_flasks()
+	_breath_used = false
+	heal_t = 0
+	hurt_t = 0
+	action = ""
+	dash_t = 0
+	dark_t = 0
+	vel = Vector3.ZERO
+	_want = ""
+	lock = null
+	foes.clear()
+	zones.clear()
+	if not boss_slain:
+		boss = null
+		boss_called = false
+	var r := RandomNumberGenerator.new()
+	r.seed = rng.seed + 77
+	for p: Dictionary in vale().places:
+		for kind: String in p["foes"]:
+			if kind == "warden" and p["id"] in slain_wardens:
+				continue
+			for i: int in int(p["foes"][kind]):
+				var far: float = float(p["r"]) * sqrt(r.randf_range(0.05, 0.8)) if kind != "warden" else 3.0
+				var a := r.randf() * TAU
+				var f := spawn(kind, _open_ground(Vector3(p["at"].x + cos(a) * far, 0, p["at"].y + sin(a) * far))) as Dead
+				if kind == "warden":
+					f.warden_of = p["id"]
+	var most := terrain.half - 14.0
+	var roam: Dictionary = rules["map"]["wanderers"]
+	for kind: String in roam:
+		for i: int in int(roam[kind]):
+			var at := Vector3(r.randf_range(-most, most), 0, r.randf_range(-most, most))
+			if vale().place_at(at).is_empty() and _bells_far(at):
+				spawn(kind, _open_ground(at))
+	_index_foes()
+
+
+func _bells_far(at: Vector3) -> bool:
+	for b: Dictionary in terrain.bells:
+		if _flat(at, b["pos"]) < 15.0:
+			return false
+	return at.z < 62.0 or absf(at.x) > 25.0
+
+
+func _open_ground(at: Vector3) -> Vector3:
+	var p := terrain.grounded(at)
+	for i: int in 4:
+		p = terrain.push_out(p, 0.9, 0.3, false)
+	return terrain.grounded(p)
+
+
+func spawn(kind: String, at: Vector3) -> Foe:
+	var spec: Dictionary = rules["foes"][kind]
+	var f := Dead.new()
+	f.id = _next_id
+	_next_id += 1
+	f.kind = kind
+	f.pos = at
+	f.prev = at
+	f.home = at
+	f.max_hp = float(spec["hp"])
+	f.hp = f.max_hp
+	f.damage = float(spec["damage"])
+	f.speed = float(spec["speed"]) * rng.randf_range(0.93, 1.07)
+	f.radius = float(spec["radius"])
+	f.mass = float(spec["mass"])
+	f.xp = int(spec["xp"])
+	f.max_poise = float(spec["poise"])
+	f.poise = f.max_poise
+	f.walk = rng.randf() * TAU
+	f.face = Vector2.RIGHT.rotated(rng.randf() * TAU)
+	f.side = 1.0 if rng.randf() < 0.5 else -1.0
+	f.rise = 0
+	foes.append(f)
+	return f
+
+
+# --- one tick -------------------------------------------------------------------------------------
+
+func step(stick: Vector2, cmds: Array) -> void:
+	for c: Variant in cmds:
+		if c is Dictionary:
+			_command(c)
+	if phase == "dead":
+		_down_t += 1
+		if _down_t >= int(rules["wake_after"]):
+			_wake()
+	if phase != "run":
+		return
+	t += 1
+	prev = pos
+	_breathe()
+	_move(stick.limit_length(1.0))
+	_act()
+	_wants(stick)
+	_index_foes()
+	_foes_step()
+	_zones_step()
+	_gems_step()
+	_pick_up_pile()
+	_wander()
+
+
+func _command(c: Dictionary) -> void:
+	match c.get("do", ""):
+		"light", "heavy", "dash", "heal":
+			_want = c["do"]
+			_want_t = 14
+		"lock":
+			_lock()
+		"buy":
+			if phase == "rest" and tree.buy(str(c.get("id", ""))):
+				_rebuild()
+				hp = max_hp
+				stamina = max_stamina()
+				flasks = max_flasks()
+		"refund":
+			if phase == "rest":
+				tree.refund()
+				_rebuild()
+				flasks = max_flasks()
+		"leave":
+			if phase == "rest":
+				phase = "run"
+		"travel":
+			var n := int(c.get("bell", 0))
+			if phase == "rest" and n >= 0 and n < terrain.bells.size() and terrain.bells[n]["done"]:
+				_stand_at(n)
+				phase = "run"
+				events.append({"e": "travelled", "pos": pos})
+		_:
+			super(c)
+
+
+func _stand_at(bell: int) -> void:
+	last_bell = bell
+	pos = _open_ground(terrain.bells[bell]["pos"] + Vector3(0, 0, 2.6))
+	prev = pos
+	vel = Vector3.ZERO
+
+
+## What falls with her. A pile still waiting from the last time is lost: its embers for good, its relics go back to where
+## she found them.
+func _drop() -> void:
+	var law: Dictionary = rules["death"]
+	if not pile.is_empty() and law["second_death_loses_pile"]:
+		for r: Dictionary in pile["relics"]:
+			terrain.reliquaries[int(r["chest"])]["done"] = false
+			_bag.append(_plain(r))
+		events.append({"e": "pile_lost", "pos": pile["pos"]})
+		pile = {}
+	var falls: Array = relics.filter(func(r: Dictionary) -> bool: return law["drops_unbound_relics"] and not r["bound"])
+	var embers := tree.embers if law["drops_embers"] else 0
+	if falls.is_empty() and embers == 0:
+		return
+	relics = relics.filter(func(r: Dictionary) -> bool: return r not in falls)
+	tree.embers -= embers
+	if not pile.is_empty():
+		embers += int(pile["embers"])
+		falls = falls + (pile["relics"] as Array)
+	pile = {"pos": terrain.grounded(pos) if not on_ground else pos, "embers": embers, "relics": falls}
+	_rebuild()
+	events.append({"e": "dropped", "pos": pile["pos"]})
+
+
+func _pick_up_pile() -> void:
+	if phase != "run" or pile.is_empty() or pos.distance_to(pile["pos"]) > 1.7:
+		return
+	tree.embers += int(pile["embers"])
+	for r: Dictionary in pile["relics"]:
+		relics.append(r)
+	events.append({"e": "recovered", "pos": pile["pos"], "embers": pile["embers"], "relics": (pile["relics"] as Array).size()})
+	pile = {}
+	_rebuild()
+
+
+static func _plain(relic: Dictionary) -> Dictionary:
+	var r := relic.duplicate()
+	r.erase("bound")
+	r.erase("chest")
+	return r
+
+
+func _wake() -> void:
+	_down_t = 0
+	deaths += 1
+	phase = "run"
+	_fill()
+	_stand_at(last_bell)
+	iframes = 60
+	events.append({"e": "woke", "pos": pos})
+
+
+func hunted() -> bool:
+	for f: Foe in around(pos, 24.0):
+		if (f as Dead).state not in ["idle", "home"]:
+			return true
+	return false
+
+
+# --- Seris ----------------------------------------------------------------------------------------
+
+func _breathe() -> void:
+	since_dash += 1
+	combo_t = maxi(0, combo_t - 1)
+	if combo_t == 0 and action == "":
+		combo = 0
+	stamina_rest = maxi(0, stamina_rest - 1)
+	if stamina_rest == 0 and action == "":
+		stamina = minf(max_stamina(), stamina + float(rules["player"]["stamina_per_second"]) / 60.0)
+	if heal_t > 0:
+		heal_t += 1
+		var flask: Dictionary = rules["player"]["flask"]
+		if heal_t == int(flask["at"]):
+			hp = minf(max_hp, hp + float(flask["heal"]))
+			events.append({"e": "healed", "pos": pos})
+		if heal_t >= int(flask["length"]):
+			heal_t = 0
+	if lock != null and (lock.dead or _flat(lock.pos, pos) > 24.0):
+		var last := lock.pos
+		var fell := lock.dead
+		lock = null
+		if fell:  # the next one, if the fight goes on
+			lock = _pick_lock(last, 11.0, false)
+
+
+func _spend(much: float) -> void:
+	stamina = maxf(-20.0, stamina - much)
+	stamina_rest = int(rules["player"]["stamina_pause"])
+
+
+func _swinging() -> bool:
+	return action in ["attack", "heavy_attack"]
+
+
+func _move(stick: Vector2) -> void:
+	var held := facing
+	if _swinging():
+		stick *= 0.12
+	elif heal_t > 0:
+		stick *= 0.4
+	elif t % 6 == 0 or _pace == 0.0:
+		_pace = float(rules["player"]["fight_pace"]) if hunted() else 1.0
+	stick *= _pace
+	var spec := _blow_spec()
+	if _swinging() and action_t < action_hit and action_t >= action_hit - 8:
+		var gap := INF
+		for f: Foe in around(pos + action_face * 1.0, 2.4):
+			gap = minf(gap, _flat(f.pos, pos) - f.radius)
+		if gap > 1.25:
+			pos += action_face * float(spec["lunge"]) / 60.0
+	super(stick)
+	if _swinging():
+		facing = held
+
+
+var _pace: float = 1.0
+
+
+func _blow_spec() -> Dictionary:
+	return rules["player"]["heavy" if action == "heavy_attack" else "light"]
+
+
+func _wants(stick: Vector2) -> void:
+	if _want == "":
+		return
+	_want_t -= 1
+	var done := _want_t <= 0
+	match _want:
+		"light", "heavy":
+			done = _swing_at(_want == "heavy", stick) or done
+		"dash":
+			var free := action == "" or _swinging() and (action_t < mini(action_hit, 10) or action_t > action_hit + 3)
+			if free and dash_wait <= 0 and stamina > 0.0 and not busy():
+				if stick.length() < 0.2:  # no direction: away from the danger, as she faces it
+					facing = -facing if lock != null else facing
+				else:
+					facing = stick_to_world(stick).normalized()
+				heal_t = 0
+				_dash()
+				_spend(float(rules["player"]["dash"]["stamina"]))
+				since_dash = 0
+				done = true
+		"heal":
+			if flasks <= 0 or hp >= max_hp:
+				done = true
+			elif action == "" and heal_t == 0 and dash_t == 0 and on_ground and dark_t <= 0:
+				flasks -= 1
+				heal_t = 1
+				events.append({"e": "drink", "pos": pos})
+				done = true
+	if done:
+		_want = ""
+
+
+func _swing_at(heavy: bool, stick: Vector2) -> bool:
+	if busy() or dash_t > 3 or heal_t > 0 or stamina <= 0.0:
+		return false
+	if action != "" and not (_swinging() and action_t >= int(_blow_spec()["next"])):
+		return false
+	var spec: Dictionary = rules["player"]["heavy" if heavy else "light"]
+	combo = 0 if heavy else combo % 3 + 1
+	combo_t = 60
+	action_face = _aim(stick)
+	facing = action_face
+	_start("heavy_attack" if heavy else "attack", int(spec["length"]), int(spec["hit"]))
+	_spend(float(spec["stamina"]))
+	return true
+
+
+## Where a blow goes: at the locked foe, else where she is pushing, bent towards someone standing there.
+func _aim(stick: Vector2) -> Vector3:
+	if lock != null and not lock.dead:
+		return _dir_to(lock)
+	var want := stick_to_world(stick).normalized() if stick.length() > 0.2 else facing
+	var best := want
+	var least := INF
+	for f: Foe in around(pos, 5.5):
+		var to := _dir_to(f)
+		var off := absf(want.signed_angle_to(to, Vector3.UP))
+		var cost := _flat(f.pos, pos) + off * 2.2
+		if off < 1.25 and cost < least:
+			least = cost
+			best = to
+	return best
+
+
+func scythe_reach() -> float:
+	return float(rules["player"]["light"]["reach"]) * stats["area"] * stats["scythe_area"]
+
+
+func _reap(heavy: bool) -> void:
+	var spec: Dictionary = rules["player"]["heavy" if heavy else "light"]
+	var third := not heavy and combo == 3
+	var around_all := third and has("third_swing")
+	var reach: float = float(spec["reach"]) * stats["area"] * stats["scythe_area"]
+	var arc := TAU if around_all else deg_to_rad(float(spec["arc"]))
+	var dmg: float = float(spec["damage"]) * stats["scythe_damage"] * (float(spec["third"]) if third else 1.0) * (1.6 if around_all else 1.0)
+	var any := false
+	for f: Foe in around(pos, reach + 1.7):
+		var d := f.pos - pos
+		if Vector2(d.x, d.z).length() > reach + f.radius or absf(d.y) > 2.8:
+			continue
+		var dir := _dir_to(f)
+		if d.length() < 1.0 or absf(dir.signed_angle_to(action_face, Vector3.UP)) <= arc * 0.5:
+			var asleep := (f as Dead).state == "idle"
+			_strike(f, dmg * (float(rules["player"]["ambush"]) if asleep else 1.0), dir * float(spec["knock"]), "heavy" if heavy else "light")
+			_shake(f as Dead, float(spec["poise"]) * (1.4 if third else 1.0))
+			_charge(float(spec["gauge"]))
+			any = true
+	events.append({"e": "reap", "pos": pos, "dir": action_face, "r": reach, "arc": arc, "heavy": heavy or around_all, "hit": any})
+
+
+func _charge(much: float) -> void:
+	if dark_t <= 0:
+		gauge = minf(float(rules["ultimate"]["gauge"]), gauge + much * stats["ult_charge"])
+
+
+func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
+	var d := f as Dead
+	if d.dead:
+		return
+	if d.state == "broken":
+		dmg *= float(rules["player"]["broken_bonus"])
+	super(f, dmg, push, source)
+	if source in ["rite", "pact", "bell"]:
+		_shake(d, 60.0)
+	if not d.dead and d.state in ["idle", "home"]:
+		_notice(d)
+
+
+func _shake(f: Dead, much: float) -> void:
+	if f.dead or f.state == "broken":
+		return
+	f.poise -= much * (1.0 + stats["poise"])
+	if f.poise <= 0.0:
+		_to(f, "broken")
+		f.windup = 0
+		for z: Dictionary in zones:
+			if z["foe"] == f:
+				z["t"] = 9998
+		events.append({"e": "broken", "pos": f.pos, "kind": f.kind})
+
+
+func _hurt(amount: float, from: Vector3, source: String) -> bool:
+	if since_dash <= int(rules["player"]["dash"]["perfect"]) and phase == "run" and not busy():
+		since_dash = 900
+		perfects += 1
+		stamina = minf(max_stamina(), stamina + 30.0)
+		iframes = maxi(iframes, 26)
+		_charge(8.0)
+		events.append({"e": "perfect", "pos": pos})
+		if has("answered_bell"):
+			_blast(pos, 6.0, 45.0, 8.0, "bell")
+			events.append({"e": "ring", "pos": pos, "r": 6.0, "big": false})
+		return false
+	var braced := action == "heavy_attack" and amount < 34.0  # she swings through the smaller blows
+	if not super(amount, from, source):
+		return false
+	heal_t = 0
+	if not braced and not busy():
+		action = ""
+		combo = 0
+	if phase == "dead":
+		_down_t = 0
+		zones.clear()
+		_drop()
+	return true
+
+
+func _lock() -> void:
+	lock = _pick_lock(pos, 20.0, true) if lock == null else null
+
+
+func _pick_lock(at: Vector3, reach: float, ahead: bool) -> Dead:
+	var look := stick_to_world(Vector2(0, 1))
+	var best: Dead = null
+	var least := INF
+	for f: Foe in around(at, reach):
+		var cost := _flat(f.pos, at)
+		if ahead:
+			cost += absf(look.signed_angle_to(_dir_to(f), Vector3.UP)) * 9.0
+		elif (f as Dead).state in ["idle", "home"]:
+			continue
+		if cost < least:
+			least = cost
+			best = f as Dead
+	return best
+
+
+# --- the dead think -------------------------------------------------------------------------------
+
+func _to(f: Dead, state: String) -> void:
+	f.state = state
+	f.state_t = 0
+
+
+func _notice(f: Dead) -> void:
+	_to(f, "hunt")
+	var span: Array = rules["foes"][f.kind]["wait"]
+	f.wait = 12 + rng.randi() % int(span[0])
+	events.append({"e": "noticed", "pos": f.pos, "kind": f.kind})
+	for o: Foe in around(f.pos, float(rules["fight"]["pack"])):
+		var d := o as Dead
+		if d.state == "idle" and absf(d.pos.y - f.pos.y) < 5.0:
+			_to(d, "hunt")
+			d.wait = 30 + rng.randi() % int(span[1])
+
+
+func _foes_step() -> void:
+	var held := busy() and t % 8 != 0
+	var awake := float(rules["fight"]["awake"])
+	var turns := 0
+	for f: Foe in foes:
+		if (f as Dead).state in ["windup", "strike"] and f != boss:
+			turns += 1
+	for o: Foe in foes.duplicate():
+		var f := o as Dead
+		if f.dead:
+			continue
+		f.prev = f.pos
+		f.flash = maxi(0, f.flash - 1)
+		if held or _flat(f.pos, pos) > awake:
+			continue
+		if f.rise > 0:
+			f.rise -= 1
+			continue
+		f.state_t += 1
+		if f.state != "broken":
+			f.poise = minf(f.max_poise, f.poise + float(rules["fight"]["poise_back"]) * f.max_poise / 60.0)
+		var before := f.state
+		var go := _think(f, turns)
+		if f.state == "windup" and before != "windup":
+			turns += 1
+		f.lean = move_toward(f.lean, 0.42 if f.state == "broken" else 0.0, 0.05)
+		_walk(f, go)
+	foes = foes.filter(func(f: Foe) -> bool: return not f.dead)
+
+
+func _think(f: Dead, turns: int) -> Vector2:
+	var fight: Dictionary = rules["fight"]
+	var spec: Dictionary = rules["foes"][f.kind]
+	var to := Vector2(pos.x - f.pos.x, pos.z - f.pos.z)
+	var dist := to.length()
+	var dir := to / maxf(dist, 0.001)
+	match f.state:
+		"idle":
+			var sees := dist < float(spec["sight"]) and (f.face.dot(dir) > 0.1 or dist < 5.0) and absf(f.pos.y - pos.y) < 7.0
+			if sees and phase == "run":
+				_notice(f)
+			if f.kind != "warden" and (f.state_t + f.id * 37) % 400 < 90:  # a few slow steps now and then
+				var back := Vector2(f.home.x - f.pos.x, f.home.z - f.pos.z)
+				var way := back.normalized() if back.length() > 3.0 else Vector2.RIGHT.rotated(float((f.state_t + f.id * 37) / 400 * 2.4 + f.id))
+				f.face = f.face.lerp(way, 0.05).normalized()
+				return way * f.speed * 0.3
+		"home":
+			var back := Vector2(f.home.x - f.pos.x, f.home.z - f.pos.z)
+			f.hp = minf(f.max_hp, f.hp + f.max_hp / 240.0)
+			if back.length() < 1.5 or f.state_t > 900:
+				_to(f, "idle")
+			elif dist < 6.0 and f.state_t > 90:
+				_notice(f)
+			f.face = f.face.lerp(back.normalized(), 0.1).normalized()
+			return back.normalized() * f.speed * 0.8
+		"hunt":
+			f.face = f.face.lerp(dir, 0.14).normalized()
+			if f != boss and (_flat(f.pos, f.home) > float(fight["leash"]) or dist > 32.0):
+				_to(f, "home")
+				return Vector2.ZERO
+			f.wait -= 1
+			if f == boss:
+				_half_way(f, spec)
+			var may := f.wait <= 0 and (f == boss or turns < int(fight["attackers"]))
+			if may:
+				var pick := _choose(f, spec, dist)
+				if not pick.is_empty():
+					_begin(f, pick)
+					return Vector2.ZERO
+				return dir * f.speed if dist > f.radius + 0.9 else Vector2.ZERO
+			var ring := f.radius + 4.2 + float(f.id % 3) * 0.8  # waiting its turn: circles her
+			var across := Vector2(-dir.y, dir.x) * f.side
+			if dist > ring + 5.0:
+				return dir * f.speed
+			return (across * 0.42 + dir * clampf((dist - ring) * 0.5, -0.7, 0.8)) * f.speed
+		"windup":
+			f.windup -= 1
+			if f.windup > 9:
+				f.face = f.face.lerp(dir, float(fight["turn"])).normalized()
+			if f.windup <= 0:
+				_to(f, "recover" if f.blow.has("slam") else "strike")
+				f.landed = false
+				if not f.blow.has("slam"):
+					events.append({"e": "swipe", "pos": f.pos, "dir": Vector3(f.face.x, 0, f.face.y), "r": float(f.blow["reach"]), "arc": deg_to_rad(float(f.blow["arc"])), "kind": f.kind})
+		"strike":
+			var reach := float(f.blow["reach"])
+			if not f.landed and dist < reach + 0.35 and absf(f.pos.y - pos.y) < 1.5 and f.face.dot(dir) > cos(deg_to_rad(float(f.blow["arc"]) * 0.5)):
+				f.landed = true
+				_hurt(f.damage * float(f.blow["mult"]), f.pos, "%s: %s" % [f.kind, f.blow["name"]])
+			if f.state_t >= int(fight["active"]):
+				_to(f, "recover")
+			if dist > f.radius + 0.7:
+				return f.face * float(f.blow["lunge"]) * (1.0 - f.state_t / (float(fight["active"]) + 2.0))
+		"recover":
+			if f.blow.has("then") and f.state_t == 6 and dist < 7.0:
+				_begin(f, spec["blows"][int(f.blow["then"])])
+			elif f.state_t >= int(f.blow["recover"]):
+				_to(f, "hunt")
+				var span: Array = spec["wait"]
+				f.wait = rng.randi_range(int(span[0]), int(span[1]))
+				if rng.randf() < 0.4:
+					f.side = -f.side
+		"broken":
+			if f.state_t >= int(fight["broken"]):
+				f.poise = f.max_poise
+				_to(f, "hunt")
+				f.wait = 20
+	return Vector2.ZERO
+
+
+func _choose(f: Dead, spec: Dictionary, dist: float) -> Dictionary:
+	var can: Array = []
+	for b: Dictionary in spec["blows"]:
+		var from := float(b["from"])
+		if from > 0.0 and dist < from and (dist > from * 0.45 or from < 6.0):
+			can.append(b)
+	return can[rng.randi() % can.size()] if not can.is_empty() else {}
+
+
+func _begin(f: Dead, blow: Dictionary) -> void:
+	f.blow = blow
+	_to(f, "windup")
+	f.windup = int(blow["windup"])
+	if f == boss and f.called:
+		f.windup = int(f.windup * float(rules["foes"]["sexton"]["half"]["windup"]))
+	f.windup_len = f.windup
+	if blow.has("slam"):
+		var r := float(blow["slam"])
+		var ahead := Vector3(f.face.x, 0, f.face.y) * r * 0.5
+		zones.append({"pos": terrain.grounded(f.pos + ahead), "r": r, "t": 0, "len": f.windup, "damage": f.damage * float(blow["mult"]), "foe": f})
+
+
+func _half_way(f: Dead, spec: Dictionary) -> void:
+	if f.called or f.hp > f.max_hp * 0.5:
+		return
+	f.called = true
+	var n := int(spec["half"]["call"])
+	for i: int in n:
+		var a := TAU * i / n
+		var o := spawn("husk", terrain.grounded(f.pos + Vector3(cos(a), 0, sin(a)) * 7.0)) as Dead
+		o.rise = 40
+		_to(o, "hunt")
+		o.wait = 80 + 50 * i
+	events.append({"e": "call", "pos": f.pos})
+
+
+func _walk(f: Dead, go: Vector2) -> void:
+	f.pos += (Vector3(go.x, 0, go.y) + f.push) / 60.0
+	f.push *= 0.84
+	for o: Foe in around(f.pos, f.radius + 1.6):
+		if o != f:
+			var gap := Vector2(f.pos.x - o.pos.x, f.pos.z - o.pos.z)
+			var want := f.radius + o.radius + 0.25
+			var l := gap.length()
+			if l < want:
+				gap = gap / l if l > 0.01 else Vector2.RIGHT.rotated(f.id)
+				var give := (want - l) * 0.4 * o.mass / (f.mass + o.mass)
+				f.pos += Vector3(gap.x, 0, gap.y) * give
+	f.pos = terrain.push_out(f.pos, f.radius * 0.8, 0.7, false)
+	var ground := terrain.floor_at(f.pos, f.pos.y, 0.7)
+	f.pos.y = move_toward(f.pos.y, ground, 0.16 if ground > f.pos.y else 0.24)
+	f.walk += go.length() / 60.0 * 2.6
+
+
+func _slay(f: Foe, push: Vector3) -> void:
+	f.dead = true
+	kills += 1
+	_charge(float(rules["ultimate"]["per_kill"]))
+	events.append({"e": "slain", "pos": f.pos, "kind": f.kind, "push": push / f.mass, "face": f.face})
+	gems.append({"pos": f.pos + Vector3.UP * 0.6, "prev": f.pos + Vector3.UP * 0.6, "v": f.xp, "pull": 0.2})
+	if f.kind == "warden":
+		wardens_slain += 1
+		slain_wardens.append((f as Dead).warden_of)
+		events.append({"e": "warden_down", "pos": f.pos, "left": maxi(0, int(rules["wardens_needed"]) - wardens_slain)})
+	if f == boss:
+		boss_slain = true
+		for o: Foe in foes:
+			if not o.dead and _flat(o.pos, f.pos) < 40.0 and o != f:
+				o.dead = true
+				events.append({"e": "slain", "pos": o.pos, "kind": o.kind, "push": Vector3.UP, "face": o.face})
+		events.append({"e": "won", "pos": f.pos})
+
+
+# --- the region -----------------------------------------------------------------------------------
+
+func gate_open() -> bool:
+	return wardens_slain >= int(rules["wardens_needed"])
+
+
+func in_reach() -> Dictionary:
+	if not boss_called and not boss_slain and _flat(pos, terrain.gate) < 5.0:
+		return {"kind": "gate", "index": 0}
+	for i: int in terrain.bells.size():
+		if _flat(pos, terrain.bells[i]["pos"]) < 3.2:
+			return {"kind": "bell", "index": i}
+	for i: int in terrain.reliquaries.size():
+		if not terrain.reliquaries[i]["done"] and pos.distance_to(terrain.reliquaries[i]["pos"]) < 2.6:
+			return {"kind": "reliquary", "index": i}
+	return {}
+
+
+func _use() -> void:
+	if phase != "run" or busy() or not on_ground:
+		return
+	var here := in_reach()
+	match here.get("kind", ""):
+		"bell":
+			if hunted():
+				events.append({"e": "no_rest"})
+				return
+			var b: Dictionary = terrain.bells[here["index"]]
+			var first: bool = not b["done"]
+			b["done"] = true
+			last_bell = here["index"]
+			for r: Dictionary in relics:
+				r["bound"] = true
+			_fill()
+			phase = "rest"
+			events.append({"e": "bell", "pos": b["pos"], "first": first})
+		"reliquary":
+			terrain.reliquaries[here["index"]]["done"] = true
+			if not _bag.is_empty():
+				var relic: Dictionary = (_bag.pop_at(rng.randi() % _bag.size()) as Dictionary).duplicate()
+				relic.merge({"bound": false, "chest": here["index"]})
+				relics.append(relic)
+				var more := stats["max_hp"] as float
+				_rebuild()
+				hp = minf(max_hp, hp + maxf(0.0, stats["max_hp"] - more))
+				flasks += int(relic["stats"].get("flask", 0))
+				events.append({"e": "relic", "pos": pos, "relic": relic})
+		"gate":
+			if not gate_open():
+				events.append({"e": "sealed", "left": int(rules["wardens_needed"]) - wardens_slain})
+				return
+			boss_called = true
+			boss = spawn("sexton", terrain.grounded(terrain.gate + Vector3(0, 0, -1.0)))
+			boss.rise = 70
+			(boss as Dead).face = Vector2(0, 1)
+			_to(boss as Dead, "hunt")
+			(boss as Dead).wait = 40
+			events.append({"e": "boss", "pos": terrain.gate})
+
+
+## Souls of the slain are embers here, spent at the bells.
+func _gems_step() -> void:
+	var heart := pos + Vector3.UP * 0.8
+	for g: Dictionary in gems:
+		g["prev"] = g["pos"]
+		g["pull"] = minf(g["pull"] + 0.35, 30.0)
+		if g["pull"] > 8.0:
+			g["pos"] = g["pos"].move_toward(heart, g["pull"] / 60.0)
+		if g["pos"].distance_to(heart) < 0.6 or g["pull"] >= 30.0:
+			tree.embers += int(g["v"])
+			g["v"] = 0
+			events.append({"e": "soul", "pos": g["pos"]})
+	gems = gems.filter(func(g: Dictionary) -> bool: return g["v"] > 0)
+
+
+func _wander() -> void:
+	if t % 10 != 0:
+		return
+	var p := vale().place_at(pos)
+	var id: String = p.get("id", "")
+	if id != "" and id != here_name:
+		var first := id not in found
+		if first:
+			found.append(id)
+			tree.embers += int(rules["found_embers"])
+		events.append({"e": "place", "name": p["name"], "first": first})
+	if id != "":
+		here_name = id
+
+
+# --- a world that lasts ---------------------------------------------------------------------------
+
+## Everything worth keeping, as plain data. She always comes back at the last bell.
+func keep() -> Dictionary:
+	return {"version": 1, "owned": tree.owned, "embers": tree.embers, "found": found, "wardens": slain_wardens, "boss_slain": boss_slain,
+		"last_bell": last_bell, "deaths": deaths, "kills": kills, "bells": terrain.bells.map(func(b: Dictionary) -> bool: return b["done"]),
+		"chests": terrain.reliquaries.map(func(c: Dictionary) -> bool: return c["done"]), "relics": relics,
+		"pile": {} if pile.is_empty() else {"pos": [pile["pos"].x, pile["pos"].y, pile["pos"].z], "embers": pile["embers"], "relics": pile["relics"]}}
+
+
+func recall(d: Dictionary) -> void:
+	if int(d.get("version", 0)) != 1:
+		return
+	tree.owned.assign(d["owned"])
+	tree.embers = int(d["embers"])
+	found.assign(d["found"])
+	slain_wardens.assign(d["wardens"])
+	wardens_slain = slain_wardens.size()
+	boss_slain = d["boss_slain"]
+	deaths = int(d["deaths"])
+	kills = int(d["kills"])
+	for i: int in terrain.bells.size():
+		terrain.bells[i]["done"] = d["bells"][i]
+	for i: int in terrain.reliquaries.size():
+		terrain.reliquaries[i]["done"] = d["chests"][i]
+	relics.assign(d["relics"])
+	pile = {}
+	var out: Array = relics.duplicate()
+	if not (d["pile"] as Dictionary).is_empty():
+		var p: Array = d["pile"]["pos"]
+		pile = {"pos": Vector3(p[0], p[1], p[2]), "embers": int(d["pile"]["embers"]), "relics": d["pile"]["relics"]}
+		out += d["pile"]["relics"]
+	_bag = (rules["relics"] as Array).filter(func(r: Dictionary) -> bool: return not out.any(func(o: Dictionary) -> bool: return o["id"] == r["id"]))
+	_rebuild()
+	_fill()
+	_stand_at(int(d["last_bell"]))
+
+
+func state_string() -> String:
+	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths]

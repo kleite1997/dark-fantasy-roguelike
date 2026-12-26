@@ -33,10 +33,18 @@ func _init(map: Dictionary, seed_value: int) -> void:
 	for z: int in n:
 		for x: int in n:
 			var at := Vector2(x, z) * cell - Vector2(half, half)
-			var h := noise.get_noise_2d(at.x, at.y) * 7.0
-			h *= smoothstep(9.0, 24.0, at.length())  # the chapel yard is flat
-			h += maxf(0.0, maxf(absf(at.x), absf(at.y)) - (half - 7.0)) * 1.5  # the valley walls
-			heights[z * n + x] = h
+			heights[z * n + x] = _rise(at, noise)
+	_lay_out(map, rng)
+	_index()
+
+
+func _rise(at: Vector2, noise: FastNoiseLite) -> float:
+	var h := noise.get_noise_2d(at.x, at.y) * 7.0
+	h *= smoothstep(9.0, 24.0, at.length())  # the chapel yard is flat
+	return h + maxf(0.0, maxf(absf(at.x), absf(at.y)) - (half - 7.0)) * 1.5  # the valley walls
+
+
+func _lay_out(map: Dictionary, rng: RandomNumberGenerator) -> void:
 	var angle := rng.randf() * TAU
 	gate = grounded(Vector3(cos(angle), 0, sin(angle)) * (half - 17.0))
 	_chapel()
@@ -47,7 +55,6 @@ func _init(map: Dictionary, seed_value: int) -> void:
 	for i: int in int(map["reliquaries"]):
 		reliquaries.append({"pos": _free_spot(rng, 11.0, half - 10.0, 3.0, 9.0), "done": false})
 	_scatter(rng)
-	_index()
 
 
 ## Height of the open ground, on the very triangles that are drawn.

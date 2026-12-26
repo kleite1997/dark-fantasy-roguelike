@@ -27,6 +27,8 @@ class Foe:
 	var walk: float = 0.0
 	var clock: int = 0
 	var windup: int = 0
+	var windup_len: int = 1
+	var lean: float = 0.0    # reeling backwards, radians
 	var rise: int = 30       # climbing out of the ground
 	var dead: bool = false
 	var censer_wait: int = 0
@@ -99,9 +101,9 @@ var _grid: Dictionary = {}
 
 
 func _init(seed_value: int, owned: Array[String] = [], tree: HordeTree = null) -> void:
-	rules = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
+	rules = JSON.parse_string(FileAccess.get_file_as_string(_rules_path()))
 	rng.seed = seed_value
-	terrain = HordeTerrain.new(rules["map"], seed_value)
+	terrain = _make_terrain(seed_value)
 	nodes = owned.duplicate()
 	if not nodes.is_empty():
 		var t2 := tree if tree != null else HordeTree.new()
@@ -117,6 +119,14 @@ func _init(seed_value: int, owned: Array[String] = [], tree: HordeTree = null) -
 	add_weapon("scythe")
 	if has("answered_bell"):
 		add_weapon("toll")
+
+
+func _rules_path() -> String:
+	return RULES_PATH
+
+
+func _make_terrain(seed_value: int) -> HordeTerrain:
+	return HordeTerrain.new(rules["map"], seed_value)
 
 
 func has(node_id: String) -> bool:
@@ -742,6 +752,7 @@ func _big_one(f: Foe, dist: float, slow: float) -> bool:
 	if f.clock >= int(slam["every"]) and dist < float(slam["range"]):
 		f.clock = 0
 		f.windup = int(slam["windup"])
+		f.windup_len = f.windup
 		var ahead := Vector3(f.face.x, 0, f.face.y).normalized() * float(slam["radius"]) * 0.45
 		zones.append({"pos": terrain.grounded(f.pos + ahead), "r": float(slam["radius"]), "t": 0, "len": int(slam["windup"]), "damage": f.damage * 1.3, "foe": f})
 		return true

@@ -1,0 +1,257 @@
+extends Node3D
+## The Vale: a small open region to test exploration and blows thrown by hand (Keanu, 2026-12-26). Next to the Horde Lab,
+## which stays as it was. godot --path game res://scenes/vale.tscn
+##   -- --fresh             ignores the saved world          -- --tree=reaper|toller|debtor   the whole branch, not saved
+##   -- --bot               plays itself, saves nothing      -- --route=chapel,graves,keep    where the bot goes
+##   -- --from=90           skips ahead (seconds, bot plays) -- --at=orchard                  starts at that place, saves nothing
+##   -- --careless          the bot dies once, then goes back for what it dropped
+##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
+## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
+
+const SAVE: String = "user://vale_world.json"
+const SEED: int = 5
+
+var sim: ValeSim
+var view: ValeView
+var hud: ValeHud
+var cam: ChaseEye
+var bot: ValeBot
+var _yaw: float = 0.0
+var _pitch: float = -16.0
+var _hold: int = 0
+var _late: Array = []
+var _keeps: bool = true   # write the world to disk
+
+
+func _ready() -> void:
+	add_to_group("state_dump")
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
+	get_viewport().size_changed.connect(_match_pixels)
+	_match_pixels()
+	CameraRig.pitch_deg = _pitch
+	cam = ChaseEye.new()
+	add_child(cam)
+	cam.make_current()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	hud = ValeHud.new()
+	layer.add_child(hud)
+	hud.visible = not Args.has("clean")
+	hud.node_wanted.connect(func(id: String) -> void: Replay.push_command({"do": "buy", "id": id}))
+	hud.refund_wanted.connect(func() -> void: Replay.push_command({"do": "refund"}))
+	hud.leave_wanted.connect(func() -> void: Replay.push_command({"do": "leave"}))
+	hud.travel_wanted.connect(func(n: int) -> void: Replay.push_command({"do": "travel", "bell": n}))
+	hud.resume_wanted.connect(func() -> void: hud.screen = "play")
+	hud.restart_wanted.connect(_begin_again)
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "at", "tree", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
+	_open(_keeps and not Args.has("fresh"))
+
+
+func _match_pixels() -> void:
+	var rows := float(get_viewport().get_visible_rect().size.y)
+	var real := float(get_window().size.y) if get_window().size.y > 0 else rows
+	get_viewport().scaling_3d_scale = clampf(HordeView.ROWS / real, 0.1, 1.0)
+
+
+func _open(from_save: bool) -> void:
+	if view != null:
+		view.queue_free()
+	var owned: Array[String] = []
+	if Args.has("tree"):
+		for b: Dictionary in HordeTree.new(ValeSim.TREE).data["branches"]:
+			if b["id"] == Args.get_value("tree"):
+				for n: Dictionary in b["nodes"]:
+					owned.append(n["id"])
+	sim = ValeSim.new(int(Args.get_value("seed", str(SEED))), owned)
+	if from_save and FileAccess.file_exists(SAVE):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+		if d is Dictionary:
+			sim.recall(d)
+	if Args.has("at"):
+		var p := sim.vale().place(Args.get_value("at"))
+		var away := (-(p["at"] as Vector2)).normalized() if (p["at"] as Vector2).length() > 1.0 else Vector2(0, 1)
+		var at: Vector2 = p["at"] + away * (float(p["r"]) + 3.0)
+		sim.pos = sim.terrain.grounded(Vector3(at.x, 0, at.y))
+		sim.prev = sim.pos
+		if p["id"] == "keep":  # its door looks south
+			sim.pos = sim.terrain.grounded(Vector3(p["at"].x + 1.0, 0, p["at"].y + 27.0))
+			sim.prev = sim.pos
+			away = Vector2(0, 1)
+		sim.yaw = rad_to_deg(atan2(away.x, away.y))
+		sim.facing = Vector3(-away.x, 0, -away.y)
+	if Args.has("dropped"):
+		var ahead := Vector3(0, 0, -5.5).rotated(Vector3.UP, deg_to_rad(sim.yaw - 14.0))
+		sim.pile = {"pos": sim.terrain.grounded(sim.pos + ahead), "embers": 47, "relics": []}
+	if Args.has("bot"):
+		bot = ValeBot.new()
+		bot.branch = ValeBot.NODES.get(Args.get_value("tree", "reaper"), 0)
+		if Args.has("route"):
+			bot.route.assign(Args.get_value("route").split(","))
+		bot.careless = Args.has("careless")
+		bot.face(sim.yaw)
+		while sim.seconds() < float(Args.get_value("from", "0")):
+			var b := bot.think(sim)
+			sim.step(b["stick"], b["cmds"])
+			sim.events.clear()
+	if Args.has("charged"):
+		sim.gauge = 100.0
+	view = ValeView.new()
+	add_child(view)
+	view.setup(sim)
+	hud.sim = sim
+	hud.view = view
+	hud.tree = sim.tree
+	if Args.has("at"):
+		hud._help_t = 0.0
+	hud.screen = "play"
+	_hold = 0
+	_late = []
+	_yaw = sim.yaw
+	if not Args.has("bot") and not Args.has("at"):
+		hud.say(sim.vale().place(sim.here_name)["name"])
+		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
+
+
+func _begin_again() -> void:
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	_open(false)
+	_save()
+
+
+func _save() -> void:
+	if not _keeps:
+		return
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(sim.keep()))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and sim != null:
+		_save()
+
+
+# --- input ----------------------------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Replay.mode == Replay.Mode.PLAY or bot != null:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and sim.lock == null:
+		_yaw = wrapf(_yaw - event.relative.x * 0.16, -180.0, 180.0)
+		_pitch = clampf(_pitch - event.relative.y * 0.10, -52.0, 4.0)
+	if hud.screen == "play" and event is InputEventMouseButton and event.pressed:
+		var what: String = {MOUSE_BUTTON_LEFT: "light", MOUSE_BUTTON_RIGHT: "heavy", MOUSE_BUTTON_MIDDLE: "lock"}.get((event as InputEventMouseButton).button_index, "")
+		if what != "":
+			Replay.push_command({"do": what})
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key := (event as InputEventKey).physical_keycode
+	if key == KEY_ESCAPE:
+		match hud.screen:
+			"play":
+				hud.screen = "paused"
+			"rest":
+				Replay.push_command({"do": "leave"})
+			_:
+				hud.screen = "play"
+	elif key == KEY_M and hud.screen in ["play", "map"]:
+		hud.screen = "map" if hud.screen == "play" else "play"
+	elif key == KEY_E and hud.screen == "rest":
+		Replay.push_command({"do": "leave"})
+	elif hud.screen == "play":
+		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_R: "heal", KEY_TAB: "lock"}.get(key, "")
+		if what != "":
+			Replay.push_command({"do": what})
+
+
+# --- the world ------------------------------------------------------------------------------------
+
+func _physics_process(_delta: float) -> void:
+	if bot != null and _hold == 0:
+		var b := bot.think(sim)
+		var stick: Vector2 = b["stick"]
+		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
+	elif bot == null and Replay.mode != Replay.Mode.PLAY and hud.screen in ["play", "rest"]:
+		_follow_lock()
+		if _yaw != sim.yaw or _pitch != sim.pitch:
+			Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
+	var cmds := Replay.commands()
+	if hud.screen in ["paused", "map"]:
+		return
+	if _hold > 0:
+		_hold -= 1
+		_late.append_array(cmds)
+		return
+	sim.step(Replay.move_vector(), _late + cmds)
+	_late = []
+	_hold = view.tell(sim.events)
+	for e: Dictionary in sim.events:
+		_say(e)
+	sim.events.clear()
+	if hud.screen == "rest" and sim.phase != "rest":
+		hud.screen = "play"
+		_save()
+
+
+func _follow_lock() -> void:
+	if sim.lock == null:
+		return
+	var d := sim.lock.pos - sim.pos
+	var to := rad_to_deg(atan2(-d.x, -d.z))
+	_yaw = wrapf(_yaw + wrapf(to - _yaw, -180.0, 180.0) * 0.12, -180.0, 180.0)
+	_pitch = lerpf(_pitch, clampf(-14.0 - 10.0 / maxf(1.5, d.length()) * 2.0, -30.0, -12.0), 0.06)
+
+
+func _say(e: Dictionary) -> void:
+	match e["e"]:
+		"place":
+			hud.say(e["name"])
+			if e["first"]:
+				hud.note("+%d embers" % int(sim.rules["found_embers"]), "A new place")
+		"bell":
+			hud.screen = "rest"
+			_save()
+		"relic":
+			hud.note(e["relic"]["name"], "%s.   Ring a bell to bind it: until then it falls with you" % e["relic"]["text"], 5.0)
+			_save()
+		"warden_down":
+			hud.say("A Warden falls")
+			hud.note("The bell gate can be opened" if e["left"] <= 0 else "One more, and the bell gate opens")
+			_save()
+		"sealed":
+			hud.note("The gate does not move", "Wardens still to fall: %d" % e["left"])
+		"no_rest":
+			hud.note("The dead are too close")
+		"boss":
+			hud.say("The Sexton wakes")
+		"won":
+			hud.say("The bell falls silent")
+			hud.note("The Sexton is in his own grave", "The Vale stays open to you", 7.0)
+			_save()
+		"breath":
+			hud.say("Last Breath")
+		"dropped", "woke":
+			_save()
+		"pile_lost":
+			hud.note("What you left behind is gone")
+		"recovered":
+			var more := "" if e["relics"] == 0 else "  and %d relic%s" % [e["relics"], "" if e["relics"] == 1 else "s"]
+			hud.note("Taken back:  %d embers%s" % [e["embers"], more])
+			_save()
+
+
+func _process(delta: float) -> void:
+	var playing := hud.screen == "play"
+	var want := Input.MOUSE_MODE_CAPTURED if playing and bot == null and Replay.mode != Replay.Mode.PLAY and not Args.has("capture-frames") else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != want and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = want
+	var between := Engine.get_physics_interpolation_fraction() if playing and _hold == 0 and sim.phase == "run" else 1.0
+	var by_hand := bot == null and Replay.mode != Replay.Mode.PLAY
+	var far := ChaseEye.DISTANCE * (0.86 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else 1.0)
+	cam.follow(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.terrain, view.shake)
+	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
+
+
+func get_state_string() -> String:
+	return sim.state_string()

@@ -154,6 +154,10 @@ func _blocks() -> void:
 		if b["kind"] == "terrace":  # a lip and corner stones, so the edge to jump for is easy to see
 			lp.box(Vector3(0, tall - 0.13, 0), Vector3(size.x + 0.3, 0.26, size.z + 0.3), Vector3.ZERO, 0.06)
 		_put(lp.mesh(), _wall, Vector3(b["pos"].x, b["base"], b["pos"].z))
+	_ruin()
+
+
+func _ruin() -> void:
 	var ruin := LowPoly.new()  # what still stands of the chapel: beyond reach, only to look at
 	ruin.at = Transform3D(Basis.IDENTITY, Vector3(-4.2, 3.4, -7.0))
 	ruin.box(Vector3(-1.9, 2.0, 0), Vector3(1.3, 4.0, 1.1), Vector3.ZERO, 0.15).cone(Vector3(-1.9, 4.0, 0), 0.8, 0.04, 2.6, 4)
@@ -260,19 +264,23 @@ func _places() -> void:
 		var lp := LowPoly.new()
 		lp.box(Vector3(0, 0.12, 0), Vector3(1.7, 0.5, 1.2), Vector3.ZERO, 0.08)
 		_put(lp.mesh(), _wall, Vector3.ZERO, 0.0, chest)
-		var iron := LowPoly.new()
-		iron.paint = Color(0.23, 0.12, 0.1)
-		iron.box(Vector3(0, 0.62, 0), Vector3(1.05, 0.5, 0.66))
-		iron.paint = Color(0.62, 0.46, 0.2)
-		for x: float in [-0.36, 0.36]:
-			iron.box(Vector3(x, 0.64, 0), Vector3(0.12, 0.58, 0.74))
-		iron.paint = Color(0.23, 0.12, 0.1)
-		iron.at = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0, 0.85, 0))
-		iron.slab(PackedVector2Array([Vector2(-0.36, 0), Vector2(0.36, 0), Vector2(0, 0.34)]), 1.1)
-		_put(iron.mesh(), _paint, Vector3.ZERO, 0.0, chest)
-		_flame(chest, Vector3(0, 1.3, 0), 0.34, 1.3, 5.0, Color(1.0, 0.3, 0.2))
+		_close(chest)
 		chests.append(chest)
 	_gate()
+
+
+func _close(chest: Node3D) -> void:
+	var iron := LowPoly.new()
+	iron.paint = Color(0.23, 0.12, 0.1)
+	iron.box(Vector3(0, 0.62, 0), Vector3(1.05, 0.5, 0.66))
+	iron.paint = Color(0.62, 0.46, 0.2)
+	for x: float in [-0.36, 0.36]:
+		iron.box(Vector3(x, 0.64, 0), Vector3(0.12, 0.58, 0.74))
+	iron.paint = Color(0.23, 0.12, 0.1)
+	iron.at = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0, 0.85, 0))
+	iron.slab(PackedVector2Array([Vector2(-0.36, 0), Vector2(0.36, 0), Vector2(0, 0.34)]), 1.1)
+	_put(iron.mesh(), _paint, Vector3.ZERO, 0.0, chest)
+	_flame(chest, Vector3(0, 1.3, 0), 0.34, 1.3, 5.0, Color(1.0, 0.3, 0.2))
 
 
 func _gate() -> void:
@@ -395,6 +403,9 @@ func refresh(time: float) -> void:
 			(mark["ring"] as MeshInstance3D).visible = not b["done"]
 		(mark["bell"] as Node3D).rotation.x = sin(time * 5.0) * (0.35 * b["charge"] if not b["done"] else 0.0)
 	for i: int in chests.size():
+		if not terrain.reliquaries[i]["done"] and chests[i].get_child_count() == 2:  # what was taken from it came back
+			chests[i].get_child(1).free()
+			_close(chests[i])
 		if terrain.reliquaries[i]["done"] and chests[i].get_child_count() > 2:
 			for k: int in range(chests[i].get_child_count() - 1, 1, -1):
 				var c := chests[i].get_child(k)

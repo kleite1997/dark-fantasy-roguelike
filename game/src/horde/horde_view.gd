@@ -33,7 +33,7 @@ var _light: OmniLight3D
 func setup(p_sim: HordeSim) -> void:
 	sim = p_sim
 	_rng.seed = 4
-	ground = HordeSet.new()
+	ground = _make_set()
 	add_child(ground)
 	ground.setup(sim.terrain)
 	hero = SpriteQuad.new()
@@ -71,6 +71,10 @@ func setup(p_sim: HordeSim) -> void:
 	_bits = _many(chip.mesh(), _flat_colour(true), MAX_BITS)
 
 
+func _make_set() -> HordeSet:
+	return HordeSet.new()
+
+
 func _flat_colour(lit: bool = false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
@@ -92,7 +96,8 @@ func _many(mesh: Mesh, mat: Material, most: int, custom: bool = false, shadows: 
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
-	node.custom_aabb = AABB(Vector3(-80, -30, -80), Vector3(160, 80, 160))
+	var wide := sim.terrain.half + 20.0
+	node.custom_aabb = AABB(Vector3(-wide, -30, -wide), Vector3(wide * 2.0, 80, wide * 2.0))
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	return mm
@@ -170,11 +175,10 @@ func _draw_foes(between: float) -> void:
 		used[f.kind] = i + 1
 		var wind := 0.0
 		if f.windup > 0:
-			var total := float(sim.rules["foes"][f.kind]["slam"]["windup"])
-			wind = 1.0 - f.windup / total
+			wind = 1.0 - f.windup / float(f.windup_len)
 			wind = sin(minf(wind * 1.25, 1.0) * PI * 0.5) if wind < 0.88 else lerpf(1.0, -0.6, (wind - 0.88) / 0.12)
 		var size := 1.0 + (0.12 if f.mass < 5.0 else 0.03) * (f.flash / 6.0)
-		var basis := Basis(Vector3.UP, atan2(f.face.x, f.face.y)).scaled(Vector3(size, 2.0 - size, size))
+		var basis := (Basis(Vector3.UP, atan2(f.face.x, f.face.y)) * Basis(Vector3.RIGHT, -f.lean)).scaled(Vector3(size, 2.0 - size, size))
 		mm.set_instance_transform(i, Transform3D(basis, f.prev.lerp(f.pos, between)))
 		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0 * (1.0 if f.mass < 5.0 else 0.3), f.rise / 30.0, wind))
 	for kind: String in _mobs:
@@ -363,7 +367,8 @@ func _slash(e: Dictionary) -> void:
 			var thick := sin(k * PI) * r * 0.27 + 0.05
 			st.set_uv(Vector2(k, float(c[1])))
 			st.add_vertex(Vector3(sin(a), 0, cos(a)) * (r - (thick if c[1] == 1 else 0.0)) + Vector3.UP * (0.55 + 0.35 * (k - 0.5)))
-	var fx := _fx_node(st.commit(), Color(0.94, 1.0, 0.95), TEAL, Color(0.1, 0.38, 0.36))
+	var tones: Array = e.get("tones", [Color(0.94, 1.0, 0.95), TEAL, Color(0.1, 0.38, 0.36)])
+	var fx := _fx_node(st.commit(), tones[0], tones[1], tones[2])
 	fx.merge({"len": 13.0 if e["heavy"] else 10.0, "kind": "slash"})
 	(fx["node"] as Node3D).position = e["pos"]
 	_fx.append(fx)

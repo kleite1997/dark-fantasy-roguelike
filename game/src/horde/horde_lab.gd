@@ -7,14 +7,13 @@ extends Node3D
 ##   -- --charged           with --from: starts with the ultimate ready
 ## Everything that changes the night goes through Replay as commands, so --record and --replay work as in the other scenes.
 
-const DISTANCE: float = 9.4
-const FOV: float = 54.0
+const DISTANCE: float = ChaseEye.DISTANCE
 
 var sim: HordeSim
 var view: HordeView
 var hud: HordeHud
 var tree: HordeTree = HordeTree.new()
-var cam: Camera3D
+var cam: ChaseEye
 var bot: HordeBot
 var _yaw: float = 0.0
 var _pitch: float = -18.0
@@ -22,7 +21,6 @@ var _hold: int = 0
 var _late: Array = []          # commands that arrived while the world held its breath
 var _paused: bool = false
 var _temporary: bool = false   # a tree given on the command line is not written to the save
-var _cam_far: float = DISTANCE
 var _over_wait: float = 0.0
 
 
@@ -32,10 +30,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_match_pixels)
 	_match_pixels()
 	CameraRig.pitch_deg = _pitch
-	cam = Camera3D.new()
-	cam.fov = FOV
-	cam.near = 0.2
-	cam.far = 220.0
+	cam = ChaseEye.new()
 	add_child(cam)
 	cam.make_current()
 	var layer := CanvasLayer.new()
@@ -225,20 +220,7 @@ func _aim(delta: float, between: float) -> void:
 	var pitch := _pitch if bot == null and Replay.mode != Replay.Mode.PLAY else sim.pitch
 	if hud.screen == "tree" and bot == null:
 		_yaw = wrapf(_yaw + delta * 2.0, -180.0, 180.0)
-	var turn := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0))
-	var heart := view.hero_at(between) + Vector3.UP * 1.75
-	var far := DISTANCE * (0.86 if sim.busy() else 1.12 if sim.boss != null and not sim.boss.dead else 1.0)
-	var reach := far
-	for i: int in range(1, 13):  # comes closer rather than go through a hill or a wall
-		var p := heart + turn.z * far * i / 12.0
-		if p.y < sim.terrain.floor_at(p, 99.0, 0.0) + 0.45:
-			reach = maxf(2.6, far * (i - 1) / 12.0)
-			break
-	_cam_far = lerpf(_cam_far, reach, minf(1.0, delta * (14.0 if reach < _cam_far else 3.5)))
-	heart.y -= 0.95 * (1.0 - clampf((_cam_far - 2.6) / (DISTANCE * 0.8 - 2.6), 0.0, 1.0))  # up close, look at her and not over her head
-	var s := view.shake * view.shake * 0.32
-	var ms := Time.get_ticks_msec() * 0.001 if not Args.has("capture-frames") else Replay.frame / 60.0
-	cam.global_transform = Transform3D(turn, heart + turn.z * _cam_far + turn.x * sin(ms * 71.0) * s + turn.y * sin(ms * 83.0 + 1.0) * s)
+	cam.follow(delta, view.hero_at(between), yaw, pitch, DISTANCE * (0.86 if sim.busy() else 1.12 if sim.boss != null and not sim.boss.dead else 1.0), sim.terrain, view.shake)
 
 
 func get_state_string() -> String:

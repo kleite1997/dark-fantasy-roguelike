@@ -12,8 +12,8 @@ var embers: int = 0
 var nights: int = 0
 
 
-func _init() -> void:
-	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+func _init(path: String = DATA_PATH) -> void:
+	data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	embers = int(data["start_embers"])
 
 

@@ -262,7 +262,7 @@ func _draw_cards() -> void:
 func _draw_tree(can_buy: bool) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.035, 0.03, 0.038, 0.80 if can_buy else 0.86))
 	var mid := size.x * 0.5
-	_text(Vector2(mid, 52), "What the dead left her" if can_buy else "Paused", 34, PALE, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(Vector2(mid, 52), _tree_title(can_buy), 34, PALE, HORIZONTAL_ALIGNMENT_CENTER)
 	_text(Vector2(mid, 80), "%d embers" % tree.embers, 20, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	var branches: Array = tree.data["branches"]
 	var tip: Dictionary = {}
@@ -298,7 +298,16 @@ func _draw_tree(can_buy: bool) -> void:
 			if can_buy and not have and why == "":
 				var id: String = n["id"]
 				_spots.append({"rect": rect, "act": func() -> void: node_wanted.emit(id)})
-	var y := size.y - 56.0
+	_tree_footer(can_buy, mid, size.y - 56.0)
+	if not tip.is_empty() and tip["text"] != "":
+		_text(_hover + Vector2(16, 22), tip["text"], 15, Color(1.0, 0.6, 0.5))
+
+
+func _tree_title(can_buy: bool) -> String:
+	return "What the dead left her" if can_buy else "Paused"
+
+
+func _tree_footer(can_buy: bool, mid: float, y: float) -> void:
 	if can_buy:
 		_button(Rect2(mid - 150, y - 12, 300, 44), "Enter   Begin the night", func() -> void: begin_wanted.emit())
 		_button(Rect2(mid + 180, y - 6, 170, 32), "Take all back", func() -> void: refund_wanted.emit(), not tree.owned.is_empty())
@@ -306,8 +315,6 @@ func _draw_tree(can_buy: bool) -> void:
 		_text(Vector2(28, y + 24), "Mouse camera   Q ultimate   E open", 14, DIM)
 	else:
 		_button(Rect2(mid - 150, y - 12, 300, 44), "Esc   Back to the night", func() -> void: resume_wanted.emit())
-	if not tip.is_empty() and tip["text"] != "":
-		_text(_hover + Vector2(16, 22), tip["text"], 15, Color(1.0, 0.6, 0.5))
 
 
 func _draw_over() -> void:
