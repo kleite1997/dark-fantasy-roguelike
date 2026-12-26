@@ -62,8 +62,19 @@ Balance: `godot --headless --path game -s res://tests/horde_balance.gd -- --nigh
 Missing: sound, final foes (placeholders), Seris's new moves from behind, a human playtest, FPS on his PC, T2 audit.
 Next: Keanu plays it and says whether this direction continues, and whether it replaces or joins the tactical combat.
 
+## The Vale: open region (same branch, 2026-12-26)
+Keanu on the Horde Lab: he liked it but wants dark fantasy, an open-world action RPG; death like Dark Souls, with the loot left
+where she died. First region: seven places joined by roads, light and heavy blows, dodge, stamina, phials, lock-on, Last Rite, skill
+tree bought with embers at bells, seven relics, three Wardens (two open the gate), the Sexton. The world is saved; embers and unbound
+relics fall where she dies; a second death loses the older pile (all under `death` in `game/data/vale/rules.json`).
+Code `game/src/vale/` (extends the Horde Lab classes), scene `res://scenes/vale.tscn`; flags are listed in `vale_lab.gd`.
+Look: low sun behind the chapel, fires, mist. Keanu: "melhor", and "quanto mais dark e sinistro melhor". Seris does not fit, he says:
+a new character is being proposed in PR 14's thread, she is a stand-in here. Foes (`vale_foes.gd`) are code-built stand-ins too.
+Bot runs, seeds 1, 2, 3, 5 (20 minutes each): three wins, after 3, 1 and 1 deaths; seed 2 died four times without winning.
+Missing: sound, final foes and character, a human playtest, FPS on his PC, `/code-review` and the T2 audit before any merge.
+
 ## Open decisions (need Keanu)
-- Direction of play: Horde Lab, tactical combat, or both.
+- Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
