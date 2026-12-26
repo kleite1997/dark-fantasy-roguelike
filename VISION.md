@@ -19,15 +19,16 @@ The goal is a system that is distinctive, fun and sustainable to produce, not a 
 
 ## Reference DNA (principles, never elements)
 - Final Fantasy Tactics: isometric readability, positioning, terrain and elevation, class depth.
-- Epic Seven: HD anime 2D characters, proportions, animation, cinematic skills.
+- Epic Seven: HD anime illustration, character appeal, cinematic skills.
+- Tactical gacha RPGs with pixel battle sprites and HD illustrations: how the two art layers coexist.
 - Final Fantasy (series): semi-realistic anime illustration, character and costume design, architecture, worldbuilding.
 - Hades: combat flow, roguelike progression, build variety.
 - Valkyria Chronicles, Final Fantasy VII Rebirth: integrating strategy and action.
 - Story tone: Gachiakuta, Monster, Berserk, Hell's Paradise (`research/narrative-references.md`).
 
 ## Art direction in one line
-HD anime 2D characters (no pixel art) inside lit, isometric 3D environments, with semi-realistic anime
-illustration for portraits, key art and cut-ins (ADR 0007).
+Frame-by-frame pixel-art characters in combat, inside lit, isometric 3D environments, with HD
+semi-realistic anime illustration for portraits, dialogue, summons, key art and cut-ins (ADR 0011, 0007).
 
 ## Strategy
 Playable proof first, documents just in time (ADR 0004). Milestones in `docs/production/milestones.md`.

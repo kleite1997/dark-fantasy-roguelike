@@ -8,10 +8,10 @@ const DATA_PATH: String = "res://data/combat/m1_lab.json"
 const ARENA_PATH: String = "res://data/arenas/m1_lab_arena.json"
 const PALETTES: Dictionary = {
 	"striker": {"id": "striker", "skin": Color(0.96, 0.86, 0.80), "hair": Color(0.86, 0.86, 0.92), "cloth": Color(0.16, 0.10, 0.20), "accent": Color(0.85, 0.15, 0.20)},
-	"guardian": {"id": "guardian", "skin": Color(0.85, 0.72, 0.62), "hair": Color(0.25, 0.22, 0.2), "cloth": Color(0.28, 0.3, 0.34), "accent": Color(0.75, 0.65, 0.35)},
-	"caster": {"id": "caster", "skin": Color(0.95, 0.85, 0.80), "hair": Color(0.55, 0.12, 0.12), "cloth": Color(0.12, 0.14, 0.22), "accent": Color(1.0, 0.55, 0.2)},
-	"grunt": {"id": "grunt", "skin": Color(0.55, 0.6, 0.55), "hair": Color(0.15, 0.15, 0.15), "cloth": Color(0.3, 0.12, 0.1), "accent": Color(0.6, 0.6, 0.6)},
-	"elite": {"id": "elite", "skin": Color(0.5, 0.55, 0.6), "hair": Color(0.9, 0.9, 0.95), "cloth": Color(0.1, 0.08, 0.08), "accent": Color(0.9, 0.2, 0.9)},
+	"guardian": {"id": "guardian", "skin": Color(0.55, 0.45, 0.39), "hair": Color(0.25, 0.22, 0.2), "cloth": Color(0.28, 0.3, 0.34), "accent": Color(0.75, 0.65, 0.35)},
+	"caster": {"id": "caster", "skin": Color(0.6, 0.5, 0.46), "hair": Color(0.42, 0.1, 0.1), "cloth": Color(0.12, 0.14, 0.22), "accent": Color(1.0, 0.55, 0.2)},
+	"grunt": {"id": "grunt", "skin": Color(0.27, 0.3, 0.28), "hair": Color(0.12, 0.11, 0.12), "cloth": Color(0.3, 0.12, 0.1), "accent": Color(0.75, 0.3, 0.2)},
+	"elite": {"id": "elite", "skin": Color(0.24, 0.24, 0.28), "hair": Color(0.2, 0.18, 0.22), "cloth": Color(0.15, 0.12, 0.14), "accent": Color(0.75, 0.2, 0.75)},
 }
 
 signal fight_ended(result: String)
@@ -73,6 +73,7 @@ func setup(p_rig: CameraRig, p_mode: LabMode, p_omen: bool) -> void:
 		var s: Array = starts[role]
 		var u := _spawn("party", role, data["party"][role], Vector2i(int(s[0]), int(s[1])))
 		party.append(u)
+	rig.camera.size = party[0].snap_camera_size(rig.camera.size)
 	telemetry = {"mode": mode.code, "omen": omen, "build": Replay.build_id(), "hits_taken": 0,
 		"hits_taken_telegraphed": 0, "orders": 0, "swaps": 0, "ashbrands": 0, "ready_windows": 0,
 		"slam_cancels": 0, "slam_hits": 0, "pit_kills": 0, "perfect_dodges": 0, "frames_scale_1": 0,
@@ -83,7 +84,7 @@ func setup(p_rig: CameraRig, p_mode: LabMode, p_omen: bool) -> void:
 
 func _spawn(team: String, role: String, stats: Dictionary, c: Vector2i) -> Unit:
 	var u := Unit.new()
-	var height := 2.4 if role == "elite" else (1.5 if role == "grunt" else 1.7)
+	var height := 2.05 if role == "elite" else (1.3 if role == "grunt" else 1.45)
 	u.setup(self, _next_id, team, role, stats, PALETTES[role], height)
 	_next_id += 1
 	u.position = arena.cell_center(c) + Vector3(0, 0.05, 0)
@@ -233,7 +234,7 @@ func in_telegraph(t: Dictionary, p: Vector3, margin: float) -> bool:
 
 # --- input buffer (controlled character) ---------------------------------------------------------
 
-const BUFFERED: Array[String] = ["attack", "heavy", "dodge", "special"]
+const BUFFERED: Array[String] = ["attack", "heavy", "dodge", "special", "pact"]
 
 
 func _update_buffer() -> void:
@@ -311,7 +312,7 @@ func _update_visuals() -> void:
 
 func on_action_started(u: Unit, key: String) -> void:
 	if u == controlled():
-		consume_buffer({"light": "attack", "heavy": "heavy", "special": "special"}.get(key, key))
+		consume_buffer({"light": "attack", "heavy": "heavy", "special": "special", "dark_shift": "pact", "dark_end": "pact"}.get(key, key))
 	if u.team != "enemy":
 		return
 	var a: Dictionary = u.action
@@ -339,6 +340,9 @@ func fire_action(u: Unit, key: String, a: Dictionary, aim: Vector3) -> void:
 				_area_hit(u, _clamp_reach(u, aim, float(a.get("range", 6))), float(a["radius"]), a, false)
 			else:
 				_melee(u, a)
+		"dark_shift":
+			_area_hit(u, u.global_position, float(a["radius"]), a, false)
+			_hitstop = maxf(_hitstop, float(data["rules"]["hitstop"]["heavy"]))
 		"grave_slam":
 			_remove_telegraph(u)
 			_area_hit(u, u.global_position, float(a["radius"]), a, true)
@@ -361,6 +365,9 @@ func fire_action(u: Unit, key: String, a: Dictionary, aim: Vector3) -> void:
 
 func _fire_special(u: Unit, a: Dictionary, aim: Vector3) -> void:
 	match str(a.get("id", "")):
+		"silent_rite":
+			_area_hit(u, u.global_position, float(a["radius"]), a, false)
+			telemetry_add("silent_rites", 1)
 		"rend":
 			pass  # handled as a dash sweep inside Unit
 		"bulwark":
@@ -393,7 +400,7 @@ func _melee(u: Unit, a: Dictionary) -> void:
 		if to.length() <= reach and (to.length() < 0.3 or rad_to_deg(u.facing.angle_to(to.normalized())) <= float(a.get("arc", 100)) * 0.5):
 			_hit(u, t, a, float(a.get("startup", 0)) if u.team == "enemy" else 0.0)
 			hit_any = true
-	if u.team == "party":
+	if u.team == "party" and not u.dark:  # her drawings carry their own cut
 		_spawn_slash(u, float(a.get("range", 1.5)), hit_any)
 
 
@@ -441,6 +448,8 @@ func _hit(src: Unit, t: Unit, a: Dictionary, tele_frames: float) -> void:
 			telemetry_add("elite_hits_taken", 1)
 	else:
 		mode.on_party_hit_landed(src)
+		if src.dark:
+			src.pact_feed()
 	if src == controlled() or t == controlled():
 		var hs: Dictionary = data["rules"]["hitstop"]
 		_hitstop = maxf(_hitstop, float(hs.get("resonance", 10)) if a.get("resonance", false) else float(hs.get("heavy" if dmg >= 20.0 else "light", 3)))
@@ -459,7 +468,7 @@ func _resonance_hit(src: Unit, t: Unit) -> void:
 	var r: Dictionary = data["resonance"]
 	if src.role == "caster":
 		t.kindle_time = float(r["mark_duration"])
-	elif src.role == "striker" and t.kindle_time > 0.0 and resonance_cooldown <= 0.0:
+	elif src.role == "striker" and not src.dark and t.kindle_time > 0.0 and resonance_cooldown <= 0.0:
 		if resonance_ready <= 0.0:
 			telemetry["ready_windows"] += 1
 		resonance_ready = float(r["ready_window"])
@@ -471,7 +480,7 @@ func resonance_available() -> bool:
 		return false
 	var s := _party_role("striker")
 	var c := _party_role("caster")
-	if s == null or c == null or not s.alive() or not c.alive():
+	if s == null or c == null or not s.alive() or not c.alive() or s.dark:  # the Pact silences the bond
 		return false
 	return _flat(s.global_position - c.global_position).length() <= float(data["resonance"]["max_pair_distance"])
 
@@ -588,6 +597,7 @@ func _add_telegraph(u: Unit, center: Vector3, facing: Vector3, radius: float, ar
 	lbl.outline_size = 8
 	lbl.pixel_size = 0.006
 	lbl.modulate = Color(1, 0.6, 0.5)
+	lbl.add_to_group("world_text")
 	node.add_child(lbl)
 	_fx.add_child(node)
 	_telegraphs.append({"unit": u, "node": node, "inner": inner, "label": lbl, "radius": radius, "arc": arc,
@@ -676,6 +686,12 @@ func on_fell(u: Unit) -> void:
 	if u.team == "enemy":
 		telemetry["pit_kills"] += 1
 	u.fall_into_pit(float(pit["party_damage"]), float(pit["party_respawn"]))
+
+
+func on_pact(_u: Unit, begins: bool) -> void:
+	if begins:
+		resonance_ready = 0.0
+		telemetry_add("pacts", 1)
 
 
 func on_stagger(_u: Unit) -> void:

@@ -1,0 +1,103 @@
+{
+  "note": "Provenance for pixel-art test sheets (ADR 0005, ADR 0011). Originals in project files pixel-test/chatgpt/.",
+  "sheets": [
+    {
+      "id": "PX1",
+      "file": "seris_PX1_chatgpt_v1.png",
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "reference_attached": false,
+      "game_titles_in_prompt": false,
+      "prompt": "PIXEL ART game sprite sheet, detailed HD 2D pixel art tactical RPG sprites, ~32 colours, 1 px dark outline, ~5 heads, ~128 px frames; 2 rows on flat #FF00FF: idle 4 frames, walk 6 frames; 3/4 front facing down-right; pauldron on her RIGHT shoulder, green-flame lantern on LEFT hip, curved sabre with bell guard in RIGHT hand, silver-grey wavy hair with red ribbon and bell, dark red coat with gold trim and hem bells, rope belt, cream tabard with red closed-eye-over-flame sigil, brown buckled boots. (Sent without the reference image by mistake.)",
+      "cost_usd": 0.0,
+      "sha256": "fdac85a581976e0e28a111e58574da321896a556192e7892560ef171ace9d4ab"
+    },
+    {
+      "id": "PX2",
+      "file": "seris_PX2_chatgpt_v1.png",
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "reference_attached": "seris_R4a_chatgpt_v1.png (approved R4a)",
+      "game_titles_in_prompt": false,
+      "prompt": "Follow-up in the same chat: Same sprite sheet, but match this reference exactly: golden eyes, X scar on her right cheek, same coat and hair. Keep hair and coat shapes consistent between frames.",
+      "cost_usd": 0.0,
+      "sha256": "86cbc91b3e8d67a1c660a602419a55165b35723dfd1f98b5b2b1b4633f1e18ea"
+    },
+    {
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "game_titles_in_prompt": false,
+      "cost_usd": 0.0,
+      "id": "PX3",
+      "file": "seris_PX3_FL_chatgpt_v1.png",
+      "reference_attached": "R4b front-left",
+      "prompt_summary": "Front-left 3/4 sheet, same layout as PX2 (idle 6, walk 8).",
+      "result": "rejected (drift: taller, no puffy sleeves, ribbon on wrong side)",
+      "sha256": "96eae6c9ef676da083edbb63fa0f2023934285e48f11f6eeed6be05fccab1fb3"
+    },
+    {
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "game_titles_in_prompt": false,
+      "cost_usd": 0.0,
+      "id": "PX4",
+      "file": "seris_PX4_FL_chatgpt_v2.png",
+      "reference_attached": "PX2 sheet as style master + R4b angle",
+      "prompt_summary": "Redo front-left matching PX2 style master exactly; do not mirror.",
+      "result": "accepted as front_left (apron eye open in idle row: hand fix pending)",
+      "sha256": "179a988ce21b88fd97190ab4ca61187a40411dc7cf528243269acec8de550846"
+    },
+    {
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "game_titles_in_prompt": false,
+      "cost_usd": 0.0,
+      "id": "PX5",
+      "file": "seris_PX5_BR_chatgpt_v1.png",
+      "reference_attached": "PX2 master sheet screenshot + R4c angle",
+      "prompt_summary": "Back-right 3/4 sheet, idle 6 + walk 8 away up-right, same scale/palette, flat #FF00FF, do not mirror.",
+      "result": "accepted as back_right",
+      "sha256": "71275f064c5ea1a20d4bb04ae36c0a1998601482de98dca4265b6d45b6763e43"
+    },
+    {
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "game_titles_in_prompt": false,
+      "cost_usd": 0.0,
+      "id": "PX6",
+      "file": "seris_PX6_BL_chatgpt_v1.png",
+      "reference_attached": "PX2 master sheet screenshot + R4d angle",
+      "prompt_summary": "Back-left 3/4 sheet, idle 6 + walk 8 away up-left; explicit sides; do NOT mirror back-right.",
+      "result": "rejected (came out mirrored: sabre/pauldron viewer's left, lantern viewer's right)",
+      "sha256": "8d694b4ac4ae69a888cbed53c7acf756616edb3b03de67b5030d98fa93a461e3"
+    },
+    {
+      "id": "PX7",
+      "file": "seris_PX7_BL_chatgpt_v2.png",
+      "provider": "chatgpt",
+      "model": "ChatGPT Plus image generation",
+      "date": "2026-12-14",
+      "game_titles_in_prompt": false,
+      "cost_usd": 0.0,
+      "reference_attached": "same chat as PX6 (PX2 master + R4d)",
+      "prompt_summary": "Correction of PX6: same back-left sheet with sides fixed (sabre and pauldron on viewer's right, lantern on viewer's left).",
+      "result": "accepted as back_left",
+      "sha256": "2b77e702f756d8bff4787b59a719d7de39f1b7f090f7848d117e3bfde86692dc"
+    },
+    {
+      "id": "PL1",
+      "file": "(not imported)",
+      "provider": "pixellab",
+      "date": "2026-12-14",
+      "tier": "free trial",
+      "result": "rejected (64 px max, stiff template walk)"
+    }
+  ],
+  "todo": "Store a dated copy of the OpenAI terms of use and fill sha256 at intake."
+}

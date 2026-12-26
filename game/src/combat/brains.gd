@@ -15,6 +15,7 @@ static func player(u: Unit, w: Node) -> Dictionary:
 		i["dodge"] = w.buffered("dodge")
 	if w.mode.blocks_player_attacks():
 		return i
+	i["pact"] = w.buffered("pact")
 	i["light"] = w.buffered("attack")
 	i["heavy"] = w.buffered("heavy")
 	i["special"] = w.mode.player_casts_special() and w.buffered("special")

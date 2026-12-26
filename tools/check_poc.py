@@ -51,7 +51,7 @@ def main() -> int:
     ok &= same
 
     # M1 Combat Lab: one scripted replay per variant, each run twice; hashes must match and no script errors.
-    for m in "ABCDE":
+    for m in [*"ABCDE", "pact"]:
         lab_hashes = []
         errors = False
         for _ in range(2):
