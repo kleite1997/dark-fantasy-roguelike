@@ -1,24 +1,31 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-// A drawn pixel character standing in a dark place. Her own drawing stays; its colours are dusted down, and the light
-// around her catches the edges that face it: the sky light on one side, the nearest fire on the other.
+// A drawn pixel character standing in a dark place. Her drawing stays; its colours are dusted, and it takes the same
+// light as the stones around her: the scene's ambient light, its sun or moon, and the nearest fire. Which way a pixel
+// faces is guessed from the empty pixels around it. Light falls in steps, one per drawn pixel, never as a smooth ramp.
 // Effects are stored a little under full alpha and the lantern is teal: both make their own light and pass untouched.
 uniform sampler2D card : source_color, filter_nearest, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform bool mirrored = false;
-uniform vec2 sky_side = vec2(0.5, 0.8);     // where the sky light comes from on screen, y up
-uniform vec3 sky_color : source_color = vec3(0.8, 0.92, 1.0);
-uniform float sky_edge = 1.3;               // strongest when that light is behind her
-uniform vec2 fire_side = vec2(-1.0, 0.0);
-uniform vec3 fire_color : source_color = vec3(1.0, 0.55, 0.25);
-uniform float fire_edge = 0.0;
+uniform vec3 ambient = vec3(0.4, 0.44, 0.5);        // linear, with its energy
+uniform vec3 sun = vec3(1.0);                       // linear, with its energy
+uniform vec3 sun_way = vec3(0.4, 0.7, 0.4);         // towards it, in the camera's axes: z above 0 lights what we see
+uniform vec3 fire = vec3(0.0);                      // linear, with its strength where she stands
+uniform vec3 fire_way = vec3(-1.0, 0.0, 0.0);
+uniform vec3 ground : source_color = vec3(0.33, 0.32, 0.28);  // dust on boots and hem
+uniform float feet = 0.86;                          // where her soles are, down the card
+uniform float tall = 60.0;                          // her height in drawn pixels
+uniform float least = 0.82;                         // she can always be read, however dark the place
 uniform float lift = 0.0;
-uniform float dusk = 1.0;                   // how far the colours go down
+uniform bool face_view = false;             // card parallel to the picture (free camera) instead of upright
 
 void vertex() {
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz));
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(right, 0.0), vec4(0.0, 1.0, 0.0, 0.0),
 			vec4(cross(right, vec3(0.0, 1.0, 0.0)), 0.0), MODEL_MATRIX[3]);
+	if (face_view) {
+		MODELVIEW_MATRIX = mat4(vec4(1.0, 0.0, 0.0, 0.0), vec4(0.0, 1.0, 0.0, 0.0), vec4(0.0, 0.0, 1.0, 0.0), VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0));
+	}
 	// What is drawn below her feet must not sink into the floor: only the depth moves towards the camera, along the
 	// line of sight, so nothing grows or shifts in a perspective view.
 	vec3 eye = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -33,31 +40,56 @@ float body(vec2 at) {
 	return step(0.97, texture(card, at).a);
 }
 
+// Which way the outside lies, from the empty pixels up to `reach` away.
+vec2 outside(vec2 uv, vec2 texel, int reach) {
+	vec2 open = vec2(0.0);
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * PI / 4.0;
+		vec2 way = vec2(cos(a), sin(a));
+		for (int r = 1; r <= reach; r += 2) {
+			open += way * (1.0 - body(uv + round(way * float(r)) * texel)) / float(r + 1);
+		}
+	}
+	return open;
+}
+
 void fragment() {
 	vec2 uv = mirrored ? vec2(1.0 - UV.x, UV.y) : UV;
 	vec4 c = texture(card, uv);
 	if (c.a < 0.5) discard;
 	vec3 color = c.rgb;
-	bool own_light = c.a < 0.97 || (c.g > c.r * 1.15 && c.g > 0.2);
+	bool own_light = c.a < 0.97 || (c.g > c.r * 1.03 && c.g > 0.2);
 	if (!own_light) {
-		float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
-		color = mix(c.rgb, pow(mix(vec3(grey), c.rgb, 0.78), vec3(1.12)) * vec3(0.84, 0.88, 0.98), dusk);
-		// which way the nearest edge lies: empty texels around this one pull towards themselves
-		vec2 texel = 1.0 / vec2(textureSize(card, 0));
-		vec2 open = vec2(0.0);
-		for (int i = 0; i < 8; i++) {
-			float a = float(i) * PI / 4.0;
-			vec2 way = vec2(cos(a), sin(a));
-			for (int r = 1; r <= 3; r++) {
-				open += way * (1.0 - body(uv + round(way * float(r)) * texel)) / float(r + 1);
-			}
+		vec2 size = vec2(textureSize(card, 0));
+		vec2 texel = 1.0 / size;
+		vec2 edge = outside(uv, texel, 1);
+		vec2 round_out = outside(uv, texel, 7);
+		vec2 turn = mirrored ? vec2(-1.0, -1.0) : vec2(1.0, -1.0);  // drawing to picture, y up
+		vec3 faces = normalize(vec3(round_out * turn * 0.9, 0.75));
+		float on_sun = clamp(dot(faces, sun_way) * 0.8 + 0.2, 0.0, 1.0);
+		float on_fire = clamp(dot(faces, fire_way) * 0.7 + 0.3, 0.0, 1.0);
+		on_sun = floor(on_sun * 4.0 + 0.5) / 4.0;
+		on_fire = floor(on_fire * 4.0 + 0.5) / 4.0;
+		// Light from behind catches the outline on its side.
+		float rim = clamp(dot(edge * turn, normalize(sun_way.xy + vec2(0.0, 0.001))) * 1.6, 0.0, 1.0);
+		rim = floor(rim * 2.0 + 0.5) * 0.5 * smoothstep(0.35, -0.35, sun_way.z);
+		// The ink line around her has no match in the world: where light reaches it, it takes the colour it encloses.
+		if (length(edge) > 0.3 && dot(c.rgb, vec3(0.33)) < 0.06) {
+			vec4 inner = texture(card, uv - round(normalize(edge) * 1.4) * texel);
+			float lit = max(on_sun, on_fire * min(1.0, dot(fire, vec3(0.5))));
+			color = mix(color, inner.rgb * step(0.97, inner.a), max(0.35 + 0.4 * lit, rim * 0.9));
 		}
-		open.y = -open.y;
-		if (mirrored) open.x = -open.x;
-		float sky = clamp(dot(open, sky_side) * 0.8, 0.0, 1.0) * sky_edge;
-		float fire = clamp(dot(open, fire_side) * 0.8, 0.0, 1.0) * fire_edge;
-		vec3 base = color * 1.5 + 0.035;
-		color += floor(sky * 3.0 + 0.5) / 3.0 * base * sky_color + floor(fire * 3.0 + 0.5) / 3.0 * base * fire_color;
+		float grey = dot(color, vec3(0.3, 0.59, 0.11));
+		color = mix(vec3(grey), color, 0.6);
+		color /= 1.0 + 0.8 * grey;
+		float up = (feet - uv.y) * size.y / tall;
+		color = mix(color, ground * 0.55, 0.4 * floor(smoothstep(0.38, 0.0, up) * 4.0 + 0.5) / 4.0);
+		// Shade: the sky, and some of the sun thrown back by stone and earth. Never below `least`.
+		vec3 shade = ambient + sun * 0.22;
+		shade *= max(1.0, least / max(dot(shade, vec3(0.3, 0.59, 0.11)), 0.01));
+		vec3 light = shade * mix(0.62, 1.0, smoothstep(0.0, 0.5, up)) + sun * on_sun * 0.8 + fire * on_fire;
+		light += sun * rim * 1.1;
+		color = color * light + sun * rim * 0.07;
 	}
 	ALBEDO = color * tint.rgb;
 }

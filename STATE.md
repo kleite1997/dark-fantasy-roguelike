@@ -46,7 +46,8 @@ Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/chara
 The Combat Lab arena is dressed as a ruined night chapel (`props` in `m1_lab_arena.json`) and its 3D is drawn at Seris's own
 pixel size, after Keanu found her strange on the map (2026-12-26). Companions and enemies are still placeholder shapes.
 Keanu moved the world towards a dark ruined place seen from behind her and kept this sprite with new scene light (2026-12-26):
-`SpriteQuad.scene_light`, shown by `res://scenes/seris_night.tscn` (`-- --side=back|front --clips=idle,heavy_attack`). The heavy
+`SpriteQuad.scene_light` reads the scene's ambient light, strongest DirectionalLight3D and nearest `firelight` lamp at run
+time, casts her shadow the way the sun falls and darkens the ground under her boots; shown by `res://scenes/seris_night.tscn` (`-- --side=back|front --clips=idle,heavy_attack`). The heavy
 attack is drawn from behind (`heavy_back.py`), a sample for his verdict. The left facings show it turned over for now
 (`turned_over` in sheet.json; ADR 0009 asks for four drawn facings, he is asked). `--side=all` shows all four.
 Next: his verdict, then the other moves from behind; independent T2 audit before merge.
