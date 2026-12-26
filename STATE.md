@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-12 by Studio Director (main session)._
+_Last updated: 2026-12-25 by Studio Director (main session)._
 
 ## Current milestone
 M0 Proof of Concept (2.5D tech), with pre-production in parallel. Vision pivoted to tactical action RPG in 2.5D (ADR 0006). See `docs/production/milestones.md`.
@@ -33,7 +33,27 @@ weapon, 8 clips, 4 facings, VFX; ruined-chapel set. Play: `godot --path game res
 `docs/art/art-lab-pipeline.md`. Cloud verified (tests, contact sheets, screenshots, video); PC FPS not yet.
 Next: Keanu plays it and chooses the real-art route (local open models vs illustrator).
 
+## Combat look: small pixel art (branch `claude/project-thread-t2j6rh`, PR 14, 2026-12-25)
+Seris is redrawn from scratch as 64x64 pixel art (ADR 0013). Front-right clips are built from generated drawings, one per
+pose, with drag, light and falling debris worked out per tick: `heavy_attack.py` (approved standard), `special_attack.py`,
+`moves.py`, `transform.py`, `dark_moves.py` in `tools/art_pipeline/`. `python tools/art_pipeline/animate_set.py` rebuilds the whole set.
+The other three facings still use the older cut-out animation. The dark form (A, approved look) has all its moves
+from the front right (`dark_moves.py`, 18 drawings) in the Art Lab (T turns her, T again brings her back).
+In the Combat Lab it is the Pact (ADR 0014, key T as the striker): stronger, but it drinks life and silences Resonance;
+numbers not playtested, and the missing facings are the front-right drawings turned over.
+Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_64`
+(`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--pixel-demo=dark` the whole dark form, `--no-flash` without whole-screen impact frames).
+The Combat Lab arena is dressed as a ruined night chapel (`props` in `m1_lab_arena.json`) and its 3D is drawn at Seris's own
+pixel size, after Keanu found her strange on the map (2026-12-26). Companions and enemies are still placeholder shapes.
+Keanu moved the world towards a dark ruined place seen from behind her and kept this sprite with new scene light (2026-12-26):
+`SpriteQuad.scene_light` reads the scene's ambient light, strongest DirectionalLight3D and nearest `firelight` lamp at run
+time, casts her shadow the way the sun falls and darkens the ground under her boots; shown by `res://scenes/seris_night.tscn` (`-- --side=back|front --clips=idle,heavy_attack`). The heavy
+attack is drawn from behind (`heavy_back.py`), a sample for his verdict. The left facings show it turned over for now
+(`turned_over` in sheet.json; ADR 0009 asks for four drawn facings, he is asked). `--side=all` shows all four.
+Next: his verdict, then the other moves from behind; independent T2 audit before merge.
+
 ## Open decisions (need Keanu)
+- Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
 - Real character art route (Art Lab): local open models (ComfyUI, needs install approval) and/or a paid illustrator.

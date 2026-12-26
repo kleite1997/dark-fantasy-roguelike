@@ -44,13 +44,20 @@ var anchored: bool = false
 var armed_special: bool = false
 var last_safe: Vector3 = Vector3.ZERO
 var intent: Dictionary = {}
-var display_height: float = 1.7
+var display_height: float = 1.45
 var combo_index: int = 0
 var combo_timer: float = 0.0
 var fall_speed: float = 0.0
+## The Pact (stats "dark_form"): stronger, but it drinks her life and silences Resonance until she lets go.
+var dark: bool = false
+var _dark_ceiling: float = 0.0  # her life when she turned: hits give some back, never more than this
+var _own_stats: Dictionary = {}
+var _again_fired: bool = false
 var ai_target: Unit = null
 var ai_next_think: float = 0.0
 
+## Pixel-art set of the striker, Seris. Empty = placeholder art; `--pixel=<dir>` shows another set.
+const SERIS_SET: String = "res://assets/characters/seris/pixel/seris_64"
 var _sprite: SpriteQuad
 var _hp_label: Label3D
 var _anim_clock: float = 0.0
@@ -59,7 +66,7 @@ var _hurt_total: float = 0.0
 var _respawn_time: float = 0.0
 
 
-func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Dictionary, palette: Dictionary, height: float = 1.7) -> void:
+func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Dictionary, palette: Dictionary, height: float = 1.45) -> void:
 	world = p_world
 	id = p_id
 	team = p_team
@@ -71,6 +78,8 @@ func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Di
 	name = "%s_%d" % [role, id]
 	_sprite = SpriteQuad.new()
 	add_child(_sprite)
+	if role == "striker":
+		_sprite.pixel_dir = Args.get_value("pixel", SERIS_SET)
 	_sprite.setup(palette, height)
 	_hp_label = Label3D.new()
 	_hp_label.position.y = height + 0.35
@@ -79,6 +88,7 @@ func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Di
 	_hp_label.no_depth_test = true
 	_hp_label.outline_size = 8
 	_hp_label.font_size = 28
+	_hp_label.add_to_group("world_text")
 	add_child(_hp_label)
 
 
@@ -96,6 +106,21 @@ func _ready() -> void:
 	floor_snap_length = 0.3
 	last_safe = global_position
 	_update_visual()
+
+
+## Camera size near `size` that shows this unit's art pixels as whole screen pixels. Unchanged without a pixel set.
+func snap_camera_size(size: float) -> float:
+	if not _sprite.has_pixels():
+		return size
+	var view_h := get_viewport().get_visible_rect().size.y
+	return _sprite.pixel_camera_size(_sprite.pixel_scale_for(display_height * view_h / size), view_h)
+
+
+## Screen pixels per art pixel at this camera size (1 without a pixel set).
+func art_pixel_on_screen(size: float) -> float:
+	if not _sprite.has_pixels():
+		return 1.0
+	return float(_sprite.pixel_scale_for(display_height * get_viewport().get_visible_rect().size.y / size))
 
 
 func alive() -> bool:
@@ -140,6 +165,8 @@ func tick(dt: float) -> void:
 	if state == State.DOWNED:
 		_tick_downed(dt)
 		return
+	if dark:
+		_tick_pact(dt)
 	var vel := Vector3.ZERO
 	match state:
 		State.IDLE, State.MOVE:
@@ -172,6 +199,8 @@ func _tick_free() -> Vector3:
 		var mv: Vector3 = i.get("move", Vector3.ZERO)
 		start_dodge(mv if mv.length() > 0.1 else facing)
 		return Vector3.ZERO
+	if i.get("pact", false) and try_pact():
+		return Vector3.ZERO
 	for key: String in ["special", "heavy", "light"]:
 		if i.get(key, false) and cooldown(key) <= 0.0:
 			start_action(key, i.get("aim", global_position + facing))
@@ -202,11 +231,13 @@ func start_action(key: String, aim: Vector3) -> void:
 	# Cooldowns start when the action starts, so an interrupted move (e.g. a cancelled slam) still pays it.
 	if float(data.get("cooldown", 0)) > 0.0:
 		cooldowns[key] = float(data["cooldown"])
-	iframes = Vector2(-1, -1)
+	var safe: Variant = data.get("iframes")  # a pair of ticks; the dash special keeps a plain number and sets its own
+	iframes = Vector2(float(safe[0]), float(safe[1])) if safe is Array else Vector2(-1, -1)
 	action_name = key
 	action = data
 	action_target = aim
 	action_fired = false
+	_again_fired = false
 	_hit_set.clear()
 	var to := aim - global_position
 	to.y = 0.0
@@ -249,11 +280,16 @@ func _tick_action(dt: float) -> void:
 	if state_time >= startup and not action_fired:
 		action_fired = true
 		world.fire_action(self, action_name, action, action_target)
+	if action.has("again") and state_time >= float(action["again"]) and not _again_fired:
+		_again_fired = true  # the dark form's light attack cuts twice
+		world.fire_action(self, action_name, action, action_target)
 	if state_time >= startup + active + recovery:
 		if action_name == "light":
 			combo_index = (combo_index + 1) % 3 if combo_timer > 0.0 else 1
 			combo_timer = 30.0
 		_enter(State.IDLE)
+		if dark and action.get("id", "") == "silent_rite":
+			end_pact(false)  # the rite spends the form
 	if action_name == "special" and action.get("id", "") == "rend":
 		_tick_rend_dash(dt, startup)
 
@@ -266,6 +302,75 @@ func _tick_rend_dash(dt: float, startup: float) -> void:
 	var dash_speed := float(action.get("dash_cells", 4)) / 12.0 * 60.0
 	_move(facing * dash_speed, dt)
 	world.melee_sweep(self, {"damage": action["damage"], "poise": action["poise"], "range": 1.2, "arc": 360}, _hit_set)
+
+
+# --- the Pact -------------------------------------------------------------------------------------
+
+## Turn, or let go when already turned. Costs life at once and by the second; needs enough left to pay.
+func try_pact() -> bool:
+	var form: Dictionary = stats.get("dark_form", {})
+	if form.is_empty():
+		return false
+	if dark:
+		end_pact(false)
+		return true
+	if hp < float(form["min_hp"]) or cooldown("pact") > 0.0:
+		return false
+	hp -= float(form["entry_cost"])
+	_dark_ceiling = hp
+	dark = true
+	_own_stats = stats
+	stats = stats.merged(form["stats"], true)
+	cooldowns["special"] = 0.0  # the rite is another move than her dash
+	var turn: Dictionary = form["shift"]
+	_begin("dark_shift", turn)
+	iframes = Vector2(0.0, float(turn["startup"]) + float(turn["active"]) + float(turn["recovery"]))
+	world.on_pact(self, true)
+	return true
+
+
+## Back to herself. `exhausted`: her life ran out, so she drops to her knees instead of choosing the moment.
+func end_pact(exhausted: bool) -> void:
+	var form: Dictionary = stats["dark_form"]
+	dark = false
+	stats = _own_stats
+	cooldowns["pact"] = float(form["cooldown"])
+	cooldowns["special"] = float(stats["special"]["cooldown"])
+	world.on_pact(self, false)
+	if exhausted:
+		stagger(float(form["exhausted"]))
+	else:
+		_begin("dark_end", form["end"])
+
+
+func _begin(key: String, a: Dictionary) -> void:
+	action_name = key
+	action = a
+	action_target = global_position
+	action_fired = false
+	_again_fired = false
+	iframes = Vector2(-1, -1)
+	_enter(State.ACTION)
+	world.on_action_started(self, key)
+
+
+func _tick_pact(dt: float) -> void:
+	if state == State.ACTION and action_name in ["dark_shift", "special"]:
+		return  # the turn is paid, and the rite may always be finished
+	hp = maxf(1.0, hp - float(stats["dark_form"]["drain_per_s"]) * dt / 60.0)
+	if hp <= 1.0 and state != State.KNOCKDOWN and state != State.HURT:
+		end_pact(true)
+
+
+## A hit gives back some of what the form drinks.
+func pact_feed() -> void:
+	hp = minf(maxf(_dark_ceiling, hp), hp + float(stats["dark_form"]["hp_per_hit"]))
+
+
+func _leave_pact_dead() -> void:
+	if dark:
+		dark = false
+		stats = _own_stats
 
 
 func _tick_downed(dt: float) -> void:
@@ -325,6 +430,7 @@ func take_hit(dmg: float, poise: float, knockback: Vector3, stagger_frames: floa
 	world.flash_off_later(self)
 	if hp <= 0.0:
 		hp = 0.0
+		_leave_pact_dead()
 		_enter(State.DOWNED)
 		died.emit(self)
 		if team == "enemy":
@@ -354,6 +460,7 @@ func fall_into_pit(party_damage: float, respawn: float) -> void:
 	hp -= party_damage
 	if hp <= 0.0:
 		hp = 0.0
+		_leave_pact_dead()
 		_enter(State.DOWNED)
 		visible = false
 		global_position = last_safe + Vector3(0, -50, 0)
@@ -403,7 +510,14 @@ func update_visual(cam_fwd: Vector3, cam_right: Vector3, show_hp: bool) -> void:
 		State.HURT, State.KNOCKDOWN:
 			anim = "hurt"
 			index = 0
-	_sprite.show_frame(anim, view, mirrored, index)
+	if state == State.ACTION and action_name in ["dark_shift", "dark_end"]:
+		anim = action_name
+	elif dark:
+		anim = "dark_" + anim
+	if _sprite.has_pixels():
+		_show_pixels(anim)
+	else:
+		_sprite.show_frame(anim, view, mirrored, index)
 	_hp_label.visible = show_hp and alive() and team == "enemy"
 	var tag := ""
 	if kindle_time > 0.0:
@@ -412,6 +526,21 @@ func update_visual(cam_fwd: Vector3, cam_right: Vector3, show_hp: bool) -> void:
 		tag += " [ANCHOR]"
 	_hp_label.text = "%d%s" % [ceili(hp), tag]
 	_hp_label.modulate = Color(0.7, 0.9, 1.0) if team == "party" else Color(1.0, 0.6, 0.55)
+
+
+## Pixel sets are timed in ticks: loops run on the unit's own clock, one-shots land their hit drawing on the real hit.
+func _show_pixels(anim: String) -> void:
+	_sprite.facing_hint = facing
+	match state:
+		State.ACTION:
+			var startup := float(action.get("startup", 10))
+			_sprite.show_action(anim, state_time, startup, startup + float(action.get("active", 3)) + float(action.get("recovery", 12)))
+		State.DODGE:
+			_sprite.show_action(anim, state_time, 0.0, float(stats["dodge"]["duration"]))
+		State.HURT, State.KNOCKDOWN:
+			_sprite.show_action(anim, state_time, 0.0, maxf(_hurt_total, 1.0))
+		_:
+			_sprite.show_frame(anim, "front", false, int(_anim_clock))
 
 
 func _update_visual() -> void:

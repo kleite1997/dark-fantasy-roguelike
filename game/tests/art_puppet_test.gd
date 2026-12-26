@@ -27,7 +27,7 @@ static func run(root: Node, check: Callable) -> void:
 		p.step(1.0 / 60.0)
 	var blade: Bone2D = p.bones["blade"]
 	check.call("special opens the reaper (blade folds ~90 deg)", absf(rad_to_deg(blade.rotation) - 90.0) < 2.0)
-	for i: int in 60:
+	for i: int in ceili(p.animation_length("special") * 60.0) - 30:  # 40 ticks in, so 10 past its end
 		p.step(1.0 / 60.0)
 	check.call("special ends in blade form", absf(blade.rotation) < 0.02)
 

@@ -82,6 +82,73 @@
     "damage": 20,
     "poise": 25,
     "cooldown": 480
+   },
+   "dark_form": {
+    "comment": "The Pact (ADR 0014). Hand-estimated numbers, not simulated or playtested.",
+    "min_hp": 30,
+    "entry_cost": 15,
+    "drain_per_s": 8.0,
+    "hp_per_hit": 2.0,
+    "exhausted": 50,
+    "cooldown": 1200,
+    "shift": {
+     "startup": 44,
+     "active": 2,
+     "recovery": 14,
+     "radius": 2.0,
+     "damage": 18,
+     "poise": 60
+    },
+    "end": {
+     "startup": 4,
+     "active": 1,
+     "recovery": 20
+    },
+    "stats": {
+     "move_speed": 6.0,
+     "light": {
+      "startup": 5,
+      "active": 3,
+      "recovery": 19,
+      "again": 11,
+      "damage": 14,
+      "range": 2.1,
+      "arc": 130,
+      "poise": 12
+     },
+     "heavy": {
+      "startup": 22,
+      "active": 5,
+      "recovery": 28,
+      "damage": 44,
+      "range": 2.6,
+      "arc": 200,
+      "poise": 55
+     },
+     "dodge": {
+      "duration": 12,
+      "iframes": [
+       0,
+       11
+      ],
+      "speed": 11.0,
+      "cooldown": 24
+     },
+     "special": {
+      "id": "silent_rite",
+      "startup": 56,
+      "active": 4,
+      "recovery": 34,
+      "iframes": [
+       24,
+       64
+      ],
+      "radius": 3.5,
+      "damage": 70,
+      "poise": 90,
+      "cooldown": 0
+     }
+    }
    }
   },
   "guardian": {
