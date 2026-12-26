@@ -45,7 +45,10 @@ Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/chara
 (`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--pixel-demo=dark` the whole dark form, `--no-flash` without whole-screen impact frames).
 The Combat Lab arena is dressed as a ruined night chapel (`props` in `m1_lab_arena.json`) and its 3D is drawn at Seris's own
 pixel size, after Keanu found her strange on the map (2026-12-26). Companions and enemies are still placeholder shapes.
-Next: Keanu plays the Pact, then the other facings are drawn (front-right clips approved 2026-12-26); independent T2 audit before merge.
+Keanu moved the world towards a dark ruined place seen from behind her and kept this sprite with new scene light (2026-12-26):
+`SpriteQuad.scene_light`, shown by `res://scenes/seris_night.tscn` (`-- --side=back|front --clips=idle,heavy_attack`). The heavy
+attack is drawn from behind (`heavy_back.py`), a sample for his verdict.
+Next: his verdict, then the other moves from behind; independent T2 audit before merge.
 
 ## Open decisions (need Keanu)
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).

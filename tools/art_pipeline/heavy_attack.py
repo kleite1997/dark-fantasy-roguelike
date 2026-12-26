@@ -145,10 +145,11 @@ def scythe(grip: tuple, axis: tuple, reach: float, butt: float, hot: float, flip
     return img
 
 
-def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: float = 0., lit: bool = False) -> np.ndarray:
+def figure(name: str, dx: int = 0, dy: int = 0, swing: tuple = (0, 0), hot: float = 0., lit: bool = False,
+           poses: dict | None = None) -> np.ndarray:
     """A pose with the scythe in its fists. lit: the flash of the hit thrown on her."""
-    p = POSES[name]
-    cells = np.array(Image.open(SRC / "heavy" / (name + ".png")))
+    p = (poses or POSES)[name]
+    cells = np.array(Image.open(SRC / p.get("folder", "heavy") / (name + ".png")))
     for x0, y0, x1, y1 in p.get("hair", []):
         part = cells[y0:y1, x0:x1]
         for red, own in HAIR_FIX.items():
@@ -358,12 +359,23 @@ WIND = [("q1_stance", 0, 0), ("q1_stance", -2, -3), ("q1b_stance_high", 1, 3), (
 GROUND = (178, FLOOR + 5)                   # where the blade lands
 
 
-def frame(t: int) -> np.ndarray:
-    """The whole picture at tick t; the light outlasts the clip."""
+def blast(img: np.ndarray, s: int) -> None:
+    flames(img, *GROUND, s)
+    if s > 1:
+        dust(img, *GROUND, s)
+        debris(img, *GROUND, s)
+    sparks(img, *GROUND, s)
+
+
+def frame(t: int, poses: dict | None = None) -> np.ndarray:
+    """The whole picture at tick t; the light outlasts the clip. With other poses (seen from behind) the blow lands
+    beyond her, so all light and dust lies behind her."""
+    beyond = poses is not None
     key = [k for k in KEYS if k[0] <= max(t, 0)][-1]
     if t < 0 or t >= 52:                     # in her stance: breath and wind
         n = (t if t < 0 else t - 52) // 5
         name, wx, wy = WIND[n % len(WIND)]
+        name = "q1_stance" if beyond else name
         key = (0, name, 0, 1 if n % 10 in (3, 4, 5, 6, 7) else 0, wx, wy, 0)
     img = np.zeros((H, W, 4), np.uint8)
     s = t - HIT
@@ -380,49 +392,47 @@ def frame(t: int) -> np.ndarray:
         arc(back, (126, 88), 66, -168, 30, 29, t, 0)
     if s >= 0 and s < 16:
         arc(back, (130, 88), 65 + s * .3, -165 + s * 2, 38, 27, t, max(0., (s - 1) / 14))
-    over_body = 23 <= t < 27
+    over_body = 23 <= t < 27 and not beyond
     if not over_body:
         img[back[..., 3] > 0] = back[back[..., 3] > 0]
-    who = figure(key[1], key[2], key[3], (key[4], key[5]), key[6], lit=0 <= s < 3)
+    if beyond and s >= 0:
+        blast(img, s)
+    who = figure(key[1], key[2], key[3], (key[4], key[5]), key[6], lit=0 <= s < 3, poses=poses)
     img[who[..., 3] > 0] = who[who[..., 3] > 0]
     if over_body:
         img[back[..., 3] > 0] = back[back[..., 3] > 0]
         edge = who[..., 3] > 0                                 # she stays readable inside the light
         img[edge & (XX < 176)] = who[edge & (XX < 176)]
     if 3 <= t < 19:
-        p = POSES[key[1]]
+        p = (poses or POSES)[key[1]]
         gather(img, (p["x"] + p["fists"][0][0] + p["axis"][0] * p["reach"],
                      FLOOR - p["base"] + p["fists"][0][1] + p["axis"][1] * p["reach"]), t - 3)
-    if s >= 0:
-        flames(img, *GROUND, s)
-        if s > 1:
-            dust(img, *GROUND, s)
-            debris(img, *GROUND, s)
-        sparks(img, *GROUND, s)
+    if s >= 0 and not beyond:
+        blast(img, s)
     solid = (who[..., 3] > 0) & (img == who).all(-1)
     img[(img[..., 3] > 0) & ~solid, 3] = LIGHT_ALPHA         # light, dust and sparks cast no shadow in the game
     return img
 
 
-def export(sheet: dict) -> None:
-    """Write the front-right attack and stance into the game's set: whole-canvas pictures in drawn/."""
+def export(sheet: dict, facing: str = "front_right", poses: dict | None = None) -> None:
+    """Write the attack and stance of one facing into the game's set: whole-canvas pictures in drawn/."""
     out = ROOT / "game/assets/characters/seris/pixel/seris_64/drawn"
     out.mkdir(exist_ok=True)
     clip = []
     steps = sorted({k[0] for k in KEYS} | set(range(0, 51, 2)))
     for t in range(51):
         step = [q for q in steps if q <= t][-1]
-        name = "front_right_heavy_attack_%d.png" % step
+        name = "%s_heavy_attack_%d.png" % (facing, step)
         if step == t:
-            Image.fromarray(frame(t)).save(out / name)
+            Image.fromarray(frame(t, poses)).save(out / name)
         clip.append("drawn/" + name)
-    sheet["facings"]["front_right"]["heavy_attack"] = clip
+    sheet["facings"][facing]["heavy_attack"] = clip
     stance = []
     for n in range(len(WIND)):
-        name = "front_right_idle_%d.png" % n
-        Image.fromarray(frame(-5 * (len(WIND) - n))).save(out / name)
+        name = "%s_idle_%d.png" % (facing, n)
+        Image.fromarray(frame(-5 * (len(WIND) - n), poses)).save(out / name)
         stance += ["drawn/" + name]
-    sheet["facings"]["front_right"]["idle"] = stance
+    sheet["facings"][facing]["idle"] = stance
 
 
 def shake(s: int) -> tuple:
