@@ -13,11 +13,14 @@ var fights: int = 0
 
 
 func _ready() -> void:
+	LookTest.aim(Args.get_value("look", ""))
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
 	add_child(rig)
+	LookTest.frame(Args.get_value("look", ""), rig)
 	hud = LabHud.new()
 	add_child(hud)
+	hud.visible = not Args.has("clean")  # pictures without text
 	mode_code = Args.get_value("mode", "A").to_upper()
 	omen = Args.has("omen")
 	_start_fight()
@@ -53,6 +56,8 @@ func _start_fight() -> void:
 	dressing.for_fight = true
 	world.add_child(dressing)
 	dressing.setup(world.arena)
+	if Args.has("look"):
+		LookTest.dress(Args.get_value("look"), world, dressing)
 	_match_pixels()
 	rig.target = world.controlled()
 	overlay = OrderOverlay.new()

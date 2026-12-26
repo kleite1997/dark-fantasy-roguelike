@@ -444,7 +444,7 @@ func _setup_pixel(height: float) -> void:
 	# The camera looks down at PITCH_DEG and the card only turns around Y, so it is foreshortened by cos(pitch):
 	# make the card taller by 1/cos so every art pixel lands on a whole number of screen pixels (see pixel_camera_size).
 	_pixel_world_h = height * size.y / float(_pixel_meta["pixel_height"])
-	var card_h := _pixel_world_h / cos(deg_to_rad(absf(CameraRig.PITCH_DEG)))
+	var card_h := _pixel_world_h / cos(deg_to_rad(absf(CameraRig.pitch_deg)))
 	var q := QuadMesh.new()
 	q.size = Vector2(card_h * size.x / size.y, card_h)
 	# "pivot" is the canvas pixel under her feet. What is drawn below it (dust, rings, a blade in the ground) would sink
@@ -453,7 +453,7 @@ func _setup_pixel(height: float) -> void:
 	var pivot: Array = _pixel_meta.get("pivot", [size.x * 0.5, size.y])
 	var px := card_h / size.y
 	var below := (size.y - float(pivot[1])) * px
-	var pitch := deg_to_rad(absf(CameraRig.PITCH_DEG))
+	var pitch := deg_to_rad(absf(CameraRig.pitch_deg))
 	var lift := below / sin(pitch) * 1.05
 	var feet := Vector3((size.x * 0.5 - float(pivot[0])) * px, card_h * 0.5 - below, 0.0)
 	q.center_offset = feet + Vector3(0.0, sin(pitch), cos(pitch)) * lift
