@@ -72,13 +72,13 @@ func _sky() -> void:
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.42, 0.50, 0.72)
-	env.ambient_light_energy = 0.62
+	env.ambient_light_energy = 0.78
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.fog_enabled = true  # far things fade into the colour of the sky behind them
-	env.fog_light_color = Color(0.115, 0.145, 0.205)
+	env.fog_light_color = Color(0.13, 0.165, 0.235)
 	env.fog_density = 0.0105
 	env.fog_aerial_perspective = 0.25
-	env.fog_sun_scatter = 0.07
+	env.fog_sun_scatter = 0.04
 	env.fog_sky_affect = 0.0
 	env.volumetric_fog_enabled = true  # near things: mist that takes the light of the fires
 	env.volumetric_fog_density = 0.011
@@ -103,8 +103,8 @@ func _sky() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.86, 0.68)
-	sun.light_energy = 1.9
-	sun.light_volumetric_fog_energy = 0.3
+	sun.light_energy = 2.5
+	sun.light_volumetric_fog_energy = 0.2
 	sun.shadow_enabled = true
 	sun.shadow_normal_bias = 3.0
 	sun.directional_shadow_max_distance = 60.0
@@ -495,6 +495,7 @@ func _places() -> void:
 		lp.cone(Vector3(0, 0, 0), 0.12, 0.1, 0.8, 5).cone(Vector3(0, 0.75, 0), 0.22, 0.5, 0.35, 7)
 		var stand := _put(lp.mesh(), _paint, terrain.grounded(b["pos"] + Vector3(2.4, 0, 1.4)))
 		_flame(stand, Vector3(0, 1.0, 0), 0.85, 2.6, 11.0)
+	_chapel_fires()
 	_keep_look()
 	_tower_look()
 	_orchard_look()
@@ -505,6 +506,31 @@ func _places() -> void:
 func _spot(id: String, x: float = 0.0, z: float = 0.0) -> Vector3:
 	var at: Vector2 = land().place(id)["at"]
 	return terrain.grounded(Vector3(at.x + x, 0, at.y + z))
+
+
+## Someone still keeps the chapel lit: fire baskets at the great door, candles up its steps, a red glow far inside.
+func _chapel_fires() -> void:
+	var o := _spot("chapel")
+	for side: float in [-1.0, 1.0]:
+		var iron := LowPoly.new()
+		iron.paint = Color(0.10, 0.09, 0.10)
+		iron.cone(Vector3.ZERO, 0.24, 0.08, 1.5, 5).cone(Vector3(0, 1.4, 0), 0.2, 0.5, 0.42, 7)
+		_flame(_put(iron.mesh(), _paint, terrain.grounded(o + Vector3(side * 4.4 - 0.6, 0, -5.6))), Vector3(0, 1.75, 0), 1.15, 3.4, 13.0)
+	var wax := LowPoly.new()
+	wax.paint = Color(0.62, 0.55, 0.42)
+	for i: int in 16:
+		var p := terrain.grounded(o + Vector3((1 if i % 2 == 0 else -1) * (2.0 + 0.13 * (i * 5 % 7)), 0, -6.6 - i * 0.22))
+		var tall := 0.14 + 0.07 * (i * 3 % 5)
+		wax.cone(p, 0.07, 0.055, tall, 5)
+		_flame(self, p + Vector3.UP * tall, 0.17, 0.0, 1.0)
+	_put(wax.mesh(), _paint)
+	var glow := OmniLight3D.new()
+	glow.position = o + Vector3(0, 3.0, -9.6)
+	glow.light_color = Color(1.0, 0.36, 0.16)
+	glow.light_energy = 7.0
+	glow.omni_range = 9.0
+	glow.light_volumetric_fog_energy = 1.4
+	add_child(glow)
 
 
 func _keep_look() -> void:

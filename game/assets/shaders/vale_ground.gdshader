@@ -55,7 +55,7 @@ void fragment() {
 	c *= mix(1.0, 0.62, smoothstep(0.1, 0.42, wet));
 	c = mix(c, vec3(0.018, 0.022, 0.03), pool * 0.8);
 	ALBEDO = c * 1.25;
-	ROUGHNESS = pool > 0.5 ? 0.06 : mix(0.95, 0.45, smoothstep(0.15, 0.42, wet));
+	ROUGHNESS = pool > 0.5 ? 0.06 : mix(1.0, 0.6, smoothstep(0.15, 0.42, wet));
 	NORMAL = normalize((VIEW_MATRIX * vec4(pool > 0.5 ? up : bent, 0.0)).xyz);
-	SPECULAR = pool > 0.5 ? 0.75 : 0.3;
+	SPECULAR = pool > 0.5 ? 0.75 : 0.08;
 }

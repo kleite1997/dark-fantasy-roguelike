@@ -19,6 +19,7 @@ func _make_set() -> HordeSet:
 
 func setup(p_sim: HordeSim) -> void:
 	super(p_sim)
+	_light.light_energy = 0.12  # the place has light of its own: hers would wash out her shadow
 	for m: ShaderMaterial in _foe_mats:
 		m.set_shader_parameter("shade", Color(0.62, 0.62, 0.68))
 	var star := LowPoly.new()
