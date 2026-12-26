@@ -10,7 +10,14 @@ uniform float keep = 1.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
+float bayer(vec2 f) {  // 4x4 ordered dither, 0 to 1
+	ivec2 p = ivec2(f) % 4;
+	int a = p.x ^ p.y;
+	return (float(((a & 1) << 3) | ((p.y & 1) << 2) | (a & 2) | ((p.y & 2) >> 1)) + 0.5) / 16.0;
+}
+
 void fragment() {
+	if (smoothstep(3.0, 7.0, -VERTEX.z) < bayer(FRAGCOORD.xy)) discard;  // a ring passing the camera must not white out the screen
 	float grain = hash(floor(UV * vec2(90.0, 7.0)));
 	float along = UV.y + grain * 0.35 + age * age * 1.15;
 	if (along > keep) discard;

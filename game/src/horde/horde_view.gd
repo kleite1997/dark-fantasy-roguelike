@@ -17,6 +17,7 @@ var numbers: Array[Dictionary] = []   # {pos, n, crit, t} read by the HUD
 var _hero_right: bool = true
 var _hero_back: bool = false
 var _mobs: Dictionary = {}            # kind -> MultiMesh
+var _foe_mats: Array[ShaderMaterial] = []
 var _gems: MultiMesh
 var _wisps: MultiMesh
 var _censers: MultiMesh
@@ -43,12 +44,13 @@ func setup(p_sim: HordeSim) -> void:
 	hero.use_free_camera()
 	_light = OmniLight3D.new()  # her own soul lantern: the ground around her can always be read
 	_light.light_color = Color(0.62, 0.95, 0.85)
-	_light.light_energy = 0.9
+	_light.light_energy = 0.6
 	_light.omni_range = 7.5
 	add_child(_light)
 	for kind: String in sim.rules["foes"]:
 		var mat := ShaderMaterial.new()
 		mat.shader = FOE
+		_foe_mats.append(mat)
 		_mobs[kind] = _many(HordeFoes.build(kind), mat, 260 if kind in ["husk", "cur", "bearer"] else 12, true, true)
 	var soul := LowPoly.new()
 	soul.cone(Vector3.ZERO, 0.17, 0.0, 0.26, 4).cone(Vector3.ZERO, 0.17, 0.0, 0.26, 4, Vector3(PI, 0, 0))
@@ -149,6 +151,11 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		hero.show_frame(form + "idle", "front", false, sim.t)
 	hero.fit_to_camera(cam, ROWS)
 	hero.art_px_on_screen = get_viewport().get_visible_rect().size.y / ROWS
+	var heart := hero.position + Vector3.UP * 0.9
+	var spot := cam.unproject_position(heart) / get_viewport().get_visible_rect().size
+	for m: ShaderMaterial in _foe_mats:
+		m.set_shader_parameter("her_depth", -(cam.global_transform.affine_inverse() * heart).z - 1.0)
+		m.set_shader_parameter("her_spot", spot)
 	hero.set_flash(sim.hurt_t > 8)
 	hero.visible = sim.iframes == 0 or sim.busy() or sim.dash_t > 0 or sim.phase != "run" or sim.hurt_t > 0 or (sim.t / 3) % 2 == 0
 
@@ -166,10 +173,10 @@ func _draw_foes(between: float) -> void:
 			var total := float(sim.rules["foes"][f.kind]["slam"]["windup"])
 			wind = 1.0 - f.windup / total
 			wind = sin(minf(wind * 1.25, 1.0) * PI * 0.5) if wind < 0.88 else lerpf(1.0, -0.6, (wind - 0.88) / 0.12)
-		var size := 1.0 + 0.12 * (f.flash / 6.0)
+		var size := 1.0 + (0.12 if f.mass < 5.0 else 0.03) * (f.flash / 6.0)
 		var basis := Basis(Vector3.UP, atan2(f.face.x, f.face.y)).scaled(Vector3(size, 2.0 - size, size))
 		mm.set_instance_transform(i, Transform3D(basis, f.prev.lerp(f.pos, between)))
-		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0, f.rise / 30.0, wind))
+		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0 * (1.0 if f.mass < 5.0 else 0.3), f.rise / 30.0, wind))
 	for kind: String in _mobs:
 		(_mobs[kind] as MultiMesh).visible_instance_count = used.get(kind, 0)
 
