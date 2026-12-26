@@ -560,7 +560,7 @@ func _set_pixel_texture(tex: Texture2D) -> void:
 
 ## Length in ticks of a one-shot in the pixel set for the way she faces, 0 when it has none.
 func pixel_ticks(anim: String) -> int:
-	return ((_pixel_tex.get(_pixel_facing(), {}) as Dictionary).get(anim, []) as Array).size()
+	return ((_pixel_tex.get(_drawn_facing(anim), {}) as Dictionary).get(anim, []) as Array).size()
 
 
 func has_pixels() -> bool:
@@ -600,13 +600,19 @@ func _show_pixel(anim: String, index: int) -> void:
 	_set_pixel_texture(tex)
 
 
-## Clips drawn for one facing only stand in for the others, turned over when she looks left. A stopgap to try the
-## moves in a fight: finished clips have four drawn facings (ADR 0009).
+## Clips not drawn for a facing borrow another's, turned over when she looks left: the right-hand one of the same
+## side of her if it exists, else the front. A stopgap to try the moves in a fight: finished clips have four drawn
+## facings (ADR 0009).
 func _drawn_facing(anim: String) -> String:
 	var facing := _pixel_facing()
-	var missing := not (_pixel_tex.get(facing, {}) as Dictionary).has(anim) and (_pixel_tex["front_right"] as Dictionary).has(anim)
-	_mirror_pixels(missing and facing.ends_with("left"))
-	return "front_right" if missing else facing
+	var drawn := facing
+	if anim in ((_pixel_meta.get("turned_over", {}) as Dictionary).get(facing, []) as Array):  # sheet.json prefers it
+		drawn = facing.replace("left", "right")
+	for other: String in [facing.replace("left", "right"), "front_right"]:
+		if not (_pixel_tex.get(drawn, {}) as Dictionary).has(anim) and (_pixel_tex.get(other, {}) as Dictionary).has(anim):
+			drawn = other
+	_mirror_pixels(drawn != facing and facing.ends_with("left"))
+	return drawn
 
 
 func _mirror_pixels(on: bool) -> void:

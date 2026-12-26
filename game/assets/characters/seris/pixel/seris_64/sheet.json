@@ -2145,5 +2145,15 @@
     0.0
    ]
   }
+ },
+ "turned_over": {
+  "front_left": [
+   "idle",
+   "heavy_attack"
+  ],
+  "back_left": [
+   "idle",
+   "heavy_attack"
+  ]
  }
 }
