@@ -10,6 +10,7 @@ const KEYS: Dictionary = {
 	"heavy": [KEY_K],
 	"special": [KEY_F],
 	"resonate": [KEY_R],
+	"pact": [KEY_T],
 	"swap_1": [KEY_1],
 	"swap_2": [KEY_2],
 	"swap_3": [KEY_3],
@@ -41,7 +42,7 @@ const MOUSE: Dictionary = {
 const RECORDED_PRESSES: Array[String] = [
 	"attack", "heavy", "special", "resonate", "dodge", "toggle_tactical", "cam_left", "cam_right",
 	"swap_1", "swap_2", "swap_3", "omen_toggle", "restart", "mode_a", "mode_b", "mode_c", "mode_d", "mode_e",
-	"stance_next", "stance_prev",
+	"stance_next", "stance_prev", "pact",
 ]
 
 ## Actions that are recorded in replays while held (sampled every physics frame).

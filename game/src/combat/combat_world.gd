@@ -234,7 +234,7 @@ func in_telegraph(t: Dictionary, p: Vector3, margin: float) -> bool:
 
 # --- input buffer (controlled character) ---------------------------------------------------------
 
-const BUFFERED: Array[String] = ["attack", "heavy", "dodge", "special"]
+const BUFFERED: Array[String] = ["attack", "heavy", "dodge", "special", "pact"]
 
 
 func _update_buffer() -> void:
@@ -312,7 +312,7 @@ func _update_visuals() -> void:
 
 func on_action_started(u: Unit, key: String) -> void:
 	if u == controlled():
-		consume_buffer({"light": "attack", "heavy": "heavy", "special": "special"}.get(key, key))
+		consume_buffer({"light": "attack", "heavy": "heavy", "special": "special", "dark_shift": "pact", "dark_end": "pact"}.get(key, key))
 	if u.team != "enemy":
 		return
 	var a: Dictionary = u.action
@@ -340,6 +340,9 @@ func fire_action(u: Unit, key: String, a: Dictionary, aim: Vector3) -> void:
 				_area_hit(u, _clamp_reach(u, aim, float(a.get("range", 6))), float(a["radius"]), a, false)
 			else:
 				_melee(u, a)
+		"dark_shift":
+			_area_hit(u, u.global_position, float(a["radius"]), a, false)
+			_hitstop = maxf(_hitstop, float(data["rules"]["hitstop"]["heavy"]))
 		"grave_slam":
 			_remove_telegraph(u)
 			_area_hit(u, u.global_position, float(a["radius"]), a, true)
@@ -362,6 +365,9 @@ func fire_action(u: Unit, key: String, a: Dictionary, aim: Vector3) -> void:
 
 func _fire_special(u: Unit, a: Dictionary, aim: Vector3) -> void:
 	match str(a.get("id", "")):
+		"silent_rite":
+			_area_hit(u, u.global_position, float(a["radius"]), a, false)
+			telemetry_add("silent_rites", 1)
 		"rend":
 			pass  # handled as a dash sweep inside Unit
 		"bulwark":
@@ -394,7 +400,7 @@ func _melee(u: Unit, a: Dictionary) -> void:
 		if to.length() <= reach and (to.length() < 0.3 or rad_to_deg(u.facing.angle_to(to.normalized())) <= float(a.get("arc", 100)) * 0.5):
 			_hit(u, t, a, float(a.get("startup", 0)) if u.team == "enemy" else 0.0)
 			hit_any = true
-	if u.team == "party":
+	if u.team == "party" and not u.dark:  # her drawings carry their own cut
 		_spawn_slash(u, float(a.get("range", 1.5)), hit_any)
 
 
@@ -442,6 +448,8 @@ func _hit(src: Unit, t: Unit, a: Dictionary, tele_frames: float) -> void:
 			telemetry_add("elite_hits_taken", 1)
 	else:
 		mode.on_party_hit_landed(src)
+		if src.dark:
+			src.pact_feed()
 	if src == controlled() or t == controlled():
 		var hs: Dictionary = data["rules"]["hitstop"]
 		_hitstop = maxf(_hitstop, float(hs.get("resonance", 10)) if a.get("resonance", false) else float(hs.get("heavy" if dmg >= 20.0 else "light", 3)))
@@ -460,7 +468,7 @@ func _resonance_hit(src: Unit, t: Unit) -> void:
 	var r: Dictionary = data["resonance"]
 	if src.role == "caster":
 		t.kindle_time = float(r["mark_duration"])
-	elif src.role == "striker" and t.kindle_time > 0.0 and resonance_cooldown <= 0.0:
+	elif src.role == "striker" and not src.dark and t.kindle_time > 0.0 and resonance_cooldown <= 0.0:
 		if resonance_ready <= 0.0:
 			telemetry["ready_windows"] += 1
 		resonance_ready = float(r["ready_window"])
@@ -472,7 +480,7 @@ func resonance_available() -> bool:
 		return false
 	var s := _party_role("striker")
 	var c := _party_role("caster")
-	if s == null or c == null or not s.alive() or not c.alive():
+	if s == null or c == null or not s.alive() or not c.alive() or s.dark:  # the Pact silences the bond
 		return false
 	return _flat(s.global_position - c.global_position).length() <= float(data["resonance"]["max_pair_distance"])
 
@@ -677,6 +685,12 @@ func on_fell(u: Unit) -> void:
 	if u.team == "enemy":
 		telemetry["pit_kills"] += 1
 	u.fall_into_pit(float(pit["party_damage"]), float(pit["party_respawn"]))
+
+
+func on_pact(_u: Unit, begins: bool) -> void:
+	if begins:
+		resonance_ready = 0.0
+		telemetry_add("pacts", 1)
 
 
 func on_stagger(_u: Unit) -> void:

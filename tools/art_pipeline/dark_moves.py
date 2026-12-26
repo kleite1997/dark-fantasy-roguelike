@@ -470,6 +470,7 @@ def export(sheet: dict) -> None:
         sheet["fps"]["dark_" + clip] = 60 if clip in LENGTHS else 30
     for clip, spans in IMPACT.items():
         sheet["impact"]["front_right"]["dark_" + clip] = [list(i) for i in spans]
+    sheet["hits"].update(dark_shift=66, dark_attack=6, dark_heavy_attack=HEAVY_HIT, dark_special=HIT)
     sheet["dim"]["front_right"]["dark_special"] = [round(.55 * dimness(t), 3) for t in range(LENGTHS["special"])]
 
 

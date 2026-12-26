@@ -482,7 +482,7 @@ func _load_pixel_image(path: String) -> Image:
 ## Pixel sets only: shows a one-shot so that its hit drawing lands on the action's hit tick, whatever the action's
 ## length. The set names the drawing in "hits" ({clip: clip tick}); without it the clip is simply stretched.
 func show_action(anim: String, tick: float, hit_tick: float, total_ticks: float) -> void:
-	var frames: Array = (_pixel_tex.get(_pixel_facing(), {}) as Dictionary).get(anim, [])
+	var frames: Array = (_pixel_tex.get(_drawn_facing(anim), {}) as Dictionary).get(anim, [])
 	if frames.is_empty():
 		_show_pixel(anim, int(tick))
 		return
@@ -517,6 +517,7 @@ func has_pixels() -> bool:
 
 
 var _pixel_size_px: float = 1.0
+var _mirrored: bool = false
 
 
 ## Orthographic camera size that shows one art pixel as `scale` screen pixels (pixel mode only).
@@ -531,7 +532,7 @@ func pixel_scale_for(height_px: float) -> int:
 
 
 func _show_pixel(anim: String, index: int) -> void:
-	var facing := _pixel_facing()
+	var facing := _drawn_facing(anim)
 	var anims: Dictionary = _pixel_tex.get(facing, {})
 	var key := anim if anims.has(anim) else "idle"
 	var frames: Array = anims.get(key, [])
@@ -546,6 +547,29 @@ func _show_pixel(anim: String, index: int) -> void:
 		at = mini(at, frames.size() - 1)
 	var tex: Texture2D = frames[at % frames.size()]
 	_set_pixel_texture(tex)
+
+
+## Clips drawn for one facing only stand in for the others, turned over when she looks left. A stopgap to try the
+## moves in a fight: finished clips have four drawn facings (ADR 0009).
+func _drawn_facing(anim: String) -> String:
+	var facing := _pixel_facing()
+	var missing := not (_pixel_tex.get(facing, {}) as Dictionary).has(anim) and (_pixel_tex["front_right"] as Dictionary).has(anim)
+	_mirror_pixels(missing and facing.ends_with("left"))
+	return "front_right" if missing else facing
+
+
+func _mirror_pixels(on: bool) -> void:
+	if on == _mirrored:
+		return
+	_mirrored = on
+	for card: QuadMesh in [mesh, _shadow.mesh]:  # she turns over around her own feet
+		card.center_offset.x = -card.center_offset.x
+	var mats: Array[StandardMaterial3D] = [_mat, _shadow_mat]
+	if _impact_frame != null:
+		mats.append(_impact_frame.card_material())
+	for m: StandardMaterial3D in mats:
+		m.uv1_scale = Vector3(-1.0 if on else 1.0, 1.0, 1.0)
+		m.uv1_offset = Vector3(1.0 if on else 0.0, 0.0, 0.0)
 
 
 func _pixel_facing() -> String:

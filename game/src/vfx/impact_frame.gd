@@ -74,5 +74,9 @@ func dim(drawing: Texture2D, card: Mesh, amount: float) -> void:
 	_screen_mat.set_shader_parameter("veil", amount)
 
 
+func card_material() -> StandardMaterial3D:
+	return _card_mat
+
+
 func clear() -> void:
 	visible = false

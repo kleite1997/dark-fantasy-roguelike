@@ -41,7 +41,11 @@
  "hits": {
   "attack": 6,
   "heavy_attack": 25,
-  "special": 77
+  "special": 77,
+  "dark_shift": 66,
+  "dark_attack": 6,
+  "dark_heavy_attack": 25,
+  "dark_special": 78
  },
  "facings": {
   "front_right": {

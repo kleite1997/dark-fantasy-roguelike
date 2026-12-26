@@ -1,4 +1,4 @@
-"""Scripted smoke replays (2400 frames: wave 2 arrives at 30 s of game time) for the M1 Combat Lab, one per variant (A-E). They exercise each mode's time rules
+"""Scripted smoke replays (2400 frames: wave 2 arrives at 30 s of game time) for the M1 Combat Lab, one per variant (A-E) and one for the Pact. They exercise each mode's time rules
 and order paths so tests and screenshots cover every variant. Not a balance test: inputs are blind.
 Usage: python tools/replay/make_lab_replays.py   -> game/tests/fixtures/lab_<mode>.replay.json"""
 import json
@@ -105,12 +105,26 @@ def build(mode):
         press(fr, 160, "swap_1")
         brawl(fr, 161, 2300)
         press(fr, 420, "toggle_tactical")
+    elif mode == "pact":  # variant D, the striker's dark form: turn, cut, slam, dodge, rite; later until it runs dry
+        fr.clear()
+        press(fr, 2, "mode_d")
+        move(fr, 3, 95, EAST)
+        press(fr, 60, "pact")
+        for f in (130, 160, 190, 262, 292):
+            press(fr, f, "attack")
+        press(fr, 222, "heavy")
+        press(fr, 325, "dodge")
+        press(fr, 350, "attack")
+        press(fr, 385, "special")
+        brawl(fr, 520, 1650)
+        press(fr, 1700, "pact")
+        brawl(fr, 1770, 2300)
     return {"version": 2, "seed": 1337, "build": "scripted", "frames": fr}
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for m in "ABCDE":
+    for m in [*"ABCDE", "pact"]:
         path = os.path.join(OUT, f"lab_{m}.replay.json")
         with open(path, "w") as f:
             json.dump(build(m), f, indent=1)

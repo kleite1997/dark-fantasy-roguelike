@@ -38,11 +38,12 @@ Seris is redrawn from scratch as 64x64 pixel art (ADR 0013). Front-right clips a
 pose, with drag, light and falling debris worked out per tick: `heavy_attack.py` (approved standard), `special_attack.py`,
 `moves.py`, `transform.py`, `dark_moves.py` in `tools/art_pipeline/`. `python tools/art_pipeline/animate_set.py` rebuilds the whole set.
 The other three facings still use the older cut-out animation. The dark form (A, approved look) has all its moves
-from the front right (`dark_moves.py`, 18 drawings) in the Art Lab (T turns her, T again brings her back); its trigger and
-combat effect are not designed, and the Combat Lab does not use it.
+from the front right (`dark_moves.py`, 18 drawings) in the Art Lab (T turns her, T again brings her back).
+In the Combat Lab it is the Pact (ADR 0014, key T as the striker): stronger, but it drinks life and silences Resonance;
+numbers not playtested, and the missing facings are the front-right drawings turned over.
 Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_64`
 (`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--pixel-demo=dark` the whole dark form, `--no-flash` without whole-screen impact frames).
-Next: Keanu's verdict on the front-right clips, then the other facings; independent T2 audit before merge.
+Next: Keanu plays the Pact, then the other facings are drawn (front-right clips approved 2026-12-26); independent T2 audit before merge.
 
 ## Open decisions (need Keanu)
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).
