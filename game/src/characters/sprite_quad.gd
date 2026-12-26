@@ -30,6 +30,7 @@ var _mat: StandardMaterial3D
 const SHADOW_LAYER: int = 1 << 9
 ## Shadow length on the ground, in heights of the character.
 const SHADOW_LENGTH: float = 0.55
+const LONGEST_SHADOW: float = 1.6
 ## Camera shake for sets whose drawings carry their own effects.
 const PIXEL_SHAKE: Dictionary = {"slash_heavy": 0.2, "special_release": 0.45, "hurt": 0.12}
 
@@ -85,6 +86,10 @@ var pixel_dir: String = ""
 var scene_light: bool = false
 const CARD_SHADER: Shader = preload("res://assets/shaders/pixel_card.gdshader")
 var _lit: ShaderMaterial
+var _sun: DirectionalLight3D
+## Where each drawing touches the ground: drawing -> up to two [middle, width], in drawn pixels from her feet.
+var _soles: Dictionary = {}
+var _contacts: Array[MeshInstance3D] = []
 
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
@@ -140,10 +145,16 @@ func _process(_delta: float) -> void:
 		# throws a short, full silhouette towards the camera.
 		var near := Vector3(cam.global_basis.z.x, 0.0, cam.global_basis.z.z).normalized()
 		var lands := d * SHADOW_LENGTH + near * SHADOW_LENGTH * 0.9
+		if _lit != null:  # among lit things it falls the way theirs do, only never so side-on that nothing is left of it
+			lands = d * minf(key_light_reach, LONGEST_SHADOW)
+			var depth := lands.dot(near)
+			lands += near * ((-1.0 if depth < -0.1 else 1.0) * maxf(absf(depth), 0.8) - depth)
 		_shadow.global_basis = Basis(Vector3.UP.cross(near), Vector3.UP + lands - d * key_light_reach, near)
 		_shadow.global_position = global_position - near * 0.1  # the shadow map eats the first centimetres at her boots
 		_blob.global_rotation = Vector3(0.0, atan2(near.x, near.z), 0.0)
 		_take_light()
+		if _lit != null:
+			_show_contacts()
 		return
 	_shadow.global_rotation = Vector3(0.0, atan2(d.x, d.z), 0.0)
 
@@ -200,25 +211,37 @@ func _take_light() -> void:
 	_mat.albedo_color = tint.lerp(FLASH, 0.6) if _flashing else tint
 
 
+## The card takes the scene's own numbers, so she darkens, warms and fades with the place she stands in.
 func _light_edges() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var up_there := Vector3(-key_light_dir.x, 1.0 / maxf(key_light_reach, 0.1), -key_light_dir.z).normalized()
-	var seen := up_there * cam.global_basis  # in the camera's own axes
-	_lit.set_shader_parameter("sky_side", Vector2(seen.x, maxf(seen.y, 0.3)).normalized())
-	_lit.set_shader_parameter("sky_edge", lerpf(1.3, 0.45, clampf(seen.z + 0.5, 0.0, 1.0)))
+	var place := get_world_3d().environment
+	if place != null and place.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR:
+		_lit.set_shader_parameter("ambient", _strength(place.ambient_light_color, place.ambient_light_energy))
+	if not is_instance_valid(_sun):
+		for l: DirectionalLight3D in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+			if not is_instance_valid(_sun) or l.light_energy > _sun.light_energy:
+				_sun = l
+	if is_instance_valid(_sun):
+		_lit.set_shader_parameter("sun", _strength(_sun.light_color, _sun.light_energy if _sun.is_visible_in_tree() else 0.0))
+		_lit.set_shader_parameter("sun_way", _sun.global_basis.z * cam.global_basis)
 	var strongest := 0.0
 	var middle := global_position + Vector3.UP * 0.7
 	for l: OmniLight3D in get_tree().get_nodes_in_group("firelight"):
 		var power := l.light_energy * pow(maxf(0.0, 1.0 - l.global_position.distance_to(middle) / l.omni_range), 1.5)
 		if power > strongest:
 			strongest = power
-			var way := (l.global_position - middle) * cam.global_basis
-			_lit.set_shader_parameter("fire_side", Vector2(way.x, way.y * 0.5).normalized())
-			_lit.set_shader_parameter("fire_color", l.light_color)
-	_lit.set_shader_parameter("fire_edge", minf(strongest, 1.4))
+			_lit.set_shader_parameter("fire_way", (l.global_position - middle).normalized() * cam.global_basis)
+			_lit.set_shader_parameter("fire", _strength(l.light_color, minf(power, 1.6)))
+	if strongest == 0.0:
+		_lit.set_shader_parameter("fire", Vector3.ZERO)
 	_lit.set_shader_parameter("tint", Color.WHITE.lerp(FLASH, 0.6) if _flashing else Color.WHITE)
+
+
+func _strength(color: Color, energy: float) -> Vector3:
+	var c := color.srgb_to_linear()
+	return Vector3(c.r, c.g, c.b) * energy
 
 
 func _add_blob(height: float) -> void:
@@ -456,7 +479,10 @@ func _setup_pixel(height: float) -> void:
 			var frames: Array[Texture2D] = []
 			for f: String in _pixel_meta["facings"][facing][anim]:
 				if not loaded.has(f):
-					loaded[f] = ImageTexture.create_from_image(_load_pixel_frame(dir, f))
+					var img := _load_pixel_frame(dir, f)
+					loaded[f] = ImageTexture.create_from_image(img)
+					if scene_light:
+						_soles[loaded[f]] = _find_soles(img)
 				frames.append(loaded[f])
 				size = (loaded[f] as Texture2D).get_size()
 			_pixel_tex[facing][anim] = frames
@@ -498,6 +524,16 @@ func _setup_pixel(height: float) -> void:
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat.albedo_color = PIXEL_TINT
 	_blob.scale = Vector3(1.7, 1.0, 0.9)
+	if scene_light:
+		for i: int in 2:
+			var patch := _blob.duplicate() as MeshInstance3D
+			patch.mesh = PlaneMesh.new()
+			(patch.mesh as PlaneMesh).size = Vector2.ONE
+			var ink := (_blob.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+			ink.albedo_color = Color(1, 1, 1, 1.6)
+			patch.material_override = ink
+			add_child(patch)
+			_contacts.append(patch)
 	_shadow.layers = SHADOW_LAYER  # the moon only: a second shadow from every torch hides her footing
 	_shadow_mat.alpha_scissor_threshold = 0.97  # effects are stored a little under full alpha: they cast no shadow
 	_pixel_size_px = size.y
@@ -505,8 +541,45 @@ func _setup_pixel(height: float) -> void:
 		_lit = ShaderMaterial.new()
 		_lit.shader = CARD_SHADER
 		_lit.set_shader_parameter("lift", lift)
+		_lit.set_shader_parameter("feet", float(pivot[1]) / size.y)
+		_lit.set_shader_parameter("tall", float(_pixel_meta["pixel_height"]))
 		q.center_offset = feet
 		material_override = _lit
+
+
+## What stands on the ground in a drawing: the solid pixels of the last rows above her feet, as at most two patches.
+func _find_soles(img: Image) -> Array:
+	var pivot: Array = _pixel_meta.get("pivot", [img.get_width() * 0.5, img.get_height()])
+	var patches: Array = []
+	var start := -1
+	var last := -9
+	for x: int in img.get_width() + 5:
+		var solid := false
+		if x < img.get_width():
+			for y: int in range(int(pivot[1]) - 3, mini(int(pivot[1]) + 2, img.get_height())):
+				solid = solid or img.get_pixel(x, y).a > 0.97
+		if solid:
+			start = x if start < 0 else start
+			last = x
+		elif start >= 0 and x - last > 3:
+			patches.append([(start + last + 1) * 0.5 - float(pivot[0]), last + 1 - start])
+			start = -1
+	patches.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+	return patches.slice(0, 2)
+
+
+## A dark, tight patch under each boot, so she presses on the ground instead of hovering over it.
+func _show_contacts() -> void:
+	var soles: Array = _soles.get(_shadow_mat.albedo_texture, [])
+	var px := (mesh as QuadMesh).size.y / _pixel_size_px
+	var deep := 8.0 / maxf(0.25, absf(sin(get_viewport().get_camera_3d().global_rotation.x)))  # 8 pixels tall in the picture
+	for i: int in _contacts.size():
+		_contacts[i].visible = i < soles.size()
+		if i < soles.size():
+			var side := float(soles[i][0]) * (-1.0 if _mirrored else 1.0)
+			_contacts[i].position = _blob.basis.x.normalized() * side * px + _blob.basis.z.normalized() * deep * 0.1 * px + Vector3.UP * 0.05
+			_contacts[i].rotation = _blob.rotation
+			_contacts[i].scale = Vector3((float(soles[i][1]) + 8.0) * px, 1.0, deep * px)
 
 
 ## One drawing: a single image, or the set's layers stacked in order (64x64 body, then weapon and smear).
