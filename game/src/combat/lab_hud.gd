@@ -10,15 +10,16 @@ var _bottom: Label
 var _banner: Label
 var _omen_labels: Dictionary = {}
 var _show_debug: bool = false
+var _world_text: Array[Label] = []
 
 
 func _ready() -> void:
-	_top = _label(Vector2(14, 10), 17, Color(0.92, 0.9, 0.95))
+	_top = _label(Vector2(14, 10), 14, Color(0.92, 0.9, 0.95))
 	_top.size = Vector2(1250, 80)
 	_top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_party = _label(Vector2(14, 540), 17, Color(0.85, 0.95, 1.0))
-	_bottom = _label(Vector2(14, 690), 14, Color(0.75, 0.75, 0.8))
-	_bottom.text = "WASD move  LMB/J light  RMB/K heavy  Space dodge  F special  R Resonate  1/2/3 swap  Q/E camera  O Omen  F2 restart  F5-F9 modes A-E  F3 debug"
+	_party = _label(Vector2(14, 590), 14, Color(0.85, 0.95, 1.0))
+	_bottom = _label(Vector2(14, 694), 12, Color(0.75, 0.75, 0.8))
+	_bottom.text = "WASD move  LMB/J light  RMB/K heavy  Space dodge  F special  R Resonate  T Pact (striker)  1/2/3 swap  Q/E camera  O Omen  F2 restart  F5-F9 modes A-E  F3 debug"
 	_banner = _label(Vector2(380, 300), 34, Color(1.0, 0.85, 0.5))
 	_banner.visible = false
 
@@ -55,6 +56,7 @@ func _process(_delta: float) -> void:
 	_top.text = "\n".join(lines)
 	_party.text = _party_text()
 	_update_omen()
+	_draw_world_text()
 	if w.result != "":
 		_banner.visible = true
 		_banner.text = {"win": "VICTORY", "lose": "DEFEAT", "timeout": "TIME UP"}.get(w.result, w.result) + \
@@ -63,7 +65,7 @@ func _process(_delta: float) -> void:
 
 func _party_text() -> String:
 	var out: Array[String] = []
-	var res := "RESONANCE: Ashbrand READY - press R" if w.resonance_available() else \
+	var res := "RESONANCE: silent while the Pact holds" if w.party[0].dark else "RESONANCE: Ashbrand READY - press R" if w.resonance_available() else \
 		("Resonance cooldown %.1fs" % (w.resonance_cooldown / 60.0) if w.resonance_cooldown > 0.0 else "Resonance: caster marks, striker hits the mark")
 	out.append(res)
 	for k: int in w.party.size():
@@ -73,9 +75,37 @@ func _party_text() -> String:
 		for s: int in 10:
 			hp_bar += "#" if u.hp > u.max_hp * s / 10.0 else "-"
 		var sp := u.cooldown("special")
-		out.append("%s %d %-8s [%s] %3d  special %s  %s%s" % [tag, k + 1, u.role.capitalize(), hp_bar, ceili(u.hp),
-			"READY" if sp <= 0.0 else "%.1fs" % (sp / 60.0), u.stance, "  orders %d" % u.orders.size() if not u.orders.is_empty() else ""])
+		var pact := ""
+		if u.stats.has("dark_form"):
+			var wait := u.cooldown("pact")
+			pact = "  PACT: paying life, T lets go, F ends it with the rite" if u.dark else \
+				("  pact %.1fs" % (wait / 60.0) if wait > 0.0 else ("  pact READY" if u.hp >= float(u.stats["dark_form"]["min_hp"]) else "  pact: too weak"))
+		out.append("%s %d %-8s [%s] %3d  special %s  %s%s%s" % [tag, k + 1, u.role.capitalize(), hp_bar, ceili(u.hp),
+			"READY" if sp <= 0.0 else "%.1fs" % (sp / 60.0), u.stance, "  orders %d" % u.orders.size() if not u.orders.is_empty() else "", pact])
 	return "\n".join(out)
+
+
+## The world is drawn in big pixels, too coarse for text: labels that hang in it are written here, over the picture.
+func _draw_world_text() -> void:
+	var cam := get_viewport().get_camera_3d()
+	var used := 0
+	for l: Label3D in get_tree().get_nodes_in_group("world_text"):
+		l.layers = 0
+		if cam == null or not l.is_visible_in_tree() or l.text == "":
+			continue
+		if used == _world_text.size():
+			var fresh := _label(Vector2.ZERO, 13, Color.WHITE)
+			fresh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			fresh.size = Vector2(300, 20)
+			_world_text.append(fresh)
+		var at := _world_text[used]
+		at.visible = true
+		at.text = l.text
+		at.modulate = l.modulate
+		at.position = (cam.unproject_position(l.global_position) - Vector2(150, 10)).round()
+		used += 1
+	for i: int in range(used, _world_text.size()):
+		_world_text[i].visible = false
 
 
 ## Omen (F): every enemy shows its next action and when; the elite shows its next two.
@@ -92,6 +122,7 @@ func _update_omen() -> void:
 			l.modulate = Color(0.85, 0.6, 1.0)
 			e.add_child(l)
 			l.position.y = e.display_height + 0.75
+			l.add_to_group("world_text")
 			_omen_labels[e.id] = l
 		l.visible = w.omen and e.alive()
 		if l.visible:

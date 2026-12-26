@@ -1,0 +1,304 @@
+{
+ "date": "2026-12-25",
+ "image_model": "ChatGPT image generation through the Codex CLI, Keanu's plan",
+ "game_titles_in_prompt": false,
+ "base": "seris-chatgpt-64/seris_64x64.png",
+ "pictures": {
+  "fl": {
+   "prompt": "fl/prompt.txt",
+   "original": "fl/take1_original.png",
+   "sha256": "a02ae7b8692fc7237a9bcc9ca75766882f941ef854c54bd0da0003ad6324719c"
+  },
+  "br": {
+   "prompt": "br/prompt.txt",
+   "original": "br/take1_original.png",
+   "sha256": "ca524db67a08ec3bc2e8bf6376b38addd9e442eb7cf4c40f83d6fe2a44012a8b"
+  },
+  "bl": {
+   "prompt": "bl/prompt.txt",
+   "original": "bl/take1_original.png",
+   "sha256": "6c7a2e80f3fcc7617368be451c1bf1db63b9ff59b1c834d51c98d1129a50a9b4"
+  },
+  "scythe": {
+   "prompt": "scythe/prompt.txt",
+   "original": "scythe/take1_original.png",
+   "sha256": "58dc1955a424a00fdc4a2e4dc90f392acef253fc511af7cb5014a37d88a86daf"
+  }
+ },
+ "processing": "pixel-look view/pose, one shared 28-colour palette, hand edits in build_set.py: sword removed from the bodies, back-left shoulder plate removed, scythe haft redrawn straight, front-left arm taken from the scythe pose",
+ "action_poses": {
+  "dark_a": {
+   "prompt": "seris-sombria/dark_a/prompt.txt",
+   "original": "seris-sombria/dark_a/take1.png",
+   "sha256": "2013010a63c203045dfe92067e9dab679823b0fa0b1fb0fa6a3f397105e92c8e"
+  },
+  "dodge1": {
+   "prompt": "seris-64-anim/heavy_poses/dodge1/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/dodge1/take1.png",
+   "sha256": "55311ac7889343ac8b5d562de04d75a37684622b8ee1d8d266b17142f264e6f3"
+  },
+  "dodge2": {
+   "prompt": "seris-64-anim/heavy_poses/dodge2/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/dodge2/take1.png",
+   "sha256": "f9f9fc5cebd81a91ea28d7677f5024eca0bf2e02f02d1edf7aea6830690ef106"
+  },
+  "dodge3": {
+   "prompt": "seris-64-anim/heavy_poses/dodge3/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/dodge3/take1.png",
+   "sha256": "1b45af6ca6d9e66d81e60599391e71c1eefc8e64ced6f925d4e30bea0e5c2292"
+  },
+  "hurt1": {
+   "prompt": "seris-64-anim/heavy_poses/hurt1/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/hurt1/take1.png",
+   "sha256": "6a6aa2a85dc9925cff1df326a2fd230ec410dbb54822160dd59d0f42c63cf314"
+  },
+  "hurt2": {
+   "prompt": "seris-64-anim/heavy_poses/hurt2/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/hurt2/take1.png",
+   "sha256": "5496cc05c3fad6c5fd8134857b75c58b07185049316c8a0fd7c4d1703121bccf"
+  },
+  "light1": {
+   "prompt": "seris-64-anim/heavy_poses/light1/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/light1/take1.png",
+   "sha256": "d7731ff78a4e36634b391729eb30dc66ad0e8a7b21a8190be18c5252d5b73a72"
+  },
+  "light2": {
+   "prompt": "seris-64-anim/heavy_poses/light2/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/light2/take1.png",
+   "sha256": "0c8238a1e3f4258ed3ba0f6cca77c379e3252f8b054f31bb714f2821ab0f5207"
+  },
+  "light3": {
+   "prompt": "seris-64-anim/heavy_poses/light3/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/light3/take1.png",
+   "sha256": "7705314534b13af20de3896eb01322762084d26341d166c91f817a34c8e262cf"
+  },
+  "p1_windup": {
+   "prompt": "seris-64-anim/heavy_poses/p1_windup/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/p1_windup/take1.png",
+   "sha256": "08ed7139998074461e4936efd9608a640e1f3132fca40c57b94c7adddaab590e"
+  },
+  "p2_leap": {
+   "prompt": "seris-64-anim/heavy_poses/p2_leap/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/p2_leap/take1.png",
+   "sha256": "3b05dfccc5b9d7c200019c1e3012ae1b1e98e69fd8785d25bc00d227c42f32a9"
+  },
+  "p3_strike": {
+   "prompt": "seris-64-anim/heavy_poses/p3_strike/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/p3_strike/take1.png",
+   "sha256": "6c4ebc8a110cddd031020bac3e622e1e228e51f6037c338af4cacc12ed05ccc3"
+  },
+  "p4_impact": {
+   "prompt": "seris-64-anim/heavy_poses/p4_impact/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/p4_impact/take1.png",
+   "sha256": "ed2117d75e4cc2f045f70df00f87d781f7f306a944584812cbc53260985cae35"
+  },
+  "p5_recover": {
+   "prompt": "seris-64-anim/heavy_poses/p5_recover/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/p5_recover/take1.png",
+   "sha256": "66dc54543f28d9951f5a9960fc3b0d4c89c735e876e88f461cad08459c1069e6"
+  },
+  "q1_stance": {
+   "prompt": "seris-64-anim/heavy_poses/q1_stance/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q1_stance/take1.png",
+   "sha256": "fc1da9c7c351d8577e5833d0e0f32d7f6f08db7a1b097b650b9961d264a881c9"
+  },
+  "q1b_stance_high": {
+   "prompt": "seris-64-anim/heavy_poses/q1b_stance_high/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q1b_stance_high/take1.png",
+   "sha256": "6506b3906bd4184177851fe55e0c3747bda517570ed2d8fe4552fc387682d28c"
+  },
+  "q1c_stance_low": {
+   "prompt": "seris-64-anim/heavy_poses/q1c_stance_low/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q1c_stance_low/take1.png",
+   "sha256": "505b33891f267633599da3d973ad9f011431915324e0992090ee31db50060058"
+  },
+  "q2_coil": {
+   "prompt": "seris-64-anim/heavy_poses/q2_coil/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q2_coil/take1.png",
+   "sha256": "fa1ce78d98d5a27ba4c7706b0bd345b87abf039cc866f87fddfa38d9616f4697"
+  },
+  "q3_heave": {
+   "prompt": "seris-64-anim/heavy_poses/q3_heave/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q3_heave/take1.png",
+   "sha256": "42798f55068c17ae6dc99581b218508ebdecc86b96e9ebf624e4e9af3874e7a9"
+  },
+  "q4_descend": {
+   "prompt": "seris-64-anim/heavy_poses/q4_descend/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q4_descend/take1.png",
+   "sha256": "4751df491f0c498a9a4f5feb93451ab27c1159044040e85333f9b79699b7b740"
+  },
+  "q5_settle": {
+   "prompt": "seris-64-anim/heavy_poses/q5_settle/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q5_settle/take1.png",
+   "sha256": "83bbf7e4348735c51e8e8da553e44e6448a7631dc7a49cab5b7dd806f3ee6d18"
+  },
+  "q6_wrench": {
+   "prompt": "seris-64-anim/heavy_poses/q6_wrench/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/q6_wrench/take1.png",
+   "sha256": "0b1f0b0f872e795313687b0b4f2f56e437eb7f23a9aa0e7ddd1884b440ad53e7"
+  },
+  "run1": {
+   "prompt": "seris-64-anim/heavy_poses/run1/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/run1/take1.png",
+   "sha256": "38c2cacd7d5dd69239c1595489e17399b897c5e06e8e954d93b86760a343ecba"
+  },
+  "run2": {
+   "prompt": "seris-64-anim/heavy_poses/run2/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/run2/take1.png",
+   "sha256": "6030b692e609053d87ef93a6c8658d86a7258cebb50f33be0fcd3deaebacce70"
+  },
+  "run3": {
+   "prompt": "seris-64-anim/heavy_poses/run3/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/run3/take1.png",
+   "sha256": "c66971474375bec078d852d0af832f1b5db994019874f8b0150db81770b8b1a8"
+  },
+  "run4": {
+   "prompt": "seris-64-anim/heavy_poses/run4/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/run4/take1.png",
+   "sha256": "4326413339f90b8c0f169aab707006d2c23916fb07187d31e36f73b70b380399"
+  },
+  "run5": {
+   "prompt": "seris-64-anim/heavy_poses/run5/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/run5/take1.png",
+   "sha256": "974962e9235c6e06434993c207ee6212cbad26b6e736f4e4d03c25debcf555d0"
+  },
+  "run6": {
+   "prompt": "seris-64-anim/heavy_poses/run6/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/run6/take1.png",
+   "sha256": "ff4a74eb12dbc442a5cf4f84969ac8bde88987ca87219cb4c2b46ca898047b8d"
+  },
+  "shift1": {
+   "prompt": "seris-64-anim/heavy_poses/shift1/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/shift1/take1.png",
+   "sha256": "818e9cbdffa1539503045890d032426ed20dedcb00416639cd67589fd33faf3c"
+  },
+  "special1": {
+   "prompt": "seris-64-anim/heavy_poses/special1/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/special1/take1.png",
+   "sha256": "9814b848226d4411188470264f282e0725cdc292b7ec8654dfa4fdf2ca8f1420"
+  },
+  "special2": {
+   "prompt": "seris-64-anim/heavy_poses/special2/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/special2/take1.png",
+   "sha256": "2a19c14c7af92ec9e72ef19b5491b4b79c19ea5ebbd8ccb57e2131089523b74e"
+  },
+  "special3": {
+   "prompt": "seris-64-anim/heavy_poses/special3/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/special3/take1.png",
+   "sha256": "ac3e8ba2c6b0cfc1aade27801a36168d40ab3e01c8dcb4ff3f75562c2050e74f"
+  },
+  "special4": {
+   "prompt": "seris-64-anim/heavy_poses/special4/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/special4/take1.png",
+   "sha256": "733ea36753c7b32bdb7048793bfbc77db8986bc548f826afda51582e0a1e05d5"
+  },
+  "special5": {
+   "prompt": "seris-64-anim/heavy_poses/special5/prompt.txt",
+   "original": "seris-64-anim/heavy_poses/special5/take1.png",
+   "sha256": "f1fb400f9c5ea275685d170979d2cb1e83407f95a4740a9fdb93b37cdb9829ad"
+  },
+  "dark_stance2": {
+   "prompt": "seris-sombria/golpes/stance2/prompt.txt",
+   "original": "seris-sombria/golpes/stance2/take1.png",
+   "sha256": "d3468319295ef24139f0884120788aa4fd50af6ebd970766ea0f02517f5f2ff9",
+   "cell": 12.8
+  },
+  "dark_stance3": {
+   "prompt": "seris-sombria/golpes/stance3/prompt.txt",
+   "original": "seris-sombria/golpes/stance3/take1.png",
+   "sha256": "09d511f7c63df58cd7ae38065440dfccd9052f150de27d70ce947bfe77a46bc3",
+   "cell": 13.5
+  },
+  "dark_glide1": {
+   "prompt": "seris-sombria/golpes/glide1/prompt.txt",
+   "original": "seris-sombria/golpes/glide1/take1.png",
+   "sha256": "30ee3cd27066dbdda63608142c42fa12ce41a42e3dbffa71963203087e56c6f6",
+   "cell": 12.2
+  },
+  "dark_glide2": {
+   "prompt": "seris-sombria/golpes/glide2/prompt.txt",
+   "original": "seris-sombria/golpes/glide2/take1.png",
+   "sha256": "7f0ea96ad873d8539960e738a8e1e9452d5fa89bf138c0488dbd29bbd6b32bea",
+   "cell": 13.1
+  },
+  "dark_light1": {
+   "prompt": "seris-sombria/golpes/light1/prompt.txt",
+   "original": "seris-sombria/golpes/light1/take1.png",
+   "sha256": "0a76fd104ba22cd8e9aa0831df6da7a53f017cc788f015cf1b5336c90696023c",
+   "cell": 12.3
+  },
+  "dark_light2": {
+   "prompt": "seris-sombria/golpes/light2/prompt.txt",
+   "original": "seris-sombria/golpes/light2/take1.png",
+   "sha256": "a1933bd66b1f3de5ceed4c384ffeed0e8e03b3e653b9ec869eddd2dfbde14a46",
+   "cell": 11.9
+  },
+  "dark_light3": {
+   "prompt": "seris-sombria/golpes/light3/prompt.txt",
+   "original": "seris-sombria/golpes/light3/take1.png",
+   "sha256": "dc1f93c233a24e2abebdf1c1ad5469a7f395ed7deb0479e6febef3757867a568",
+   "cell": 11.8
+  },
+  "dark_heavy1": {
+   "prompt": "seris-sombria/golpes/heavy1/prompt.txt",
+   "original": "seris-sombria/golpes/heavy1/take1.png",
+   "sha256": "ae6b02b44f128f0c10347c1e890dfedc926b10c7571813b52561425fed017ed1",
+   "cell": 12.3
+  },
+  "dark_heavy2": {
+   "prompt": "seris-sombria/golpes/heavy2/prompt.txt",
+   "original": "seris-sombria/golpes/heavy2/take1.png",
+   "sha256": "3e2e88462355f5989b8ddf61cb6c8fd844bec99dad7c8f561fa0223b40da9f24",
+   "cell": 12.0
+  },
+  "dark_heavy3": {
+   "prompt": "seris-sombria/golpes/heavy3/prompt.txt",
+   "original": "seris-sombria/golpes/heavy3/take1.png",
+   "sha256": "8285076fdad3275702e651eac5e30a1b169c1611493000dbd9cb0ee0eb7b64c8",
+   "cell": 12.6
+  },
+  "dark_heavy4": {
+   "prompt": "seris-sombria/golpes/heavy4/prompt.txt",
+   "original": "seris-sombria/golpes/heavy4/take1.png",
+   "sha256": "fa1b4b73f5e55d867c7b63f11b663aeee6e6ac3ed9c42329d177da3e9bc4cdc7",
+   "cell": 13.2
+  },
+  "dark_dodge1": {
+   "prompt": "seris-sombria/golpes/dodge1/prompt.txt",
+   "original": "seris-sombria/golpes/dodge1/take1.png",
+   "sha256": "d30ca3890eb520abd8130a889e1cc53cbfd1d30c49f2c99e5071c976e9a44808",
+   "cell": 12.3
+  },
+  "dark_hurt1": {
+   "prompt": "seris-sombria/golpes/hurt1/prompt.txt",
+   "original": "seris-sombria/golpes/hurt1/take1.png",
+   "sha256": "edbf93ecba7e28118caae7c5d72de3ee289078d186aef772cdd0c3a0a563412d",
+   "cell": 12.7
+  },
+  "dark_special1": {
+   "prompt": "seris-sombria/golpes/special1/prompt.txt",
+   "original": "seris-sombria/golpes/special1/take1.png",
+   "sha256": "c3adef5bb6b3b90bb5806cf187c695669b784be4ad3610aeb1a7188889f163c0",
+   "cell": 12.0
+  },
+  "dark_special2": {
+   "prompt": "seris-sombria/golpes/special2/prompt.txt",
+   "original": "seris-sombria/golpes/special2/take1.png",
+   "sha256": "f37d09f29ec62ad5b0bc356e54e418939e8199c4ae3d055c0fb951a6e008571f",
+   "cell": 11.9
+  },
+  "dark_special3": {
+   "prompt": "seris-sombria/golpes/special3/prompt.txt",
+   "original": "seris-sombria/golpes/special3/take1.png",
+   "sha256": "178fa2b765d4c70de74e7f6d8c83093ee10ac9b523d19ddfc1bc9ce72fc0e3c1",
+   "cell": 12.2
+  },
+  "dark_special4": {
+   "prompt": "seris-sombria/golpes/special4/prompt.txt",
+   "original": "seris-sombria/golpes/special4/take1.png",
+   "sha256": "063bb237276a283839f988dccaa4d7a20bba58c5e5bc4914ac545b48a54be4d6",
+   "cell": 13.3
+  }
+ },
+ "action_poses_processing": "tools/art_pipeline/read_pose.py (dark_a: own 30-colour palette at 13.16 px a cell); the magenta pole in the prompts is replaced by the approved scythe in code"
+}
