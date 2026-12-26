@@ -9,32 +9,17 @@ var terrain: HordeTerrain
 var bell_marks: Array[Dictionary] = []   # {ring: MeshInstance3D, bell: Node3D}
 var chests: Array[Node3D] = []
 var veil: ShaderMaterial
-var _floor: StandardMaterial3D
-var _wall: StandardMaterial3D
-var _far: StandardMaterial3D
-var _ash: StandardMaterial3D
-var _paint: StandardMaterial3D
+var _floor: Material
+var _wall: Material
+var _far: Material
+var _ash: Material
+var _paint: Material
 var _flames: Array[Dictionary] = []
 
 
 func setup(p_terrain: HordeTerrain) -> void:
 	terrain = p_terrain
-	_ash = _tex("ash_ground", 0.16)
-	_floor = _tex("masonry_floor", 0.42)
-	_wall = _tex("masonry_wall", 0.42)
-	_far = StandardMaterial3D.new()  # so far off that the air has eaten the light: shapes, a little paler than the hills
-	_far.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_far.albedo_color = Color(0.275, 0.29, 0.295)
-	_far.disable_fog = true
-	_paint = StandardMaterial3D.new()
-	_paint.vertex_color_use_as_albedo = true
-	_paint.vertex_color_is_srgb = true
-	_paint.roughness = 1.0
-	_paint.metallic_specular = 0.1
-	for m: StandardMaterial3D in [_wall, _paint]:  # what stands between the camera and her thins out
-		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-		m.distance_fade_min_distance = 2.5
-		m.distance_fade_max_distance = 7.5
+	_materials()
 	_sky()
 	_ground()
 	_blocks()
@@ -42,6 +27,27 @@ func setup(p_terrain: HordeTerrain) -> void:
 	_places()
 	_horizon()
 	_mist()
+
+
+func _materials() -> void:
+	_ash = _tex("ash_ground", 0.16)
+	_floor = _tex("masonry_floor", 0.42)
+	_wall = _tex("masonry_wall", 0.42)
+	var far := StandardMaterial3D.new()  # so far off that the air has eaten the light: shapes, a little paler than the hills
+	far.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	far.albedo_color = Color(0.275, 0.29, 0.295)
+	far.disable_fog = true
+	_far = far
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.vertex_color_is_srgb = true
+	paint.roughness = 1.0
+	paint.metallic_specular = 0.1
+	_paint = paint
+	for m: StandardMaterial3D in [_wall, _paint]:  # what stands between the camera and her thins out
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		m.distance_fade_min_distance = 2.5
+		m.distance_fade_max_distance = 7.5
 
 
 func _tex(file: String, scale_: float) -> StandardMaterial3D:
@@ -170,50 +176,54 @@ func _ruin() -> void:
 
 
 func _rounds() -> void:
-	var bark := Color(0.17, 0.145, 0.135)
 	for o: Dictionary in terrain.rounds:
-		var s: float = o["size"]
-		var lp := LowPoly.new()
-		var key := hash(o["pos"])
-		match o["kind"]:
-			"tree":
-				lp.paint = bark
-				lp.cone(Vector3(0, -0.3, 0), 0.34 * s, 0.2 * s, 2.3 * s, 5, Vector3(0.06, 0, 0.1))
-				var fork := Vector3(-0.23, 1.9, 0.13) * s
-				for i: int in 5:
-					var turn := Vector3(0.55 + 0.12 * (key % 5), TAU * i / 5.0 + key % 6, 0.2)
-					lp.cone(fork, 0.15 * s, 0.05 * s, (1.3 + 0.25 * (i % 3)) * s, 4, turn)
-					var tip := fork + Basis.from_euler(turn) * Vector3(0, 1.1 * s, 0)
-					lp.cone(tip, 0.07 * s, 0.0, 1.2 * s, 3, turn + Vector3(-0.7, 0.5, 0.5))
-					lp.cone(tip, 0.06 * s, 0.0, 0.9 * s, 3, turn + Vector3(0.6, -0.4, -0.3))
-				_put(lp.mesh(), _paint, o["pos"], o["turn"])
-			"grave":
-				var lean := Vector3(-0.12 + 0.05 * (key % 6), 0, -0.12 + 0.05 * (key % 5))
-				if key % 4 == 0:  # a cross
-					lp.box(Vector3(0, 0.7, 0) * s, Vector3(0.24, 1.7, 0.2) * s, lean, 0.05).box(Vector3(0, 1.05, 0) * s, Vector3(0.95, 0.24, 0.2) * s, lean, 0.05)
-				else:
-					lp.at = Transform3D(Basis.from_euler(lean), Vector3.ZERO)
-					var w := 0.42 * s
-					lp.slab(PackedVector2Array([Vector2(-w, -0.3), Vector2(w, -0.3), Vector2(w, 0.85 * s), Vector2(w * 0.55, 1.18 * s), Vector2(0, 1.3 * s),
-						Vector2(-w * 0.55, 1.18 * s), Vector2(-w, 0.85 * s)]), 0.24 * s)
-				_put(lp.mesh(), _wall, o["pos"], o["turn"])
-			"rock":
-				lp.stone(Vector3(0, 0.25 * s, 0), Vector3(1.05, 0.95, 0.95) * s, 0.35, key)
-				_put(lp.mesh(), _wall, o["pos"], o["turn"])
-			"pillar":
-				var tall := 2.0 + (key % 40) * 0.1
-				lp.box(Vector3(0, 0.1, 0), Vector3(1.4, 0.8, 1.4), Vector3.ZERO, 0.08).cone(Vector3(0, 0.4, 0), 0.5, 0.44, tall, 8)
-				if key % 3 == 0:
-					lp.box(Vector3(0, tall + 0.6, 0), Vector3(1.3, 0.45, 1.3), Vector3.ZERO, 0.08)
-				_put(lp.mesh(), _wall, o["pos"], o["turn"])
-			"lantern":
-				lp.paint = Color(0.09, 0.085, 0.09)
-				lp.cone(Vector3(0, -0.2, 0), 0.09, 0.06, 2.5, 5, Vector3(0.05, 0, 0.04)).box(Vector3(0.22, 2.2, 0), Vector3(0.6, 0.07, 0.07))
-				lp.cone(Vector3(0.45, 2.02, 0), 0.24, 0.02, 0.2, 4).cone(Vector3(0.45, 1.5, 0), 0.16, 0.18, 0.08, 4)
-				var post := _put(lp.mesh(), _paint, o["pos"], o["turn"])
-				_flame(post, Vector3(0.45, 1.62, 0), 0.3, 1.9, 7.0)
+		_round(o)
 	for i: int in 5:  # candles left on the altar
 		_flame(self, Vector3(-0.8 + i * 0.4, 1.02, -4.9 + 0.2 * (i % 2)), 0.16, 1.4 if i == 2 else 0.0, 7.0)
+
+
+func _round(o: Dictionary) -> void:
+	var bark := Color(0.17, 0.145, 0.135)
+	var s: float = o["size"]
+	var lp := LowPoly.new()
+	var key := hash(o["pos"])
+	match o["kind"]:
+		"tree":
+			lp.paint = bark
+			lp.cone(Vector3(0, -0.3, 0), 0.34 * s, 0.2 * s, 2.3 * s, 5, Vector3(0.06, 0, 0.1))
+			var fork := Vector3(-0.23, 1.9, 0.13) * s
+			for i: int in 5:
+				var turn := Vector3(0.55 + 0.12 * (key % 5), TAU * i / 5.0 + key % 6, 0.2)
+				lp.cone(fork, 0.15 * s, 0.05 * s, (1.3 + 0.25 * (i % 3)) * s, 4, turn)
+				var tip := fork + Basis.from_euler(turn) * Vector3(0, 1.1 * s, 0)
+				lp.cone(tip, 0.07 * s, 0.0, 1.2 * s, 3, turn + Vector3(-0.7, 0.5, 0.5))
+				lp.cone(tip, 0.06 * s, 0.0, 0.9 * s, 3, turn + Vector3(0.6, -0.4, -0.3))
+			_put(lp.mesh(), _paint, o["pos"], o["turn"])
+		"grave":
+			var lean := Vector3(-0.12 + 0.05 * (key % 6), 0, -0.12 + 0.05 * (key % 5))
+			if key % 4 == 0:  # a cross
+				lp.box(Vector3(0, 0.7, 0) * s, Vector3(0.24, 1.7, 0.2) * s, lean, 0.05).box(Vector3(0, 1.05, 0) * s, Vector3(0.95, 0.24, 0.2) * s, lean, 0.05)
+			else:
+				lp.at = Transform3D(Basis.from_euler(lean), Vector3.ZERO)
+				var w := 0.42 * s
+				lp.slab(PackedVector2Array([Vector2(-w, -0.3), Vector2(w, -0.3), Vector2(w, 0.85 * s), Vector2(w * 0.55, 1.18 * s), Vector2(0, 1.3 * s),
+					Vector2(-w * 0.55, 1.18 * s), Vector2(-w, 0.85 * s)]), 0.24 * s)
+			_put(lp.mesh(), _wall, o["pos"], o["turn"])
+		"rock":
+			lp.stone(Vector3(0, 0.25 * s, 0), Vector3(1.05, 0.95, 0.95) * s, 0.35, key)
+			_put(lp.mesh(), _wall, o["pos"], o["turn"])
+		"pillar":
+			var tall := 2.0 + (key % 40) * 0.1
+			lp.box(Vector3(0, 0.1, 0), Vector3(1.4, 0.8, 1.4), Vector3.ZERO, 0.08).cone(Vector3(0, 0.4, 0), 0.5, 0.44, tall, 8)
+			if key % 3 == 0:
+				lp.box(Vector3(0, tall + 0.6, 0), Vector3(1.3, 0.45, 1.3), Vector3.ZERO, 0.08)
+			_put(lp.mesh(), _wall, o["pos"], o["turn"])
+		"lantern":
+			lp.paint = Color(0.09, 0.085, 0.09)
+			lp.cone(Vector3(0, -0.2, 0), 0.09, 0.06, 2.5, 5, Vector3(0.05, 0, 0.04)).box(Vector3(0.22, 2.2, 0), Vector3(0.6, 0.07, 0.07))
+			lp.cone(Vector3(0.45, 2.02, 0), 0.24, 0.02, 0.2, 4).cone(Vector3(0.45, 1.5, 0), 0.16, 0.18, 0.08, 4)
+			var post := _put(lp.mesh(), _paint, o["pos"], o["turn"])
+			_flame(post, Vector3(0.45, 1.62, 0), 0.3, 1.9, 7.0)
 
 
 func _flame(parent: Node3D, at: Vector3, size: float, energy: float, reach: float, color: Color = Color(1.0, 0.62, 0.3)) -> void:
@@ -242,20 +252,7 @@ func _flame(parent: Node3D, at: Vector3, size: float, energy: float, reach: floa
 
 func _places() -> void:
 	for b: Dictionary in terrain.bells:
-		var lp := LowPoly.new()
-		lp.box(Vector3(-1.2, 1.5, 0), Vector3(0.5, 3.4, 0.5), Vector3.ZERO, 0.1).box(Vector3(1.2, 1.5, 0), Vector3(0.5, 3.4, 0.5), Vector3.ZERO, 0.1)
-		lp.box(Vector3(0, 3.35, 0), Vector3(3.4, 0.45, 0.6), Vector3.ZERO, 0.12)
-		_put(lp.mesh(), _wall, b["pos"])
-		var bronze := LowPoly.new()
-		bronze.paint = Color(0.52, 0.38, 0.17)
-		bronze.cone(Vector3(0, -1.0, 0), 0.62, 0.44, 0.35, 8).cone(Vector3(0, -0.65, 0), 0.44, 0.3, 0.5, 8).cone(Vector3(0, -0.15, 0), 0.3, 0.08, 0.2, 8)
-		bronze.paint = Color(0.2, 0.15, 0.1)
-		bronze.box(Vector3(0, -1.1, 0), Vector3(0.16, 0.3, 0.16))
-		var bell := _put(bronze.mesh(), _paint, b["pos"] + Vector3.UP * 3.1)
-		var ring := MeshInstance3D.new()
-		add_child(ring)
-		ring.material_override = glow(Color(0.95, 0.75, 0.35))
-		bell_marks.append({"ring": ring, "bell": bell, "shown": -1.0})
+		_bell(b)
 	for r: Dictionary in terrain.reliquaries:
 		var chest := Node3D.new()
 		add_child(chest)
@@ -267,6 +264,23 @@ func _places() -> void:
 		_close(chest)
 		chests.append(chest)
 	_gate()
+
+
+func _bell(b: Dictionary) -> void:
+	var lp := LowPoly.new()
+	lp.box(Vector3(-1.2, 1.5, 0), Vector3(0.5, 3.4, 0.5), Vector3.ZERO, 0.1).box(Vector3(1.2, 1.5, 0), Vector3(0.5, 3.4, 0.5), Vector3.ZERO, 0.1)
+	lp.box(Vector3(0, 3.35, 0), Vector3(3.4, 0.45, 0.6), Vector3.ZERO, 0.12)
+	_put(lp.mesh(), _wall, b["pos"])
+	var bronze := LowPoly.new()
+	bronze.paint = Color(0.52, 0.38, 0.17)
+	bronze.cone(Vector3(0, -1.0, 0), 0.62, 0.44, 0.35, 8).cone(Vector3(0, -0.65, 0), 0.44, 0.3, 0.5, 8).cone(Vector3(0, -0.15, 0), 0.3, 0.08, 0.2, 8)
+	bronze.paint = Color(0.2, 0.15, 0.1)
+	bronze.box(Vector3(0, -1.1, 0), Vector3(0.16, 0.3, 0.16))
+	var bell := _put(bronze.mesh(), _paint, b["pos"] + Vector3.UP * 3.1)
+	var ring := MeshInstance3D.new()
+	add_child(ring)
+	ring.material_override = glow(Color(0.95, 0.75, 0.35))
+	bell_marks.append({"ring": ring, "bell": bell, "shown": -1.0})
 
 
 func _close(chest: Node3D) -> void:

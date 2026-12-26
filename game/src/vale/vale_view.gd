@@ -19,6 +19,8 @@ func _make_set() -> HordeSet:
 
 func setup(p_sim: HordeSim) -> void:
 	super(p_sim)
+	for m: ShaderMaterial in _foe_mats:
+		m.set_shader_parameter("shade", Color(0.62, 0.62, 0.68))
 	var star := LowPoly.new()
 	for turn: float in [0.0, PI / 2]:
 		star.at = Transform3D(Basis(Vector3.FORWARD, turn), Vector3.ZERO)

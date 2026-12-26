@@ -65,15 +65,19 @@ func _draw_play() -> void:
 	var h := size.y
 	var v := vale()
 	var wide := minf(420.0, 250.0 * v.max_hp / 100.0)
-	_bar(Rect2(24, 26, wide, 17), _shown_hp, Color(0.85, 0.75, 0.6))
-	draw_rect(Rect2(24, 26, wide * clampf(v.hp / v.max_hp, 0, 1), 17), BLOOD if v.dark_t <= 0 else Color(0.2, 0.5, 0.45))
-	_bar(Rect2(24, 50, minf(380.0, 210.0 * v.max_stamina() / 100.0), 9), _shown_stamina, Color(0.42, 0.55, 0.36) if v.stamina > 0.0 else Color(0.5, 0.36, 0.2))
+	_bar(Rect2(30, 28, wide, 11), _shown_hp, Color(0.72, 0.62, 0.46))
+	if v.hp > 0.0:
+		var x1 := 30.0 + wide * clampf(v.hp / v.max_hp, 0, 1)
+		var life := Color(0.55, 0.11, 0.12) if v.dark_t <= 0 else Color(0.15, 0.42, 0.37)
+		draw_rect(Rect2(27, 28, x1 - 27, 11), life.darkened(0.25))
+		draw_rect(Rect2(27, 30, x1 - 27, 3), life.lightened(0.15))
+	_bar(Rect2(30, 48, minf(380.0, 210.0 * v.max_stamina() / 100.0), 6), _shown_stamina, Color(0.36, 0.44, 0.30) if v.stamina > 0.0 else Color(0.5, 0.36, 0.2))
 	for i: int in v.max_flasks():
-		var at := Vector2(34 + i * 22, 82)
+		var at := Vector2(36 + i * 21, 76)
 		var full := i < v.flasks
 		draw_colored_polygon(PackedVector2Array([at + Vector2(-3, -11), at + Vector2(3, -11), at + Vector2(3, -4), at + Vector2(8, 4), at + Vector2(6, 10), at + Vector2(-6, 10), at + Vector2(-8, 4), at + Vector2(-3, -4)]),
-			Color(0.86, 0.5, 0.26) if full else Color(0.16, 0.14, 0.14, 0.9))
-	_text(Vector2(34 + v.max_flasks() * 22, 88), "R", 15, PALE if v.flasks > 0 else DIM)
+			Color(0.70, 0.38, 0.18) if full else Color(0.16, 0.14, 0.14, 0.9))
+	_text(Vector2(34 + v.max_flasks() * 21, 82), "R", 15, PALE if v.flasks > 0 else DIM)
 	draw_colored_polygon(PackedVector2Array([Vector2(w - 34, h - 44), Vector2(w - 26, h - 32), Vector2(w - 34, h - 20), Vector2(w - 42, h - 32)]), GOLD)
 	_text(Vector2(w - 254, h - 24), str(v.tree.embers), 24, PALE, HORIZONTAL_ALIGNMENT_RIGHT, 200)
 	for i: int in v.relics.size():
@@ -101,6 +105,20 @@ func _draw_play() -> void:
 		_text(Vector2(w * 0.5, h * 0.35), _note, 24, c, HORIZONTAL_ALIGNMENT_CENTER)
 		c = Color(DIM, c.a)
 		_text(Vector2(w * 0.5, h * 0.35 + 26), _small, 17, c, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## Thin, dark-edged, with pointed ends: part of the picture instead of a gauge laid on it.
+func _bar(r: Rect2, k: float, c: Color, back: Color = Color(0.05, 0.045, 0.055, 0.82)) -> void:
+	var tip := r.size.y * 0.5
+	var shape := func(x0: float, x1: float, grow: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(x0 - tip - grow, r.position.y + tip), Vector2(x0, r.position.y - grow), Vector2(x1, r.position.y - grow),
+			Vector2(x1 + tip + grow, r.position.y + tip), Vector2(x1, r.end.y + grow), Vector2(x0, r.end.y + grow)])
+	draw_colored_polygon(shape.call(r.position.x, r.end.x, 1.5), Color(0.36, 0.29, 0.18, 0.85) if r.size.y > 8.0 else Color(0.02, 0.015, 0.02, 0.8))
+	draw_colored_polygon(shape.call(r.position.x, r.end.x, 0.0), Color(back, 1.0))
+	if k > 0.01:
+		var x1 := r.position.x + r.size.x * clampf(k, 0.0, 1.0)
+		draw_colored_polygon(shape.call(r.position.x, x1, 0.0), c.darkened(0.28))
+		draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.18, x1 - r.position.x, r.size.y * 0.3), c.lightened(0.08))
 
 
 func _prompt() -> String:
@@ -160,7 +178,7 @@ func _draw_foes() -> void:
 				continue
 		var tall: float = {"husk": 1.9, "cur": 1.5, "bearer": 2.7, "warden": 3.6, "sexton": 5.6}[f.kind]
 		var at := cam.unproject_position(f.pos + Vector3.UP * tall)
-		if f != sim.boss and (f.hp < f.max_hp or f.state not in ["idle", "home"]):
+		if f != sim.boss and (f.hp < f.max_hp or f == vale().lock):
 			var wide := 46.0 if f.mass < 3.0 else 74.0 if f.mass < 8.0 else 130.0
 			_bar(Rect2(at.x - wide * 0.5, at.y - 8, wide, 5), f.hp / f.max_hp, BLOOD if f.state != "broken" else GOLD)
 			if f.kind == "warden":

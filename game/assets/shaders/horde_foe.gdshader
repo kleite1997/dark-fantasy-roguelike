@@ -2,6 +2,7 @@ shader_type spatial;
 // The dead, drawn many at a time. Limbs swing by angles written in the mesh: UV = (swing, pivot height),
 // UV2.x = how far the part lifts before a blow. Per foe: INSTANCE_CUSTOM = (walk, flash, sunk in the ground, windup).
 render_mode specular_disabled, cull_back;
+uniform vec3 shade : source_color = vec3(1.0);  // takes the light of a darker place
 uniform float her_depth = 100.0;  // the dead between the camera and Seris thin out, so she is never lost
 uniform vec2 her_spot = vec2(0.5, 0.55);
 varying vec3 paint;
@@ -23,6 +24,7 @@ void vertex() {
 	NORMAL.yz = m;
 	VERTEX.y += abs(cos(INSTANCE_CUSTOM.x)) * 0.06 - INSTANCE_CUSTOM.z * 2.2;
 	paint = pow(COLOR.rgb, vec3(OUTPUT_IS_SRGB ? 1.9 : 1.5));
+	paint *= COLOR.a < 0.5 ? vec3(1.0) : shade;
 	hot = COLOR.a < 0.5 ? 1.0 : 0.0;
 	COLOR.a = INSTANCE_CUSTOM.y;
 }
