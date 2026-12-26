@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-25 by Studio Director (main session)._
+_Last updated: 2026-12-26 by Studio Director (main session)._
 
 ## Current milestone
 M0 Proof of Concept (2.5D tech), with pre-production in parallel. Vision pivoted to tactical action RPG in 2.5D (ADR 0006). See `docs/production/milestones.md`.
@@ -47,7 +47,18 @@ The Combat Lab arena is dressed as a ruined night chapel (`props` in `m1_lab_are
 pixel size, after Keanu found her strange on the map (2026-12-26). Companions and enemies are still placeholder shapes.
 Next: Keanu plays the Pact, then the other facings are drawn (front-right clips approved 2026-12-26); independent T2 audit before merge.
 
+## Horde Lab: Megabonk-style experiment (branch `claude/project-thread-py52qx`, 2026-12-26)
+A separate playable test of Keanu's idea for map, camera and play; the tactical modes are untouched and nothing is decided.
+One six-minute night in a ruined gothic valley: chase camera, run, jump and dash, automatic attacks, one card of three per level
+(odds shown, Epic guaranteed by pity), silent bells, reliquaries, the Last Rite as ultimate, a boss behind the bell gate, and a
+permanent three-branch skill tree whose capstones change the ultimate. Rules in `game/data/horde/`, code in `game/src/horde/`.
+Play: `godot --path game res://scenes/horde_lab.tscn` (`-- --bot` watches a bot; `--tree=reaper|toller|debtor`).
+Balance: `godot --headless --path game -s res://tests/horde_balance.gd -- --nights=6`.
+Missing: sound, final foes (placeholders), Seris's new moves from behind, a human playtest, FPS on his PC, T2 audit.
+Next: Keanu plays it and says whether this direction continues, and whether it replaces or joins the tactical combat.
+
 ## Open decisions (need Keanu)
+- Direction of play: Horde Lab, tactical combat, or both.
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
