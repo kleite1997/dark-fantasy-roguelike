@@ -44,7 +44,7 @@ var anchored: bool = false
 var armed_special: bool = false
 var last_safe: Vector3 = Vector3.ZERO
 var intent: Dictionary = {}
-var display_height: float = 1.7
+var display_height: float = 1.45
 var combo_index: int = 0
 var combo_timer: float = 0.0
 var fall_speed: float = 0.0
@@ -66,7 +66,7 @@ var _hurt_total: float = 0.0
 var _respawn_time: float = 0.0
 
 
-func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Dictionary, palette: Dictionary, height: float = 1.7) -> void:
+func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Dictionary, palette: Dictionary, height: float = 1.45) -> void:
 	world = p_world
 	id = p_id
 	team = p_team
@@ -88,6 +88,7 @@ func setup(p_world: Node, p_id: int, p_team: String, p_role: String, p_stats: Di
 	_hp_label.no_depth_test = true
 	_hp_label.outline_size = 8
 	_hp_label.font_size = 28
+	_hp_label.add_to_group("world_text")
 	add_child(_hp_label)
 
 
@@ -113,6 +114,13 @@ func snap_camera_size(size: float) -> float:
 		return size
 	var view_h := get_viewport().get_visible_rect().size.y
 	return _sprite.pixel_camera_size(_sprite.pixel_scale_for(display_height * view_h / size), view_h)
+
+
+## Screen pixels per art pixel at this camera size (1 without a pixel set).
+func art_pixel_on_screen(size: float) -> float:
+	if not _sprite.has_pixels():
+		return 1.0
+	return float(_sprite.pixel_scale_for(display_height * get_viewport().get_visible_rect().size.y / size))
 
 
 func alive() -> bool:

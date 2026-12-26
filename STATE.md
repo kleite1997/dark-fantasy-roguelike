@@ -43,6 +43,8 @@ In the Combat Lab it is the Pact (ADR 0014, key T as the striker): stronger, but
 numbers not playtested, and the missing facings are the front-right drawings turned over.
 Play: `godot --path game res://scenes/art_lab.tscn -- --pixel=res://assets/characters/seris/pixel/seris_64`
 (`--pixel-demo` every clip, `--pixel-demo=special` one clip, `--pixel-demo=dark` the whole dark form, `--no-flash` without whole-screen impact frames).
+The Combat Lab arena is dressed as a ruined night chapel (`props` in `m1_lab_arena.json`) and its 3D is drawn at Seris's own
+pixel size, after Keanu found her strange on the map (2026-12-26). Companions and enemies are still placeholder shapes.
 Next: Keanu plays the Pact, then the other facings are drawn (front-right clips approved 2026-12-26); independent T2 audit before merge.
 
 ## Open decisions (need Keanu)

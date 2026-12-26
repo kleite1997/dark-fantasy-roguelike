@@ -8,10 +8,10 @@ const DATA_PATH: String = "res://data/combat/m1_lab.json"
 const ARENA_PATH: String = "res://data/arenas/m1_lab_arena.json"
 const PALETTES: Dictionary = {
 	"striker": {"id": "striker", "skin": Color(0.96, 0.86, 0.80), "hair": Color(0.86, 0.86, 0.92), "cloth": Color(0.16, 0.10, 0.20), "accent": Color(0.85, 0.15, 0.20)},
-	"guardian": {"id": "guardian", "skin": Color(0.85, 0.72, 0.62), "hair": Color(0.25, 0.22, 0.2), "cloth": Color(0.28, 0.3, 0.34), "accent": Color(0.75, 0.65, 0.35)},
-	"caster": {"id": "caster", "skin": Color(0.95, 0.85, 0.80), "hair": Color(0.55, 0.12, 0.12), "cloth": Color(0.12, 0.14, 0.22), "accent": Color(1.0, 0.55, 0.2)},
-	"grunt": {"id": "grunt", "skin": Color(0.55, 0.6, 0.55), "hair": Color(0.15, 0.15, 0.15), "cloth": Color(0.3, 0.12, 0.1), "accent": Color(0.6, 0.6, 0.6)},
-	"elite": {"id": "elite", "skin": Color(0.5, 0.55, 0.6), "hair": Color(0.9, 0.9, 0.95), "cloth": Color(0.1, 0.08, 0.08), "accent": Color(0.9, 0.2, 0.9)},
+	"guardian": {"id": "guardian", "skin": Color(0.55, 0.45, 0.39), "hair": Color(0.25, 0.22, 0.2), "cloth": Color(0.28, 0.3, 0.34), "accent": Color(0.75, 0.65, 0.35)},
+	"caster": {"id": "caster", "skin": Color(0.6, 0.5, 0.46), "hair": Color(0.42, 0.1, 0.1), "cloth": Color(0.12, 0.14, 0.22), "accent": Color(1.0, 0.55, 0.2)},
+	"grunt": {"id": "grunt", "skin": Color(0.27, 0.3, 0.28), "hair": Color(0.12, 0.11, 0.12), "cloth": Color(0.3, 0.12, 0.1), "accent": Color(0.75, 0.3, 0.2)},
+	"elite": {"id": "elite", "skin": Color(0.24, 0.24, 0.28), "hair": Color(0.2, 0.18, 0.22), "cloth": Color(0.15, 0.12, 0.14), "accent": Color(0.75, 0.2, 0.75)},
 }
 
 signal fight_ended(result: String)
@@ -84,7 +84,7 @@ func setup(p_rig: CameraRig, p_mode: LabMode, p_omen: bool) -> void:
 
 func _spawn(team: String, role: String, stats: Dictionary, c: Vector2i) -> Unit:
 	var u := Unit.new()
-	var height := 2.4 if role == "elite" else (1.5 if role == "grunt" else 1.7)
+	var height := 2.05 if role == "elite" else (1.3 if role == "grunt" else 1.45)
 	u.setup(self, _next_id, team, role, stats, PALETTES[role], height)
 	_next_id += 1
 	u.position = arena.cell_center(c) + Vector3(0, 0.05, 0)
@@ -597,6 +597,7 @@ func _add_telegraph(u: Unit, center: Vector3, facing: Vector3, radius: float, ar
 	lbl.outline_size = 8
 	lbl.pixel_size = 0.006
 	lbl.modulate = Color(1, 0.6, 0.5)
+	lbl.add_to_group("world_text")
 	node.add_child(lbl)
 	_fx.add_child(node)
 	_telegraphs.append({"unit": u, "node": node, "inner": inner, "label": lbl, "radius": radius, "arc": arc,

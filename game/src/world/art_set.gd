@@ -10,6 +10,9 @@ const BANNER_SHADER: Shader = preload("res://assets/shaders/banner.gdshader")
 const FIRE: Color = Color(1.0, 0.55, 0.22)
 const SOUL: Color = Color(0.45, 1.0, 0.9)
 
+## A fight needs to be read at a glance: shadows stay see-through and nothing sinks to black.
+var for_fight: bool = false
+
 var arena: Arena
 var moon: DirectionalLight3D
 var _flames: Array[Dictionary] = []
@@ -128,6 +131,12 @@ func _build_environment() -> void:
 		env.volumetric_fog_density = 0.018
 		env.volumetric_fog_albedo = Color(0.6, 0.62, 0.8)
 		env.volumetric_fog_emission = Color(0.01, 0.012, 0.025)
+	if for_fight:
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.ambient_light_energy = 0.8
+		env.adjustment_contrast = 1.0
+		env.adjustment_saturation = 0.85
+		env.glow_bloom = 0.02
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -137,6 +146,7 @@ func _build_environment() -> void:
 	moon.light_color = Color(0.62, 0.7, 1.0)
 	moon.light_energy = 0.9
 	moon.shadow_enabled = true
+	moon.shadow_opacity = 0.7 if for_fight else 1.0
 	moon.directional_shadow_max_distance = 40.0
 	add_child(moon)
 	var travel := -moon.basis.z
@@ -347,6 +357,7 @@ func _fire(pos: Vector3, size: float, energy: float, light_range: float, shadows
 	l.shadow_enabled = shadows
 	l.shadow_caster_mask &= ~SpriteQuad.SHADOW_LAYER
 	add_child(l)
+	l.add_to_group("firelight")
 	l.position = pos + Vector3(0, 0.25, 0)
 	_flames.append({"light": l, "energy": energy, "phase": float(_flames.size()) * 1.37})
 	if size <= 0.0:

@@ -8,6 +8,8 @@ const DISTANCE: float = 24.0
 var target: Node3D
 var yaw_index: int = 0
 var camera: Camera3D
+## Size of one drawn pixel in metres: above 0 the camera moves in whole pixels, so still things do not shimmer.
+var pixel_step: float = 0.0
 
 
 func _ready() -> void:
@@ -48,3 +50,8 @@ func _apply() -> void:
 	global_position = focus
 	camera.rotation_degrees = Vector3(PITCH_DEG, 0.0, 0.0)
 	camera.position = Vector3(0.0, 0.0, DISTANCE).rotated(Vector3.RIGHT, deg_to_rad(PITCH_DEG))
+	if pixel_step > 0.0:
+		var at := camera.global_position
+		for axis: Vector3 in [camera.global_basis.x, camera.global_basis.y]:
+			at += axis * (snappedf(at.dot(axis), pixel_step) - at.dot(axis))
+		camera.global_position = at

@@ -73,6 +73,8 @@ var _still_back: Texture2D
 ## Pixel-art test (`--pixel=<dir with sheet.json>`): frame-by-frame pixel sprites, 4 drawn facings (no mirroring),
 ## nearest filtering and an integer on-screen scale. The art rig keeps running unseen for clip lengths.
 const PIXEL_TINT: Color = Color(0.86, 0.84, 0.88)
+const FIRE_ON_HER: float = 0.07
+var _flashing: bool = false
 const PIXEL_LOOPS: Array[String] = ["idle", "run", "dark_idle", "dark_run"]
 var _pixel_meta: Dictionary = {}
 var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
@@ -137,6 +139,7 @@ func _process(_delta: float) -> void:
 		_shadow.global_basis = Basis(Vector3.UP.cross(near), Vector3.UP + lands - d * key_light_reach, near)
 		_shadow.global_position = global_position - near * 0.1  # the shadow map eats the first centimetres at her boots
 		_blob.global_rotation = Vector3(0.0, atan2(near.x, near.z), 0.0)
+		_take_light()
 		return
 	_shadow.global_rotation = Vector3(0.0, atan2(d.x, d.z), 0.0)
 
@@ -173,9 +176,21 @@ func show_frame(anim: String, view: String, mirrored: bool, index: int) -> void:
 
 func set_flash(on: bool) -> void:
 	if not _pixel_tex.is_empty():  # unshaded: tint the drawing itself
-		_mat.albedo_color = PIXEL_TINT.lerp(FLASH, 0.6) if on else PIXEL_TINT
+		_flashing = on
+		_take_light()
 		return
 	_mat.emission = FLASH * 0.8 if on else SELF_LIT
+
+
+## The drawing keeps its own shading, but takes some colour from the fires around her, so she belongs to the room.
+func _take_light() -> void:
+	var tint := PIXEL_TINT
+	for l: OmniLight3D in get_tree().get_nodes_in_group("firelight"):
+		var near := 1.0 - l.global_position.distance_to(global_position + Vector3.UP * 0.7) / l.omni_range
+		if near > 0.0:
+			tint += l.light_color * l.light_energy * near * near * FIRE_ON_HER
+	tint.a = 1.0
+	_mat.albedo_color = tint.lerp(FLASH, 0.6) if _flashing else tint
 
 
 func _add_blob(height: float) -> void:
@@ -500,7 +515,7 @@ func _set_pixel_texture(tex: Texture2D) -> void:
 	if _impacts.has(tex):
 		var cam := get_viewport().get_camera_3d()
 		var px := get_viewport().get_visible_rect().size.y / cam.size * _pixel_world_h / _pixel_size_px if cam != null else 1.0
-		_impact_frame.flash(tex, mesh, _impacts[tex], roundf(px))
+		_impact_frame.flash(tex, mesh, _impacts[tex], maxf(1.0, roundf(px * get_viewport().scaling_3d_scale)))
 	elif float(_dims.get(tex, 0.0)) > 0.0:
 		_impact_frame.dim(tex, mesh, _dims[tex])
 	elif _impact_frame != null:

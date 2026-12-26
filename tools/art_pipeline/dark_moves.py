@@ -113,9 +113,16 @@ def crack(img: np.ndarray, line: tuple, width: float, color: tuple, core: tuple,
     a = math.radians(angle)
     u = (XX - x) * math.cos(a) + (YY - y) * math.sin(a)
     v = abs((YY - y) * math.cos(a) - (XX - x) * math.sin(a))
-    lens = width * np.clip(1 - (u / reach) ** 2, 0, 1)
-    paint(img, (v < lens + 1) & (abs(u) < reach), color)
-    paint(img, (v < lens) & (lens > .4) & (abs(u) < reach), core)
+    ends = []                                # it thins to a point before the canvas ends, so no edge shows in a wide view
+    for way in (-1, 1):
+        dx, dy = way * math.cos(a), way * math.sin(a)
+        across = ((W - 4 - x) / dx if dx > 0 else (4 - x) / dx) if abs(dx) > 1e-6 else reach
+        down = ((H - 4 - y) / dy if dy > 0 else (4 - y) / dy) if abs(dy) > 1e-6 else reach
+        ends.append(min(reach, across, down))
+    k = np.where(u < 0, -u / ends[0], u / ends[1])
+    lens = (width + 1) * np.clip(1 - k ** 2, 0, 1)
+    paint(img, (v < lens) & (k < 1), color)
+    paint(img, (v < lens - 1) & (k < 1), core)
 
 
 def melt(who: np.ndarray, sunk: float, t: int) -> np.ndarray:
