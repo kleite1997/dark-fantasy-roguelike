@@ -81,6 +81,10 @@ var _pixel_tex: Dictionary = {}  # facing -> anim -> Array[Texture2D]
 var _pixel_world_h: float = 1.75
 ## Set before setup() to show a pixel set on a plain card, without the art rig (combat units).
 var pixel_dir: String = ""
+## Set before setup(): the drawing takes the light of a dark place (pixel_card.gdshader) instead of a flat tint.
+var scene_light: bool = false
+const CARD_SHADER: Shader = preload("res://assets/shaders/pixel_card.gdshader")
+var _lit: ShaderMaterial
 
 
 func setup(p_palette: Dictionary, height: float = 1.7) -> void:
@@ -184,6 +188,9 @@ func set_flash(on: bool) -> void:
 
 ## The drawing keeps its own shading, but takes some colour from the fires around her, so she belongs to the room.
 func _take_light() -> void:
+	if _lit != null:
+		_light_edges()
+		return
 	var tint := PIXEL_TINT
 	for l: OmniLight3D in get_tree().get_nodes_in_group("firelight"):
 		var near := 1.0 - l.global_position.distance_to(global_position + Vector3.UP * 0.7) / l.omni_range
@@ -191,6 +198,27 @@ func _take_light() -> void:
 			tint += l.light_color * l.light_energy * near * near * FIRE_ON_HER
 	tint.a = 1.0
 	_mat.albedo_color = tint.lerp(FLASH, 0.6) if _flashing else tint
+
+
+func _light_edges() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var up_there := Vector3(-key_light_dir.x, 1.0 / maxf(key_light_reach, 0.1), -key_light_dir.z).normalized()
+	var seen := up_there * cam.global_basis  # in the camera's own axes
+	_lit.set_shader_parameter("sky_side", Vector2(seen.x, maxf(seen.y, 0.3)).normalized())
+	_lit.set_shader_parameter("sky_edge", lerpf(1.3, 0.45, clampf(seen.z + 0.5, 0.0, 1.0)))
+	var strongest := 0.0
+	var middle := global_position + Vector3.UP * 0.7
+	for l: OmniLight3D in get_tree().get_nodes_in_group("firelight"):
+		var power := l.light_energy * pow(maxf(0.0, 1.0 - l.global_position.distance_to(middle) / l.omni_range), 1.5)
+		if power > strongest:
+			strongest = power
+			var way := (l.global_position - middle) * cam.global_basis
+			_lit.set_shader_parameter("fire_side", Vector2(way.x, way.y * 0.5).normalized())
+			_lit.set_shader_parameter("fire_color", l.light_color)
+	_lit.set_shader_parameter("fire_edge", minf(strongest, 1.4))
+	_lit.set_shader_parameter("tint", Color.WHITE.lerp(FLASH, 0.6) if _flashing else Color.WHITE)
 
 
 func _add_blob(height: float) -> void:
@@ -473,6 +501,12 @@ func _setup_pixel(height: float) -> void:
 	_shadow.layers = SHADOW_LAYER  # the moon only: a second shadow from every torch hides her footing
 	_shadow_mat.alpha_scissor_threshold = 0.97  # effects are stored a little under full alpha: they cast no shadow
 	_pixel_size_px = size.y
+	if scene_light:
+		_lit = ShaderMaterial.new()
+		_lit.shader = CARD_SHADER
+		_lit.set_shader_parameter("lift", lift)
+		q.center_offset = feet
+		material_override = _lit
 
 
 ## One drawing: a single image, or the set's layers stacked in order (64x64 body, then weapon and smear).
@@ -512,6 +546,8 @@ func _set_pixel_texture(tex: Texture2D) -> void:
 	_mat.albedo_texture = tex
 	_mat.emission_texture = tex
 	_shadow_mat.albedo_texture = tex
+	if _lit != null:
+		_lit.set_shader_parameter("card", tex)
 	if _impacts.has(tex):
 		var cam := get_viewport().get_camera_3d()
 		var px := get_viewport().get_visible_rect().size.y / cam.size * _pixel_world_h / _pixel_size_px if cam != null else 1.0
@@ -581,6 +617,8 @@ func _mirror_pixels(on: bool) -> void:
 	if on == _mirrored:
 		return
 	_mirrored = on
+	if _lit != null:
+		_lit.set_shader_parameter("mirrored", on)
 	for card: QuadMesh in [mesh, _shadow.mesh]:  # she turns over around her own feet
 		card.center_offset.x = -card.center_offset.x
 	var mats: Array[StandardMaterial3D] = [_mat, _shadow_mat]
