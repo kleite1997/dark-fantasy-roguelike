@@ -13,12 +13,16 @@ uniform vec2 fire_side = vec2(-1.0, 0.0);
 uniform vec3 fire_color : source_color = vec3(1.0, 0.55, 0.25);
 uniform float fire_edge = 0.0;
 uniform float lift = 0.0;
+uniform bool face_view = false;             // card parallel to the picture (free camera) instead of upright
 uniform float dusk = 1.0;                   // how far the colours go down
 
 void vertex() {
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz));
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(right, 0.0), vec4(0.0, 1.0, 0.0, 0.0),
 			vec4(cross(right, vec3(0.0, 1.0, 0.0)), 0.0), MODEL_MATRIX[3]);
+	if (face_view) {
+		MODELVIEW_MATRIX = mat4(vec4(1.0, 0.0, 0.0, 0.0), vec4(0.0, 1.0, 0.0, 0.0), vec4(0.0, 0.0, 1.0, 0.0), VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0));
+	}
 	// What is drawn below her feet must not sink into the floor: only the depth moves towards the camera, along the
 	// line of sight, so nothing grows or shifts in a perspective view.
 	vec3 eye = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;

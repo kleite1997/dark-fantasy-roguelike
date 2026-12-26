@@ -47,7 +47,7 @@ var pos: Vector3
 var prev: Vector3
 var vel: Vector3 = Vector3.ZERO
 var yaw: float = 0.0              # camera, degrees; the stick is relative to it
-var pitch: float = -24.0
+var pitch: float = -18.0
 var facing: Vector3 = Vector3(0, 0, -1)
 var on_ground: bool = true
 var hp: float
@@ -845,13 +845,14 @@ func _open_offer() -> void:
 			pool.append("v:" + id)
 	var best := 0
 	while offer.size() < 3 and not pool.is_empty():
+		var rarity := _roll_rarity()
+		if offer.size() == 2 and best < 2 and dry >= int(o["pity_after"]):  # the promised Epic: never a new weapon, those have no rarity
+			rarity = maxi(rarity, 2)
+			pool = pool.filter(func(x: String) -> bool: return x.begins_with("v:") or weapons.has(x.substr(2)))
 		var pick := pool[rng.randi() % pool.size()]
 		pool = pool.filter(func(x: String) -> bool: return x != pick)
-		var rarity := _roll_rarity()
-		if offer.size() == 2 and best < 2 and rarity < 2 and dry >= int(o["pity_after"]):
-			rarity = 2
-		best = maxi(best, rarity)
 		offer.append(_card(pick, rarity))
+		best = maxi(best, offer[-1]["rarity"])
 	dry = 0 if best >= 2 else dry + 1
 	events.append({"e": "offer"})
 

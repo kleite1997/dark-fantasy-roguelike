@@ -33,7 +33,7 @@ func _init(map: Dictionary, seed_value: int) -> void:
 	for z: int in n:
 		for x: int in n:
 			var at := Vector2(x, z) * cell - Vector2(half, half)
-			var h := noise.get_noise_2d(at.x, at.y) * 9.0
+			var h := noise.get_noise_2d(at.x, at.y) * 7.0
 			h *= smoothstep(9.0, 24.0, at.length())  # the chapel yard is flat
 			h += maxf(0.0, maxf(absf(at.x), absf(at.y)) - (half - 7.0)) * 1.5  # the valley walls
 			heights[z * n + x] = h

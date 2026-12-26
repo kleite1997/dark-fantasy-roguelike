@@ -6,7 +6,7 @@
     "slope_push": 7.0, "step_up": 0.55, "radius": 0.4, "hurt_iframes": 32, "magnet": 3.2, "crit": 0.05, "crit_mult": 2.0,
     "dash": {"ticks": 12, "iframes": 15, "speed": 17.0, "cooldown": 66}
   },
-  "xp": {"first": 5, "per_level": 3.2, "curve": 0.28},
+  "xp": {"first": 6, "per_level": 4.6, "curve": 0.42},
   "offer": {
     "weapon_slots": 4, "vow_slots": 4, "rerolls": 3, "pity_after": 4,
     "rarities": [
@@ -54,7 +54,7 @@
     "sexton": {"hp": 6800, "speed": 3.1, "damage": 28, "radius": 1.7, "xp": 120, "mass": 40.0, "slam": {"every": 170, "windup": 52, "radius": 6.0, "range": 7.5}, "call": {"every": 600, "count": 10}}
   },
   "horde": {
-    "cap": 240, "ring": [21.0, 27.0], "rate_start": 1.1, "rate_per_minute": 1.15, "hp_per_minute": 0.36, "damage_per_minute": 0.09,
+    "cap": 240, "ring": [21.0, 27.0], "rate_start": 1.7, "rate_per_minute": 1.7, "hp_per_minute": 0.36, "damage_per_minute": 0.09,
     "cur_from": 45, "bearer_from": 95, "warden_every": 80, "after_night_rate": 3.0
   },
   "map": {"half": 62.0, "cell": 3.1, "bells": 6, "reliquaries": 9, "bell_ticks": 170, "bell_radius": 3.0, "reliquary_price": 0.15}

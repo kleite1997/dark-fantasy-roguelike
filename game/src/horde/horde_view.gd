@@ -4,7 +4,7 @@ extends Node3D
 
 const FOE: Shader = preload("res://assets/shaders/horde_foe.gdshader")
 const FX: Shader = preload("res://assets/shaders/horde_fx.gdshader")
-const VEIL_SET: String = "res://assets/characters/seris/pixel/seris_64"
+const SERIS: String = "res://assets/characters/seris/pixel/seris_64"
 const MAX_BITS: int = 420
 const ROWS: float = 360.0  # drawn rows of the 3D picture: one row is one of Seris's own pixels
 const TEAL: Color = Color(0.36, 0.86, 0.7)
@@ -36,7 +36,8 @@ func setup(p_sim: HordeSim) -> void:
 	add_child(ground)
 	ground.setup(sim.terrain)
 	hero = SpriteQuad.new()
-	hero.pixel_dir = VEIL_SET
+	hero.pixel_dir = SERIS
+	hero.scene_light = true
 	add_child(hero)
 	hero.setup({}, 1.75)
 	hero.use_free_camera()
@@ -53,14 +54,14 @@ func setup(p_sim: HordeSim) -> void:
 	soul.cone(Vector3.ZERO, 0.17, 0.0, 0.26, 4).cone(Vector3.ZERO, 0.17, 0.0, 0.26, 4, Vector3(PI, 0, 0))
 	_gems = _many(soul.mesh(), _flat_colour(), 270)
 	var flame := LowPoly.new()
-	flame.stone(Vector3.ZERO, Vector3.ONE * 0.24, 0.1).cone(Vector3(0, 0, -0.1), 0.2, 0.0, 0.9, 5, Vector3(-PI / 2, 0, 0))
+	flame.stone(Vector3.ZERO, Vector3.ONE * 0.15, 0.1).cone(Vector3(0, 0, -0.06), 0.13, 0.0, 0.6, 5, Vector3(-PI / 2, 0, 0))
 	_wisps = _many(flame.mesh(), _flat_colour(), 80)
 	var censer := LowPoly.new()
-	censer.paint = Color(0.75, 0.55, 0.25)
+	censer.paint = Color(0.36, 0.25, 0.14)
 	censer.cone(Vector3(0, -0.3, 0), 0.16, 0.32, 0.24, 6).cone(Vector3(0, 0.12, 0), 0.32, 0.05, 0.3, 6)
-	censer.paint = Color(1.0, 0.62, 0.25)
+	censer.paint = Color(1.0, 0.66, 0.28)
 	censer.cone(Vector3(0, -0.06, 0), 0.27, 0.27, 0.18, 6)
-	censer.paint = Color(0.75, 0.55, 0.25)
+	censer.paint = Color(0.36, 0.25, 0.14)
 	censer.box(Vector3(0, 0.7, 0), Vector3(0.05, 0.7, 0.05))
 	_censers = _many(censer.mesh(), _flat_colour(), 24)
 	var chip := LowPoly.new()
@@ -80,10 +81,12 @@ func _many(mesh: Mesh, mat: Material, most: int, custom: bool = false, shadows: 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = custom
-	mm.use_colors = not custom
+	mm.use_colors = true
 	mm.mesh = mesh
 	mm.instance_count = most
 	mm.visible_instance_count = 0
+	for i: int in most:
+		mm.set_instance_color(i, Color.WHITE)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
@@ -144,7 +147,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		hero.show_frame(form + "run", "front", false, sim.t if sim.on_ground else 4)
 	else:
 		hero.show_frame(form + "idle", "front", false, sim.t)
-	hero.fit_to_camera(cam, ROWS, cam.global_rotation.x)
+	hero.fit_to_camera(cam, ROWS)
 	hero.art_px_on_screen = get_viewport().get_visible_rect().size.y / ROWS
 	hero.set_flash(sim.hurt_t > 8)
 	hero.visible = sim.iframes == 0 or sim.busy() or sim.dash_t > 0 or sim.phase != "run" or sim.hurt_t > 0 or (sim.t / 3) % 2 == 0
@@ -186,10 +189,12 @@ func _draw_small(between: float) -> void:
 		_wisps.set_instance_transform(i, Transform3D(Basis.looking_at(-(s["dir"] as Vector3), Vector3(0.01, 1, 0)), (s["prev"] as Vector3).lerp(s["pos"], between)))
 		_wisps.set_instance_color(i, Color(0.72, 1.0, 0.9) if (sim.t / 4 + i) % 2 == 0 else TEAL)
 	_wisps.visible_instance_count = n
-	var spots := sim.censer_spots() if not sim.busy() else [] as Array[Vector3]
+	var spots := sim.censer_spots()
+	if sim.busy():
+		spots.clear()
 	n = mini(spots.size(), _censers.instance_count)
 	for i: int in n:
-		_censers.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _time * 5.0).scaled(Vector3.ONE * 1.25), spots[i] + hero_at(between) - sim.pos))
+		_censers.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _time * 5.0).scaled(Vector3.ONE * 0.8), spots[i] + hero_at(between) - sim.pos))
 		_censers.set_instance_color(i, Color.WHITE)
 	_censers.visible_instance_count = n
 
@@ -283,7 +288,7 @@ func _shatter(e: Dictionary) -> void:
 	var many: int = {"husk": 7, "cur": 6, "bearer": 14, "warden": 34, "sexton": 90}[e["kind"]]
 	var push: Vector3 = e["push"]
 	for i: int in many:
-		var size := _rng.randf_range(0.12, 0.3) * (1.6 if many > 10 else 1.0)
+		var size := _rng.randf_range(0.09, 0.22) * (1.5 if many > 10 else 1.0)
 		_bit(e["pos"] + Vector3(_rng.randf_range(-0.3, 0.3), _rng.randf_range(0.3, 1.5), _rng.randf_range(-0.3, 0.3)),
 			push * _rng.randf_range(0.5, 1.3) + Vector3(_rng.randf_range(-2, 2), _rng.randf_range(2.5, 6.5), _rng.randf_range(-2, 2)), size, tones[i % tones.size()])
 	for i: int in 3:
@@ -348,7 +353,7 @@ func _slash(e: Dictionary) -> void:
 		for c: Array in [[i, 0], [i, 1], [i + 1, 1], [i, 0], [i + 1, 1], [i + 1, 0]]:
 			var k := float(c[0]) / steps
 			var a := mid + (k - 0.5) * arc
-			var thick := sin(k * PI) * r * 0.42 + 0.05
+			var thick := sin(k * PI) * r * 0.27 + 0.05
 			st.set_uv(Vector2(k, float(c[1])))
 			st.add_vertex(Vector3(sin(a), 0, cos(a)) * (r - (thick if c[1] == 1 else 0.0)) + Vector3.UP * (0.55 + 0.35 * (k - 0.5)))
 	var fx := _fx_node(st.commit(), Color(0.94, 1.0, 0.95), TEAL, Color(0.1, 0.38, 0.36))

@@ -4,6 +4,7 @@ extends Node3D
 ## godot --path game res://scenes/horde_lab.tscn
 ##   -- --seed=7            the same night every time      -- --tree=reaper|toller|debtor   the whole branch, not saved
 ##   -- --bot               plays itself (balance, video)  -- --from=120                     skips ahead (seconds, bot plays)
+##   -- --charged           with --from: starts with the ultimate ready
 ## Everything that changes the night goes through Replay as commands, so --record and --replay work as in the other scenes.
 
 const DISTANCE: float = 9.4
@@ -16,7 +17,7 @@ var tree: HordeTree = HordeTree.new()
 var cam: Camera3D
 var bot: HordeBot
 var _yaw: float = 0.0
-var _pitch: float = -23.0
+var _pitch: float = -18.0
 var _hold: int = 0
 var _late: Array = []          # commands that arrived while the world held its breath
 var _paused: bool = false
@@ -63,8 +64,11 @@ func _ready() -> void:
 	if Args.has("bot"):
 		bot = HordeBot.new()
 		bot.boss_after = float(Args.get_value("boss-after", "215"))
-		_skip_ahead(float(Args.get_value("from", "0")))
-		hud.screen = "night"
+		if Args.has("from"):  # a look at a later moment: cannot be recorded, the skipped part is not input
+			_skip_ahead(float(Args.get_value("from")))
+			if Args.has("charged"):
+				sim.gauge = 100.0
+			hud.screen = "night"
 
 
 func _match_pixels() -> void:
@@ -149,12 +153,14 @@ func _refund() -> void:
 # --- the night ------------------------------------------------------------------------------------
 
 func _physics_process(_delta: float) -> void:
-	if bot != null and hud.screen == "night" and _hold == 0:
+	if bot != null and hud.screen == "tree" and sim.t == 0:
+		Replay.inject({"move": [0.0, 0.0], "pressed": [], "held": [], "cmds": [{"do": "begin", "seed": sim.rng.seed, "tree": tree.owned}]})
+	elif bot != null and hud.screen == "night" and _hold == 0:
 		var b := bot.think(sim)
 		var stick: Vector2 = b["stick"]
 		if sim.phase == "choice" and hud._open_t < 0.75:  # a moment to read the cards
 			b["cmds"] = []
-		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
+		Replay.inject({"move": [snappedf(stick.x, 0.001), snappedf(stick.y, 0.001)], "pressed": [], "held": [], "cmds": b["cmds"]})
 	elif Replay.mode != Replay.Mode.PLAY and bot == null and hud.screen == "night" and (_yaw != sim.yaw or _pitch != sim.pitch):
 		Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
 	var cmds := Replay.commands()

@@ -63,6 +63,16 @@ def main() -> int:
         print(f"lab variant {m} replay determinism: {'OK' if same else 'FAILED'} {lab_hashes[0]}{' (script errors)' if errors else ''}")
         ok &= same
 
+    # Horde Lab: a recorded bot night, played back twice.
+    horde = []
+    for _ in range(2):
+        out, code = run([a.godot, "--headless", "--path", GAME, "res://scenes/horde_lab.tscn", "--fixed-fps", "60", "--",
+                         "--replay=res://tests/fixtures/horde.replay.json", "--quit-at=2400"])
+        horde.append("" if "SCRIPT ERROR" in out or code != 0 else state_hash(out))
+    same = horde[0] != "" and horde[0] == horde[1]
+    print(f"horde lab replay determinism: {'OK' if same else 'FAILED'} {horde[0]}")
+    ok &= same
+
     if a.render:
         dirs = [tempfile.mkdtemp(), tempfile.mkdtemp()]
         prefix = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"] if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") else []

@@ -41,6 +41,7 @@ func _ready() -> void:
 	_pixel_tests()
 	_pact_tests()
 	ArtPuppetTest.run(self, _check)
+	HordeTest.run(_check)
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 

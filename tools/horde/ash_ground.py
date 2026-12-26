@@ -5,7 +5,7 @@ from PIL import Image
 
 N = 96
 rng = np.random.default_rng(7)
-TONES = np.array([[44, 44, 40], [55, 55, 48], [67, 66, 55], [80, 78, 62], [98, 92, 70]], float)
+TONES = np.array([[38, 38, 38], [48, 48, 46], [58, 58, 53], [70, 69, 60], [88, 85, 70]], float)
 
 
 def smooth(cells: int) -> np.ndarray:

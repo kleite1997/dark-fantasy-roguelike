@@ -11,7 +11,7 @@ signal begin_wanted
 signal resume_wanted
 
 const PALE: Color = Color(0.93, 0.9, 0.83)
-const DIM: Color = Color(0.62, 0.6, 0.56)
+const DIM: Color = Color(0.74, 0.71, 0.66)
 const GOLD: Color = Color(0.93, 0.74, 0.38)
 const TEAL: Color = Color(0.37, 0.83, 0.69)
 const BLOOD: Color = Color(0.72, 0.16, 0.17)
@@ -33,7 +33,7 @@ var _open_t: float = 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var f := SystemFont.new()
 	f.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Times New Roman", "DejaVu Serif", "Liberation Serif", "serif"])

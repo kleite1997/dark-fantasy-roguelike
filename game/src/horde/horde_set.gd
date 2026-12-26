@@ -22,12 +22,19 @@ func setup(p_terrain: HordeTerrain) -> void:
 	_ash = _tex("ash_ground", 0.16)
 	_floor = _tex("masonry_floor", 0.42)
 	_wall = _tex("masonry_wall", 0.42)
-	_far = _tex("masonry_wall", 0.1)
+	_far = StandardMaterial3D.new()  # so far off that the air has eaten the light: shapes, a little paler than the hills
+	_far.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_far.albedo_color = Color(0.275, 0.29, 0.295)
+	_far.disable_fog = true
 	_paint = StandardMaterial3D.new()
 	_paint.vertex_color_use_as_albedo = true
 	_paint.vertex_color_is_srgb = true
 	_paint.roughness = 1.0
 	_paint.metallic_specular = 0.1
+	for m: StandardMaterial3D in [_wall, _paint]:  # what stands between the camera and her thins out
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		m.distance_fade_min_distance = 2.5
+		m.distance_fade_max_distance = 7.5
 	_sky()
 	_ground()
 	_blocks()
@@ -76,10 +83,10 @@ func _sky() -> void:
 	env.sky.sky_material = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.56, 0.61, 0.7)
-	env.ambient_light_energy = 0.62
+	env.ambient_light_energy = 0.46
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.40, 0.405, 0.385)
-	env.fog_density = 0.0165
+	env.fog_light_color = Color(0.31, 0.33, 0.335)
+	env.fog_density = 0.019
 	env.fog_sky_affect = 0.15
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.adjustment_enabled = true
@@ -89,8 +96,8 @@ func _sky() -> void:
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(0.98, 0.93, 0.82)
-	sun.light_energy = 1.35
+	sun.light_color = Color(0.93, 0.93, 0.9)
+	sun.light_energy = 0.85
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 48.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -298,7 +305,7 @@ func _gate() -> void:
 func _horizon() -> void:
 	var lp := LowPoly.new()
 	var h := terrain.half
-	lp.at = Transform3D(Basis(Vector3.UP, atan2(terrain.gate.x, terrain.gate.z) + PI * 0.9), Vector3.ZERO)
+	lp.at = Transform3D(Basis(Vector3.UP, atan2(terrain.gate.x, terrain.gate.z) + 0.16), Vector3.ZERO)
 	var z := h + 26.0
 	lp.box(Vector3(0, 22, z + 14), Vector3(26, 44, 40), Vector3.ZERO, 0.5)
 	lp.at = lp.at.translated_local(Vector3(0, 44, z + 14))

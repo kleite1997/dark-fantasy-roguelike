@@ -2,13 +2,13 @@ class_name HordeFoes
 extends RefCounted
 ## The dead as simple solids: stand-ins with clear silhouettes, until their real design. All face +Z.
 
-const BONE: Color = Color(0.66, 0.62, 0.52)
-const CLOTH: Color = Color(0.25, 0.23, 0.225)
-const RAG: Color = Color(0.36, 0.31, 0.27)
-const FLESH: Color = Color(0.42, 0.33, 0.31)
-const IRON: Color = Color(0.3, 0.32, 0.35)
-const EMBER: Color = Color(1.0, 0.42, 0.14, 0.0)
-const GOLD: Color = Color(0.72, 0.54, 0.24)
+const BONE: Color = Color(0.86, 0.81, 0.68)
+const CLOTH: Color = Color(0.40, 0.36, 0.36)
+const RAG: Color = Color(0.56, 0.46, 0.38)
+const FLESH: Color = Color(0.55, 0.46, 0.42)
+const IRON: Color = Color(0.49, 0.49, 0.50)
+const EMBER: Color = Color(1.0, 0.33, 0.08, 0.0)
+const GOLD: Color = Color(0.85, 0.64, 0.28)
 
 
 static func build(kind: String) -> ArrayMesh:
@@ -44,7 +44,7 @@ static func _husk(m: LowPoly) -> void:  # a hooded corpse, arms out
 	m.cone(Vector3(0, 1.2, 0.16), 0.32, 0.0, 0.62, 5, Vector3(-0.15, 0, 0))
 	m.paint = BONE
 	m.box(Vector3(0, 1.38, 0.31), Vector3(0.26, 0.3, 0.2))
-	_eyes(m, 1.42, 0.42, 0.07, 0.065)
+	_eyes(m, 1.42, 0.42, 0.07, 0.08)
 	m.paint = BONE
 	m.limb(0.3, 1.22, 0.8).box(Vector3(-0.32, 1.14, 0.42), Vector3(0.12, 0.13, 0.72), Vector3(0.15, 0.1, 0))
 	m.limb(-0.3, 1.22, 0.8).box(Vector3(0.32, 1.1, 0.38), Vector3(0.12, 0.13, 0.72), Vector3(-0.1, -0.1, 0))
@@ -64,7 +64,7 @@ static func _cur(m: LowPoly) -> void:  # a starved hound of ribs
 		m.box(Vector3(0, 0.75, -0.25 + i * 0.2), Vector3(0.42, 0.3, 0.06))
 		m.cone(Vector3(0, 0.88, -0.35 + i * 0.22), 0.07, 0.0, 0.26, 3, Vector3(-0.5, 0, 0))
 	m.box(Vector3(0, 0.92, 0.72), Vector3(0.24, 0.24, 0.5), Vector3(0.25, 0, 0), 0.04)
-	_eyes(m, 1.0, 0.82, 0.1, 0.07)
+	_eyes(m, 1.0, 0.82, 0.1, 0.1)
 	m.paint = FLESH
 	m.limb(0.5, 0.8).cone(Vector3(0, 0.82, -0.5), 0.07, 0.0, 0.6, 3, Vector3(-1.9, 0, 0))
 
@@ -78,7 +78,7 @@ static func _bearer(m: LowPoly) -> void:  # bent under his own gravestone
 	m.box(Vector3(0, 1.25, 0.05), Vector3(1.15, 1.05, 0.8), Vector3(0.35, 0, 0), 0.12)
 	m.paint = FLESH
 	m.box(Vector3(0, 1.5, 0.62), Vector3(0.42, 0.42, 0.4), Vector3(0.2, 0, 0), 0.06)
-	_eyes(m, 1.55, 0.84, 0.11, 0.09)
+	_eyes(m, 1.55, 0.84, 0.12, 0.1)
 	m.paint = IRON
 	m.at = Transform3D(Basis(Vector3.RIGHT, 0.4), Vector3(0, 0.85, -0.45))
 	m.slab(PackedVector2Array([Vector2(-0.75, 0), Vector2(0.75, 0), Vector2(0.75, 1.5), Vector2(0.4, 1.95), Vector2(0, 2.1), Vector2(-0.4, 1.95), Vector2(-0.75, 1.5)]), 0.34)
@@ -93,7 +93,7 @@ static func _warden(m: LowPoly) -> void:  # a tall knight who kept the door
 	m.limb(0.5, 1.2).box(Vector3(-0.28, 0.6, 0), Vector3(0.34, 1.25, 0.4), Vector3.ZERO, 0.04)
 	m.limb(-0.5, 1.2).box(Vector3(0.28, 0.6, 0), Vector3(0.34, 1.25, 0.4), Vector3.ZERO, 0.04)
 	m.limb(0.04, 1.0)
-	m.paint = Color(0.33, 0.12, 0.11)
+	m.paint = Color(0.55, 0.17, 0.15)
 	m.cone(Vector3(0, 0.75, -0.05), 0.68, 0.42, 1.0, 6, Vector3.ZERO, 0.75)
 	m.paint = IRON
 	m.box(Vector3(0, 2.0, 0), Vector3(1.05, 0.9, 0.66), Vector3(0.08, 0, 0), 0.06)
@@ -104,7 +104,7 @@ static func _warden(m: LowPoly) -> void:  # a tall knight who kept the door
 	for i: int in 5:
 		m.cone(Vector3(sin(i * 1.256) * 0.3, 2.86, cos(i * 1.256) * 0.3 + 0.06), 0.06, 0.0, 0.3, 3)
 	m.paint = EMBER
-	m.box(Vector3(0, 2.68, 0.34), Vector3(0.34, 0.06, 0.06))
+	m.box(Vector3(0, 2.68, 0.34), Vector3(0.36, 0.1, 0.08))
 	m.paint = IRON
 	m.limb(0.3, 2.1).box(Vector3(-0.72, 1.6, 0.1), Vector3(0.28, 1.05, 0.3), Vector3.ZERO, 0.04)
 	m.limb(-0.1, 2.1, 1.9).box(Vector3(0.74, 1.6, 0.22), Vector3(0.28, 1.05, 0.3), Vector3(-0.3, 0, 0), 0.04)
@@ -113,7 +113,7 @@ static func _warden(m: LowPoly) -> void:  # a tall knight who kept the door
 
 
 static func _sexton(m: LowPoly) -> void:  # the one who dug every grave here: long coat, wide hat, his spade, his lantern
-	var coat := Color(0.19, 0.175, 0.185)
+	var coat := Color(0.34, 0.30, 0.34)
 	m.paint = coat
 	m.limb(0.4, 1.9).box(Vector3(-0.5, 0.95, 0), Vector3(0.55, 1.95, 0.65), Vector3.ZERO, 0.1)
 	m.limb(-0.4, 1.9).box(Vector3(0.5, 0.95, 0), Vector3(0.55, 1.95, 0.65), Vector3.ZERO, 0.1)
@@ -124,9 +124,9 @@ static func _sexton(m: LowPoly) -> void:  # the one who dug every grave here: lo
 	m.cone(Vector3(0, 3.9, -0.1), 1.3, 0.5, 0.55, 7, Vector3(0.2, 0, 0))
 	m.paint = BONE
 	m.box(Vector3(0, 4.45, 0.72), Vector3(0.62, 0.72, 0.6), Vector3(0.15, 0, 0), 0.08)
-	m.paint = Color(0.1, 0.09, 0.1)
+	m.paint = Color(0.2, 0.17, 0.19)
 	m.cone(Vector3(0, 4.72, 0.6), 1.35, 1.15, 0.12, 8, Vector3(0.12, 0, 0)).cone(Vector3(0, 4.8, 0.6), 0.6, 0.42, 0.85, 7, Vector3(0.05, 0, 0))
-	_eyes(m, 4.48, 1.04, 0.16, 0.15)
+	_eyes(m, 4.48, 1.04, 0.17, 0.16)
 	m.paint = coat
 	m.limb(0.25, 3.8).box(Vector3(-1.25, 2.9, 0.2), Vector3(0.5, 1.9, 0.55), Vector3(-0.15, 0, -0.1), 0.08)
 	m.paint = IRON

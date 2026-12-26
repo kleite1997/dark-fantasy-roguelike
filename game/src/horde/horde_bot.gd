@@ -12,8 +12,7 @@ var _spin: float = 1.0
 func think(sim: HordeSim) -> Dictionary:
 	var cmds: Array = []
 	if sim.phase == "choice":
-		if sim.t % 7 == 0 or true:
-			cmds.append({"do": "pick", "n": _best(sim)})
+		cmds.append({"do": "pick", "n": _best(sim)})
 		return {"stick": Vector2.ZERO, "cmds": cmds}
 	var want := Vector3.ZERO
 	var goal := _goal(sim)
@@ -50,7 +49,7 @@ func think(sim: HordeSim) -> Dictionary:
 	if looks and want != Vector3.ZERO:
 		var to := rad_to_deg(atan2(-want.x, -want.z))
 		_yaw = wrapf(_yaw + clampf(wrapf(to - _yaw, -180.0, 180.0) * 0.02, -1.1, 1.1), -180.0, 180.0)
-		cmds.append({"look": [snappedf(_yaw, 0.01), -24.0]})
+		cmds.append({"look": [snappedf(_yaw, 0.01), -18.0]})
 	var a := deg_to_rad(_yaw)
 	var stick := Vector2(want.dot(Vector3(cos(a), 0, -sin(a))), want.dot(Vector3(-sin(a), 0, -cos(a))))
 	return {"stick": Vector2(snappedf(stick.x, 0.001), snappedf(stick.y, 0.001)), "cmds": cmds}

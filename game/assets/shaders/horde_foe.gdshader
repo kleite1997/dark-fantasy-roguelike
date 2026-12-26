@@ -14,13 +14,13 @@ void vertex() {
 	vec2 m = turn * NORMAL.yz;
 	NORMAL.yz = m;
 	VERTEX.y += abs(cos(INSTANCE_CUSTOM.x)) * 0.06 - INSTANCE_CUSTOM.z * 2.2;
-	paint = COLOR.rgb;
+	paint = pow(COLOR.rgb, vec3(1.9));
 	hot = COLOR.a < 0.5 ? 1.0 : 0.0;
 	COLOR.a = INSTANCE_CUSTOM.y;
 }
 
 void fragment() {
 	ALBEDO = mix(paint, vec3(1.0, 0.95, 0.88), COLOR.a);
-	EMISSION = paint * hot * 2.2 + vec3(0.9, 0.8, 0.7) * COLOR.a * 0.7 + paint * 0.10;
+	EMISSION = paint * hot * 2.4 + vec3(0.9, 0.8, 0.7) * COLOR.a * 0.7 + paint * 0.16;
 	ROUGHNESS = 1.0;
 }
