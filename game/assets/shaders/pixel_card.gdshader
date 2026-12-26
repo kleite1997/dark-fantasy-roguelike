@@ -16,6 +16,7 @@ uniform vec3 ground : source_color = vec3(0.33, 0.32, 0.28);  // dust on boots a
 uniform float feet = 0.86;                          // where her soles are, down the card
 uniform float tall = 60.0;                          // her height in drawn pixels
 uniform float least = 0.82;                         // she can always be read, however dark the place
+uniform float most = 0.85;                          // and never outshines it
 uniform float lift = 0.0;
 uniform bool face_view = false;             // card parallel to the picture (free camera) instead of upright
 
@@ -80,7 +81,7 @@ void fragment() {
 			color = mix(color, inner.rgb * step(0.97, inner.a), max(0.35 + 0.4 * lit, rim * 0.9));
 		}
 		float grey = dot(color, vec3(0.3, 0.59, 0.11));
-		color = mix(vec3(grey), color, 0.6);
+		color = mix(vec3(grey), color, 0.5);
 		color /= 1.0 + 0.8 * grey;
 		float up = (feet - uv.y) * size.y / tall;
 		color = mix(color, ground * 0.55, 0.4 * floor(smoothstep(0.38, 0.0, up) * 4.0 + 0.5) / 4.0);
@@ -89,7 +90,10 @@ void fragment() {
 		shade *= max(1.0, least / max(dot(shade, vec3(0.3, 0.59, 0.11)), 0.01));
 		vec3 light = shade * mix(0.62, 1.0, smoothstep(0.0, 0.5, up)) + sun * on_sun * 0.8 + fire * on_fire;
 		light += sun * rim * 1.1;
-		color = color * light + sun * rim * 0.07;
+		// Strong light bends over instead of burning her colours: stone beside her never gets brighter than its own paint.
+		float power = dot(light, vec3(0.3, 0.59, 0.11));
+		light = mix(light, vec3(power), 0.35) * most / max(most, power);
+		color = color * light + mix(vec3(dot(sun, vec3(0.33))), sun, 0.5) * rim * 0.05;
 	}
 	ALBEDO = color * tint.rgb;
 }
