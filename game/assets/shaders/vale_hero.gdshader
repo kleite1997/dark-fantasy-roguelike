@@ -1,0 +1,45 @@
+shader_type spatial;
+// The player's own body: the same rot, soot and coarse grain as the dead (horde_foe.gdshader), but lit a little more, never
+// thinned out, and moved by joints instead of by the shader. UV2.x = how high the part hangs, so the dirt climbs from the feet.
+render_mode specular_disabled, cull_disabled;
+uniform float grime = 0.8;
+uniform float heat = 1.7;
+uniform float flash = 0.0;
+uniform float own = 0.34;    // how much of his colour he keeps where no light reaches
+uniform float edge = 2.5;    // lower: more of his outline catches the sky
+varying vec3 paint;
+varying float hot;
+varying vec3 part;
+varying float high;
+
+float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float noise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+void vertex() {
+	part = VERTEX;
+	high = VERTEX.y + UV2.x;
+	paint = pow(COLOR.rgb, vec3(OUTPUT_IS_SRGB ? 1.6 : 1.3));
+	hot = COLOR.a < 0.5 ? 1.0 : 0.0;
+}
+
+void fragment() {
+	vec3 skin = paint;
+	if (hot < 0.5) {
+		vec3 px = floor(part * 26.0) / 26.0;
+		float run = noise(px * vec3(9.0, 1.6, 9.0));
+		float spot = noise(px * 7.0) * 0.6 + hash(px) * 0.4;
+		skin *= mix(1.0, mix(0.70, 1.2, step(0.45, run * 0.55 + spot * 0.45)), grime);
+		skin *= mix(1.0, 0.5 + 0.5 * smoothstep(0.0, 0.9, high), grime);
+	}
+	ALBEDO = mix(skin, vec3(1.0, 0.95, 0.88), flash);
+	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * flash * 0.6 + skin * own;
+	float rim = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), edge) * (1.0 - hot);
+	EMISSION += vec3(0.17, 0.22, 0.32) * step(0.25, rim) * (0.3 + rim);
+	ROUGHNESS = 1.0;
+}

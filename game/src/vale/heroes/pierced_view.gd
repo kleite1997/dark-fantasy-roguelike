@@ -1,0 +1,234 @@
+class_name PiercedView
+extends HoundView
+## The man's fight and the Hound's, seen. (The Hound's half is HoundView.) What makes him heavy is what happens before he
+## strikes: the picture goes dark round him, his hair and coat rise, the dead hesitate. Then one blow.
+
+const BLADE: Array = [Color(1.0, 0.90, 0.88), Color(0.74, 0.10, 0.12), Color(0.18, 0.03, 0.06)]
+const SOOT: Color = Color(0.055, 0.04, 0.06)
+
+var man: HeroPierced
+var hound: HeroTorn
+var _broken: int = 0          # how much of him has given way
+var _hush: ColorRect
+var _hush_k: float = 0.0
+var _hush_to: float = 0.0
+
+
+func me() -> PiercedSim:
+	return sim as PiercedSim
+
+
+func _make_rig() -> HeroRig:
+	man = HeroPierced.new()
+	man.look = "g"
+	return man
+
+
+func setup(p_sim: HordeSim) -> void:
+	super(p_sim)
+	blood = BLADE
+	hound = HeroTorn.new()
+	add_child(hound)
+	hound.visible = false
+	_hush = ColorRect.new()
+	_hush.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hush.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/vale_hush.gdshader")
+	_hush.material = mat
+	_flash.get_parent().add_child(_hush)
+	_flash.get_parent().move_child(_hush, 0)
+
+
+## Which body is drawn. The one that was away starts where it stands, with its cloth hanging straight.
+func _wear(beast: bool) -> void:
+	var next: HeroRig = hound if beast else man
+	if rig == next:
+		return
+	rig.visible = false
+	next.visible = true
+	next.global_transform = rig.global_transform
+	next._time = 0
+	next._trail.clear()
+	next._run = 0.0
+	rig = next
+
+
+func _turn_at() -> int:
+	return sim.turn_len - sim.turn_t
+
+
+func _move_tick() -> float:
+	return float(_turn_at()) if sim.turn_t > 0 and sim.action == "" else super()
+
+
+func _move_now() -> String:
+	if sim.turn_t > 0 and sim.action == "" and (sim.held_by_turn() or sim.vel.length() < 1.0):
+		if me().beast:
+			return "rise" if _turn_at() >= me().swap else "fold"
+		return "wake" if _turn_at() >= me().swap else "turn"
+	if me().beast:
+		return super()
+	match sim.action:
+		"attack":
+			return ["cut_down", "cut_down", "cut_back", "cut_fall"][sim.combo]
+		"heavy_attack":
+			return "verdict"
+	return sim.action
+
+
+func _smearing() -> bool:
+	if sim.action == "wheel":
+		return sim.action_t >= 8 and sim.action_t <= 31
+	return super() if me().beast else man.sweeping(_move_now(), sim.action_t)
+
+
+func _dress() -> void:
+	var s := me()
+	if s.turn_t == 0:
+		_wear(s.beast)
+	var into := _turn_at() if s.turn_t > 0 else 0
+	man.swell = lerpf(man.swell, _broken * 0.25 if s.turn_t > 0 and not s.beast and s.wants_beast() else 0.0, 0.35)
+	if s.turn_t == 0:
+		_broken = 0
+	if s.beast:
+		_hush_to = 0.95 if s.turn_t > 0 and s.wants_beast() and into < s.howl else 0.0
+		super()
+		if s.action == "wheel" and s.action_t >= PiercedSim.WHEEL.y and s.action_t <= PiercedSim.WHEEL.z:  # it ploughs
+			for i: int in 3:
+				_bit(s.pos + Vector3(_rng.randf_range(-0.2, 0.2), 0.08, _rng.randf_range(-0.2, 0.2)), -s.action_face * _rng.randf_range(2.0, 6.0) + Vector3.UP * _rng.randf_range(2.0, 5.0), _rng.randf_range(0.015, 0.05), BLADE[i % 2] if i < 2 else SOOT)
+		return
+	man.sheathed = s.sheathed
+	man.stir = s.stir
+	var winding := s.action == "heavy_attack" and s.action_t < s.action_hit or s.action == "shut" and s.action_t < 36
+	_hush_to = 0.85 if winding and s.action_t > 3 else 0.0
+	if s.turn_t > 0 and s.wants_beast():
+		winding = true
+		_hush_to = minf(0.95, 0.25 * _broken + 0.3)
+	man.aura = lerpf(man.aura, 1.0 if winding else 0.45 * smoothstep(0.5, 1.0, s.stir), 0.12)
+	if man.aura > 0.15 and s.t % 2 == 0:  # it comes off him like soot off a wick
+		var a := _rng.randf() * TAU
+		var at := s.pos + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(0.3, 1.1) + Vector3.UP * 0.1
+		_bit(at, Vector3(0, _rng.randf_range(3.5, 7.0) * man.aura + 2.0, 0), _rng.randf_range(0.02, 0.06), BLADE[1] if _rng.randf() < 0.35 else SOOT)
+
+
+func _draw_hero(between: float, cam: Camera3D) -> void:
+	if Args.has("log") and sim.t != _was and rig == man:
+		man.report(sim.t, sim.action_t)
+	super(between, cam)
+	_hush_k = lerpf(_hush_k, _hush_to, 0.10 if _hush_to > _hush_k else 0.35)
+	_hush.visible = _hush_k > 0.02
+	var mat := _hush.material as ShaderMaterial
+	mat.set_shader_parameter("k", _hush_k)
+	mat.set_shader_parameter("rows", ROWS)
+	mat.set_shader_parameter("middle", cam.unproject_position(rig.global_position + Vector3.UP * 1.1) / get_viewport().get_visible_rect().size)
+
+
+func tell(events: Array[Dictionary]) -> int:
+	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["verdict", "drew", "burst", "fell"]):
+		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
+	var hold := super(events)
+	for e: Dictionary in events:
+		var tip := sim.terrain.grounded(e["pos"] + e.get("dir", Vector3.ZERO) * 2.3) if e.has("pos") else Vector3.ZERO
+		match e["e"]:
+			"cracked":
+				var heart: Vector3 = e["pos"] + Vector3.UP * (1.2 - 0.12 * e["n"])
+				if e["beast"]:
+					_broken = e["n"]
+				_embers(heart, 10 + 6 * e["n"], 4.0 + e["n"])
+				for i: int in 5 + 3 * e["n"]:  # plate, and what the plate was holding
+					var a := _rng.randf() * TAU
+					_bit(heart, Vector3(cos(a) * 4.5, _rng.randf_range(1.0, 4.5), sin(a) * 4.5), _rng.randf_range(0.03, 0.09), man.STEEL if i % 3 else SOOT)
+				_wall_ring(e["pos"], 1.2 + 0.5 * e["n"], 16, BLADE[0], BLADE[1], BLADE[2], 0.3 + 0.2 * e["n"])
+				shake = maxf(shake, 0.25 + 0.14 * e["n"])
+				hold = maxi(hold, 4 + 2 * e["n"])
+			"changed":
+				_wear(e["beast"])
+				for i: int in 46:
+					var a := _rng.randf() * TAU
+					var out := Vector3(cos(a), 0, sin(a))
+					_bit(e["pos"] + out * 0.4 + Vector3.UP * _rng.randf_range(0.1, 1.3), out * _rng.randf_range(1.0, 5.0) + Vector3.UP * _rng.randf_range(0.5, 5.0), _rng.randf_range(0.04, 0.11) if i % 4 else _rng.randf_range(0.015, 0.045), SOOT if i % 4 else BLADE[1])
+				hold = maxi(hold, 6)
+			"howled":
+				_wall_ring(e["pos"], 7.0, 36, BLADE[0], BLADE[1], BLADE[2], 3.4)
+				_wall_ring(e["pos"], 3.4, 24, BLADE[0], BLADE[1], BLADE[2], 1.6)
+				_embers(e["pos"] + Vector3.UP * 1.5, 60, 12.0)
+				_dust(e["pos"], 18, Color(0.13, 0.115, 0.125), 10.0)
+				_slabs(e["pos"], 26)
+				_impact_at(e["pos"] + Vector3.UP * 1.9)
+				shake = 1.0
+				hold = maxi(hold, 14)
+			"driven":
+				_wall_ring(e["pos"], 3.2, 24, BLADE[0], BLADE[1], BLADE[2], 1.4)
+				_embers(e["pos"] + Vector3.UP * 0.9, 26, 7.0)
+				_impact_at(e["pos"] + Vector3.UP * 0.9)
+				shake = maxf(shake, 0.7)
+				hold = maxi(hold, 9)
+			"cleft":
+				if e["hit"]:
+					_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP * 1.1, 7, 4.0)
+					shake = maxf(shake, 0.2)
+					hold = maxi(hold, 3)
+			"fell":
+				_slabs(tip, 7)
+				_dust(tip, 8, Color(0.13, 0.115, 0.125), 3.5)
+				shake = maxf(shake, 0.5)
+				hold = maxi(hold, 6 if e["hit"] else 2)
+			"drew":
+				_embers(e["pos"] + Vector3.UP * 1.4, 16, 6.0)
+				_wall_ring(tip, 2.4, 18, BLADE[0], BLADE[1], BLADE[2], 0.8)
+				_slabs(tip, 9)
+				shake = maxf(shake, 0.6)
+				if e["hit"]:
+					_impact_at(tip + Vector3.UP)
+					hold = maxi(hold, 8)
+			"sawn":
+				_embers(e["pos"] + Vector3.UP * 1.2, 12, 7.0)
+				shake = maxf(shake, 0.35)
+				hold = maxi(hold, 4)
+			"reeled":
+				_slabs(e["pos"] + e["dir"] * 0.6, 12)
+				_dust(e["pos"], 10, Color(0.13, 0.115, 0.125), 5.0)
+				_wall_ring(e["pos"], 2.6, 20, BLADE[0], BLADE[1], BLADE[2], 0.8)
+				shake = maxf(shake, 0.6)
+				hold = maxi(hold, 5 if e["n"] > 0 else 2)
+				if e["n"] > 1:
+					_impact_at(e["pos"] + Vector3.UP)
+			"verdict":
+				_wall_ring(e["pos"], e["r"] + 0.8, 22, BLADE[0], BLADE[1], BLADE[2], 1.5)
+				_embers(e["pos"] + e["dir"] * 2.0 + Vector3.UP * 1.2, 26, 9.0)
+				_dust(e["pos"], 14, Color(0.13, 0.115, 0.125), 7.0)
+				_impact_at(e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.2)
+				shake = 0.9
+				hold = maxi(hold, 12 if e["hit"] else 4)
+			"burst":
+				_wall_ring(e["pos"], e["r"], 30, BLADE[0], BLADE[1], BLADE[2], 1.4 + 2.2 * e["k"])
+				_embers(e["pos"] + Vector3.UP * 1.3, 14 + int(30 * e["k"]), 5.0 + 6.0 * e["k"])
+				if e["k"] > 0.3:
+					_slabs(e["pos"], 10 + int(14 * e["k"]))
+					_impact_at(e["pos"] + Vector3.UP * 1.3)
+					hold = maxi(hold, 6 + int(6 * e["k"]))
+				shake = maxf(shake, 0.3 + 0.7 * e["k"])
+	return hold
+
+
+## Broken paving, darker and smaller than the Vale's own.
+func _slabs(at: Vector3, many: int = 16) -> void:
+	for i: int in many:
+		var a := TAU * i / many + _rng.randf_range(-0.2, 0.2)
+		var out := Vector3(sin(a), 0, cos(a))
+		_bit(at + out * 0.5 + Vector3.UP * 0.1, out * _rng.randf_range(1.5, 4.5) + Vector3.UP * _rng.randf_range(3.0, 7.5), _rng.randf_range(0.03, 0.11), Color(0.115, 0.105, 0.12) * _rng.randf_range(0.8, 1.2))
+
+
+## The Hound's own colours were fire; his are what is left of a wound.
+func _dust(at: Vector3, many: int, tone: Color, speed: float) -> void:
+	if tone == RED[1]:
+		_embers(at, many * 2, speed)
+	else:
+		super(at, many, tone, speed)
+
+
+func _embers(at: Vector3, many: int, speed: float) -> void:
+	for i: int in many:
+		var a := _rng.randf() * TAU
+		_bit(at, Vector3(cos(a), _rng.randf_range(-0.1, 0.9), sin(a)) * speed * _rng.randf_range(0.4, 1.0), _rng.randf_range(0.012, 0.04), BLADE[1] if i % 3 else BLADE[0])

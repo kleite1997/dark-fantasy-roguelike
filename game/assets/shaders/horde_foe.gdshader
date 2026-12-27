@@ -6,6 +6,7 @@ uniform vec3 shade : source_color = vec3(1.0);  // takes the light of a darker p
 uniform float grime = 0.0;  // rot, soot and old blood over the flat colours
 uniform float heat = 2.4;
 uniform vec3 thin = vec3(2.0, 6.0, 0.0);  // from, to (metres), and what is left of them there
+uniform vec2 her_ring = vec2(0.16, 0.36);  // of the screen height: inside it they are nearly gone, outside it whole
 uniform float her_depth = 100.0;  // the dead between the camera and Seris thin out, so she is never lost
 uniform vec2 her_spot = vec2(0.5, 0.55);
 varying vec3 paint;
@@ -46,7 +47,7 @@ void vertex() {
 void fragment() {
 	vec2 off = (SCREEN_UV - her_spot) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
 	float near = max(smoothstep(thin.x, thin.y, -VERTEX.z), -VERTEX.z > 3.0 ? thin.z : 0.0);
-	float clear = -VERTEX.z < her_depth ? smoothstep(0.16, 0.36, length(off)) : 1.0;
+	float clear = -VERTEX.z < her_depth ? smoothstep(her_ring.x, her_ring.y, length(off)) : 1.0;
 	if (min(near, max(clear, 0.08)) < bayer(FRAGCOORD.xy)) discard;
 	vec3 skin = paint;
 	if (grime > 0.0 && hot < 0.5) {

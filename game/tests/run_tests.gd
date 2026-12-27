@@ -43,6 +43,7 @@ func _ready() -> void:
 	ArtPuppetTest.run(self, _check)
 	HordeTest.run(_check)
 	ValeTest.run(_check)
+	PiercedTest.run(_check)
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
