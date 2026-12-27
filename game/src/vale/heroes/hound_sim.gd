@@ -7,6 +7,7 @@ const AIR: Vector2i = Vector2i(7, 17)
 const FAR: float = 9.0
 const BITES: Array[int] = [23, 31, 39]
 const OFF: Vector2i = Vector2i(45, 56)
+const GRIP: int = 3            # claws that must be in a big one before he can hold on to it
 const MOST: int = 6            # scent one body can carry
 
 const NIGHT: Dictionary = {"length": 15, "hit": 5, "next": 8, "reach": 2.3, "arc": 150, "lunge": 15.0, "damage": 13, "stamina": 5, "knock": 1.5, "poise": 8}
@@ -39,6 +40,12 @@ func _breathe() -> void:
 		if heat == 0.0 and hunted():
 			hp = maxf(1.0, hp - 5.0 / 60.0)
 	stats["speed"] = 1.1 + 0.3 * heat
+
+
+## However he came to be the Hound, he is given a moment before it starts on him.
+func _woken() -> void:
+	heat = 0.5
+	_since = -180
 
 
 ## What the tree and the relics add to how far he reaches.
@@ -74,7 +81,7 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 	facing = action_face
 	var big := prey.mass > 2.0
 	_start("maul" if big else "leap", 60 if big else 31, AIR.y)
-	_spend(16.0)
+	_spend(26.0 if big else 16.0)
 	return true
 
 
@@ -119,6 +126,10 @@ func _act() -> void:
 			if action_t in BITES:
 				_bite(26.0, 40.0)
 				events.append({"e": "mauled", "pos": prey.pos, "dir": action_face, "n": BITES.find(action_t) + 1})
+				if scent.get(prey.id, 0) < GRIP:  # nothing to hold on by: it throws him off
+					action_t = OFF.x - 1
+				elif action_t == BITES[-1]:  # and what he held on by tears out
+					scent.erase(prey.id)
 			_off = pos
 		elif action_t < OFF.x:
 			action_t = OFF.x

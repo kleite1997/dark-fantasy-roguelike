@@ -148,11 +148,11 @@ func _dress() -> void:
 		_bit(at, Vector3(0, _rng.randf_range(3.5, 7.0) * man.aura + 2.0, 0), _rng.randf_range(0.02, 0.06), BLADE[1] if _rng.randf() < 0.35 else SOOT)
 
 
-## Dead, the world stands still but he does not: down on his knees, or the Hound folding up round the sword.
+## Dead, the world stands still but he does not: down on his knees, or the Hound on its belly under the sword.
 func _go_down() -> void:
 	var down := (sim as ValeSim)._down_t
 	if sim.phase == "dead" and down != _down_shown:
-		rig.tick("fold" if me().beast else "turn", minf(down * 0.7, 56.0 if me().beast else 54.0), 0.0, sim.terrain.height(sim.pos.x, sim.pos.z))
+		rig.tick("die" if me().beast else "die_in" if me().sheathed else "die_out", float(down), 0.0, sim.terrain.height(sim.pos.x, sim.pos.z))
 	_down_shown = down
 
 

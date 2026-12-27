@@ -124,6 +124,30 @@ const WAKE: Dictionary = {
 	"fl": [[74, Vector3(0.30, 0, 0.36)], [134, Vector3(0.30, 0, 0.36)], [142, Vector3(0.24, 0.07, 0.26)], [150, Vector3(0.17, 0, 0.16)]],
 	"fr": [[74, Vector3(-0.24, 0.02, -0.44)], [126, Vector3(-0.24, 0.02, -0.44)], [140, Vector3(-0.17, 0, -0.12)]],
 	"er": [[74, Vector3(-0.9, -0.7, -0.35)], [87, Vector3(-0.75, 0.8, 0.3)], [114, Vector3(-0.75, 0.8, 0.3)], [130, Vector3(-0.9, -0.7, -0.35)]]}
+## The end, with the sword in him: on his knees, one look up, and the light goes out.
+const DIE_IN: Dictionary = {
+	"heat": [[0, 1.7], [8, 6.0, true], [34, 3.5], [70, 2.0], [135, 0.1]], "gw": [[0, 0.0], [14, 1.0], [62, 1.0], [80, 0.0]],
+	"hip": [[0, Vector3(0.02, 1.13, 0.04)], [12, Vector3(0.05, 1.02, -0.06)], [32, Vector3(0, 0.54, -0.02), true], [40, Vector3(0, 0.58, 0)], [120, Vector3(0, 0.50, 0.04)]],
+	"hipr": [[0, Vector3(-4, 6, -3)], [12, Vector3(-10, 10, 4)], [32, Vector3(16, 0, 0)], [60, Vector3(2, 0, 0)], [120, Vector3(10, 0, 3)]],
+	"chestr": [[0, Vector3(-14, 4, 5)], [10, Vector3(-28, 10, 8), true], [32, Vector3(26, 0, 0), true], [62, Vector3(-4, 0, 0)], [120, Vector3(26, 4, 6)]],
+	"headr": [[0, Vector3(28, 0, -9)], [10, Vector3(-24, 0, 8)], [32, Vector3(26, 0, 0)], [64, Vector3(-26, 0, -6)], [122, Vector3(40, 0, -14)]],
+	"hr": [[0, Vector3(-0.42, 0.74, 0.16)], [14, Vector3(-0.62, 1.10, 0.24)], [36, Vector3(-0.48, 0.24, 0.20)], [120, Vector3(-0.44, 0.10, 0.22)]],
+	"hl": [[0, Vector3(0.44, 0.76, 0.14)], [14, Vector3(0.30, 1.10, 0.40)], [62, Vector3(0.30, 0.90, 0.40)], [86, Vector3(0.46, 0.12, 0.26)]],
+	"fl": [[0, Vector3(0.17, 0, 0.16)], [20, Vector3(0.22, 0.06, 0.28)], [30, Vector3(0.30, 0, 0.36), true]],
+	"fr": [[0, Vector3(-0.17, 0, -0.12)], [22, Vector3(-0.17, 0, -0.12)], [32, Vector3(-0.24, 0.02, -0.44), true]]}
+## With it in his hand: he plants it, and hangs from it.
+const DIE_OUT: Dictionary = {
+	"heat": [[0, 2.4], [8, 6.0, true], [34, 3.5], [70, 2.0], [135, 0.1]], "free": [[0, 1.0]], "gr": [[0, 1.0]], "cr": [[0, 1.0]], "pom": [[0, 0.0], [14, 0.0], [28, 1.0]],
+	"hip": [[0, Vector3(0, 1.0, 0)], [12, Vector3(0.05, 0.98, -0.08)], [32, Vector3(0, 0.54, -0.04), true], [40, Vector3(0, 0.58, -0.02)], [120, Vector3(0, 0.48, -0.06)]],
+	"hipr": [[0, Vector3(4, -34, 0)], [12, Vector3(-10, -14, 4)], [32, Vector3(14, 0, 0)], [120, Vector3(18, 0, 0)]],
+	"chestr": [[0, Vector3(6, -10, -4)], [10, Vector3(-26, 0, 8), true], [32, Vector3(18, 0, 0), true], [62, Vector3(4, 0, 0)], [120, Vector3(22, 0, 4)]],
+	"headr": [[0, Vector3(4, 42, 0)], [10, Vector3(-22, 10, 8)], [32, Vector3(22, 0, 0)], [64, Vector3(-18, 0, -4)], [122, Vector3(42, 0, -12)]],
+	"hr": [[0, Vector3(-0.52, 1.22, 0.10)], [14, Vector3(-0.24, 1.62, 0.42)], [30, Vector3(-0.03, 1.50, 0.50), true], [120, Vector3(-0.03, 1.48, 0.50)]],
+	"hl": [[0, Vector3(0.44, 1.30, 0.46)], [28, Vector3(0.05, 1.56, 0.50)]],
+	"way": [[0, Vector3(-0.66, 0.56, -0.40)], [8, Vector3(-0.60, -0.10, 0.70)], [18, Vector3(-0.05, -1, 0.10)], [30, Vector3(0, -1, 0.02), true]],
+	"flat": [[0, Vector3(0.3, 0.2, 1)], [20, Vector3(1, 0, 0)]],
+	"fl": [[0, Vector3(0.24, 0, 0.44)], [24, Vector3(0.27, 0.06, 0.40)], [30, Vector3(0.30, 0, 0.36), true]],
+	"fr": [[0, Vector3(-0.30, 0, -0.40)], [32, Vector3(-0.24, 0.02, -0.44)]]}
 const SWEEPS: Dictionary = {"draw_long": Vector2(129, 150), "draw": Vector2(16.5, 26), "cut_down": Vector2(4.5, 12), "cut_back": Vector2(4.5, 12), "cut_fall": Vector2(4.5, 11), "verdict": Vector2(27.5, 39), "shut": Vector2(3, 12)}
 const DRAW_RATE: float = 1.35   # the quick pull, faster still when it is a blow
 
@@ -192,7 +216,7 @@ func _build() -> void:
 	drawn = pull.at(1000.0)
 	for one: Dictionary in [worn, drawn]:
 		one["pom"] = 0.0
-	moves = {"cut_down": _flow(CUT_DOWN), "cut_back": _flow(CUT_BACK), "cut_fall": _flow(CUT_FALL), "verdict": _flow(VERDICT), "shut": _lined(SHUT), "turn": _lined(TURN), "wake": _lined(WAKE), "draw_long": pull, "draw": quick}
+	moves = {"cut_down": _flow(CUT_DOWN), "cut_back": _flow(CUT_BACK), "cut_fall": _flow(CUT_FALL), "verdict": _flow(VERDICT), "shut": _lined(SHUT), "turn": _lined(TURN), "die_in": _lined(DIE_IN), "die_out": _lined(DIE_OUT), "wake": _lined(WAKE), "draw_long": pull, "draw": quick}
 	arms = Vector2(0.50, 0.49)
 	for side: String in ["_l", "_r"]:
 		var s := 1.0 if side == "_l" else -1.0

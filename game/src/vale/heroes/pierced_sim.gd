@@ -54,6 +54,8 @@ func become(p_beast: bool) -> void:
 	super(p_beast)
 	sheathed = not p_beast
 	stir = 0.0
+	if p_beast:
+		_woken()
 	if not p_beast:
 		(rules["player"]["light"] as Dictionary).merge(CUTS, true)
 		(rules["player"]["heavy"] as Dictionary).merge(JUDGED, true)
@@ -65,7 +67,10 @@ func _fill() -> void:
 	super()
 	sheathed = not beast
 	stir = 0.0
-	heat = 0.0
+	if beast:
+		_woken()
+	else:
+		heat = 0.0
 	prey = null
 	scent.clear()
 	_alone = 0

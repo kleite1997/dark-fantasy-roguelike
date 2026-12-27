@@ -38,6 +38,14 @@ const DOWN: Array = [
 	{"t": 51.0, "hip": Vector3(-0.02, 0.54, -0.12), "chestr": Vector3(28, 6, 4), "headr": Vector3(-34, 0, 0)},
 	{"t": 58.0, "hard": true, "hip": Vector3(0, 0.38, -0.12), "hipr": Vector3(28, 0, 0), "chestr": Vector3(62, 0, 0), "headr": Vector3(36, 0, 0), "hr": Vector3(-0.26, 0.08, 0.50), "hl": Vector3(0.26, 0.08, 0.50)},
 	{"t": 66.0, "hip": Vector3(0, 0.36, -0.10), "chestr": Vector3(66, 0, 0), "headr": Vector3(40, 0, 0)}, {"t": 80.0, "hip": Vector3(0, 0.36, -0.10), "chestr": Vector3(60, 0, 0), "headr": Vector3(32, 0, 0)}, {"t": 81.0, "all": true}]
+## It goes down on its belly and the sword stays standing: a grave with its own cross.
+const DIE: Array = [
+	{"t": 0.0, "all": true},
+	{"t": 9.0, "hard": true, "hip": Vector3(0.06, 0.86, -0.20), "hipr": Vector3(4, 10, 8), "chestr": Vector3(6, 12, 10), "headr": Vector3(-50, -16, 12), "hr": Vector3(-0.72, 0.90, 0.40), "hl": Vector3(0.60, 0.50, 0.50)},
+	{"t": 26.0, "hard": true, "hip": Vector3(0, 0.50, -0.14), "hipr": Vector3(34, 0, 4), "chestr": Vector3(48, -8, -6), "headr": Vector3(-20, 10, 0), "hr": Vector3(-0.44, 0.08, 0.60), "hl": Vector3(0.46, 0.08, 0.50)},
+	{"t": 50.0, "hip": Vector3(0.02, 0.62, -0.14), "hipr": Vector3(30, 0, -3), "chestr": Vector3(36, 6, 4), "headr": Vector3(-64, -8, -6)},
+	{"t": 78.0, "hard": true, "hip": Vector3(0, 0.27, -0.28), "hipr": Vector3(58, 0, 3), "chestr": Vector3(30, 0, 2), "headr": Vector3(-62, 12, 22), "hr": Vector3(-0.72, 0.06, 0.66), "hl": Vector3(0.58, 0.06, 0.86), "fl": Vector3(0.48, 0, -0.52), "fr": Vector3(-0.44, 0, -0.74)},
+	{"t": 130.0, "hip": Vector3(0, 0.24, -0.28), "headr": Vector3(-58, 14, 28)}, {"t": 400.0, "hip": Vector3(0, 0.24, -0.28)}]
 const SINK: Array[Vector2] = [Vector2(0, 0.90), Vector2(26, 0.90), Vector2(28, 0.78), Vector2(44, 0.78), Vector2(46, 0.66), Vector2(58, 0.66), Vector2(60, 0.54), Vector2(90, 0.50)]
 
 var kin: HeroPierced          # the man, for his shapes and colours; never drawn
@@ -62,7 +70,7 @@ func _build() -> void:
 	rest = REST.duplicate()
 	rest["hip"] = Vector3(0, 0.70, -0.14)
 	moves = {"claw_a": Keyed.new(rest, CLAW_R), "claw_b": Keyed.new(rest, Keyed.mirrored(CLAW_R)), "leap": Keyed.new(rest, LEAP), "maul": Keyed.new(rest, _maul()),
-		"rise": Keyed.new(rest, UP), "fold": Keyed.new(rest, DOWN), "wheel": Keyed.new(rest, WHEEL)}
+		"rise": Keyed.new(rest, UP), "fold": Keyed.new(rest, DOWN), "die": Keyed.new(rest, DIE), "wheel": Keyed.new(rest, WHEEL)}
 	_add_parts(BODY)
 	_add_parts(["sword"])
 	for i: int in 15:  # his hair, all of it, down both sides of the neck and over the shoulders
@@ -245,9 +253,10 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 				out = lerpf(SINK[i].y, SINK[i + 1].y, clampf((t - SINK[i].x) / (SINK[i + 1].x - SINK[i].x), 0.0, 1.0))
 	sword = _hang(chest * (SEAT + lean * out), chest * SEAT, chest.basis.x)
 	_parts["sword"].global_transform = sword
-	_mat.set_shader_parameter("heat", 1.5 + 1.1 * bare + 0.12 * sin(_clock * 0.11))
+	var left := 1.0 - 0.95 * smoothstep(30.0, 130.0, t) if move == "die" else 1.0
+	_mat.set_shader_parameter("heat", (1.5 + 1.1 * bare + 0.12 * sin(_clock * 0.11)) * left)
 	_glow.global_position = chest * Vector3(0, 0.36, -0.75) + Vector3.UP * 0.5
-	_glow.light_energy = 1.1 + 1.0 * bare
+	_glow.light_energy = (1.1 + 1.0 * bare) * left
 	var roots: Array = []
 	for h: Array in _hang_from:
 		var from: Transform3D = {"head": head, "chest": chest, "hips": hips}[h[0]]

@@ -81,6 +81,10 @@ func _physics_process(delta: float) -> void:
 			print("F%d L%d step=%d act=%s/%d hp=%.0f st=%.0f foes=%s cmds=%s %s" % [Engine.get_process_frames(), sim.t, player.step, sim.action, sim.action_t, sim.hp, sim.stamina, sim.around(sim.pos, 14.0).map(func(f: HordeSim.Foe) -> String: return "%s %.0f d%.1f" % [f.kind, f.hp, f.pos.distance_to(sim.pos)]), b["cmds"], "tolls=%d hang=%d x=%.2f" % [sim.tolls, sim.hang, sim.across()] if sim is TollSim else "back=%d" % sim.on_back() if sim is TraitorSim else "down=%s" % sim.down if sim is GraveSim else ""])
 		var stick: Vector2 = b["stick"]
 		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
+	if int(Args.get_value("die", "-1")) == sim.t and sim.phase == "run":  # --die=60: how it ends
+		sim.hp = 1.0
+		sim.iframes = 0
+		sim._hurt(50.0, sim.pos + sim.facing, "demo")
 	super(delta)
 
 

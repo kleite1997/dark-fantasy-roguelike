@@ -4,6 +4,7 @@ extends RefCounted
 
 
 static func run(check: Callable) -> void:
+	_hold(check)
 	_man(check)
 	_hound(check)
 	_change(check)
@@ -200,3 +201,23 @@ static func _walls(check: Callable) -> void:
 		f.pos = sim.terrain.grounded(wall["pos"] - thin * side * (near + 1.5))
 		_wait(sim, 30, [{"do": "heavy"}])
 		check.call("nor does the leap", (sim.pos - wall["pos"]).dot(thin) * side > near)
+
+
+## Holding on to a big one has to be earned with the claws.
+static func _hold(check: Callable) -> void:
+	for claws: int in [0, HoundSim.GRIP]:
+		var sim := _at(true)
+		var f := _foe(sim, "bearer", 4.0)
+		sim.scent[f.id] = claws
+		_wait(sim, 1)
+		var bites := _wait(sim, 60, [{"do": "heavy"}]).count("mauled")
+		if claws == 0:
+			check.call("a big one he has not opened throws him off", bites == 1)
+		else:
+			check.call("one he has opened he tears three times", bites == 3)
+			check.call("and has to open again", not sim.scent.has(f.id))
+	var night := _at(true)
+	_foe(night, "bearer", 9.0)
+	var hp := night.hp
+	_wait(night, 60)
+	check.call("the night does not start by eating him", night.hp == hp)
