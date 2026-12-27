@@ -187,8 +187,8 @@ func tell(events: Array[Dictionary]) -> int:
 			hold = maxi(hold, 2)
 		else:
 			_wall_ring(e["pos"], e["r"], 34, blade[0], blade[1], blade[2], 1.2)
-			_embers(e["pos"] + Vector3.UP * 1.2, 40, 11.0)
-			_slabs(e["pos"], 22)
+			_embers(e["pos"] + Vector3.UP * 1.2, 18, 11.0)
+			_slabs(e["pos"], 14)
 			hold = maxi(hold, _landed(HitImpact.LAST, {}, events, e["pos"] + Vector3.UP * 1.2) + 2)
 	for e: Dictionary in events:
 		var tip := sim.terrain.grounded(e["pos"] + e.get("dir", Vector3.ZERO) * 2.3) if e.has("pos") else Vector3.ZERO
@@ -254,18 +254,17 @@ func tell(events: Array[Dictionary]) -> int:
 				if e["n"] > 1:
 					hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + Vector3.UP))
 			"verdict":
-				_wall_ring(e["pos"], e["r"] + 0.8, 22, blade[0], blade[1], blade[2], 1.5)
-				_embers(e["pos"] + e["dir"] * 2.0 + Vector3.UP * 1.2, 26, 9.0)
-				_dust(e["pos"], 14, Color(0.13, 0.115, 0.125), 7.0)
+				_embers(e["pos"] + e["dir"] * 2.0 + Vector3.UP * 1.2, 8, 9.0)
+				_dust(e["pos"], 10, Color(0.13, 0.115, 0.125), 7.0)
 				shake = maxf(shake, 0.25)
 				if e["hit"]:
 					hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.2) + 1)
 			"burst":
 				_wall_ring(e["pos"], e["r"], 30, blade[0], blade[1], blade[2], 0.6 + 0.8 * e["k"])
-				_embers(e["pos"] + Vector3.UP * 1.3, 14 + int(30 * e["k"]), 5.0 + 6.0 * e["k"])
+				_embers(e["pos"] + Vector3.UP * 1.3, 8 + int(14 * e["k"]), 5.0 + 6.0 * e["k"])
 				if e["k"] > 0.3:
 					_slabs(e["pos"], 10 + int(14 * e["k"]))
-					hold = maxi(hold, _landed(HitImpact.LAST if e["k"] > 0.6 else HitImpact.HEAVY, {}, events, e["pos"] + Vector3.UP * 1.3))
+					hold = maxi(hold, _landed(HitImpact.SPECIAL if e["k"] > 0.6 else HitImpact.HEAVY, {}, events, e["pos"] + Vector3.UP * 1.3))
 				shake = maxf(shake, 0.25 + 0.55 * e["k"])
 	return hold
 

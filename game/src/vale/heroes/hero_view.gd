@@ -87,6 +87,11 @@ func _iron() -> Array:
 	return [rig.global_position + Vector3.UP, rig.global_position + Vector3.UP]
 
 
+## Whether what strikes is a beast: its marks are gouges and not cuts.
+func _wild() -> bool:
+	return false
+
+
 func _show_impact(cam: Camera3D) -> void:
 	var iron := _iron()
 	if not _land.is_empty():
@@ -101,9 +106,9 @@ func _show_impact(cam: Camera3D) -> void:
 					at = two[0] + (two[1] - two[0]).limit_length(0.45)
 			if rig._trail.size() > 2 and way != Vector3.ZERO:   # and the way the points really went
 				var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
-				if went.length() > 0.15:
+				if went.length() > 0.15 and went.normalized().dot(way) > -0.35:   # not when he is already pulling it back
 					way = went.normalized()
-		impact.strike(_land[0], at, way)
+		impact.strike(_land[0], at, way, sim.t, _wild())
 		_land = []
 	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
 	if impact.level > 0:
@@ -125,13 +130,18 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	for one: Dictionary in events:
 		if one["e"] == "hit":
 			struck.append([one["pos"], one["id"]])
-		elif one["e"] == "slain" and one["kind"] not in ["husk", "cur"] and want == HitImpact.HEAVY:
+			if one["crit"]:
+				want = maxi(want, HitImpact.CRIT)
+		elif one["e"] == "slain" and one["kind"] not in ["husk", "cur"]:
 			want = HitImpact.LAST   # the blow that ends a big one
+	if Args.has("strength"):   # films only: every blow as if it were of this strength
+		want = int(Args.get_value("strength"))
+	want = impact.allowed(want, sim.t)
 	var way: Vector3 = e.get("dir", Vector3.ZERO)
 	_impact_at(at, want, way, struck)
-	shake = maxf(shake, HitImpact.JOLT[want])
+	shake = maxf(shake, HitImpact.JOLT[want] * (1.12 if _wild() else 0.92))
 	shake_way = way
-	return HitImpact.HOLD[want]
+	return maxi(1, roundi(HitImpact.HOLD[want] / (1.0 + 0.35 * impact.crowding(sim.t)))) if want < HitImpact.LAST else HitImpact.HOLD[want]   # many blows in a row must not keep stopping him
 
 
 ## The struck go the way of the blow and come back; while the world stands still they tremble under it.
@@ -141,8 +151,6 @@ func _draw_foes(between: float) -> void:
 		_jerks[id][2] += _delta if _still < 0.02 else 0.0
 		if _jerks[id][2] > 0.6:
 			_jerks.erase(id)
-	if _jerks.is_empty():
-		return
 	var used := {}
 	for f: HordeSim.Foe in sim.foes:
 		var mm: MultiMesh = _mobs[f.kind]
@@ -150,6 +158,10 @@ func _draw_foes(between: float) -> void:
 		if i >= mm.instance_count:
 			continue
 		used[f.kind] = i + 1
+		if f.flash > 0:
+			var c := mm.get_instance_custom_data(i)
+			c.g *= 0.05 * Comfort.flashes   # a paler moment, not a white cut-out
+			mm.set_instance_custom_data(i, c)
 		if not _jerks.has(f.id):
 			continue
 		var j: Array = _jerks[f.id]
@@ -159,9 +171,6 @@ func _draw_foes(between: float) -> void:
 		var was := mm.get_instance_transform(i)
 		var shiver := way * 0.035 * sin(_still * 190.0) * exp(-_still * 9.0) if _still > 0.02 else Vector3.ZERO
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP.cross(way).normalized(), bent) * was.basis, was.origin + shiver))
-		var c := mm.get_instance_custom_data(i)
-		c.g *= 0.14 * Comfort.flashes   # a paler moment, not a white cut-out
-		mm.set_instance_custom_data(i, c)
 
 
 func _feel(events: Array[Dictionary]) -> void:
