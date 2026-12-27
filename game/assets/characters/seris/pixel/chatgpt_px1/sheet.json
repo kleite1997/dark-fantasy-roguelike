@@ -1,0 +1,74 @@
+{
+ "facings": {
+  "front_right": {
+   "idle": [
+    "front_right_idle_0.png",
+    "front_right_idle_1.png",
+    "front_right_idle_2.png",
+    "front_right_idle_3.png"
+   ],
+   "run": [
+    "front_right_run_0.png",
+    "front_right_run_1.png",
+    "front_right_run_2.png",
+    "front_right_run_3.png",
+    "front_right_run_4.png",
+    "front_right_run_5.png"
+   ]
+  },
+  "front_left": {
+   "idle": [
+    "front_right_idle_0.png",
+    "front_right_idle_1.png",
+    "front_right_idle_2.png",
+    "front_right_idle_3.png"
+   ],
+   "run": [
+    "front_right_run_0.png",
+    "front_right_run_1.png",
+    "front_right_run_2.png",
+    "front_right_run_3.png",
+    "front_right_run_4.png",
+    "front_right_run_5.png"
+   ]
+  },
+  "back_right": {
+   "idle": [
+    "front_right_idle_0.png",
+    "front_right_idle_1.png",
+    "front_right_idle_2.png",
+    "front_right_idle_3.png"
+   ],
+   "run": [
+    "front_right_run_0.png",
+    "front_right_run_1.png",
+    "front_right_run_2.png",
+    "front_right_run_3.png",
+    "front_right_run_4.png",
+    "front_right_run_5.png"
+   ]
+  },
+  "back_left": {
+   "idle": [
+    "front_right_idle_0.png",
+    "front_right_idle_1.png",
+    "front_right_idle_2.png",
+    "front_right_idle_3.png"
+   ],
+   "run": [
+    "front_right_run_0.png",
+    "front_right_run_1.png",
+    "front_right_run_2.png",
+    "front_right_run_3.png",
+    "front_right_run_4.png",
+    "front_right_run_5.png"
+   ]
+  }
+ },
+ "source": "sliced from seris_PX1_chatgpt_v1.png",
+ "fps": {
+  "idle": 5,
+  "run": 9
+ },
+ "pixel_height": 96
+}
