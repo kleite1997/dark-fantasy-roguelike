@@ -95,11 +95,10 @@ func _show_impact(cam: Camera3D) -> void:
 		if not (_land[3] as Array).is_empty() and iron[0] != iron[1]:   # where the iron is nearest to one of them, on the outside of him
 			var least := INF
 			for hit: Array in _land[3]:
-				var middle: Vector3 = hit[0] + Vector3.UP * 1.1
-				var near := Geometry3D.get_closest_point_to_segment(middle, iron[0], iron[1])
-				if near.distance_to(middle) < least:
-					least = near.distance_to(middle)
-					at = middle + (near - middle).limit_length(0.45)
+				var two := Geometry3D.get_closest_points_between_segments(hit[0] + Vector3.UP * 0.3, hit[0] + Vector3.UP * 1.7, iron[0], iron[1])
+				if two[0].distance_to(two[1]) < least:
+					least = two[0].distance_to(two[1])
+					at = two[0] + (two[1] - two[0]).limit_length(0.45)
 			if rig._trail.size() > 2 and way != Vector3.ZERO:   # and the way the points really went
 				var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
 				if went.length() > 0.15:

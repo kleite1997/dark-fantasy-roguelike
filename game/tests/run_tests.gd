@@ -8,6 +8,13 @@ var _passed: int = 0
 
 
 func _ready() -> void:
+	if Args.has("only"):   # -- --only=impact,sync   just these, while something is being fixed
+		var suites := {"pierced": func() -> void: PiercedTest.run(_check), "skeleton": func() -> void: SkeletonTest.run(self, _check), "reeve": func() -> void: ReeveTest.run(self, _check),
+			"wall": func() -> void: WallTest.run(_check), "vale": func() -> void: ValeTest.run(_check), "impact": func() -> void: ImpactTest.run(self, _check), "sync": func() -> void: SyncTest.run(self, _check)}
+		for one: String in Args.get_value("only").split(","):
+			(suites[one] as Callable).call()
+		_finish()
+		return
 	var arena := Arena.new()
 	add_child(arena)
 	arena.load_from_json("res://data/arenas/poc_arena.json")
@@ -48,6 +55,11 @@ func _ready() -> void:
 	ReeveTest.run(self, _check)
 	WallTest.run(_check)
 	ImpactTest.run(self, _check)
+	SyncTest.run(self, _check)
+	_finish()
+
+
+func _finish() -> void:
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
