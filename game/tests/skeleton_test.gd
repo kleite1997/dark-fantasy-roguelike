@@ -16,7 +16,7 @@ static func run(at: Node, check: Callable) -> void:
 		check.call("at %.1f m/s no limb is pulled longer than it is" % pace, m["stretch"] < 0.02)
 		check.call("at %.1f m/s no joint folds flat or locks straight" % pace, m["knee"].x > 38.0 and m["elbow"].x > 50.0)
 		check.call("at %.1f m/s what is on the ground stays there" % pace, m["slip"] < 0.05)
-	for way: String in HeroReeve.WAYS:
+	for way: String in Stride.all():
 		for pace: float in [1.8, 7.0]:
 			var man := HeroReeve.new()
 			var over := covered(at, man, pace, way)

@@ -29,6 +29,10 @@ var near: float = 0.62                        # the same for the fore feet of fo
 var fold: float = 0.0                         # metres more the fore feet are lifted than the hind ones
 var fling: Vector2 = Vector2.ZERO             # metres on and up the fore feet are thrown before they come down
 var heel: float = 0.50                        # how much of its time on the ground has passed when the heel comes up
+var strike: Vector2 = Vector2(-16.0, -16.0)   # degrees at landing, walking and running: toes up (-), or on the ball of the foot (+)
+var flat_by: Vector2 = Vector2(0.22, 0.22)    # how much of its time on the ground until the whole sole is down
+var push: Vector2 = Vector2(46.0, 46.0)       # how far the heel is up when the toes leave
+var heels: Vector2 = Vector2.ZERO             # `heel` walking and running, when they differ
 var ground: Callable                          # (Vector3) -> height; without it the floor is flat
 
 
@@ -103,6 +107,10 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		phase = fposmod(duty - beats[back] + 0.02, 1.0)
 	phase = fposmod(phase + speed / 60.0 / long, 1.0)
 	var hind := duty
+	var run := running(speed)
+	var lands := lerpf(strike.x, strike.y, run)
+	var leaves := lerpf(push.x, push.y, run)
+	var up_from := lerpf(heels.x, heels.y, run) if heels != Vector2.ZERO else heel
 	for i: int in mini(active, feet.size()):
 		var foot := feet[i]
 		var ph := fposmod(phase - beats[i], 1.0)
@@ -113,7 +121,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 				foot.at = _floor(foot.at, flat)
 				landed = 1.0
 			foot.air = 0.0
-			foot.roll = 46.0 * smoothstep(heel, 1.0, ph / duty) - 16.0 * (1.0 - smoothstep(0.0, 0.22, ph / duty))
+			foot.roll = leaves * smoothstep(up_from, 1.0, ph / duty) + lands * (1.0 - smoothstep(0.0, lerpf(flat_by.x, flat_by.y, run), ph / duty))
 			continue
 		if foot.down:
 			foot.down = false
@@ -129,7 +137,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		if i > 1:
 			var thrown := pow(sin(PI * smoothstep(0.30, 1.0, u)), 1.5)
 			foot.at += way * fling.x * thrown + Vector3.UP * fling.y * thrown
-		foot.roll = lerpf(46.0 + 30.0 * sin(PI * minf(1.0, u * 1.6)), -16.0, smoothstep(0.25, 0.85, u))
+		foot.roll = lerpf(leaves + 30.0 * sin(PI * minf(1.0, u * 1.6)), lands, smoothstep(0.25, 0.85, u))
 	duty = hind
 
 

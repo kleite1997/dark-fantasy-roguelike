@@ -26,6 +26,8 @@ var tuck: float = 0.0               # how far the hocks close in the air: 1 on f
 var drapes: Array = []
 var bare: bool = false              # somebody else puts the cloth on it this tick (BodyChange)
 var throat: Transform3D
+var steady: float = 0.0            # how far the neck takes up what the body does, so that the head does not bob
+var _calm: Vector3                 # where the head has been on the whole, in its own space
 var level: Transform3D              # where the head is and how it looks
 var _glow: OmniLight3D
 var _spring: Vector2
@@ -117,6 +119,11 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	chest = hips * Transform3D(_turn(p["chestr"]), Vector3(0, spine, 0))
 	var roll := asin(clampf((here.basis.inverse() * chest.basis.x).y, -1.0, 1.0))
 	throat = Transform3D(here.basis * _turn(p["neckr"]) * Basis(Vector3.UP, 0.0), chest * neck)
+	var held := here.affine_inverse() * (throat * Vector3(0, neck_long, 0))
+	_calm = held if _time <= 1 or _calm.distance_to(held) > 0.35 else _calm.lerp(held, 0.03)
+	if steady > 0.0:   # the neck gives way instead, and the head stays where it was
+		var towards := (here * _calm - throat.origin).normalized()
+		throat.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(throat.basis.y.normalized(), towards), steady)) * throat.basis
 	level = Transform3D(here.basis * Basis(Vector3.BACK, roll * 0.35) * _turn(p["look"]), throat * Vector3(0, neck_long, 0))
 	head = level
 	_parts["hips"].global_transform = hips
@@ -155,8 +162,8 @@ func _idle(p: Dictionary) -> void:
 	var b := sin(_clock * 0.05)
 	p["chestr"] += Vector3(1.6 * b, 0, 0)
 	p["hip"] += Vector3(0.012 * sin(_clock * 0.021), 0.008 * b, 0)
-	p["neckr"] += Vector3(-1.5 * b, 4.0 * sin(_clock * 0.017), 0)
-	p["look"] += Vector3(1.5 * sin(_clock * 0.05 - 0.8), 9.0 * sin(_clock * 0.017), 0)
+	p["neckr"] += Vector3(-1.5 * b, 4.0 * sin(_clock * 0.017), 0) * (1.0 - steady)
+	p["look"] += Vector3(1.5 * sin(_clock * 0.05 - 0.8), 9.0 * sin(_clock * 0.017), 0) * (1.0 - steady)
 	p["jaw"] += 3.0 * maxf(0.0, b)
 
 

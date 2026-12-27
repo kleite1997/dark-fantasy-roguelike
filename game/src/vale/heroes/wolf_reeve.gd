@@ -9,7 +9,7 @@ const PRONE: Dictionary = {"hip": Vector3(0, 0.93, -0.42), "hipr": Vector3(80, 0
 ## On two, with the fork in its hand: bowed over, the head hung below the shoulders, one arm limp and the other let down by the
 ## weight of the iron. It does not hold itself; something holds it up.
 const BOWED: Dictionary = {"hip": Vector3(0.02, 0.985, -0.13), "hipr": Vector3(15, 7, -3), "chestr": Vector3(38, 8, 7), "neckr": Vector3(108, -6, 0), "look": Vector3(46, -8, 9), "jaw": 15.0,
-	"hl": Vector3(0.53, 0.55, 0.32), "hr": Vector3(-0.54, 0.64, 0.16), "fl": Vector3(0.33, 0, 0.16), "fr": Vector3(-0.38, 0, -0.10)}
+	"hl": Vector3(0.48, 0.66, 0.34), "hr": Vector3(-0.54, 0.64, 0.16), "fl": Vector3(0.33, 0, 0.16), "fr": Vector3(-0.38, 0, -0.10)}
 const GRASP: Vector3 = Vector3(0, -0.108, 0.040)   # where in the shut hand the pole lies
 const POINTS: float = 0.80      # from where the hand is on it to the points, as in the man's
 const RUNS: float = 0.46        # how far the pole has run out through its hand while it drags
@@ -86,11 +86,13 @@ var _tail: Tether = Tether.new(TAIL, 0.42)
 var _joints: Array[MeshInstance3D] = []
 var _grown: float = 1.0        # the tail comes out of it when the man goes
 var gallop: Dictionary = GALLOPS[Args.get_value("gallop", "lope")]
+var prowl: Stride = Stride.new("_wolf")
 var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
 var fork: Transform3D       # where it is; its points are at -y
 var _hands: Array[Mesh] = []   # the right one open, and shut round the pole
 var _way: Vector3 = Vector3.DOWN
-var _jolt: Vector2          # a twitch, and how fast it goes
+var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights and something else has
+var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
 var _jolt_at: int = 60
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _spun: float = 0.0
@@ -161,6 +163,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var free := busy and not FORKED.has(move) or prone > 0.45 or dashing > 0.0
 	armed = move_toward(armed, 0.0 if free or bare else 1.0, 1.0 / (4.0 if busy else 10.0))
 	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if armed > 0.55 else 0]
+	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * (0.0 if busy else 1.0)
+	fury = move_toward(fury, 1.0 if wary > 0 else 0.0, 1.0 / 40.0)
 	_twitch()
 	gait.active = 4 if prone > 0.35 else 2
 	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move == "wheel" else wrapf(_spun, -180.0, 180.0) * 0.72
@@ -189,9 +193,10 @@ func _walk(p: Dictionary) -> void:
 	var upright := p.duplicate()
 	for one: String in PRONE:
 		p[one] = lerp(p[one], PRONE[one], on)
-	gait.length = Vector2(1.15, 0.40).lerp(gallop["long"], on)
-	gait.share = Vector2(0.64, 0.34).lerp(Vector2(0.60, 0.30), on)
-	gait.lift = Vector2(0.15, 0.26).lerp(Vector2(0.10, 0.12), on)
+	gait.length = prowl.pair("long").lerp(gallop["long"], on)
+	gait.share = prowl.pair("stance").lerp(Vector2(0.60, 0.30), on)
+	gait.lift = prowl.pair("lift").lerp(Vector2(0.10, 0.12), on)
+	var off := smoothstep(0.3, 1.4, speed) * (1.0 - on)
 	tuck = on
 	splay = lerpf(0.12, OUT, on)
 	gait.reach = lerpf(0.56, gallop["reach"], on)
@@ -200,7 +205,9 @@ func _walk(p: Dictionary) -> void:
 	gait.fling = gallop["fling"] * on * run
 	var beats: Array = gallop["beats"]
 	gait.beats = [beats[0], lerpf(0.5, beats[1], on), beats[2], beats[3]]
-	var homes: Array = [p["fl"], p["fr"], PRONE["hl"], PRONE["hr"]]
+	var near_line := Vector3(lerpf(1.0, prowl.of("wide", run), off), 1, 1)
+	var after := Vector3(0, 0, -prowl.of("behind", run) * off)
+	var homes: Array = [p["fl"] * near_line + after, p["fr"] * near_line + after, PRONE["hl"], PRONE["hr"]]
 	gait.tick(here, going, homes, _time <= 1)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
@@ -224,43 +231,39 @@ func _walk(p: Dictionary) -> void:
 		p["rh" + one[1]] = gait.feet[i + 2].roll * on
 
 
-## Every step is put down with care: the hips drop between them, the shoulders roll, and the head stays where it was.
+## Every step is put down with care, near its own line: hips over the foot that carries, the back a moment after them, the
+## shoulder blades sliding with the arms, and the head where it was. Keyed poses, as the man's (Stride).
 func _on_two(p: Dictionary, k: float, run: float) -> void:
 	if k <= 0.0:
 		return
-	var a := gait.phase * TAU
-	var mid := a - PI * gait.duty
-	var drive := -cos(2.0 * mid)
-	p["hip"] += Vector3(0.050 * cos(mid), _spring.x + lerpf(-0.022, 0.045, run) * drive - lerpf(0.06, 0.13, run), lerpf(0.02, 0.10, run)) * k
-	p["hipr"] += Vector3(lerpf(6.0, 14.0, run) + 2.0 * drive, -10.0 * cos(a), 5.0 * cos(mid)) * k
-	p["chestr"] += Vector3(lerpf(6.0, 10.0, run) - 70.0 * _spring.x, 15.0 * cos(a - 0.3), -8.0 * cos(mid - 0.2)) * k
-	p["neckr"] += Vector3(lerpf(4.0, 8.0, run), 5.0 * cos(a - 0.6), 0) * k
-	p["look"] += Vector3(lerpf(-6.0, -12.0, run) + 40.0 * _spring.x, 4.0 * sin(_clock * 0.031), 0) * k
+	var ph := gait.phase
+	var late: float = prowl.own["late"]
+	p["hip"] += Vector3(prowl.side("x", ph, run), prowl.both("y", ph, run), prowl.both("z", ph, run)) * 0.01 * k
+	p["hipr"] += Vector3(prowl.both("hip_lean", ph, run), prowl.side("hip_turn", ph, run), prowl.side("hip_tilt", ph, run)) * k
+	p["chestr"] += Vector3(prowl.both("back_lean", ph - late, run), prowl.side("back_turn", ph - late, run), prowl.side("back_tilt", ph - late, run)) * k
+	p["neckr"] += Vector3(lerpf(4.0, 8.0, run), 0, 0) * k
+	p["look"] += Vector3(lerpf(-6.0, -12.0, run), 0, 0) * k
 	p["jaw"] += (3.0 + 8.0 * run) * k
-	for side: Array in [["hl", 1.0], ["hr", -1.0]]:  # they hang; the shoulders swing them
-		var swing: float = -side[1] * cos(a - 0.75)
-		p[side[0]] += Vector3(-side[1] * 0.10, lerpf(-0.10, 0.02, run) + 0.05 * swing * swing + 0.05 * maxf(0.0, swing), lerpf(0.02, -0.06, run) + lerpf(0.17, 0.27, run) * swing) * k
+	for hand: Array in [["hl", 0.0], ["hr", 0.5]]:
+		p[hand[0]] += Vector3(0, prowl.round_trip("hand_up", ph + hand[1] - 0.05, run), prowl.round_trip("hand_fore", ph + hand[1] - 0.05, run)) * 0.01 * k
 
 
-## It walks as if it were being walked. All of it falls onto the left foot; the right is brought up after, late; the head
-## swings behind the shoulders on a neck that does nothing; and now and then something jerks it straight.
+## It walks as if it were being walked: all of it falls onto the left foot and the right is brought up after, late. Stalking
+## there is little of that; in its fury there is much, and once in a long while something jerks it straight. The head is still.
 func _lurch(p: Dictionary, k: float, run: float) -> void:
 	if k <= 0.0:
 		return
 	var a := gait.phase * TAU
-	var walk := _run * (1.0 - 0.6 * run) * k
+	var walk := _run * (1.0 - 0.6 * run) * k * fury
 	var fall := pow(maxf(0.0, cos(a - 0.7)), 2.0)        # just after the left foot has come down
 	p["hip"] += Vector3(0.045 * fall, -0.075 * fall, 0.03 * fall) * walk
 	p["hipr"] += Vector3(5.0 * fall, 0, -5.0 * fall) * walk
 	p["chestr"] += Vector3(9.0 * pow(maxf(0.0, cos(a - 1.1)), 2.0) - 3.0, 0, 9.0 * cos(a - 1.0)) * walk
-	p["neckr"] += Vector3(10.0 * pow(maxf(0.0, cos(a - 1.7)), 2.0), 9.0 * cos(a - 1.9), 0) * walk
-	p["look"] += Vector3(9.0 * pow(maxf(0.0, cos(a - 2.0)), 2.0), 8.0 * cos(a - 2.1), 10.0 * cos(a - 1.8)) * walk
-	p["hl"] += Vector3(-0.04 * cos(a - 1.4), 0.0, 0.10 * cos(a - 2.6)) * walk
+	p["hl"] += Vector3(-0.04 * cos(a - 1.4), 0.0, 0.04 * cos(a - 2.6)) * walk
 	p["hr"] = (p["hr"] as Vector3).lerp(Vector3(-0.54, 0.62 + 0.02 * cos(a), -0.02 + 0.05 * cos(a - 0.6)), _run * k)
 	var breath := sin(_clock * 0.055)
 	p["chestr"] += Vector3(2.6 * breath, 0, 0) * k * (1.0 - _run)
-	p["look"] += Vector3(2.0 * sin(_clock * 0.055 - 0.9), 0, 0) * k
-	var jolt := _jolt.x * k
+	var jolt := _jolt.x * k * fury
 	p["chestr"] += Vector3(-15.0, 9.0, -7.0) * jolt
 	p["neckr"] += Vector3(-30.0, 14.0, 0) * jolt
 	p["look"] += Vector3(-34.0, 20.0, 26.0) * jolt
@@ -270,8 +273,8 @@ func _lurch(p: Dictionary, k: float, run: float) -> void:
 
 func _twitch() -> void:
 	_jolt_at -= 1
-	if _jolt_at <= 0:   # never evenly: sometimes twice running, sometimes not for three seconds
-		_jolt_at = 9 if _jolt.x < 0.05 and int(_clock) % 3 == 0 else 70 + int(_clock * 7) % 110
+	if _jolt_at <= 0:   # seldom, and never evenly
+		_jolt_at = 260 + int(_clock * 7) % 280
 		_jolt.y = 0.42 * (1.0 if int(_clock) % 2 == 0 else -0.8)
 	_jolt.y += -_jolt.x * 0.16 - _jolt.y * 0.38
 	_jolt.x += _jolt.y

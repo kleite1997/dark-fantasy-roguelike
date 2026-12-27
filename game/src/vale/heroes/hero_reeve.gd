@@ -123,16 +123,10 @@ var empty: bool = false       # as on the sheet: arms away from him and nothing 
 
 
 ## Three ways for him to go; see KnightRig.pace for what each number is. `carry`: what he does with the fork, walking and running.
-const WAYS: Dictionary = {
-	# upright and unhurried, the fork a staff; running he carries it by the middle, level at his side
-	"pilgrim": {"carry": ["staff", "level"], "long": Vector2(0.95, 0.42), "share": Vector2(0.62, 0.34), "lift": Vector2(0.06, 0.24), "sway": Vector2(0.028, 0.012), "bob": Vector2(-0.026, 0.040), "settle": Vector2(0.002, 0.050), "lead": Vector2(0.02, 0.06),
-		"behind": Vector2(0.14, 0.24), "hips": Vector2(1, 6), "chest": Vector2(2, 7), "turn": Vector2(6, 9), "drop": Vector2(3, 3), "twist": Vector2(8, 15), "roll": Vector2(2, 2), "give": Vector2(40, 50), "arm": Vector2(1.25, 1.15), "narrow": 0.58},
-	# all his iron on every step: slow, wide, rolling from foot to foot, the fork over his shoulder
-	"headsman": {"carry": ["shoulder", "shoulder"], "long": Vector2(0.98, 0.50), "share": Vector2(0.67, 0.38), "lift": Vector2(0.08, 0.20), "sway": Vector2(0.062, 0.034), "bob": Vector2(-0.030, 0.052), "settle": Vector2(0.022, 0.085), "lead": Vector2(0.03, 0.08),
-		"behind": Vector2(0.10, 0.20), "hips": Vector2(4, 9), "chest": Vector2(8, 12), "turn": Vector2(8, 10), "drop": Vector2(5, 5), "twist": Vector2(11, 14), "roll": Vector2(7, 6), "give": Vector2(130, 110), "arm": Vector2(1.0, 0.9), "narrow": 0.95},
-	# low and long, the head still, the points ahead of him; running he lets the fork trail
-	"hunter": {"carry": ["low", "drag"], "long": Vector2(1.15, 0.46), "share": Vector2(0.62, 0.32), "lift": Vector2(0.10, 0.28), "sway": Vector2(0.020, 0.010), "bob": Vector2(-0.018, 0.034), "settle": Vector2(0.070, 0.125), "lead": Vector2(0.05, 0.10),
-		"behind": Vector2(0.14, 0.30), "hips": Vector2(9, 16), "chest": Vector2(14, 19), "turn": Vector2(9, 11), "drop": Vector2(2, 3), "twist": Vector2(10, 17), "roll": Vector2(2, 3), "give": Vector2(20, 40), "arm": Vector2(0.7, 1.25), "narrow": 0.50}}
+var stride: Stride
+var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
+var heft: float = 0.0                       # metres his load is above where his hand would have it
+var _load: Vector2                          # what he carries, behind his own movement: up and down, and how fast
 
 
 func _measure() -> void:
@@ -142,7 +136,6 @@ func _measure() -> void:
 	legs = Vector2(0.60, 0.505)
 	stoop = 8.0
 	palms = 0.05
-	gait.heel = 0.64
 	go(_way)
 	arms = Vector2(0.372, 0.350)
 	shoulders = Vector3(0.215, 0.405, 0.0)
@@ -167,10 +160,70 @@ func _measure() -> void:
 ## Which of WAYS he goes by.
 func go(way: String) -> void:
 	_way = way
-	pace = WAYS[way]
-	gait.length = pace["long"]
-	gait.share = pace["share"]
-	gait.lift = pace["lift"]
+	stride = Stride.new(way)
+	gait.length = stride.pair("long")
+	gait.share = stride.pair("stance")
+	gait.lift = stride.pair("lift")
+	gait.strike = stride.pair("strike")
+	gait.flat_by = stride.pair("flat")
+	gait.heels = stride.pair("heel")
+	gait.push = stride.pair("push")
+
+
+## He breathes standing; going, the steps do it.
+func _stand(p: Dictionary) -> void:
+	var held := p.duplicate()
+	super(p)
+	for key: String in ["hip", "chestr", "headr", "hl", "hr"]:
+		p[key] = (p[key] as Vector3).lerp(held[key], 0.9 * _gone)
+
+
+## The feet first; then the hips over the foot that carries, the back a moment after the hips, the arm after the back; the head
+## gives back most of what the others do. Every curve is keyed on contact, down, passing and up (Stride).
+func _walk(p: Dictionary) -> void:
+	var here := global_transform
+	var speed := Vector3(going.x, 0, going.z).length()
+	var run := gait.running(speed)
+	var set_off := smoothstep(0.3, 1.8, speed)
+	var shift := Vector3(0, 0, -stride.of("behind", run) * set_off)
+	var close := Vector3(lerpf(1.0, stride.of("wide", run), set_off), 1, 1.0 - set_off)   # going, neither foot is the front one
+	gait.tick(here, going, [p["fl"] * close + shift, p["fr"] * close + shift], _time <= 1)
+	var back := here.affine_inverse()
+	p["fl"] = back * gait.feet[0].at
+	p["fr"] = back * gait.feet[1].at
+	p["rl"] = gait.feet[0].roll
+	p["rr"] = gait.feet[1].roll
+	_gone = move_toward(_gone, set_off, float(stride.own["blend"]))
+	var k := smoothstep(0.0, 1.0, _gone)
+	_run = k
+	var ph := gait.phase
+	var late: float = stride.own["late"]
+	var was_y: float = (p["hip"] as Vector3).y
+	p["hip"] += Vector3(stride.side("x", ph, run), stride.both("y", ph, run), stride.both("z", ph, run)) * 0.01 * k
+	p["hipr"] = (p["hipr"] as Vector3).lerp(Vector3(stride.both("hip_lean", ph, run), stride.side("hip_turn", ph, run), stride.side("hip_tilt", ph, run)), k)
+	p["chestr"] = (p["chestr"] as Vector3).lerp(Vector3(stride.both("back_lean", ph - late, run), stride.side("back_turn", ph - late, run), stride.side("back_tilt", ph - late, run)), k)
+	p["hipr"] += Vector3(clampf(_surge.z * 0.35, -9.0, 9.0), 0, clampf(-_surge.x * 0.5, -8.0, 8.0))
+	var trunk: Vector3 = (p["hipr"] as Vector3) + (p["chestr"] as Vector3)
+	p["headr"] = (p["headr"] as Vector3).lerp(-trunk * Vector3(stride.own["still"], 0.92, stride.own["still"]), k)
+	# what he carries is heavy: it goes on up when he comes down, and sinks a moment after him
+	var fell := (p["hip"] as Vector3).y - was_y
+	_load.y += (fell - _load.x) * 0.10 - _load.y * 0.30
+	_load.x += _load.y
+	heft = (_load.x - fell) * float(stride.own["heft"]) * k
+	_arms_on(p, k, run, ph * TAU)
+
+
+## The free arm by its own curves: shoulder first, elbow after it.
+func _let_swing(p: Dictionary, s: float, k: float, run: float, _swing: float, _late: float) -> void:
+	var trunk := Transform3D(_turn(p["hipr"]), p["hip"]) * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
+	var from := trunk * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
+	var upper := deg_to_rad(stride.round_trip("arm", gait.phase - 0.03, run))
+	var bend := deg_to_rad(stride.round_trip("elbow", gait.phase - 0.06, run))
+	var elbow := from + Vector3(s * stride.of("arm_out", run), -cos(upper), sin(upper)).normalized() * arms.x
+	var hand := elbow + Vector3(-s * stride.of("hand_in", run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
+	p["hl"] = (p["hl"] as Vector3).lerp(hand, k)
+	p["el"] = (p["el"] as Vector3).normalized().lerp((trunk.basis.inverse() * (elbow - (from + hand) * 0.5)).normalized(), k)
+	p["cl"] = lerpf(p["cl"], lerpf(0.42, 0.78, run), k)
 
 
 ## `slip`: how far the pole has run out through his hands, in metres. Far out, the fork reaches and drags; the end is all he holds.
@@ -342,10 +395,11 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 		"level": [Vector3(-0.37 - 0.02 * swing, hip - 0.02 + 0.03 * absf(swing), 0.04 + 0.13 * swing), Vector3(0.05, 0.13 + 0.05 * swing, 1.0), Vector3(0, 1, 0), Vector3(-0.5, -0.2, -1.0), 0.02],
 		"shoulder": [trunk * Vector3(-0.245, 0.135, 0.275), trunk.basis * Vector3(-0.10, 0.80, -0.68), Vector3(1, 0, 0.2), Vector3(-0.8, -0.8, -0.1), 0.42],
 		"low": [Vector3(-0.37, hip - 0.14 + 0.012 * cos(2.0 * a), 0.02 + 0.05 * swing), Vector3(0.10, -0.20 + 0.03 * swing, 1.0), Vector3(0.3, 1, 0), Vector3(-0.6, -0.1, -1.0), 0.10],
-		"drag": [Vector3(-0.42, hip - 0.13 + 0.015 * cos(2.0 * a), -0.15 - 0.045 * swing), Vector3(-0.30 - 0.03 * cos(a), -0.62, -0.80), Vector3(0.3, 0.9, -0.5), Vector3(-0.7, -0.2, -0.9), 0.86]}
-	var slow: Array = holds[pace["carry"][0]]
-	var quick: Array = holds[pace["carry"][1]]
+		"drag": [Vector3(-0.42, hip - 0.09 + 0.015 * cos(2.0 * a), -0.15 - 0.045 * swing), Vector3(-0.30 - 0.03 * cos(a), -0.46, -0.89), Vector3(0.3, 0.9, -0.5), Vector3(-0.7, -0.2, -0.9), 0.86]}
+	var slow: Array = holds[stride.own["carry"][0]]
+	var quick: Array = holds[stride.own["carry"][1]]
 	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
+	p["hr"] += Vector3.UP * heft * (1.0 - (1.0 - fast) * float(stride.own["carry"][0] == "staff"))
 	p["way"] = (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).lerp((quick[1] as Vector3).normalized(), fast)
 	p["flat"] = (upright[2] as Vector3).lerp(slow[2], k).lerp(quick[2], fast)
 	p["er"] = (upright[3] as Vector3).lerp(slow[3], k).lerp(quick[3], fast)

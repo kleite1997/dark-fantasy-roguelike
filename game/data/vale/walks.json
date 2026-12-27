@@ -1,0 +1,55 @@
+{
+	"_": "How the man goes. Every curve is keyed on poses: of one step (contact, down, passing, up; the other step is its mirror) or, for the free arm, of a whole stride in eighths from the landing of his left foot. `when`: where those four poses fall in a step. Centimetres and degrees. See stride.gd.",
+	"pilgrim": {
+		"carry": ["staff", "level"], "uneven": 0.10, "late": 0.035, "still": 0.85, "heft": 0.7, "blend": 0.12,
+		"walk": {"when": [0.0, 0.20, 0.52, 0.78], "long": 0.95, "stance": 0.6, "wide": 0.60, "behind": 0.13, "lift": 0.055, "strike": -17, "flat": 0.20, "heel": 0.62, "push": 44,
+			"y": [-3.6, -4.4, 0.9, -0.2], "x": [0.4, 2.2, 3.0, 1.9], "z": [2.0, 1.2, 2.0, 3.0],
+			"hip_lean": [2, 3, 1, 1], "hip_turn": [-6, -4.5, 0, 4.5], "hip_tilt": [0.5, 3.4, 2.4, 0.4],
+			"back_lean": [4, 5.5, 4, 3.5], "back_turn": [11, 9, 1, -8], "back_tilt": [-0.5, -3.2, -2.6, -0.6],
+			"arm": [-17, -19, -10, 5, 17, 19, 9, -7], "elbow": [13, 10, 12, 18, 26, 29, 23, 17], "arm_out": 0.27, "hand_in": -0.08},
+		"run": {"when": [0.0, 0.28, 0.62, 0.84], "long": 0.42, "stance": 0.28, "wide": 0.45, "behind": 0.12, "lift": 0.21, "strike": -8, "flat": 0.16, "heel": 0.45, "push": 50,
+			"y": [-6.0, -9.5, -3.0, -2.0], "x": [0.3, 1.2, 0.8, 0.0], "z": [5, 4, 7, 7],
+			"hip_lean": [6, 8, 6, 5], "hip_turn": [-8, -4, 5, 8], "hip_tilt": [1, 4, 1.5, 0],
+			"back_lean": [7, 9, 7, 6], "back_turn": [15, 9, -9, -15], "back_tilt": [-1, -3.5, -1.5, 0],
+			"arm": [-32, -30, -16, 2, 13, 13, -2, -20], "elbow": [44, 42, 46, 56, 66, 68, 60, 50], "arm_out": 0.24, "hand_in": 0.08}
+	},
+	"headsman": {
+		"carry": ["shoulder", "shoulder"], "uneven": 0.05, "late": 0.055, "still": 0.70, "heft": 1.5, "blend": 0.07,
+		"walk": {"when": [0.0, 0.26, 0.60, 0.84], "long": 1.02, "stance": 0.65, "wide": 1.15, "behind": 0.09, "lift": 0.075, "strike": -9, "flat": 0.10, "heel": 0.74, "push": 44,
+			"y": [-4.0, -8.0, -0.6, -0.8], "x": [1.0, 5.0, 6.4, 4.2], "z": [1, -1, 1, 3],
+			"hip_lean": [0, 2, 0, 0], "hip_turn": [-4, -3.5, 0, 3], "hip_tilt": [0, 2.4, 1.6, 0],
+			"back_lean": [-7, -3, -7, -8], "back_turn": [9, 9, 3, -5], "back_tilt": [1, 4.5, 5.5, 3],
+			"arm": [-3, -6, -4, 1, 7, 9, 6, 1], "elbow": [24, 21, 22, 25, 28, 30, 28, 26], "arm_out": 0.46, "hand_in": -0.02},
+		"run": {"when": [0.0, 0.34, 0.72, 0.88], "long": 0.42, "stance": 0.33, "wide": 0.90, "behind": 0.08, "lift": 0.17, "strike": -4, "flat": 0.10, "heel": 0.52, "push": 46,
+			"y": [-7.0, -14.0, -4.0, -3.5], "x": [1, 3.5, 2.2, 0.6], "z": [6, 3, 9, 9],
+			"hip_lean": [10, 14, 9, 8], "hip_turn": [-6, -4, 3, 6], "hip_tilt": [0.5, 4, 2, 0],
+			"back_lean": [8, 14, 8, 6], "back_turn": [11, 9, -4, -11], "back_tilt": [1, 4, 3, 1],
+			"arm": [-24, -24, -14, 0, 10, 12, 2, -14], "elbow": [48, 46, 48, 54, 60, 62, 58, 52], "arm_out": 0.38, "hand_in": 0.12}
+	},
+	"hunter": {
+		"carry": ["low", "drag"], "uneven": 0.0, "late": 0.02, "still": 1.0, "heft": 0.8, "blend": 0.18,
+		"walk": {"when": [0.0, 0.22, 0.50, 0.75], "long": 0.92, "stance": 0.60, "wide": 0.36, "behind": 0.13, "lift": 0.10, "strike": 3, "flat": 0.30, "heel": 0.55, "push": 46,
+			"y": [-5.0, -5.8, -3.6, -3.9], "x": [0.2, 1.2, 1.6, 1.0], "z": [4, 4, 4.5, 5],
+			"hip_lean": [8, 9, 8, 8], "hip_turn": [-9, -7, 0, 7], "hip_tilt": [0, 1.6, 1.2, 0],
+			"back_lean": [10, 11, 10, 9.5], "back_turn": [10, 8, 0, -8], "back_tilt": [0, -1.4, -1.2, 0],
+			"arm": [-6, -8, -5, 1, 8, 11, 7, 0], "elbow": [36, 33, 34, 39, 46, 49, 45, 40], "arm_out": 0.27, "hand_in": 0.10},
+		"run": {"when": [0.0, 0.24, 0.56, 0.80], "long": 0.46, "stance": 0.245, "wide": 0.30, "behind": 0.17, "lift": 0.29, "strike": 4, "flat": 0.25, "heel": 0.34, "push": 58,
+			"y": [-8.5, -11.5, -6.5, -5.5], "x": [0.2, 0.8, 0.5, 0.0], "z": [9, 8, 12, 12],
+			"hip_lean": [15, 17, 13, 13], "hip_turn": [-11, -5, 8, 11], "hip_tilt": [0.5, 3, 1, 0],
+			"back_lean": [17, 20, 16, 15], "back_turn": [19, 10, -13, -19], "back_tilt": [-0.5, -3, -1, 0],
+			"arm": [-42, -40, -24, -3, 10, 10, -6, -28], "elbow": [32, 30, 34, 42, 50, 52, 46, 38], "arm_out": 0.22, "hand_in": 0.12}
+	},
+	"_wolf": {
+		"uneven": 0.12, "late": 0.055,
+		"walk": {"when": [0.0, 0.22, 0.55, 0.80], "long": 1.05, "stance": 0.66, "wide": 0.62, "behind": 0.04, "lift": 0.065,
+			"y": [-5.0, -7.6, -3.2, -3.4], "x": [0.5, 3.4, 4.4, 2.7], "z": [2, 1, 3, 4],
+			"hip_lean": [6, 9, 5, 5], "hip_turn": [-12, -9, 0, 9], "hip_tilt": [0, 5.5, 4, 1],
+			"back_lean": [4, 8, 2, 2], "back_turn": [15, 12, 1, -11], "back_tilt": [-2, -7.5, -6.5, -2.5],
+			"hand_fore": [-8, -10, -6, 3, 9, 11, 6, -2], "hand_up": [2, 1, 0, 0, 2, 4, 5, 3]},
+		"run": {"when": [0.0, 0.28, 0.62, 0.84], "long": 0.40, "stance": 0.32, "wide": 0.55, "behind": 0.12, "lift": 0.24,
+			"y": [-13, -17, -9, -8], "x": [0.4, 2, 1.4, 0.2], "z": [9, 8, 12, 12],
+			"hip_lean": [14, 17, 12, 12], "hip_turn": [-12, -6, 7, 12], "hip_tilt": [0, 5, 2, 0],
+			"back_lean": [9, 13, 7, 6], "back_turn": [16, 9, -9, -16], "back_tilt": [-1, -6, -3, 0],
+			"hand_fore": [-26, -26, -14, 4, 20, 22, 8, -14], "hand_up": [6, 5, 4, 6, 11, 13, 10, 7]}
+	}
+}
