@@ -51,7 +51,7 @@ No Blender, clips or outside animation tools: our bodies are code. What was look
 | Knee or hock folds almost shut | Hips low while the foot lifts high, so the ankle comes up to the hip | Less lift, higher hips, or fold the hock in the air so the shin stays low |
 | Folds the wrong way | Pole vector nearly in line with the limb, or ankle above hip | Build the pole from the body's own axes, never from the world or the travel direction |
 | Snaps once a stride | A curve does not meet itself: swing ends at one angle, stance starts at another | Make both ends equal, then ease over the first fifth of stance |
-| Knee opens until the foot leaves the ground, then turns back in one tick | Nothing bends it before toe-off; the swing starts with a corner | Let the knee give in the last 3 to 5 ticks of stance, while the toe still pushes |
+| Knee opens until the foot leaves the ground, then turns back in one tick | Nothing bends it before toe-off; the swing starts with a corner | Solve it a little short of full length around toe-off: see "Knees" in [architecture.md](references/architecture.md) |
 | Snaps on starting or stopping | A foot in the air is given to another rule with old data | On every change of rule, start from where the foot is now |
 | Foot slides while down | The clamp drags it, or it is placed from the body and not the world | A foot that is down keeps its world position; the body comes to it |
 | Hind and front paws run into each other | Same line, same time | Hind feet wider than the hands, then their beats further apart: [anatomy.md](references/anatomy.md) |

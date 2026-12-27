@@ -254,6 +254,23 @@ func _depth(p: Vector3, part: Node3D) -> float:
 	return maxf(0.0, (1.0 - r) * minf(band[2], band[3])) * part.global_basis.x.length()
 
 
+## A hand with its fingers (its children, or kept in `_fingers` or `_digits` by side), or a foot with its toes.
+static func _limb(rig: Node3D, id: String) -> Array:
+	var parts: Dictionary = rig.get("_parts")
+	var side := id.right(2)
+	var out: Array = [parts[id]] + (parts[id] as Node3D).find_children("*", "MeshInstance3D", true, false)
+	if id.begins_with("foot") and parts.has("toes" + side):
+		out.append(parts["toes" + side])
+	if id.begins_with("fist"):
+		for kept: String in ["_fingers", "_digits"]:
+			if rig.get(kept) is Dictionary and (rig.get(kept) as Dictionary).has(side):
+				for one: Variant in rig.get(kept)[side]:
+					for node: Variant in (one if one is Array else [one]):
+						if node is MeshInstance3D and not node in out:
+							out.append(node)
+	return out.filter(func(one: Node3D) -> bool: return one.is_visible_in_tree())
+
+
 func _hit(what: String, deep: float, t: int) -> void:
 	var was: Array = _hits.get_or_add(what, [0.0, 0, 0])
 	_hits[what] = [maxf(was[0], deep), t if deep > was[0] else was[1], was[2] + int(deep > DEEP)]
@@ -265,10 +282,9 @@ func _touch(rig: Node3D, t: int) -> void:
 	var body: Array = ["hips", "chest", "head", "thigh_l", "thigh_r", "shin_l", "shin_r"].filter(func(id: String) -> bool: return parts.has(id))
 	for side: String in ["_l", "_r"]:
 		var points: Array = []
-		for id: String in parts:   # the hand and whatever hangs from it: fingers, thumb, claws
-			if id.ends_with(side) and not id.left(-2) in ["thigh", "shin", "hock", "foot", "upper", "fore"] and (parts[id] as Node3D).visible:
-				for p: Vector3 in _skin(parts[id]):
-					points.append((parts[id] as Node3D).global_transform * p)
+		for part: Node3D in _limb(rig, "fist" + side):
+			for p: Vector3 in _skin(part):
+				points.append(part.global_transform * p)
 		for id: String in body:
 			var deep := 0.0
 			for p: Vector3 in points:
@@ -297,8 +313,9 @@ func _touch(rig: Node3D, t: int) -> void:
 	var names: Array = ["foot_l", "foot_r", "fist_l", "fist_r"]
 	for i: int in mini(gait.feet.size(), int(gait.active)):
 		var least := INF
-		for p: Vector3 in _skin(parts[names[i]]):
-			least = minf(least, ((parts[names[i]] as Node3D).global_transform * p).y)
+		for part: Node3D in _limb(rig, names[i]):
+			for p: Vector3 in _skin(part):
+				least = minf(least, (part.global_transform * p).y)
 		if least == INF:
 			continue
 		if least < _under.get(names[i], [0.0])[0]:

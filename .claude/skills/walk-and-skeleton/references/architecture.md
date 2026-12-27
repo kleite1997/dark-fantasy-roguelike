@@ -29,11 +29,10 @@ The controller moves the body, then gives the rig `going` (its real velocity) an
 5. `_legs`, arms and weapon are solved and drawn.
 6. Cloth, hair and chain (`Drape`, `Strands`, `Tether`) follow what was drawn, and never push back.
 
-The simulation runs at 60 ticks. **The body must be ticked once for every tick of it, never once per drawn frame.** At f420d4c
-`HeroView._draw_hero` ticks the rig at most once a frame, so at 30 frames a second a walk ran on half its ticks: 180 for
-360, feet up to 1.7 m from where they are at 60. His turning is eased per frame too. Below 60 every gait is
-wrong and no work on poses will show it. `frame_rate_check.gd` (see SKILL.md) plays the real scene at 30, 60 and 144 and compares.
-A `delta` inside a rig is a fault.
+The simulation runs at 60 ticks. **The body must be ticked once for every tick of it, never once per drawn frame.** Until c5dbedb
+`HeroView._draw_hero` ticked it once a frame, so at 30 frames a second a walk ran on half its ticks, feet up to 1.7 m from
+where they are at 60. It now catches up tick by tick, its turning too: at 30 the feet are within 0.10 m and at 144 within 0.04. Run
+`frame_rate_check.gd` (see SKILL.md) after touching a view. A `delta` inside a rig is a fault.
 
 ## Speed and stride
 
@@ -46,9 +45,20 @@ A `delta` inside a rig is a fault.
   hips. Raise the heel first: the ankle comes forward and the leg gains room.
 - **The standing pose leaks into the walk.** Feet stand one ahead of the other (`fl`, `fr` in `stand`). If the gait takes
   those as homes, one leg always trails further and limps. That offset must be gone once he moves.
-- **A foot without a toe joint digs its tips in.** It rolls about the ball, so whatever lies ahead of the ball goes under the
-  floor as the heel comes up: 7 to 13 cm at f420d4c. Bend the toes back at the ball, or roll about the tip.
+- **A foot without a toe joint digs its tips in** as the heel comes up: 7 to 13 cm before the toes were made a part of their own.
 - `Gait.ground` gives the floor height under a foot; without it the floor is flat. On slopes hips follow the lower foot.
+
+## Knees, forearm, fingers, tail
+
+As built in c5dbedb. The probe confirms the whole; each rule by itself is the word of the thread that built it.
+
+- The knee is solved a little short of its full length (0.97) from the last third of its time on the ground into the first half of the
+  swing. Without it, it opens fully and snaps as the foot leaves.
+- A free forearm follows the upper arm on a spring, and wrist and fingers follow the forearm, each with its own stiffness
+  (`digits.gd`). What drives them is the movement of the arm, so a still hand is still.
+- A tail needs no sine: each link takes the pelvis's direction a few ticks after the one before it.
+- **Fingers count as the hand.** A hand that clears the thigh may still have its fingers in it. They are in `_fingers` (man)
+  or under the fist (wolf), not in `_parts`.
 
 ## A way of going is data
 
@@ -82,7 +92,10 @@ runs, `_on_two`, `_lurch` and `_on_four` move the trunk.
 ## Changing pace
 
 - Blend by speed and keep the phase. Never restart the stride.
-- A foot in the air goes on from where it is; a foot that is down stays until its turn.
+- **A foot in the air only goes forward.** Keep its own progress; do not read it from the phase, because the time on the ground
+  changes while he brakes, the progress runs backwards, and the foot lands far behind him. A foot that is down stays until its turn.
+- **Braking shortens steps, it does not slow them**: cap the ticks a foot may be in the air (27 here).
+- If every foot is up when he stops, one comes down at once, quicker than a normal step.
 - Anticipation is drawn, not waited for: the controller obeys at once, the hips sink and the trunk leads for 4 to 8 ticks
   while it is already moving. Order: sink, lean, one hard push, then longer and quicker steps.
 - Stopping: a last long step, weight on to it, trunk past the feet, then back. The gait must end when the travel ends.
