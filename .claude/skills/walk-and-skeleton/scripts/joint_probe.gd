@@ -8,6 +8,7 @@ extends SceneTree
 ##   --turn=0        degrees a second it turns while it goes
 ##   --ease=14       metres a second it may gain or lose in a second when the pace changes
 ##   --way=hunter    a manner of going, for bodies that have `go(way)`
+##   --weapon=0.03   metres the held weapon must keep above the floor at a run; walking it may be a staff or dragged
 ##   --csv=/abs/out.csv
 ## At one steady pace it also prints CHARACTER: how the body goes, in figures. Run it per manner and put them side by side: two
 ## walks that differ only in the weapon show the same figures.
@@ -29,6 +30,9 @@ const SLIDE: float = 0.004       # metres a foot that is down may move in a tick
 const CLEAR: float = 0.10        # metres two paws or feet must keep between their middles: about the width of one
 const TOES: float = 0.22         # how far a foot reaches forward of its joint, and a hand below its own
 const CLAWS: float = 0.30
+const DEEP: float = 0.02         # metres a hand or the weapon may sink into a body part before it counts; armour and cloth hide less than that
+const TOE_UP: float = 0.03       # metres the lowest point of a foot may be off the floor while it is meant to stand
+const LOOP: float = 0.02         # metres a joint may be elsewhere at the same moment of the next stride
 const GAP: float = 0.012         # metres a bone may be longer or shorter than itself
 
 var _bones: Dictionary = {}      # bone -> [shortest, longest]
@@ -38,6 +42,14 @@ var _slides: Dictionary = {}
 var _sinks: Dictionary = {}
 var _near: Dictionary = {}       # pair -> [closest, tick, ticks too close]
 var _hips: Array[float] = []
+var _solid: Dictionary = {}      # part -> bands of [y, middle, half width and depth], from its own mesh
+var _skins: Dictionary = {}      # mesh -> some of its points
+var _hits: Dictionary = {}       # "hand in thigh" -> [deepest, tick, ticks]
+var _under: Dictionary = {}     # foot -> [its lowest point, tick, roll]
+var _high: Dictionary = {}       # foot -> [furthest off the floor while down, tick]
+var _low: Array = [INF, 0]       # the weapon's lowest point
+var _late_low: float = -1.0
+var _tour: Array = []            # per tick: phase and where the joints are, seen from the body
 var _rows: PackedStringArray = []
 var _life: Array = []            # per tick, see _live
 var _paces: Dictionary = {}
@@ -99,6 +111,7 @@ func _go() -> void:
 		if t >= skip:
 			_measure(rig, t, pace, soles)
 			_live(rig, t, pace)
+			_touch(rig, t)
 	var bad := _report()
 	if _arg("csv", "") != "":
 		var out := FileAccess.open(_arg("csv", ""), FileAccess.WRITE)
@@ -183,6 +196,150 @@ func _apart(hind: Node3D, fore: Node3D) -> float:
 	return pts[0].distance_to(pts[1])
 
 
+## Points of a mesh in its own space, at most about 160.
+func _skin(part: Node3D) -> PackedVector3Array:
+	var mesh: Mesh = part.get("mesh") if part is MeshInstance3D else null
+	if mesh == null:
+		return PackedVector3Array()
+	if not _skins.has(mesh):
+		var all := mesh.get_faces()
+		var some := PackedVector3Array()
+		var by := maxi(1, all.size() / 160)
+		if by % 3 == 0:
+			by += 1
+		for i: int in range(0, all.size(), by):
+			some.append(all[i])
+		_skins[mesh] = some
+	return _skins[mesh]
+
+
+## A part as a pile of ovals, one per slice of its length. Spikes and plates that stick out of a slice are left out of it.
+func _bands(part: Node3D) -> Array:
+	var mesh: Mesh = part.get("mesh")
+	if not _solid.has(mesh):
+		var all := mesh.get_faces()
+		var box := mesh.get_aabb()
+		var n := clampi(int(box.size.y / 0.05), 2, 14)
+		var out: Array = []
+		for i: int in n:
+			var xs: Array = []
+			var zs: Array = []
+			for p: Vector3 in all:
+				if absf((p.y - box.position.y) / box.size.y * n - i - 0.5) < 0.9:
+					xs.append(p.x)
+					zs.append(p.z)
+			if xs.size() < 9:
+				out.append(null)
+				continue
+			xs.sort()
+			zs.sort()
+			var a := xs.size() / 8
+			var b := xs.size() - 1 - a
+			out.append([(xs[a] + xs[b]) * 0.5, (zs[a] + zs[b]) * 0.5, maxf(0.01, (xs[b] - xs[a]) * 0.5), maxf(0.01, (zs[b] - zs[a]) * 0.5)])
+		_solid[mesh] = [box, out]
+	return _solid[mesh]
+
+
+## How deep a point is inside a part, in metres; 0 outside.
+func _depth(p: Vector3, part: Node3D) -> float:
+	var own := _bands(part)
+	var box: AABB = own[0]
+	var q := part.global_transform.affine_inverse() * p
+	if q.y < box.position.y or q.y >= box.end.y:
+		return 0.0
+	var band: Variant = own[1][int((q.y - box.position.y) / box.size.y * own[1].size())]
+	if band == null:
+		return 0.0
+	var r := Vector2((q.x - band[0]) / band[2], (q.z - band[1]) / band[3]).length()
+	return maxf(0.0, (1.0 - r) * minf(band[2], band[3])) * part.global_basis.x.length()
+
+
+func _hit(what: String, deep: float, t: int) -> void:
+	var was: Array = _hits.get_or_add(what, [0.0, 0, 0])
+	_hits[what] = [maxf(was[0], deep), t if deep > was[0] else was[1], was[2] + int(deep > DEEP)]
+
+
+## Hands and weapon against the body, feet and weapon against the floor (which is at 0), and the pose for _loop.
+func _touch(rig: Node3D, t: int) -> void:
+	var parts: Dictionary = rig.get("_parts")
+	var body: Array = ["hips", "chest", "head", "thigh_l", "thigh_r", "shin_l", "shin_r"].filter(func(id: String) -> bool: return parts.has(id))
+	for side: String in ["_l", "_r"]:
+		var points: Array = []
+		for id: String in parts:   # the hand and whatever hangs from it: fingers, thumb, claws
+			if id.ends_with(side) and not id.left(-2) in ["thigh", "shin", "hock", "foot", "upper", "fore"] and (parts[id] as Node3D).visible:
+				for p: Vector3 in _skin(parts[id]):
+					points.append((parts[id] as Node3D).global_transform * p)
+		for id: String in body:
+			var deep := 0.0
+			for p: Vector3 in points:
+				deep = maxf(deep, _depth(p, parts[id]))
+			if deep > 0.0:
+				_hit("hand%s in %s" % [side, id], deep, t)
+	var held: bool = parts.has("sword") and (parts["sword"] as Node3D).visible and (not rig.get("armed") is float or rig.get("armed") > 0.99)
+	if held:
+		var sword: Node3D = parts["sword"]
+		var points: Array = Array(_skin(sword)).map(func(p: Vector3) -> Vector3: return sword.global_transform * p)
+		var box := (sword.get("mesh") as Mesh).get_aabb()
+		for i: int in 40:   # the pole between its rings
+			points.append(sword.global_transform * Vector3(0, box.position.y + box.size.y * i / 39.0, 0))
+		for p: Vector3 in points:
+			if p.y < _low[0]:
+				_low = [p.y, t]
+		for id: String in body:
+			var deep := 0.0
+			for p: Vector3 in points:
+				deep = maxf(deep, _depth(p, parts[id]))
+			if deep > 0.0:
+				_hit("weapon in %s" % id, deep, t)
+	if not "gait" in rig or rig.get("gait") == null:
+		return
+	var gait: Object = rig.get("gait")
+	var names: Array = ["foot_l", "foot_r", "fist_l", "fist_r"]
+	for i: int in mini(gait.feet.size(), int(gait.active)):
+		var least := INF
+		for p: Vector3 in _skin(parts[names[i]]):
+			least = minf(least, ((parts[names[i]] as Node3D).global_transform * p).y)
+		if least == INF:
+			continue
+		if least < _under.get(names[i], [0.0])[0]:
+			_under[names[i]] = [least, t, gait.feet[i].roll]
+		if gait.feet[i].down and least > _high.get(names[i], [0.0])[0]:
+			_high[names[i]] = [least, t]
+	var own := rig.global_transform.affine_inverse()
+	var pose := {}
+	for id: String in ["hips", "chest", "head", "foot_l", "foot_r", "fist_l", "fist_r"]:   # knees and elbows are held to JERK
+		if parts.has(id):
+			pose[id] = own * (parts[id] as Node3D).global_position
+	_tour.append([gait.phase, pose])
+
+
+## The same moment of one stride and the next: a joint that is not where it was means a loop that does not close. Ticks fall
+## at other moments of every stride, so a pose is held against the path between the ticks around it, not against one of them.
+func _loop() -> Array:
+	if _paces.size() != 1 or float(_paces.keys()[0]) < 0.45:
+		return []
+	var along: Array = []      # strides gone by, so that it never wraps
+	var turns := 0
+	for i: int in _tour.size():
+		turns += int(i > 0 and _tour[i][0] < _tour[i - 1][0])
+		along.append(turns + float(_tour[i][0]))
+	var worst: Array = [0.0, "hips", 0.0]
+	var j := 1
+	for i: int in _tour.size():
+		if along[i] < 3.0:   # the first strides are still finding their pace
+			continue
+		while along[j] < along[i] - 1.0:
+			j += 1
+		for id: String in _tour[i][1]:
+			var here: Vector3 = _tour[i][1][id]
+			var far := INF
+			for n: int in range(maxi(1, j - 1), mini(j + 2, _tour.size())):
+				far = minf(far, Geometry3D.get_closest_point_to_segment(here, _tour[n - 1][1][id], _tour[n][1][id]).distance_to(here))
+			if far > worst[0]:
+				worst = [far, id, _tour[i][0]]
+	return worst
+
+
 func _live(rig: Node3D, t: int, pace: float) -> void:
 	_paces[snappedf(pace, 0.01)] = true
 	if not "gait" in rig or rig.get("gait") == null:
@@ -197,7 +354,7 @@ func _live(rig: Node3D, t: int, pace: float) -> void:
 		hands.append((own * (parts["fist" + s] as Node3D).global_position).z)
 	var feet: Array = rig.get("gait").feet
 	_life.append({"t": t, "y": hips.origin.y, "x": hips.origin.x, "head": (own * (parts["head"] as Node3D).global_position).y, "lean": rad_to_deg(atan2(up.z, up.y)),
-		"hip": rad_to_deg(atan2(hips.basis.x.z, hips.basis.x.x)), "ribs": rad_to_deg(atan2(chest.basis.x.z, chest.basis.x.x)), "hands": hands,
+		"hip": rad_to_deg(atan2(hips.basis.x.z, hips.basis.x.x)), "nod": rad_to_deg(asin(clampf((own * (parts["head"] as Node3D).global_transform).basis.z.normalized().y, -1.0, 1.0))), "ribs": rad_to_deg(atan2(chest.basis.x.z, chest.basis.x.x)), "hands": hands,
 		"down": [feet[0].get("down"), feet[1].get("down")], "at": [own * (feet[0].get("at") as Vector3), own * (feet[1].get("at") as Vector3)]})
 
 
@@ -236,7 +393,9 @@ func _character() -> void:
 	var leans: Array = of.call("lean")
 	print("CHARACTER at %.1f m/s" % pace)
 	print("  stride %.2f m in %.0f ticks, feet %.2f m apart, down %.2f and %.2f of it" % [pace * stride / 60.0, stride, wide.reduce(func(a: float, b: float) -> float: return a + b) / wide.size(), held[0] / float(_life.size()), held[1] / float(_life.size())])
-	print("  hips: rise and fall %.3f, sway %.3f, lowest %.0f%% of a stride after landing; head rises and falls %.3f" % [_span(of.call("y")), _span(of.call("x")), 100.0 * low / stride, _span(of.call("head"))])
+	print("  hips: rise and fall %.3f, sway %.3f, lowest %.0f%% of a stride after landing; head rises and falls %.3f, nods %.0f degrees" % [_span(of.call("y")), _span(of.call("x")), 100.0 * low / stride, _span(of.call("head")), _span(of.call("nod"))])
+	if pace <= 2.5 and (low / stride < 0.03 or low / stride > 0.25):
+		_late_low = 100.0 * low / stride
 	print("  chest leans %.0f degrees, moves %.0f; pelvis turns %.0f, ribs %.0f, ribs %.0f%% of a stride after the pelvis (50 is against it)" % [leans.reduce(func(a: float, b: float) -> float: return a + b) / leans.size(), _span(leans), _span(of.call("hip")), _span(of.call("ribs")), 100.0 * fposmod((most["ribs"][1] - most["hip"][1]) / stride, 1.0)])
 	print("  hands travel %.2f (left) and %.2f (right) m forward and back" % [_span(whole.map(func(r: Dictionary) -> float: return r["hands"][0])), _span(whole.map(func(r: Dictionary) -> float: return r["hands"][1]))])
 
@@ -283,8 +442,33 @@ func _report() -> int:
 		print("  %s: %.3f m apart at the closest, tick %d" % [pair, n[0], n[1]])
 		if n[2] > 0:
 			bad.append("%s run into each other: %.3f m apart, too close on %d ticks" % [pair, n[0], n[2]])
+	for foot: String in _under:
+		var u: Array = _under[foot]
+		if u[0] < -0.02:
+			bad.append("%s has a point %.3f m under the floor in tick %d, rolled %.0f degrees" % [foot, -u[0], u[1], u[2]])
+	for foot: String in _high:
+		if _high[foot][0] > TOE_UP:
+			bad.append("%s hangs %.3f m over the floor in tick %d while it is meant to stand" % [foot, _high[foot][0], _high[foot][1]])
+	print("TOUCHING (depth in the part's own shape, plates and spikes left out)")
+	for what: String in _hits:
+		var h: Array = _hits[what]
+		print("  %s: %.3f m at the deepest, tick %d" % [what, h[0], h[1]])
+		if h[2] > 0:
+			bad.append("%s: %.3f m deep, tick %d, too deep on %d ticks" % [what, h[0], h[1], h[2]])
+	if _low[0] < INF:
+		var room := float(_arg("weapon", "0.03"))
+		print("  weapon's lowest point %.3f m over the floor, tick %d" % [_low[0], _low[1]])
+		if _low[0] < room and _paces.keys().max() > 2.5:
+			bad.append("weapon comes to %.3f m from the floor, tick %d (least %.3f)" % [_low[0], _low[1], room])
+	var loop := _loop()
+	if not loop.is_empty():
+		print("LOOP  one stride to the next, %s is up to %.3f m elsewhere at %.2f of it" % [loop[1], loop[0], loop[2]])
+		if loop[0] > LOOP + float(_paces.keys()[0]) / 120.0:   # a foot lands on a whole tick, so up to half a tick's travel off
+			bad.append("the loop does not close: %s is %.3f m elsewhere one stride later, at %.2f of it" % [loop[1], loop[0], loop[2]])
 	print("HIPS  %.3f to %.3f m, rise and fall %.3f" % [_hips.min(), _hips.max(), _hips.max() - _hips.min()])
 	_character()
+	if _late_low >= 0.0:
+		bad.append("hips are lowest %.0f%% of a stride after landing: walking, the weight should drop at about 12" % _late_low)
 	for one: String in bad:
 		print("FAIL  ", one)
 	print("%d to fix" % bad.size())

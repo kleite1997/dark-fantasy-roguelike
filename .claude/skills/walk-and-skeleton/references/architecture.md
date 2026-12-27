@@ -29,8 +29,11 @@ The controller moves the body, then gives the rig `going` (its real velocity) an
 5. `_legs`, arms and weapon are solved and drawn.
 6. Cloth, hair and chain (`Drape`, `Strands`, `Tether`) follow what was drawn, and never push back.
 
-Everything runs in `_physics_process` at 60 ticks. The drawing rate cannot change a gait, only show more or fewer of its
-ticks; test it at 30 and 144 drawn frames for the camera and for stutter, not for the walk. A `delta` inside a rig is a fault.
+The simulation runs at 60 ticks. **The body must be ticked once for every tick of it, never once per drawn frame.** At f420d4c
+`HeroView._draw_hero` ticks the rig at most once a frame, so at 30 frames a second a walk ran on half its ticks: 180 for
+360, feet up to 1.7 m from where they are at 60. His turning is eased per frame too. Below 60 every gait is
+wrong and no work on poses will show it. `frame_rate_check.gd` (see SKILL.md) plays the real scene at 30, 60 and 144 and compares.
+A `delta` inside a rig is a fault.
 
 ## Speed and stride
 
@@ -43,6 +46,8 @@ ticks; test it at 30 and 144 drawn frames for the camera and for stutter, not fo
   hips. Raise the heel first: the ankle comes forward and the leg gains room.
 - **The standing pose leaks into the walk.** Feet stand one ahead of the other (`fl`, `fr` in `stand`). If the gait takes
   those as homes, one leg always trails further and limps. That offset must be gone once he moves.
+- **A foot without a toe joint digs its tips in.** It rolls about the ball, so whatever lies ahead of the ball goes under the
+  floor as the heel comes up: 7 to 13 cm at f420d4c. Bend the toes back at the ball, or roll about the tip.
 - `Gait.ground` gives the floor height under a foot; without it the floor is flat. On slopes hips follow the lower foot.
 
 ## A way of going is data
