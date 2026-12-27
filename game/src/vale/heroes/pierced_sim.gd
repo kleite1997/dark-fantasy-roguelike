@@ -12,7 +12,7 @@ const DRAW: Vector3i = Vector3i(46, 18, 25)      # length, when it lands, when t
 const SHUT: Vector2i = Vector2i(60, 18)
 const WHEEL: Vector3i = Vector3i(46, 8, 30)     # length, first and last tick it cuts
 const ROAD: float = 8.5                          # metres it rolls
-const GAUGE: Dictionary = {"light": 1.3, "heavy": 3.2, "burst": 1.5, "bite": 2.0, "blade": 1.3}   # what one hit is worth to the ultimate
+const GAUGE: Dictionary = {"light": 1.3, "heavy": 3.2, "burst": 1.5, "bite": 2.0, "blade": 1.3, "spear": 1.6, "slam": 1.6}   # what one hit is worth to the ultimate
 const LEFT_ALONE: int = 170                      # ticks without anyone near before he puts it back
 
 const DRIVEN: int = 97                           # at dawn: when he has it all the way in again
@@ -251,6 +251,11 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 	if n > 0:
 		stir = minf(1.0, stir + (0.16 if what in ["verdict", "drew"] else 0.09))
 	events.append({"e": what, "pos": pos, "dir": action_face, "hit": n > 0, "n": n, "r": reach})
+
+
+## The Hound inside has nothing more to wait for: it takes it out of him.
+func feeding() -> bool:
+	return hunted() and (heat <= 0.0 if beast else stir >= 1.0)
 
 
 ## Pulling it out or putting it back, he does not notice what hits him.

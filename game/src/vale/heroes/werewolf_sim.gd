@@ -124,7 +124,12 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 
 
 func _third() -> void:
-	if beast or held_by_turn() or chain_wait > 0 or stamina <= 0.0:
+	if not beast:
+		_throw()
+
+
+func _throw() -> void:
+	if held_by_turn() or chain_wait > 0 or stamina <= 0.0:
 		return
 	action_face = _aim(Vector2.ZERO)
 	snared = null

@@ -120,7 +120,7 @@ func _draw_inside(v: PiercedSim) -> void:
 	if v == null:
 		return
 	var k := v.heat if v.beast else v.stir
-	var eating := v.hunted() and (v.beast and v.heat <= 0.0 or not v.beast and v.stir >= 1.0)
+	var eating := v.feeding()
 	var c := Color(0.62, 0.10, 0.13)
 	if eating and (v.t / 12) % 2 == 0:
 		c = Color(1.0, 0.45, 0.40)
