@@ -181,7 +181,7 @@ func _rite() -> Array:
 	var r := super()
 	if who == "reeve" and not r.is_empty() and r[0] == "rise":
 		r[3] = 113
-		r[4] = 158
+		r[4] = 154
 	return r
 
 
