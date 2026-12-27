@@ -12,7 +12,9 @@ func _ready() -> void:
 		var suites := {"pierced": func() -> void: PiercedTest.run(_check), "skeleton": func() -> void: SkeletonTest.run(self, _check), "reeve": func() -> void: ReeveTest.run(self, _check),
 			"wall": func() -> void: WallTest.run(_check), "vale": func() -> void: ValeTest.run(_check), "impact": func() -> void: ImpactTest.run(self, _check), "sync": func() -> void: SyncTest.run(self, _check), "arts": func() -> void: ArtsTest.run(self, _check)}
 		for one: String in Args.get_value("only").split(","):
-			(suites[one] as Callable).call()
+			_check("there is a suite called " + one, suites.has(one))
+			if suites.has(one):
+				(suites[one] as Callable).call()
 		_finish()
 		return
 	var arena := Arena.new()

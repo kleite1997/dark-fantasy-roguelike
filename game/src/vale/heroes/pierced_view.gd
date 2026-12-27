@@ -262,7 +262,7 @@ func tell(events: Array[Dictionary]) -> int:
 			"burst":
 				_wall_ring(e["pos"], e["r"], 30, blade[0], blade[1], blade[2], 0.6 + 0.8 * e["k"])
 				_embers(e["pos"] + Vector3.UP * 1.3, 8 + int(14 * e["k"]), 5.0 + 6.0 * e["k"])
-				if e["k"] > 0.3:
+				if e["k"] > 0.3 and e["n"] > 0:
 					_slabs(e["pos"], 10 + int(14 * e["k"]))
 					hold = maxi(hold, _landed(HitImpact.SPECIAL if e["k"] > 0.6 else HitImpact.HEAVY, {}, events, e["pos"] + Vector3.UP * 1.3))
 				shake = maxf(shake, 0.25 + 0.55 * e["k"])

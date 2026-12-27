@@ -24,11 +24,14 @@ const JOLT: Array[float] = [0.0, 0.15, 0.40, 0.52, 0.66, 0.82]
 const REST: Array[int] = [0, 0, 13, 24, 48, 84]
 ## [how much of its life it stays whole, how steeply it goes after]
 const FADE: Dictionary = {"ink": Vector2(0.16, 2.0), "lines": Vector2(0.26, 1.5), "contrast": Vector2(0.14, 2.0), "bend": Vector2(0.02, 4.0), "edge": Vector2(0.06, 3.0)}
+const MOST: int = 14          # bodies kept clear of the ink; the shader has as many places
 const WEARS: Vector2 = Vector2(0.12, 1.5)      # when the strokes begin to thin, and how
 
 var level: int = 0
 var life: float = 0.0            # seconds since it began
 var crowd: float = 0.0           # how much has been landing lately
+var stop: int = 0                # ticks the last blow booked is worth
+var due: float = 1.0
 var much: float = 1.0            # what is left of this one for that
 var _mat := ShaderMaterial.new()
 var _last: Array[int] = [-9999, -9999, -9999, -9999, -9999, -9999]   # the tick of the last one of this strength or more
@@ -51,37 +54,41 @@ func _init() -> void:
 	visible = false
 
 
-## What it may be now: one that still rests gives way to the next below.
-func allowed(want: int, now: int) -> int:
-	while want > LIGHT and absi(now - _last[want]) < REST[want]:
+## A blow landed at this tick of the fight. Says how strong it may show: one that still rests gives way to the next below.
+## `stop` is then how many ticks the world holds for it, and `due` how much of it there is left to see, for the crowd.
+func book(want: int, now: int) -> int:
+	while want > LIGHT and now != _last[want] and absi(now - _last[want]) < REST[want]:
 		want -= 1
+	var load := crowding(now)
+	stop = HOLD[want]
+	due = 1.0
+	if want < LAST:   # many in a row must not keep stopping him
+		stop = maxi(1, roundi(HOLD[want] / (1.0 + 0.35 * load)))
+		due = 1.0 / (1.0 + 0.55 * maxf(0.0, load - 0.5))
+	if now != _crowd_at:   # two things told of one tick are one blow
+		crowd = minf(3.0, load + 0.20 + 0.15 * want)
+		_crowd_at = now
+	for i: int in range(1, want + 1):
+		_last[i] = now
 	return want
 
 
 ## What is left at this tick of all that has been landing.
 func crowding(now: int) -> float:
-	return maxf(0.0, crowd - absi(now - _crowd_at) * 0.018)
+	return maxf(0.0, crowd - absi(now - _crowd_at) * 0.018) if now != _crowd_at else crowd
 
 
-## Says which strength it was given. `wild`: the wolf's.
-func strike(want: int, at: Vector3, way: Vector3, now: int, wild: bool = false) -> int:
-	want = allowed(want, now)
-	crowd = crowding(now)
-	_crowd_at = now
-	var left := 1.0 / (1.0 + 0.55 * maxf(0.0, crowd - 0.5)) if want < LAST else 1.0
-	crowd = minf(3.0, crowd + 0.20 + 0.15 * want)
+## Begins to show it, unless something stronger is still in its first half. `wild`: the wolf's.
+func strike(want: int, at: Vector3, way: Vector3, wild: bool = false) -> void:
 	if level > want and life < LONG[level] * 0.6:
-		return level
+		return
 	level = want
 	life = 0.0
-	much = left
+	much = due
 	_at = at
 	_way = way
 	_wild = wild
 	_count += 1
-	for i: int in range(1, want + 1):
-		_last[i] = now
-	return want
 
 
 ## `bodies`: [feet, how wide, how tall] of whoever must stay to be seen. `iron`: both ends of what he holds.
@@ -114,12 +121,12 @@ func draw(delta: float, cam: Camera3D, bodies: Array, iron: Array) -> void:
 		_mat.set_shader_parameter(id, set[id])
 	var who := PackedVector4Array()
 	var tall := PackedFloat32Array()
-	for one: Array in bodies.slice(0, 7):
+	for one: Array in bodies.slice(0, MOST):
 		who.append(Vector4(one[0].x, one[0].y, one[0].z, one[1]))
 		tall.append(one[2])
 	_mat.set_shader_parameter("many", who.size())
-	who.resize(7)
-	tall.resize(7)
+	who.resize(MOST)
+	tall.resize(MOST)
 	_mat.set_shader_parameter("who", who)
 	_mat.set_shader_parameter("tall", tall)
 	_mat.set_shader_parameter("iron_a", iron[0])
