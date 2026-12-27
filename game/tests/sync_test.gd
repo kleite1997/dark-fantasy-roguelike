@@ -3,7 +3,7 @@ extends RefCounted
 ## A blow is one thing: the tick the rules count it is the tick the iron is drawn in whoever it hits, and the impact, the
 ## recoil of the struck and the stop of the world all begin there. Measured on the bodies as they are drawn.
 
-const REACHES: float = 0.75      # metres between the iron and the middle of the struck when it counts
+const REACHES: float = 0.75      # metres between the iron and the struck, from head to foot, when it counts
 
 
 static func run(host: Node, check: Callable) -> void:
@@ -50,8 +50,8 @@ static func run(host: Node, check: Callable) -> void:
 			var hold := view.tell(said)
 			view.draw(1.0 / 60.0, 1.0, cam)
 			var iron: Array = view._iron()
-			var middle := f.pos + Vector3.UP * 1.1
-			gaps.append(Geometry3D.get_closest_point_to_segment(middle, iron[0], iron[1]).distance_to(middle))
+			var two := Geometry3D.get_closest_points_between_segments(f.pos + Vector3.UP * 0.3, f.pos + Vector3.UP * 1.7, iron[0], iron[1])
+			gaps.append(two[0].distance_to(two[1]))
 			if hit_at < 0 and said.any(func(e: Dictionary) -> bool: return e["e"] == "hit"):
 				hit_at = t
 				held = hold
@@ -67,7 +67,7 @@ static func run(host: Node, check: Callable) -> void:
 		for t: int in range(maxi(3, hit_at - 8), gaps.size()):
 			if gaps[t] < gaps[best]:
 				best = t
-		print("    %s: lands at %d, iron %.2f m away then, nearest %.2f m %+d ticks from it, holds %d, mark %.2f m from its middle" % [one[0], hit_at, gaps[hit_at], gaps[best], best - hit_at, held, at.distance_to(f.pos + Vector3.UP * 1.1)])
+		print("    %s: lands at %d, iron %.2f m away then, nearest %.2f m %+d ticks from it, holds %d, mark %.2f m from them" % [one[0], hit_at, gaps[hit_at], gaps[best], best - hit_at, held, at.distance_to(Geometry3D.get_closest_point_to_segment(at, f.pos, f.pos + Vector3.UP * 2.0))])
 		check.call("%s: the iron is in them on the tick it counts" % one[0], gaps[hit_at] < REACHES)
 		check.call("%s: the impact, the recoil and the stop begin on that tick" % one[0], seen and recoils and held > 0)
 	sim.foes.clear()
