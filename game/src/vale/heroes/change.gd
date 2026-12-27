@@ -68,6 +68,7 @@ func step(at: float, to_wolf: bool, floor_y: float) -> void:
 	for d: Array in wolf.drapes:
 		(d[0] as Drape).look("gone", grown)
 		(d[0] as Drape).visible = grown < 0.98
+	man.set("fire", 1.0 - burnt)
 	man.dress(floor_y)
 	wolf.dress(floor_y)
 	if weapon.is_valid():
@@ -78,6 +79,7 @@ func step(at: float, to_wolf: bool, floor_y: float) -> void:
 func finish(beast: bool) -> void:
 	for rig: HeroRig in [man, wolf]:
 		rig.set("bare", false)
+		rig.set("fire", 1.0)
 		rig.visible = (rig == wolf) == beast
 		for id: String in rig._parts:
 			(rig._parts[id] as Node3D).visible = true
@@ -181,6 +183,6 @@ func _show() -> void:
 		for n: Node3D in man._fingers[side][1]:
 			n.visible = not is_wolf("arm" + side)
 	for n: Node3D in man.extras():
-		n.visible = not is_wolf("trunk")
+		n.visible = not is_wolf("head" if n is Strands else "trunk")
 	for n: Node3D in wolf.extras():
 		n.visible = is_wolf("trunk")

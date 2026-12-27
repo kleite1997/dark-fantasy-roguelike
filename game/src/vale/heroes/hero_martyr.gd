@@ -10,6 +10,7 @@ const BARE: Color = Color(0.43, 0.385, 0.385)
 const LIGHT_RED: Color = HeroVigil.WOUND
 const BURNT: Color = HeroVigil.BURNT
 
+var fire: float = 1.0          # how much of the black fire is left on him while he changes
 var _shroud: MeshInstance3D
 var _shroud_mat: ShaderMaterial
 var _glare: Strands           # his eye, where it was
@@ -92,7 +93,10 @@ func dress(floor_y: float) -> void:
 	_cloth.tick(roots, [[head * Vector3(0, 0.08, -0.005), head * Vector3(0, 0.24, -0.012), 0.122], [hips.origin, chest * Vector3(0, 0.42, 0), 0.185], [chest * Vector3(-0.15, 0.50, 0), chest * Vector3(0.17, 0.50, 0), 0.115]], floor_y, _wind(), _time <= 1)
 	_cloth.draw(roots)
 	_blown = _blown.lerp((_slow * -0.11).limit_length(1.0), 0.10)
-	_shroud.global_transform = Transform3D(Basis.IDENTITY, Vector3(hips.origin.x, floor_y - 0.05, hips.origin.z))
+	var bent := chest * Vector3(0, 0.45, 0) - hips.origin          # it follows a bowed back, and stands lower over it
+	var tall := clampf((chest * Vector3(0, 0.45, 0)).y - floor_y, 0.7, 1.5) / 1.5
+	_shroud.global_transform = Transform3D(Basis.from_scale(Vector3(1, lerpf(1.0, tall, 0.7), 1)), Vector3(hips.origin.x + 0.4 * bent.x, floor_y - 0.05, hips.origin.z + 0.4 * bent.z))
+	_shroud_mat.set_shader_parameter("left", fire)
 	_shroud_mat.set_shader_parameter("now", _clock / 60.0)
 	_shroud_mat.set_shader_parameter("k", 0.42 + 0.58 * aura)
 	_shroud_mat.set_shader_parameter("lean", _blown + Vector3(0.10 * sin(_clock * 0.031), 0, 0.06 * sin(_clock * 0.043)))

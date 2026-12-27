@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, depth_draw_never;
 uniform float now = 0.0;
 uniform float k = 0.5;                 // 0 nothing, 1 all of it
+uniform float left = 1.0;              // burns away to nothing as this goes to 0
 uniform vec3 lean = vec3(0.0);         // where the top is blown, in metres
 uniform vec3 rim_tone : source_color = vec3(0.86, 0.06, 0.12);
 uniform vec3 deep_tone : source_color = vec3(0.16, 0.015, 0.05);
@@ -32,9 +33,9 @@ void fragment() {
 	vec3 p = floor(at * 46.0) / 46.0;
 	vec2 bent = p.xz + 0.10 * vec2(noise(vec3(p.xz * 2.0, p.y * 1.7 - now * 1.3)), noise(vec3(p.zx * 2.0 + 9.0, p.y * 1.7 - now * 1.3)));
 	float n = noise(vec3(bent.x * 8.5, p.y * 1.5 - now * 2.3, bent.y * 8.5)) * 0.60 + noise(vec3(bent.x * 19.0, p.y * 3.4 - now * 4.2, bent.y * 19.0 + 7.0)) * 0.40;
-	n = (n - 0.5) * 1.9 + 0.5;                                             // tongues, with room between them
+	n = (n - 0.5) * mix(1.7, 2.6, k) + 0.5;                                             // tongues, with room between them
 	float side = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));       // thin at the outline, thick behind him
-	float body = n - 0.10 + 0.42 * k - 0.55 * pow(up, 1.3) - 0.95 * side * side - 0.55 * (1.0 - smoothstep(0.0, 0.30, up));
+	float body = n - 0.10 + 0.17 + 0.16 * k - 0.95 * (1.0 - left) - 0.55 * pow(up, 1.3) - 0.95 * side * side - 0.55 * (1.0 - smoothstep(0.0, 0.30, up));
 	ivec2 q = ivec2(int(FRAGCOORD.x) & 3, int(FRAGCOORD.y) & 3);
 	int m = q.x ^ q.y;
 	float veil = (float(((m & 1) << 3) | ((q.y & 1) << 2) | (m & 2) | ((q.y & 2) >> 1)) + 0.5) / 16.0;   // ordered dots: smoke
