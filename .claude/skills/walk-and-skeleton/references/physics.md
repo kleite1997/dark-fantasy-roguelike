@@ -15,6 +15,11 @@ may reach the simulation. These files live with the Vale; check they are there b
 - Points on a sheet miss thin limbs between them: make the body's radius larger than half the gap between points.
 - Fast limbs pass through in one tick. Move the capsule in two halves, or widen it while it is fast.
 
+- **A limit on angles must keep the length.** Turning a link back into its cone and keeping the length it happens to have locks in
+  the stretch; in fast turns the tail grew and blew up. Do angles once, after the passes, and rebuild each link at its exact length.
+- **When a slow frame has several ticks to catch up, bodies take all of them, cloth only the last two** (`HeroRig.hangs`). Cloth costs most
+  and nobody sees the ones between; a gait that misses ticks is wrong.
+
 ## Pull downwards
 
 The man jumps under 27 m/s2 (`data/horde/rules.json`), chains fall at 14, cloth at 12.5, hair at 11. Faster for bodies feels

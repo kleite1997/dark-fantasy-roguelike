@@ -50,12 +50,14 @@ where they are at 60. It now catches up tick by tick, its turning too: at 30 the
 
 ## Knees, forearm, fingers, tail
 
-As built in c5dbedb. The probe confirms the whole; each rule by itself is the word of the thread that built it.
+As built in c5dbedb and d21f809. The probe confirms the whole; each rule by itself is the word of the thread that built it.
 
 - The knee is solved a little short of its full length (0.97) from the last third of its time on the ground into the first half of the
   swing. Without it, it opens fully and snaps as the foot leaves.
 - A free forearm follows the upper arm on a spring, and wrist and fingers follow the forearm, each with its own stiffness
   (`digits.gd`). What drives them is the movement of the arm, so a still hand is still.
+- A hand on the ground: solve finger joints from the palm outwards, each held over the floor in turn, and bring the claw down on to
+  it last. One pose for all fingers leaves some in the floor and some in the air. The probe finds none of either at d21f809.
 - A tail needs no sine: each link takes the pelvis's direction a few ticks after the one before it.
 - **Fingers count as the hand.** A hand that clears the thigh may still have its fingers in it. They are in `_fingers` (man)
   or under the fist (wolf), not in `_parts`.
