@@ -22,6 +22,8 @@ class Dead:
 	var side: float = 1.0
 	var warden_of: String = ""
 	var called: bool = false
+	var shut: bool = false       # stone stands between them and him
+	var before: Vector3          # where they were when that was last looked at
 
 var tree: HordeTree
 var stamina: float = 100.0
@@ -357,7 +359,7 @@ func _drop() -> void:
 	if not pile.is_empty():
 		embers += int(pile["embers"])
 		falls = falls + (pile["relics"] as Array)
-	pile = {"pos": terrain.grounded(pos) if not on_ground else pos, "embers": embers, "relics": falls}
+	pile = {"pos": Vector3(pos.x, terrain.floor_at(pos, pos.y, 0.2), pos.z), "embers": embers, "relics": falls}
 	_rebuild()
 	events.append({"e": "dropped", "pos": pile["pos"]})
 
@@ -447,13 +449,107 @@ func _move(stick: Vector2) -> void:
 		for f: Foe in around(pos + action_face * 1.0, 2.4):
 			gap = minf(gap, _flat(f.pos, pos) - f.radius)
 		if gap > 1.25:
-			pos += action_face * float(spec["lunge"]) / 60.0
+			_carry_him(action_face * float(spec["lunge"]) / 60.0)
 	super(stick)
+	_step_clear()
 	if _swinging():
 		facing = held
 
 
 var _pace: float = 1.0
+
+
+# --- bodies and stone ------------------------------------------------------------------------------
+# Whoever moves, moves through ValeTerrain.travel. Nothing else may write a position, but for putting someone somewhere new.
+
+## Where he takes up room besides the middle: [metres ahead, radius]. A body on four legs is longer than it is wide.
+func _length() -> Array[Vector2]:
+	return []
+
+
+func _go(by: Vector3, r: float, step: float) -> void:
+	pos = vale().travel(pos, by, r, step, on_ground)
+	_make_room(step)
+
+
+## A step down can bring the side of something within reach that was underfoot a moment ago.
+func _step_clear() -> void:
+	if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
+		pos = vale().push_out(pos, float(rules["player"]["radius"]), float(rules["player"]["step_up"]), false)
+
+
+## His ends out of the walls, taking the rest of him along. His middle has the last word.
+func _make_room(step: float) -> void:
+	for part: Vector2 in _length():
+		var end := pos + facing * part.x
+		var free := vale().push_out(end, part.y, step, false)
+		if not free.is_equal_approx(end):
+			var by := (free - end).limit_length(0.03 if turn_t > 0 else 0.25)   # while his body changes, nobody should see him slide
+			pos = vale().travel(pos, by, float(rules["player"]["radius"]), step, false)
+
+
+## A move that carries him: walls and slopes hold as they do when he walks, and a ledge lets him fall.
+func _carry_him(by: Vector3) -> void:
+	var p: Dictionary = rules["player"]
+	pos = vale().travel(pos, by, float(p["radius"]), float(p["step_up"]))
+	_make_room(float(p["step_up"]))
+	var ground := terrain.floor_at(pos, pos.y, float(p["step_up"]))
+	if ground > pos.y - 0.45:
+		pos.y = ground
+	_step_clear()
+
+
+## The same for one of the dead who is dragged, thrown or lifted. Returns false when stone kept them from getting there.
+func _carry_foe(f: Foe, by: Vector3, over: float = 0.0) -> bool:
+	var want := f.pos + Vector3(by.x, 0, by.z)
+	var at := vale().travel(Vector3(f.pos.x, terrain.floor_at(f.pos, f.pos.y, 0.7), f.pos.z), by, f.radius * 0.8, 0.7)
+	f.pos = Vector3(at.x, terrain.floor_at(at, at.y, 0.7) + over, at.z)
+	return _flat(f.pos, want) < 0.25
+
+
+## Whether a blow from there gets to them, or stone stands between. A big body is reached if either side of it shows.
+func _reaches(from: Vector3, f: Foe) -> bool:
+	return _open_way(from, f.pos, f.radius)
+
+
+func _open_way(from: Vector3, to: Vector3, wide: float) -> bool:
+	if vale().clear(from, to):
+		return true
+	var side := (to - from).slide(Vector3.UP).normalized().cross(Vector3.UP) * wide * 0.7
+	return vale().clear(from, to + side) or vale().clear(from, to - side)
+
+
+## Where a blow's iron meets stone, if it does: sparks and a sound, so he knows why nobody behind it was hurt.
+func _scrape(reach: float, half_arc: float) -> void:
+	for a: float in [0.0, -0.5, 0.5, -1.0, 1.0]:
+		var way := action_face.rotated(Vector3.UP, a * half_arc)
+		var at := vale().stopped_at(pos, pos + way * reach)
+		if at < 1.0:
+			events.append({"e": "stone", "pos": pos + way * reach * at + Vector3.UP * ValeTerrain.CHEST, "dir": -way})
+			return
+
+
+## Everyone a blow from here can touch.
+func struck(at: Vector3, r: float) -> Array[Foe]:
+	return around(at, r).filter(func(f: Foe) -> bool: return _reaches(at, f))
+
+
+## The rite is not a blade: it goes through stone. Everything else that bursts does not.
+func _blast(at: Vector3, r: float, dmg: float, knock: float, source: String) -> void:
+	if source == "rite":
+		super(at, r, dmg, knock, source)
+		return
+	for f: Foe in struck(at, r + 1.7):
+		if _flat(f.pos, at) <= r + f.radius:
+			_strike(f, dmg, (f.pos - at).slide(Vector3.UP).normalized() * knock, source)
+
+
+## A slam shakes the ground, but not on the other side of a wall.
+func _zones_step() -> void:
+	for z: Dictionary in zones:
+		if z["t"] + 1 == z["len"] and _flat(pos, z["pos"]) < z["r"] and not _open_way(z["pos"], pos, 0.4):
+			z["shielded"] = true
+	super()
 
 
 func _blow_spec() -> Dictionary:
@@ -536,7 +632,7 @@ func _reap(heavy: bool) -> void:
 	var arc := TAU if around_all else deg_to_rad(float(spec["arc"]))
 	var dmg: float = float(spec["damage"]) * stats["scythe_damage"] * (float(spec["third"]) if third else 1.0) * (1.6 if around_all else 1.0)
 	var any := false
-	for f: Foe in around(pos, reach + 1.7):
+	for f: Foe in struck(pos, reach + 1.7):
 		var d := f.pos - pos
 		if Vector2(d.x, d.z).length() > reach + f.radius or absf(d.y) > 2.8:
 			continue
@@ -709,6 +805,14 @@ func _think(f: Dead, turns: int) -> Vector2:
 			f.wait -= 1
 			if f == boss:
 				_half_way(f, spec)
+			if (f.state_t + f.id) % 8 == 0:
+				var shut := not _open_way(f.pos, pos, 0.4)
+				if shut and f.shut and _flat(f.pos, f.before) < f.speed * 0.03:   # this way round leads nowhere
+					f.side = -f.side
+				f.shut = shut
+				f.before = f.pos
+			if f.shut and dist < 14.0:   # a wall between them: along it, not at it
+				return dir.rotated(1.25 * f.side) * f.speed
 			var may := f.wait <= 0 and (f == boss or turns < int(fight["attackers"]))
 			if may:
 				var pick := _choose(f, spec, dist)
@@ -732,7 +836,7 @@ func _think(f: Dead, turns: int) -> Vector2:
 					events.append({"e": "swipe", "pos": f.pos, "dir": Vector3(f.face.x, 0, f.face.y), "r": float(f.blow["reach"]), "arc": deg_to_rad(float(f.blow["arc"])), "kind": f.kind})
 		"strike":
 			var reach := float(f.blow["reach"])
-			if not f.landed and dist < reach + 0.35 and absf(f.pos.y - pos.y) < 1.5 and f.face.dot(dir) > cos(deg_to_rad(float(f.blow["arc"]) * 0.5)):
+			if not f.landed and dist < reach + 0.35 and _open_way(f.pos, pos, 0.4) and absf(f.pos.y - pos.y) < 1.5 and f.face.dot(dir) > cos(deg_to_rad(float(f.blow["arc"]) * 0.5)):
 				f.landed = true
 				_hurt(f.damage * float(f.blow["mult"]), f.pos, "%s: %s" % [f.kind, f.blow["name"]])
 			if f.state_t >= int(fight["active"]):
@@ -785,7 +889,7 @@ func _half_way(f: Dead, spec: Dictionary) -> void:
 	var n := int(spec["half"]["call"])
 	for i: int in n:
 		var a := TAU * i / n
-		var o := spawn("husk", terrain.grounded(f.pos + Vector3(cos(a), 0, sin(a)) * 7.0)) as Dead
+		var o := spawn("husk", _open_ground(f.pos + Vector3(cos(a), 0, sin(a)) * 7.0)) as Dead
 		o.rise = 40
 		_to(o, "hunt")
 		o.wait = 80 + 50 * i
@@ -793,7 +897,7 @@ func _half_way(f: Dead, spec: Dictionary) -> void:
 
 
 func _walk(f: Dead, go: Vector2) -> void:
-	f.pos += (Vector3(go.x, 0, go.y) + f.push) / 60.0
+	var by := (Vector3(go.x, 0, go.y) + f.push) / 60.0
 	f.push *= 0.84
 	for o: Foe in around(f.pos, f.radius + 1.6):
 		if o != f:
@@ -803,8 +907,8 @@ func _walk(f: Dead, go: Vector2) -> void:
 			if l < want:
 				gap = gap / l if l > 0.01 else Vector2.RIGHT.rotated(f.id)
 				var give := (want - l) * 0.4 * o.mass / (f.mass + o.mass)
-				f.pos += Vector3(gap.x, 0, gap.y) * give
-	f.pos = terrain.push_out(f.pos, f.radius * 0.8, 0.7, false)
+				by += Vector3(gap.x, 0, gap.y) * give
+	f.pos = vale().travel(f.pos, by, f.radius * 0.8, 0.7, false)
 	var ground := terrain.floor_at(f.pos, f.pos.y, 0.7)
 	f.pos.y = move_toward(f.pos.y, ground, 0.16 if ground > f.pos.y else 0.24)
 	f.walk += go.length() / 60.0 * 2.6

@@ -254,8 +254,7 @@ func _move(stick: Vector2) -> void:
 	vel.x = flat.x
 	vel.z = flat.z
 	var step_up := float(p["step_up"])
-	pos += Vector3(flat.x, 0, flat.z) / 60.0
-	pos = terrain.push_out(pos, float(p["radius"]), step_up if on_ground else 0.2, false)
+	_go(Vector3(flat.x, 0, flat.z) / 60.0, float(p["radius"]), step_up if on_ground else 0.2)
 	var ground := terrain.floor_at(pos, pos.y, step_up if on_ground else 0.2)
 	pos.y += vel.y / 60.0
 	if pos.y <= ground or (on_ground and vel.y <= 0.0 and pos.y - ground < 0.45):
@@ -266,6 +265,10 @@ func _move(stick: Vector2) -> void:
 		on_ground = true
 	else:
 		on_ground = false
+
+
+func _go(by: Vector3, r: float, step: float) -> void:
+	pos = terrain.push_out(pos + by, r, step, false)
 
 
 func _dash() -> void:
@@ -773,7 +776,7 @@ func _zones_step() -> void:
 			z["t"] = 9999
 		elif z["t"] == z["len"]:
 			events.append({"e": "slam", "pos": z["pos"], "r": z["r"]})
-			if _flat(pos, z["pos"]) < z["r"] and pos.y < z["pos"].y + 1.0:
+			if _flat(pos, z["pos"]) < z["r"] and pos.y < z["pos"].y + 1.0 and not z.has("shielded"):
 				_hurt(z["damage"], z["pos"], (z["foe"] as Foe).kind + " slam")
 	zones = zones.filter(func(z: Dictionary) -> bool: return z["t"] < z["len"])
 

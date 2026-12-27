@@ -6,6 +6,14 @@ extends HordeTerrain
 var places: Array[Dictionary] = []   # {id, name, at: Vector2, r, level, foes}
 var roads: Array[Array] = []         # [Vector2, Vector2, level, level]
 var relic_spots: int = 0
+## Solid, but drawn by ValeSet as part of something larger: the chapel front, the gate, bell posts, buttresses. Same shape as
+## `blocks` and `rounds`. tests/wall_audit.gd says whether anything drawn is still missing here.
+var solids: Array[Dictionary] = []
+var posts: Array[Dictionary] = []
+
+const STRIDE: float = 0.2      # metres between two looks at the walls: less than half the thinnest thing in the Vale
+const HEAD: float = 1.6        # what starts higher than this over his feet he passes under
+const CHEST: float = 1.25      # the height at which blows and looks are stopped by stone
 
 
 func _init(map: Dictionary, seed_value: int) -> void:
@@ -66,6 +74,214 @@ func _lay_out(map: Dictionary, rng: RandomNumberGenerator) -> void:
 			_chest(Vector3(c[0], 0, c[1]))
 	_fallen(rng)
 	_plant(rng)
+	_bodies()
+
+
+# --- what is solid without being a block of its own --------------------------------------------------
+
+## Everything ValeSet builds by hand, at the size it is drawn. Added last, so the seed gives the same world as before.
+func _bodies() -> void:
+	var walls: Array[Dictionary] = blocks.filter(func(b: Dictionary) -> bool: return b["kind"] == "wall")
+	for b: Dictionary in walls:
+		for at: float in buttresses(b):
+			var along: bool = b["half"].x >= b["half"].y
+			var thin := minf(b["half"].x, b["half"].y) + 0.5
+			var o: Vector3 = b["pos"] + (Vector3(at, 0, 0) if along else Vector3(0, 0, -at))
+			_solid(o, Vector2(0.375, thin) if along else Vector2(thin, 0.375), b["base"], b["base"] + (b["top"] - b["base"]) * 0.66)
+	# the chapel front: two towers, and the great door between them
+	for x: float in [-6.4, 6.4]:
+		_raised(Vector3(x, 0, -10.4), Vector2(1.85, 1.85), 11.0)
+	for side: float in [-1.0, 1.0]:
+		_raised(Vector3(side * 3.1, 0, -10.4), Vector2(1.2, 0.8), 9.0)
+		_raised(Vector3(side * 2.45, 0, -9.3), Vector2(0.62, 0.55), 6.0)
+	for x: float in [-5.0, 3.8]:   # the fire baskets at the door
+		_post(grounded(Vector3(x, 0, -5.6)), 0.34, 1.9)
+	# the bell gate
+	for side: float in [-1.0, 1.0]:
+		_raised(gate + Vector3(side * 5.8, 0, -3.0), Vector2(1.5, 1.5), 16.0)
+		_raised(gate + Vector3(side * 3.35, 0, -3.0), Vector2(1.15, 0.9), 10.0)
+		_raised(gate + Vector3(side * 2.6, 0, -2.0), Vector2(0.6, 0.3), 8.0)
+	var keep: Vector2 = place("keep")["at"]
+	for c: Array in [[-14, 14, 9.5], [14, 14, 12.0], [14, -14, 17.0], [-14, -14, 8.0]]:
+		_post(Vector3(keep.x + c[0], 0, keep.y + c[1]), 2.8, c[2])
+	for side: float in [-1.0, 1.0]:
+		_raised(Vector3(keep.x + side * 3.25, 0, keep.y + 14.0), Vector2(0.85, 0.8), 7.0)
+	var rest: Vector2 = place("rest")["at"]
+	_raised(Vector3(rest.x, 0, rest.y + 14.0), Vector2(4.5, 1.1), 6.0)
+	var lost: Vector2 = place("graves")["at"]
+	for i: int in 4:   # the drowned nave stands askew: each foot of an arch is two round posts
+		for side: float in [-1.0, 1.0]:
+			for off: float in [1.95, 2.35]:
+				var foot := Vector3(side * off, 0, 0).rotated(Vector3.UP, 0.5)
+				_post(Vector3(lost.x - 9.0 + i * 5.2, 0, lost.y - 10.0 - i * 2.8) + foot, 0.5, 7.0)
+	for g: Dictionary in gallows():
+		_post(g["pos"], 0.2, 5.0)
+	for b: Dictionary in bells:
+		var o: Vector3 = b["pos"]
+		_solid(o, Vector2(2.1, 1.3), o.y - 3.0, o.y + 0.2)
+		for side: float in [-1.0, 1.0]:
+			_solid(o + Vector3(side * 1.25, 0, 0), Vector2(0.39, 0.43), o.y - 3.0, o.y + 3.2)
+		_post(o + Vector3(2.4, 0, 1.4), 0.3, 1.2)
+	for r: Dictionary in reliquaries:
+		_post(r["pos"], 0.62, 1.1)
+	for o: Dictionary in rounds:   # half a pillar, lying where it fell
+		if o["kind"] == "pillar" and absi(hash(o["pos"])) % 3 != 0:
+			var turn := Basis.from_euler(Vector3(1.5, absi(hash(o["pos"])) % 6, 0.1))
+			for k: float in [0.25, 0.85, 1.45]:
+				var p: Vector3 = o["pos"] + (Vector3(1.0, 0.3, 0.4) + turn * Vector3(0, k, 0)).rotated(Vector3.UP, o["turn"])
+				_post(p, 0.36, 0.7)
+
+
+## Where the buttresses of a wall stand along it. ValeSet draws them there.
+static func buttresses(b: Dictionary) -> Array[float]:
+	var out: Array[float] = []
+	if b["top"] - b["base"] < 2.0:
+		return out
+	var long: float = maxf(b["half"].x, b["half"].y)
+	var n := int(long / 2.2)
+	for i: int in n:
+		out.append((i + 0.5) / n * long * 2.0 - long)
+	return out
+
+
+func gallows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var o: Vector2 = place("orchard")["at"]
+	for i: int in 9:
+		var a := i * 2.4
+		out.append({"pos": grounded(Vector3(o.x + sin(a) * (5.0 + i * 1.6), 0, o.y + cos(a) * (5.0 + i * 1.6))), "turn": a * 1.7})
+	return out
+
+
+func _solid(at: Vector3, half_size: Vector2, base: float, top: float) -> void:
+	solids.append({"pos": Vector3(at.x, base, at.z), "half": half_size, "top": top, "base": base, "kind": "solid"})
+
+
+func _raised(at: Vector3, half_size: Vector2, tall: float) -> void:
+	var h := height(at.x, at.z)
+	_solid(at, half_size, h - 1.5, h + tall)
+
+
+func _post(at: Vector3, r: float, tall: float) -> void:
+	var foot := at if at.y != 0.0 else grounded(at)
+	posts.append({"pos": foot, "r": r, "tall": tall, "kind": "post"})
+
+
+func _index() -> void:
+	super()
+	var drawn := [blocks, rounds]
+	blocks = solids
+	rounds = posts
+	super()
+	blocks = drawn[0]
+	rounds = drawn[1]
+
+
+# --- the one rule for everything that moves ----------------------------------------------------------
+
+## How deep a body stands in whatever holds it worst here, and the way out: {deep, out, curved}. Corners are round, so he slides off them.
+func _worst(p: Vector3, r: float, step: float) -> Dictionary:
+	var deep := 0.0005
+	var out := Vector3.ZERO
+	var curved := false      # a post or a corner: there is a way round it
+	for b: Dictionary in _near(p, 0):
+		if b["top"] <= p.y + step or b["base"] > p.y + HEAD:
+			continue
+		var d := Vector2(p.x - b["pos"].x, p.z - b["pos"].z)
+		var h: Vector2 = b["half"]
+		var edge := d.clamp(-h, h)
+		var gap := d - edge
+		var push: Vector2
+		var much: float
+		if gap != Vector2.ZERO:
+			much = r - gap.length()
+			push = gap.normalized()
+		elif h.x - absf(d.x) < h.y - absf(d.y):
+			much = r + h.x - absf(d.x)
+			push = Vector2(1.0 if d.x >= 0.0 else -1.0, 0)
+		else:
+			much = r + h.y - absf(d.y)
+			push = Vector2(0, 1.0 if d.y >= 0.0 else -1.0)
+		if much > deep:
+			deep = much
+			out = Vector3(push.x, 0, push.y)
+			curved = gap.x != 0.0 and gap.y != 0.0
+	for o: Dictionary in _near(p, 1):
+		if p.y + step >= o["pos"].y + float(o.get("tall", 3.0)):
+			continue
+		var d := Vector2(p.x - o["pos"].x, p.z - o["pos"].z)
+		var much: float = o["r"] + r - d.length()
+		if much > deep:
+			deep = much
+			out = Vector3(d.x, 0, d.y).normalized() if d != Vector2.ZERO else Vector3.RIGHT
+			curved = true
+	return {"deep": deep if out != Vector3.ZERO else 0.0, "out": out, "curved": curved}
+
+
+func fits(p: Vector3, r: float, step: float) -> bool:
+	return _worst(p, r, step)["deep"] < 0.01
+
+
+## Out of whatever he stands in. Several looks, because the way out of one wall can lead into the next.
+func push_out(p: Vector3, r: float, step: float, climb: bool) -> Vector3:
+	if climb:
+		return super(p, r, step, climb)
+	for i: int in 8:
+		var w := _worst(p, r, step)
+		if w["deep"] <= 0.0:
+			break
+		p += w["out"] * (w["deep"] + 0.001)
+	var edge := half - 4.5
+	return Vector3(clampf(p.x, -edge, edge), p.y, clampf(p.z, -edge, edge))
+
+
+## Carries a body from where it stands along `by`, in steps too short to miss a wall, sliding along what it meets. It never
+## ends somewhere it does not fit unless it began there. With `walks`, its feet follow the ground up as it goes.
+func travel(from: Vector3, by: Vector3, r: float, step: float, walks: bool = true) -> Vector3:
+	var flat := Vector3(by.x, 0, by.z)
+	var n := maxi(1, ceili(flat.length() / STRIDE))
+	var p := from
+	for i: int in n:
+		var bit := flat / n
+		var met := _worst(p + bit, r, step)
+		if met["curved"] and met["out"].dot(bit) < -0.7 * bit.length():   # head on into a post: he would stick to it, so he is led round
+			bit += (bit - met["out"] * bit.dot(met["out"])).normalized() * bit.length() * 0.6
+		var next := push_out(p + bit, r, step, false)
+		if not fits(next, r, step) and fits(p, r, step):   # wedged: here is as far as it goes
+			break
+		if walks:
+			next.y = maxf(next.y, floor_at(next, next.y, step))
+		p = next
+	return Vector3(p.x, p.y if walks else from.y, p.z)
+
+
+## Nothing solid between two places, at the height of a chest over each. Graves, rocks, bare trees and lanterns do not count.
+func clear(a: Vector3, b: Vector3, over: float = CHEST) -> bool:
+	return stopped_at(a, b, over) >= 1.0
+
+
+## How far along the way from a to b, 0 to 1, the first stone stands; 1 when the way is free.
+func stopped_at(a: Vector3, b: Vector3, over: float = CHEST) -> float:
+	var from := a + Vector3.UP * over
+	var way := b - a
+	var least := 1.0
+	var steps := maxi(1, ceili(Vector2(way.x, way.z).length() / 2.0))
+	for i: int in steps + 1:
+		var at := from + way * i / steps
+		for o: Dictionary in _near(at, 0):
+			var box := AABB(Vector3(o["pos"].x - o["half"].x, o["base"], o["pos"].z - o["half"].y), Vector3(o["half"].x * 2.0, o["top"] - o["base"], o["half"].y * 2.0))
+			if box.has_point(from):
+				continue
+			var hit: Variant = box.intersects_segment(from, from + way)
+			if hit != null:
+				least = minf(least, ((hit as Vector3) - from).length() / maxf(way.length(), 0.001))
+		for o: Dictionary in _near(at, 1):
+			if o["r"] < 0.5 or o["kind"] not in ["pillar", "post"] or minf(at.y, from.y) > o["pos"].y + float(o.get("tall", 2.4)):
+				continue
+			var k := Geometry2D.segment_intersects_circle(Vector2(from.x, from.z), Vector2(b.x, b.z), Vector2(o["pos"].x, o["pos"].z), o["r"] * 0.85)
+			if k >= 0.0:
+				least = minf(least, k)
+	return least
 
 
 func _chest(at: Vector3) -> void:

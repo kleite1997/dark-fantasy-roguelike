@@ -65,7 +65,7 @@ func _turning(at: int) -> void:
 	elif at == howl and beast:
 		_warm(1.0)
 		events.append({"e": "howled", "pos": pos})
-		for f: Foe in around(pos, 6.5):
+		for f: Foe in struck(pos, 6.5):
 			_strike(f, 12.0, (f.pos - pos).slide(Vector3.UP).normalized() * 9.0, "howl")
 			_shake(f as Dead, 45.0)
 
@@ -160,7 +160,7 @@ func _reap(heavy: bool) -> void:
 	var spec: Dictionary = rules["player"]["light"]
 	var wide := combo == 3
 	var any := false
-	for f: Foe in around(pos, float(spec["reach"]) + 1.7):
+	for f: Foe in struck(pos, float(spec["reach"]) + 1.7):
 		var d := _flat(f.pos, pos) - f.radius
 		if d < float(spec["reach"]) and (_ahead(f) < deg_to_rad(200.0 if wide else float(spec["arc"])) * 0.5 or d < 0.4):
 			any = true
@@ -177,7 +177,7 @@ func _act() -> void:
 			if action_t >= SET.x and action_t <= SET.y:
 				steady = minf(1.0, steady + 0.02)
 				for f: Dead in around(pos, 4.5):
-					if f.state == "strike" and _flat(f.pos, pos) - f.radius < STOP and _ahead(f) < 1.0:
+					if f.state == "strike" and _reaches(pos, f) and _flat(f.pos, pos) - f.radius < STOP and _ahead(f) < 1.0:
 						_gore(f)
 						return
 		"skewer":
@@ -236,7 +236,13 @@ func _spared(f: Dead) -> float:
 func _step_in() -> void:
 	var gap := _flat(stuck.pos, pos) - stuck.radius - 1.55
 	if action_t <= 6 and gap > 0.0:
-		pos = terrain.grounded(pos + action_face * gap * 0.4)
+		_carry_him(action_face * gap * 0.4)
+
+
+## Someone held at the end of the fork: as far out as it is long, or as far as the wall behind them lets him.
+func _hold_out(f: Dead, far: float, high: float) -> void:
+	var at := vale().travel(pos, action_face * far, minf(0.35, f.radius * 0.8), 0.7)
+	f.pos = Vector3(at.x, terrain.floor_at(at, at.y, 0.7) + high, at.z)
 
 
 func _carry() -> void:
@@ -251,13 +257,13 @@ func _carry() -> void:
 	_step_in()
 	if action_t <= 6:
 		at.y = lerpf(_flat(stuck.pos, pos), at.y, action_t / 6.0)
-	stuck.pos = terrain.grounded(pos + action_face * at.y) + Vector3.UP * at.z
+	_hold_out(stuck, at.y, at.z)
 	if not stuck.dead:
 		_to(stuck, "broken")
 	if action_t == RELEASE:
 		var spot := stuck.pos
-		events.append({"e": "slammed", "pos": spot, "dir": action_face, "n": around(spot, 2.8).size()})
-		for f: Foe in around(spot, 2.8):
+		events.append({"e": "slammed", "pos": spot, "dir": action_face, "n": struck(spot, 2.8).size()})
+		for f: Foe in struck(spot, 2.8):
 			_strike(f, (74.0 if f == stuck else 44.0) * _firm(), (f.pos - spot).slide(Vector3.UP).normalized() * 6.0 + Vector3.UP * 2.0, "slam")
 			_shake(f as Dead, 60.0)
 		stuck = null
@@ -272,7 +278,7 @@ func _twist() -> void:
 	var n := RIP.find(action_t)
 	if n >= 0:
 		events.append({"e": "wrenched", "pos": stuck.pos, "dir": action_face, "n": n + 1})
-		stuck.pos += action_face * 0.25
+		_carry_foe(stuck, action_face * 0.25)
 		if n < 2:
 			_pierce(34.0)
 		else:
@@ -296,7 +302,7 @@ func _haul() -> void:
 		return
 	if snared.mass > 2.0:  # it is he who would come
 		if action_t == HAUL.y:
-			snared.pos -= _dir_to(snared) * 0.8
+			_carry_foe(snared, _dir_to(snared) * -0.8)
 			snared = null
 		return
 	_to(snared, "broken")
@@ -305,6 +311,8 @@ func _haul() -> void:
 		snared.pos = Vector3(_drag.x, snared.pos.y, _drag.z)
 	else:
 		var k := pow(float(action_t - HAUL.x) / (HAUL.y - HAUL.x), 1.6)
-		snared.pos = terrain.grounded(_drag.lerp(pos + action_face * HOIST[0].y, k)) + Vector3.UP * 0.9 * sin(k * PI)
-		if action_t == HAUL.y:
+		_carry_foe(snared, _drag.lerp(pos + action_face * HOIST[0].y, k) - snared.pos, 0.9 * sin(k * PI))
+		if action_t == HAUL.y and _flat(snared.pos, pos) > HOIST[0].y + 1.5:   # caught on a corner on the way
+			snared = null
+		elif action_t == HAUL.y:
 			_gore(snared)

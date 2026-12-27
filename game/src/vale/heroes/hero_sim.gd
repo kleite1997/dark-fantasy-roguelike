@@ -29,17 +29,10 @@ func _move(stick: Vector2) -> void:
 		facing = held
 
 
-## A move that carries him: walls and slopes hold as they do when he walks, and a ledge lets him fall.
-func _carry_him(by: Vector3) -> void:
-	var p: Dictionary = rules["player"]
-	pos = terrain.push_out(pos + by, float(p["radius"]), float(p["step_up"]), false)
-	var ground := terrain.floor_at(pos, pos.y, float(p["step_up"]))
-	if ground > pos.y - 0.45:
-		pos.y = ground
-
-
 ## Something between two places too high to leap over.
 func _walled(a: Vector3, b: Vector3) -> bool:
+	if not vale().clear(a, b, 1.7):
+		return true
 	var steps := ceili(_flat(a, b) / 0.4)
 	for i: int in range(1, steps):
 		var p := a.lerp(b, float(i) / steps)
@@ -56,7 +49,7 @@ func _ahead(f: Foe) -> float:
 func _first(reach: float, arc: float) -> Dead:
 	var best: Dead = null
 	var least := INF
-	for f: Foe in around(pos, reach + 1.7):
+	for f: Foe in struck(pos, reach + 1.7):
 		var d := _flat(f.pos, pos) - f.radius
 		if d < reach and d < least and (_ahead(f) < arc * 0.5 or d < 0.5):
 			least = d

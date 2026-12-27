@@ -90,7 +90,7 @@ func _reap(_heavy: bool) -> void:
 	var whole := combo == 3 and has("third_swing")
 	var reach := float(spec["reach"]) * _reach()
 	var any := false
-	for f: Foe in around(pos, reach + 1.7):
+	for f: Foe in struck(pos, reach + 1.7):
 		if _flat(f.pos, pos) < reach + f.radius and (whole or _ahead(f) < deg_to_rad(float(spec["arc"])) * 0.5):
 			any = true
 			scent[f.id] = mini(MOST, int(scent.get(f.id, 0)) + 1)
@@ -112,6 +112,11 @@ func _act() -> void:
 	if action_t >= AIR.x and action_t <= AIR.y:
 		var k := float(action_t - AIR.x) / (AIR.y - AIR.x)
 		_place(_from.lerp(spot, k), 1.25 * sin(k * PI) + up * k)
+	if action_t == AIR.y and _flat(pos, prey.pos) > prey.radius + 1.5:   # stone stood in the way: he comes down short of them
+		pos.y = terrain.floor_at(pos, pos.y, 0.6)
+		action_t = OFF.y
+		action_len = OFF.y + 6 if action == "maul" else action_len
+		return
 	if action_t == AIR.y:
 		_warm(0.2)
 		events.append({"e": "leapt", "pos": prey.pos, "dir": action_face, "big": up > 0.0})
@@ -155,6 +160,8 @@ func _slay(f: Foe, push: Vector3) -> void:
 
 
 func _place(at: Vector3, over: float) -> void:
-	pos = Vector3(at.x, terrain.floor_at(at, maxf(_from.y, prey.pos.y), 0.6), at.z) + Vector3.UP * over
+	var high := maxf(_from.y, prey.pos.y)
+	var p := vale().travel(Vector3(pos.x, high + over, pos.z), at - pos, float(rules["player"]["radius"]), 0.6, false)
+	pos = terrain.push_out(Vector3(p.x, terrain.floor_at(p, high, 0.6) + over, p.z), float(rules["player"]["radius"]), 0.6, false)
 	vel = Vector3.ZERO
 	on_ground = over <= 0.02
