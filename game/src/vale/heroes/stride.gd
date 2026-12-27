@@ -58,15 +58,26 @@ func round_trip(key: String, phase: float, run: float) -> float:
 ## Hermite through the keys, `flip` for what comes round with the other sign.
 static func _on(keys: Array, when: Array, u: float, flip: float) -> float:
 	var n := keys.size()
-	var time := func(i: int) -> float: return (float(when[posmod(i, n)]) if when.size() == n else float(posmod(i, n)) / n) + floorf(float(i) / n)
-	var key := func(i: int) -> float: return float(keys[posmod(i, n)]) * (flip if posmod(floori(float(i) / n), 2) == 1 else 1.0)
 	var i := n - 1
-	while i > 0 and time.call(i) > u:
+	while i > 0 and _when(when, n, i) > u:
 		i -= 1
-	var span: float = time.call(i + 1) - time.call(i)
-	var k: float = (u - time.call(i)) / span
-	var into: float = (key.call(i + 1) - key.call(i - 1)) / (time.call(i + 1) - time.call(i - 1)) * span
-	var away: float = (key.call(i + 2) - key.call(i)) / (time.call(i + 2) - time.call(i)) * span
+	var t0 := _when(when, n, i)
+	var t1 := _when(when, n, i + 1)
+	var a := _key(keys, n, i, flip)
+	var b := _key(keys, n, i + 1, flip)
+	var span := t1 - t0
+	var k := (u - t0) / span
+	var into := (b - _key(keys, n, i - 1, flip)) / (t1 - _when(when, n, i - 1)) * span
+	var away := (_key(keys, n, i + 2, flip) - a) / (_when(when, n, i + 2) - t0) * span
 	var k2 := k * k
 	var k3 := k2 * k
-	return (2.0 * k3 - 3.0 * k2 + 1.0) * key.call(i) + (k3 - 2.0 * k2 + k) * into + (3.0 * k2 - 2.0 * k3) * key.call(i + 1) + (k3 - k2) * away
+	return (2.0 * k3 - 3.0 * k2 + 1.0) * a + (k3 - 2.0 * k2 + k) * into + (3.0 * k2 - 2.0 * k3) * b + (k3 - k2) * away
+
+
+static func _when(when: Array, n: int, i: int) -> float:
+	var j := posmod(i, n)
+	return (float(when[j]) if when.size() == n else float(j) / n) + floorf(float(i) / n)
+
+
+static func _key(keys: Array, n: int, i: int, flip: float) -> float:
+	return float(keys[posmod(i, n)]) * (flip if posmod(floori(float(i) / n), 2) == 1 else 1.0)

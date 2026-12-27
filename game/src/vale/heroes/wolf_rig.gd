@@ -135,7 +135,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_parts["jaw"].global_transform = level * Transform3D(_turn(Vector3(p["jaw"], 0, 0)), _hinge())
 	_legs(p)
 	_put(p, move, t, floor_y)
-	if not bare:
+	if not bare and hangs:
 		dress(floor_y)
 
 

@@ -35,6 +35,12 @@ def main() -> int:
     a = ap.parse_args()
     ok = True
 
+    # A new class file is unknown until the project is imported, and the tests would then wait for ever.
+    out, _ = run([a.godot, "--headless", "--path", GAME, "--import"])
+    if "Parse Error" in out:
+        print("import: " + next(l for l in out.splitlines() if "Parse Error" in l))
+        return 1
+
     for suite in ["res://tests/run_tests.tscn", "res://tests/audit_m1_combat.tscn"]:
         out, code = run([a.godot, "--headless", "--path", GAME, suite])
         last = out.strip().splitlines()[-1] if out.strip() else out

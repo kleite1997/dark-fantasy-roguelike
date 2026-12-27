@@ -19,6 +19,7 @@ const HEW: Vector2i = Vector2i(62, 30)            # length, when it lands
 const SPLIT: Vector3 = Vector3(6.2, 1.5, 62.0)    # how far on the ground splits, half how wide, what it does
 const GALLOPS: float = 4.6                        # faster than this it is on all fours and has only claws
 const WAITS: int = 200             # ticks before he can throw it again
+const PULLS: float = 0.9           # metres a tick at most, on his way to who is too heavy to come; walls are looked for first
 const FADES: float = 0.004
 
 
@@ -36,6 +37,19 @@ func become(p_beast: bool) -> void:
 func _fill() -> void:
 	super()
 	sheathed = false
+	forked = false
+	combo = 0
+	chain_wait = 0
+	stuck = null
+	snared = null
+
+
+## Whoever is on the fork or the chain when it begins is let go.
+func _ultimate() -> void:
+	super()
+	if busy():
+		stuck = null
+		snared = null
 
 
 ## There is nothing to put away first.
@@ -50,7 +64,9 @@ func _breathe() -> void:
 	sheathed = true     # what a drawn sword did to the Pierced does not happen to him
 	super()
 	sheathed = false
-	if not beast and not hunted() and action == "":
+	if beast:
+		chain_wait = maxi(0, chain_wait - 1)
+	elif not hunted() and action == "":
 		stir = maxf(0.0, stir - FADES)
 
 
@@ -89,13 +105,14 @@ func _reap(heavy: bool) -> void:
 		return
 	var reach: float = REAVE["reach"] * _reach()
 	var last := combo == 3
+	var whole := last and has("third_swing")   # 400 degrees: 360 would miss, by a rounding, who stands exactly behind
 	var n := 0
 	for f: Foe in around(pos, reach + 1.7):
-		if _flat(f.pos, pos) > reach + f.radius or absf(f.pos.y - pos.y) > 2.8 or _ahead(f) > deg_to_rad(80.0 if last else float(REAVE["arc"])) * 0.5 and _flat(f.pos, pos) > 1.0:
+		if _flat(f.pos, pos) > reach + f.radius or absf(f.pos.y - pos.y) > 2.8 or _ahead(f) > deg_to_rad(400.0 if whole else 80.0 if last else float(REAVE["arc"])) * 0.5 and _flat(f.pos, pos) > 1.0:
 			continue
 		n += 1
 		scent[f.id] = mini(MOST, int(scent.get(f.id, 0)) + 1)
-		_strike(f, float(REAVE["damage"]) * (1.0 + 0.5 * heat) * (1.6 if last else 1.0), _dir_to(f) * float(REAVE["knock"]), "light")
+		_strike(f, float(REAVE["damage"]) * (1.0 + 0.5 * heat) * (1.6 if last else 1.0) * (1.6 if whole else 1.0), _dir_to(f) * float(REAVE["knock"]), "light")
 		_shake(f as Dead, float(REAVE["poise"]) * (1.6 if last else 1.0))
 	if n > 0:
 		_warm(0.12)
@@ -133,6 +150,7 @@ func _hurt(amount: float, from: Vector3, source: String) -> bool:
 	var at := action_t
 	var ends := action_len
 	var lands := action_hit
+	var nth := combo
 	if not super(amount, from, source):
 		return false
 	if beast and forked and (doing == "hew" or doing == "attack") and phase != "dead":
@@ -140,6 +158,7 @@ func _hurt(amount: float, from: Vector3, source: String) -> bool:
 		action_t = at
 		action_len = ends
 		action_hit = lands
+		combo = nth
 		hurt_t = 5
 	return true
 
@@ -188,7 +207,10 @@ func _haul() -> void:
 	iframes = maxi(iframes, 2)
 	var gap := _flat(snared.pos, pos) - snared.radius - 1.55
 	if gap > 0.0:
-		_carry_him(_dir_to(snared) * gap / (HAUL.y - action_t + 1))
+		if _walled(pos, snared.pos):
+			snared = null
+			return
+		_carry_him(_dir_to(snared) * minf(PULLS, gap / (HAUL.y - action_t + 1)))
 	if action_t < HAUL.y:
 		return
 	var prey_ := snared

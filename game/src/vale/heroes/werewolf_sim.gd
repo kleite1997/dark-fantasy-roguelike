@@ -136,7 +136,7 @@ func _throw() -> void:
 	var least := INF
 	for f: Foe in around(pos, CHAIN):
 		var cost := _flat(f.pos, pos) + _ahead(f) * 5.0
-		if _ahead(f) < 1.0 and cost < least:
+		if _ahead(f) < 1.0 and cost < least and _clear_to(f):
 			least = cost
 			snared = f as Dead
 	if snared != null:
@@ -145,6 +145,11 @@ func _throw() -> void:
 	chain_wait = 100
 	_start("chain", 40, THROW.y)
 	_spend(16.0)
+
+
+## Nothing between him and them, and not a floor above or below: the chain is drawn tight along the ground.
+func _clear_to(f: Foe) -> bool:
+	return absf(f.pos.y - pos.y) <= 2.8 and not _walled(pos, f.pos)
 
 
 ## Two thrusts that go through whoever stands in line, then the shaft all the way round to make room.
@@ -218,7 +223,13 @@ func _gore(f: Dead) -> void:
 
 ## Nobody dies on the spear before he has thrown them off it.
 func _pierce(much: float) -> void:
-	_strike(stuck, minf(much * _firm(), (stuck.hp - 1.0) / 2.8), Vector3.ZERO, "spear")
+	_strike(stuck, minf(much * _firm(), _spared(stuck)), Vector3.ZERO, "spear")
+
+
+## The most a blow may do before everything that multiplies it (a crit on someone broken is 2.8), if it is to leave them alive.
+func _spared(f: Dead) -> float:
+	var more: float = 2.8 * stats["scythe_damage"] * (stats["damage"] + (float(rules["ultimate"]["pact"]["damage"]) if dark_t > 0 else 0.0))
+	return maxf(0.0, f.hp - 1.0) / (more * (1.4 if has("executioner") else 1.0))
 
 
 ## He steps in behind the point, so nobody hangs at arm's length from it.
@@ -271,12 +282,12 @@ func _twist() -> void:
 
 func _haul() -> void:
 	if action_t == THROW.y and snared != null:
-		if snared.dead or _flat(snared.pos, pos) > CHAIN + 1.0:
+		if snared.dead or _flat(snared.pos, pos) > CHAIN + 1.0 or not _clear_to(snared):
 			snared = null
 			return
 		_drag = snared.pos
 		events.append({"e": "snared", "pos": snared.pos, "dir": action_face})
-		_strike(snared, minf(8.0, (snared.hp - 1.0) / 2.8), Vector3.ZERO, "chain")
+		_strike(snared, minf(8.0, _spared(snared)), Vector3.ZERO, "chain")
 		_shake(snared, 40.0)
 	if snared == null or action_t <= THROW.y:
 		return

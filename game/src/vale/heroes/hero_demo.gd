@@ -49,7 +49,7 @@ func _open(_from_save: bool) -> void:
 	var spot: Vector2 = p["at"] + Vector2(float(Args.get_value("x", "0")), float(p["r"]) + float(Args.get_value("z", "5")))
 	sim.pos = sim.terrain.grounded(Vector3(spot.x, 0, spot.y))
 	sim.prev = sim.pos
-	var way := deg_to_rad(float(Args.get_value("way", "0")))
+	var way := deg_to_rad(float(Args.get_value("heading", "0")))
 	sim.facing = Vector3(0, 0, -1).rotated(Vector3.UP, way)
 	_way = sim.facing
 	sim.yaw = float(Args.get_value("turn", "20"))

@@ -28,8 +28,8 @@ var _hold: int = 0
 var _late: Array = []
 var _rush: int = int(Args.get_value("rush", "0"))  # films only: extra ticks of the clock per tick
 var _taught: Dictionary = {}   # which body's buttons have been told
-var turn_far: float = 3.0      # how close the camera comes to see him change
-var turn_side: float = 0.65    # and how far round from his face it stands
+var turn_far: float = 3.3      # how close the camera comes to see him change
+var turn_side: float = 0.62    # and how far round from his face it stands
 var _keeps: bool = true   # write the world to disk
 
 
@@ -76,7 +76,7 @@ func _open(from_save: bool) -> void:
 			if b["id"] == Args.get_value("tree"):
 				for n: Dictionary in b["nodes"]:
 					owned.append(n["id"])
-	sim = PiercedSim.new(int(Args.get_value("seed", str(SEED))), owned)
+	sim = ReeveSim.new(int(Args.get_value("seed", str(SEED))), owned)
 	if from_save and FileAccess.file_exists(SAVE):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if d is Dictionary:
@@ -117,7 +117,7 @@ func _open(from_save: bool) -> void:
 		sim.hp = float(Args.get_value("life"))
 	if Args.has("charged"):
 		sim.gauge = 100.0
-	view = PiercedView.new()
+	view = KnightsView.new("reeve")
 	add_child(view)
 	view.setup(sim)
 	sound.open(sim, (view.ground as ValeSet).hearth())
@@ -272,11 +272,11 @@ func _say(e: Dictionary) -> void:
 		"howled":
 			if not _taught.has("beast"):
 				_taught["beast"] = true
-				hud.note("Hunt, or it eats you", "Left click  claws     Right click  leap     F  roll round the sword", 8.0)
-		"drew":
+				hud.note("Hunt, or it eats you", "Left click  the fork, or claws at a run     Right click  split the ground, or leap     F  roll round the fork", 8.0)
+		"pointed", "shafted":
 			if not _taught.has("man"):
 				_taught["man"] = true
-				hud.note("The sword is out, and what it held is stirring", "F  drive it back in: all that has stirred bursts out", 6.0)
+				hud.note("The points draw blood, and the blood stirs the Hound", "Keep them at the end of the fork     F  the chain: haul one in, and all that has stirred bursts out", 6.0)
 		"breath":
 			hud.say("Last Breath")
 		"dropped", "woke":

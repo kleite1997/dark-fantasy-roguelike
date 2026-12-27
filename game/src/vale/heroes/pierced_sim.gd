@@ -15,8 +15,7 @@ const ROAD: float = 8.5                          # metres it rolls
 const GAUGE: Dictionary = {"light": 1.3, "heavy": 3.2, "burst": 1.5, "bite": 2.0, "blade": 1.3, "spear": 1.6, "slam": 1.6}   # what one hit is worth to the ultimate
 const LEFT_ALONE: int = 170                      # ticks without anyone near before he puts it back
 
-const DRIVEN: int = 97                           # at dawn: when he has it all the way in again
-
+var driven: int = 97                             # at dawn: when he has it all the way in again; -1 for who has no sword to put there
 var sheathed: bool = true
 var stir: float = 0.0
 var pulled: bool = false                         # the ultimate had to take the sword out first
@@ -46,7 +45,7 @@ func _turning(at: int) -> void:
 		_hush()
 	if at == 6 and not beast:
 		events.append({"e": "hush", "pos": pos, "ticks": howl - 8})
-	if at == DRIVEN and not beast:
+	if at == driven and not beast:
 		events.append({"e": "driven", "pos": pos})
 
 
@@ -233,7 +232,7 @@ func _reap(heavy: bool) -> void:
 	var spec: Dictionary = rules["player"]["heavy" if heavy else "light"]
 	var fall := not heavy and combo == 3
 	var whole := fall and has("third_swing")
-	_cleave(float(spec["reach"]), 360.0 if whole else 90.0 if fall else float(spec["arc"]), float(spec["damage"]) * (float(spec["third"]) if fall else 1.0) * (1.6 if whole else 1.0), float(spec["knock"]), float(spec["poise"]) * (1.8 if fall else 1.0), "verdict" if heavy else "fell" if fall else "cleft")
+	_cleave(float(spec["reach"]), 400.0 if whole else 90.0 if fall else float(spec["arc"]), float(spec["damage"]) * (float(spec["third"]) if fall else 1.0) * (1.6 if whole else 1.0), float(spec["knock"]), float(spec["poise"]) * (1.8 if fall else 1.0), "verdict" if heavy else "fell" if fall else "cleft")
 
 
 func _cleave(reach: float, arc: float, much: float, push: float, poise: float, what: String) -> void:

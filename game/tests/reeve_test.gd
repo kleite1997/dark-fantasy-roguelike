@@ -8,6 +8,11 @@ static func run(host: Node, check: Callable) -> void:
 	_wolf(check)
 	_unstopped(check)
 	_split(check)
+	_chain(check)
+	_blocked(check)
+	_lives(check)
+	_owned(check)
+	_repeat(check)
 	_bodies(host, check)
 
 
@@ -19,9 +24,9 @@ static func _at(night: bool) -> ReeveSim:
 	return sim
 
 
-static func _foe(sim: ValeSim, away: float, aside: float = 0.0) -> ValeSim.Dead:
+static func _foe(sim: ValeSim, away: float, aside: float = 0.0, kind: String = "husk") -> ValeSim.Dead:
 	var side := sim.facing.cross(Vector3.UP)
-	var f := sim.spawn("husk", sim.terrain.grounded(sim.pos + sim.facing * away + side * aside)) as ValeSim.Dead
+	var f := sim.spawn(kind, sim.terrain.grounded(sim.pos + sim.facing * away + side * aside)) as ValeSim.Dead
 	f.rise = 0
 	f.wait = 400
 	return f
@@ -71,6 +76,14 @@ static func _unstopped(check: Callable) -> void:
 	var seen := _wait(sim, 10)
 	check.call("what hits it in the middle of a blow hurts it", sim.hp < hp)
 	check.call("and does not stop the blow", "reaved" in seen)
+	sim = _at(true)
+	_foe(sim, 2.0)
+	sim.combo = 2
+	sim.combo_t = 60
+	_wait(sim, 5, [{"do": "light"}])
+	sim.iframes = 0
+	sim._hurt(10.0, sim.pos + sim.facing, "test")
+	check.call("nor does it forget which blow it was", sim.action == "attack" and sim.combo == 3)
 
 
 static func _split(check: Callable) -> void:
@@ -83,6 +96,142 @@ static func _split(check: Callable) -> void:
 	check.call("with someone in reach, the heavy blow is the fork's", "hewn" in seen)
 	check.call("the ground splits all along in front of it", here.hp < along.hp and along.hp < along.max_hp)
 	check.call("and not to the side", is_equal_approx(aside.hp, aside.max_hp))
+
+
+static func _chain(check: Callable) -> void:
+	var sim := _at(false)
+	var f := _foe(sim, 6.0)
+	var by := _foe(sim, 2.2, 1.0)
+	sim.stir = 0.8
+	_wait(sim, 2)
+	var from := sim.pos
+	f.pos = sim.terrain.grounded(sim.pos + sim.facing * 6.0)
+	by.pos = sim.terrain.grounded(sim.pos + sim.facing.rotated(Vector3.UP, 1.4) * 2.0)
+	var seen := _wait(sim, 90, [{"do": "third"}])
+	check.call("the chain hauls a light one onto the fork, and he slams it", "snared" in seen and "gored" in seen and "slammed" in seen)
+	check.call("what had stirred bursts out where it lands", "burst" in seen and sim.stir < 0.2 and by.hp < by.max_hp)
+	check.call("he stays where he was", sim.pos.distance_to(from) < 1.5)
+	check.call("he cannot throw it again at once", sim.chain_wait > 0)
+	for awake: bool in [false, true]:
+		sim = _at(false)
+		sim.stir = 0.9 if awake else 0.0
+		var big := _foe(sim, 6.0, 0.0, "bearer")
+		_wait(sim, 2)
+		from = sim.pos
+		seen = _wait(sim, 90, [{"do": "third"}])
+		check.call("the chain takes him to a big one", sim.pos.distance_to(from) > 2.0 and big.hp < big.max_hp)
+		check.call("who stays on the fork" if awake else "who does not stay on the fork", ("gored" in seen) == awake and ("stabbed" in seen) != awake)
+	sim = _at(false)
+	sim.stir = 0.5
+	_wait(sim, 60)
+	check.call("what stirs in him fades when the fight is over", sim.stir < 0.5)
+	for kind: String in ["husk", "bearer"]:   # with everything that makes his blows heavier
+		sim = ReeveSim.new(5, ["honed_edge", "blood_price", "executioner"] as Array[String])
+		sim.foes.clear()
+		sim.clock = 60
+		sim.stir = 1.0
+		sim.rules["player"]["crit"] = 1.0
+		var weak := _foe(sim, 5.0, 0.0, kind)
+		weak.hp = 12.0
+		_wait(sim, 2)
+		var alive := true
+		_wait(sim, 1, [{"do": "third"}])
+		for i: int in 80:
+			_wait(sim, 1)
+			alive = alive and (sim.stuck == null or not sim.stuck.dead)
+		check.call("nobody dies on the fork before he is done with them (%s)" % kind, alive and weak.dead)
+
+
+static func _blocked(check: Callable) -> void:
+	var sim := _at(false)
+	for b: Dictionary in sim.terrain.blocks:
+		if float(b["top"]) - sim.terrain.height(b["pos"].x, b["pos"].z) < 2.4 or maxf(b["half"].x, b["half"].y) < 2.5 or minf(b["half"].x, b["half"].y) > 1.5:
+			continue
+		var thin := Vector3(1, 0, 0) if b["half"].x < b["half"].y else Vector3(0, 0, 1)
+		var near: float = minf(b["half"].x, b["half"].y)
+		for kind: String in ["husk", "bearer"]:
+			sim = _at(false)
+			sim.pos = sim.terrain.grounded(b["pos"] + thin * (near + 2.0))
+			sim.prev = sim.pos
+			sim.facing = -thin
+			var f := _foe(sim, 2.0 + near * 2.0 + 2.0, 0.0, kind)
+			_wait(sim, 2)
+			var seen := _wait(sim, 60, [{"do": "third"}])
+			check.call("the chain does not reach a %s through a wall" % kind, "snared" not in seen and (sim.pos - b["pos"]).dot(thin) > near and (f.pos - b["pos"]).dot(thin) < 0.0)
+		break
+	sim = _at(false)
+	var up := _foe(sim, 5.0)
+	up.pos.y += 6.0
+	sim._index_foes()
+	sim._throw()
+	check.call("nor up to another floor", sim.snared == null)
+
+
+## Nightfall, dawn, death, rest and saving.
+static func _lives(check: Callable) -> void:
+	var sim := _at(false)
+	sim.clock = sim._ends()[1] - 5
+	var seen := _wait(sim, 260)
+	check.call("at nightfall he turns, and has no sword to put away", seen.count("cracked") == 4 and "howled" in seen and "driven" not in seen and "burst" not in seen and sim.beast and sim.turn_t == 0)
+	sim.clock = sim._ends()[3] - 5
+	seen = _wait(sim, 260)
+	check.call("at dawn he is a man again", not sim.beast and sim.turn_t == 0 and "driven" not in seen)
+	for night: bool in [false, true]:
+		sim = _at(night)
+		sim.chain_wait = 150
+		sim.combo = 2
+		sim.forked = night
+		sim.stir = 0.0 if night else 0.7
+		sim.stuck = _foe(sim, 2.0)
+		sim.iframes = 0
+		sim.action = ""
+		sim._hurt(9999.0, sim.pos + Vector3.RIGHT, "test")
+		_wait(sim, int(sim.rules["wake_after"]) + 1)
+		check.call("he wakes in the body of the hour with nothing left of the fight", sim.phase == "run" and sim.beast == night and sim.chain_wait == 0 and sim.combo == 0 and sim.stuck == null and not sim.forked and sim.stir == 0.0)
+	sim = _at(false)
+	sim._stand_at(0)
+	_wait(sim, 2, [{"do": "use"}])
+	_wait(sim, 1, [{"do": "wait"}])
+	check.call("waiting for night at a bell he rises as the wolf", sim.phase == "rest" and sim.beast)
+	var again := ReeveSim.new(5)
+	again.recall(JSON.parse_string(JSON.stringify(sim.keep())))
+	_wait(again, 3)
+	check.call("a world saved at night opens on the wolf", again.beast and again.turn_t == 0)
+
+
+static func _owned(check: Callable) -> void:
+	for night: bool in [false, true]:
+		var behind: Array[bool] = []
+		for owned: Array[String] in [[] as Array[String], ["third_swing"] as Array[String]]:
+			var sim := ReeveSim.new(5, owned)
+			sim.foes.clear()
+			sim.clock = sim._ends()[1] + 60 if night else 60
+			sim.become(night)
+			var f := _foe(sim, -2.4)
+			sim.combo = 3
+			sim.forked = night
+			sim.action_face = sim.facing
+			sim._index_foes()
+			sim._reap(false)
+			behind.append(f.hp < f.max_hp)
+		check.call("Third Swing cuts all round by %s" % ("night" if night else "day"), behind == [false, true])
+		var sim := _at(night)
+		sim.gauge = 100.0
+		var f := _foe(sim, 3.0)
+		var seen := _wait(sim, 130, [{"do": "ultimate"}])
+		check.call("the ultimate works by %s with the fork" % ("night" if night else "day"), seen.count("cut") == 6 and "last_cut" in seen and f.dead and sim.action == "" and sim.beast == night)
+
+
+static func _repeat(check: Callable) -> void:
+	var ends: Array = []
+	for n: int in 2:
+		var sim := ReeveSim.new(9)
+		sim.clock = sim._ends()[1] - 700
+		for i: int in 1600:
+			sim.step(Vector2(sin(i * 0.01), 1.0), [{"do": ["light", "light", "third", "heavy"][i / 40 % 4]}] if i % 40 == 0 else [])
+			sim.events.clear()
+		ends.append([sim.pos, sim.hp, sim.beast, sim.stir, sim.heat, sim.foes.size(), sim.rng.state])
+	check.call("the same hands give the same day and night with the fork", ends[0] == ends[1])
 
 
 static func _bodies(host: Node, check: Callable) -> void:

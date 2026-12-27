@@ -37,6 +37,7 @@ var _run: float = 0.0
 var _stride: float = 0.0
 var _trail: Array = []
 var _trail_mat: ShaderMaterial = ShaderMaterial.new()
+var hangs: bool = true        # false: this tick is only caught up on, and cloth and chains, which cost the most, sit it out
 var _smear_mesh: ImmediateMesh = ImmediateMesh.new()
 
 

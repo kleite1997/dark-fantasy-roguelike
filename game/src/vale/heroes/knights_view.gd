@@ -277,6 +277,8 @@ func _tick_rig(floor_y: float) -> void:
 			change.finish(me().beast)
 			rig = hound if me().beast else man
 		super(floor_y)
+		if who == "reeve" and sim.turn_t > 0 and not me().beast and _turn_at() < 168:
+			_carry(float(_turn_at()), false)   # his hand has yet to go round and take it
 		return
 	var at := float(_turn_at())
 	hound.global_transform = rig.global_transform

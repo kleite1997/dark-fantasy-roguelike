@@ -93,12 +93,14 @@ func think(sim: ValeSim) -> Dictionary:
 	return {"stick": Vector2(snappedf(stick.x, 0.001), snappedf(stick.y, 0.001)), "cmds": cmds}
 
 
-## His own button: by day once the Hound is wide awake, by night through more than one of them.
+## His own button: by day once the Hound is wide awake, or the chain if that is what he has, by night through more than one of them.
 func _third(him: PiercedSim, dist: float) -> bool:
 	if him == null or him.action != "" or him.stamina < 30.0:
 		return false
 	if him.beast:
 		return dist > 1.0 and dist < 6.0 and him.around(him.pos, 6.5).size() >= 2 and him.t % 5 == 0
+	if him is ReeveSim:   # the chain, at who is out of the fork's reach
+		return him.chain_wait == 0 and dist > 3.5 and dist < 8.0
 	return not him.sheathed and him.stir > 0.75 and dist < 2.5
 
 

@@ -195,7 +195,7 @@ func _legs(p: Dictionary) -> void:
 func _dress_down(floor_y: float) -> void:
 	if not own.is_empty():
 		super(floor_y)
-	if not bare:
+	if not bare and hangs:
 		dress(floor_y)
 
 

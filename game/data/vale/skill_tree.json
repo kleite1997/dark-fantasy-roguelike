@@ -1,7 +1,7 @@
 {
   "start_embers": 0,
   "branches": [
-    {"id": "reaper", "name": "THE REAPER", "text": "The sword and the claws", "color": "#ff6d5e", "nodes": [
+    {"id": "reaper", "name": "THE REAPER", "text": "The fork and the claws", "color": "#ff6d5e", "nodes": [
       {"id": "long_haft", "name": "Long Haft", "text": "Reach +15%", "cost": 20, "stats": {"scythe_area": 0.15}},
       {"id": "honed_edge", "name": "Honed Edge", "text": "Damage of your blows +20%", "cost": 30, "stats": {"scythe_damage": 0.2}},
       {"id": "third_swing", "name": "Third Swing", "text": "The third light blow in a row cuts all around you, 60% harder", "cost": 45, "flag": true},

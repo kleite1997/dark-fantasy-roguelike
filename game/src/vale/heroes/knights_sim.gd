@@ -9,3 +9,4 @@ func _init(seed_value: int, owned: Array[String] = []) -> void:
 	cracks = [34, 58, 78, 94]
 	swap = 104
 	howl = 128
+	driven = -1

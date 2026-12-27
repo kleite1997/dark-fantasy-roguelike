@@ -73,6 +73,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 			rig.global_position = from.lerp(now, float(i + 1) / ticked)
 			rig.global_basis = Basis(Vector3.UP, _yaw)
 			_behind = float(ticked - 1 - i)
+			rig.hangs = _behind < 2.0   # down to 30 frames a second the cloth misses nothing
 			_dress()
 			_tick_rig(sim.terrain.height(rig.global_position.x, rig.global_position.z))
 	rig.fade(_smearing())
