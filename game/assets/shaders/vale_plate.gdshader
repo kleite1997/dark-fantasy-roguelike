@@ -9,6 +9,8 @@ uniform float heat = 1.7;
 uniform float flash = 0.0;
 uniform float own = 0.34;
 uniform float edge = 2.5;
+uniform float grain = 62.0;              // specks to the metre
+uniform float cold = 1.0;               // how much of the cold light runs round his outline
 varying vec3 paint;
 varying float hot;
 varying vec3 part;
@@ -33,7 +35,7 @@ void vertex() {
 void fragment() {
 	vec3 skin = paint;
 	if (hot < 0.5) {
-		vec3 px = floor(part * 62.0) / 62.0;
+		vec3 px = floor(part * grain) / grain;
 		float speck = hash(px * 3.1);
 		float run = noise(px * vec3(15.0, 3.0, 15.0));
 		float patch_ = noise(px * 8.0 + 4.0) * 0.7 + noise(px * 22.0) * 0.3;
@@ -47,6 +49,6 @@ void fragment() {
 	ALBEDO = mix(skin, vec3(1.0, 0.95, 0.88), flash);
 	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * flash * 0.6 + skin * own * soft;
 	float rim = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), edge) * (1.0 - hot);
-	EMISSION += vec3(0.17, 0.22, 0.32) * step(0.25, rim) * (0.3 + rim) * soft * (OUTPUT_IS_SRGB ? 1.0 : 0.4);
+	EMISSION += cold * vec3(0.17, 0.22, 0.32) * step(0.25, rim) * (0.3 + rim) * soft * (OUTPUT_IS_SRGB ? 1.0 : 0.4);
 	ROUGHNESS = 1.0;
 }

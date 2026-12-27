@@ -12,12 +12,12 @@ func _init(p_who: String) -> void:
 
 
 func _make_rig() -> HeroRig:
-	man = HeroBare.new(who == "bare_more") if who.begins_with("bare") else HeroMartyr.new() if who == "martyr" else HeroVigil.new() if who == "vigil" else HeroGleaner.new()
+	man = HeroBare.new(who == "bare_more") if who.begins_with("bare") else HeroReeve.new() if who == "reeve" else HeroMartyr.new() if who == "martyr" else HeroVigil.new() if who == "vigil" else HeroGleaner.new()
 	return man
 
 
 func _make_hound() -> HeroRig:
-	return WolfGleaner.new() if who == "gleaner" else WolfVigil.new()
+	return WolfReeve.new() if who == "reeve" else WolfGleaner.new() if who == "gleaner" else WolfVigil.new()
 
 
 func setup(p_sim: HordeSim) -> void:
@@ -87,6 +87,6 @@ func _carry(at: float, to_wolf: bool) -> void:
 	(hound._parts["sword"] as Node3D).visible = false
 	sword.visible = true
 	var k := change._k("trunk", 26.0, 12.0) if to_wolf else change._k("trunk", 14.0, 34.0)
-	var there: Transform3D = (hound as WolfVigil).seated()
+	var there: Transform3D = hound.call("seated")
 	var here: Transform3D = sword.global_transform
 	sword.global_transform = Transform3D(Basis(here.basis.get_rotation_quaternion().slerp(there.basis.get_rotation_quaternion(), k)), here.origin.lerp(there.origin, k))

@@ -51,8 +51,8 @@ func _forge() -> void:
 	rest = drawn
 	_add_parts(BODY)
 	_add_parts(["sword"])
-	_grow_fingers("_l", tone.get("glove", tone["iron"]), tone.get("tip", tone["worn"]), 0.0 if tone.has("glove") else 0.6)
-	_grow_fingers("_r", tone.get("claw", tone["iron"]), tone.get("nail", tone["worn"]), 0.0 if tone.has("claw") else 0.6)
+	_grow_fingers("_l", tone.get("glove", tone["iron"]), tone.get("tip", tone["worn"]), float(tone.get("blunt", 0.0 if tone.has("glove") else 0.6)))
+	_grow_fingers("_r", tone.get("claw", tone["iron"]), tone.get("nail", tone["worn"]), float(tone.get("blunt", 0.0 if tone.has("claw") else 0.6)))
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(tone["light"], 1.0)
 	_glow.omni_range = 2.2

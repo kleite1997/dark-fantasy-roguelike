@@ -1,0 +1,317 @@
+class_name WolfReeve
+extends WolfRig
+## What the man of Keanu's first sheet turns into, after his second: up on two bent legs, bowed, arms to the knees, iron grown
+## over a long snout. Everything the man wears is still on it; the fork hangs across its back.
+
+const MANE: Color = Color(0.206, 0.182, 0.188)
+
+var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036], 0.15)
+var _links_at: Array[MeshInstance3D] = []
+var _guard: MeshInstance3D
+var _him: HeroReeve          # only asked for his shapes
+
+
+func _measure() -> void:
+	four = false
+	_him = HeroReeve.new()
+	_him._measure()
+	tone = _him.tone.duplicate()
+	tone.merge({"pelt": MANE, "bone": Color(0.600, 0.520, 0.455)})
+	legs = Vector2(0.44, 0.43)
+	hock = 0.46
+	hock_lean = 31.0
+	arms = Vector2(0.485, 0.425)
+	shoulders = Vector3(0.245, 0.350, 0.010)
+	neck = Vector3(0, 0.455, 0.020)
+	neck_long = 0.250
+	spine = 0.215
+	hip_wide = 0.135
+	stand = {"hip": Vector3(0, 1.045, -0.05), "hipr": Vector3(10, 0, 0), "chestr": Vector3(30, 0, 0), "neckr": Vector3(72, 0, 0), "look": Vector3(31, 0, 0), "jaw": 9.0,
+		"hl": Vector3(0.560, 0.775, 0.30), "hr": Vector3(-0.560, 0.775, 0.30), "fl": Vector3(0.40, 0, 0.02), "fr": Vector3(-0.40, 0, 0.02)}
+
+
+func _hinge() -> Vector3:
+	return Vector3(0, -0.040, 0.075)
+
+
+func _build() -> void:
+	super()
+	_mat.set_shader_parameter("rust", 0.05)
+	_mat.set_shader_parameter("cold", 0.22)
+	_mat.set_shader_parameter("grain", 34.0)
+	_mat.set_shader_parameter("grime", 1.0)
+	_glow.visible = false
+	_add_parts(["sword"])
+	var m := LowPoly.new()
+	m.lift = 1.3
+	m.at = Transform3D(Basis.IDENTITY, -_him.shoulders)
+	HeroReeve._guard_plate(m, tone["iron"] * 1.05, HeroReeve.GILT * 0.92)
+	_guard = _node(m.mesh())
+	for i: int in 9:
+		_links_at.append(_node(HeroReeve._link(i, 8)))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_him):
+		_him.free()
+
+
+# --- what hangs from it --------------------------------------------------------------------------------
+
+func _cloak() -> void:
+	# long before and behind, cut away over the thighs; begins and ends at the side that carries the guard
+	_rag([0.36, 0.26, 0.30, 0.24, 0.42, 0.86, 0.50, 0.62, 0.30, 0.25, 0.27, 0.30, 0.42, 0.62, 0.50, 0.92, 0.60, 0.90, 0.52, 0.56, 0.38], 1.60, 1.60 - TAU, HeroReeve.WINE, 0.0)
+	_rag([0.24, 0.32, 0.28, 0.34, 0.26], 0.70, 2.10, HeroReeve.WINE * 1.08, 0.018)
+	var sash := Drape.new(4, 7, 0.40, 0.085, 0.080, HeroReeve.WINE, 0.16, false, 0.04)
+	HeroReeve._plainly(sash)
+	_drape(sash, func() -> Array:
+		var out: Array = []
+		for i: int in 4:
+			out.append([chest * Vector3(0.082 + 0.026 * i, 0.420 - 0.008 * i, 0.160), Vector3.DOWN])
+		return out, func() -> Array: return [[hips.origin, chest * Vector3(0, 0.30, 0), 0.150]])
+
+
+func _rag(lengths: Array, a0: float, a1: float, dye: Color, out: float) -> void:
+	var n := lengths.size()
+	var far: float = lengths.max()
+	var sheet := Drape.new(n, 9, far, absf(a1 - a0) * 0.150, absf(a1 - a0) * (0.150 + 0.34 * far), dye, 0.75, false, 0.12)
+	HeroReeve._plainly(sheet)
+	var cut := PackedFloat32Array()
+	for l: float in lengths:
+		cut.append(l / far)
+	cut.resize(24)
+	sheet.look("cut", cut)
+	sheet.look("cuts", n)
+	_drape(sheet, func() -> Array:
+		var pins: Array = []
+		for i: int in n:
+			var a := lerpf(a0, a1, float(i) / (n - 1))
+			var o := Vector3(sin(a), 0, cos(a))
+			var lean := Vector3(o.x * (0.70 if o.x > 0.0 else 0.42), 0, o.z * (0.30 if o.z > 0.0 else 0.50))
+			pins.append([hips * Vector3(o.x * (0.150 + out), 0.055, o.z * (0.122 + out)), (hips.basis * lean + Vector3.DOWN).normalized()])
+		return pins, func() -> Array: return _leg_cores(0.110))
+
+
+func dress(floor_y: float) -> void:
+	super(floor_y)
+	_guard.global_transform = Transform3D(global_basis * Basis(Vector3.RIGHT, 0.10) * Basis((global_basis.inverse() * chest.basis).get_rotation_quaternion().slerp(Quaternion.IDENTITY, 0.80)), _parts["upper_l"].global_position)
+	_parts["sword"].global_transform = seated()
+	_ball.tick(hips * Vector3(0.062, 0.070, 0.150), _leg_cores(0.165), floor_y, [], 0.0, 0.06)
+	for i: int in range(1, _ball.at.size()):
+		_ball.at[i] -= hips.basis.x * 0.0014
+	for i: int in 9:
+		var up := (_ball.at[maxi(i - 1, 0)] - _ball.at[maxi(i, 1)]).normalized()
+		_links_at[i].global_transform = _hang(_ball.at[i], _ball.at[i] - up, hips.basis.z)
+
+
+func extras() -> Array:
+	return _links_at + [_guard]
+
+
+## The fork, slung: its head up behind the left shoulder, its end by the right hip.
+func seated() -> Transform3D:
+	var up := (chest.basis.orthonormalized() * Vector3(0.52, 0.80, -0.30)).normalized()
+	return Transform3D(_facing_back(-up), chest * Vector3(0.10, 0.29, -0.215)).scaled_local(Vector3.ONE * 0.80)
+
+
+func _facing_back(y: Vector3) -> Basis:
+	var side := y.cross(global_basis * Vector3(0.55, 0, 0.83)).normalized()   # turned enough that its two points show from the side as well
+	return Basis(side, y, side.cross(y))
+
+
+## Arms that hang, elbows behind; the hands drop from the wrists.
+func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
+	var from := chest * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
+	var elbow := _elbow(from, to, arms.x, arms.y, global_basis * Vector3(s * 0.45, 0.05, -1.0))
+	var hand := elbow + (to - elbow).normalized() * arms.y
+	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
+	_parts["upper" + side].global_transform = _hang(from, elbow, front)
+	_parts["fore" + side].global_transform = _hang(elbow, hand, front)
+	_parts["fist" + side].global_transform = _hang(hand, hand + (hand - elbow).normalized() * 0.45 + Vector3.DOWN * 0.75, front)
+
+
+# --- shapes --------------------------------------------------------------------------------------------
+
+func _shape(id: String, m: LowPoly) -> void:
+	var left := id.ends_with("_l")
+	var iron: Color = tone["iron"]
+	var dark: Color = tone["dark"]
+	var edge: Color = tone["worn"]
+	var skin: Color = tone["skin"]
+	var part := id.trim_suffix("_l").trim_suffix("_r")
+	m.lift = {"hips": 1.1, "chest": 1.3, "neck": 1.5, "head": 1.6, "jaw": 1.5, "thigh": 0.8, "shin": 0.6, "hock": 0.5, "foot": 0.35}.get(part, 1.0)
+	match part:
+		"hips":
+			_him._shape("hips", m)
+		"chest":
+			m.paint = skin
+			Forge.loft(m, [[-0.10, 0.120, 0.100], [0.02, 0.122, 0.104], [0.14, 0.150, 0.124], [0.27, 0.196, 0.150, 0, -0.012], [0.37, 0.204, 0.150, 0, -0.024], [0.45, 0.140, 0.124, 0, -0.012], [0.52, 0.080, 0.086]], 12)
+			for i: int in 3:
+				Forge.band(m, -0.04 + 0.055 * i, 0.126 + 0.006 * i, 0.106 + 0.006 * i, 0.050, HeroReeve.SABLE * (0.80 + 0.10 * (i % 2)), Vector3(0.03, 0, 0.07 * (1 - i)), 12)
+			m.at = Transform3D(Basis.from_scale(Vector3(1.16, 1.0, 1.24)), Vector3(0, 0.0, -0.012))
+			HeroReeve._sling(m, 0.215, 0.135, 0.076, 0.020, HeroReeve.TAN)
+			HeroReeve._sling(m, 0.190, -0.110, 0.050, 0.014, HeroReeve.UMBER * 1.1)   # what the fork hangs from
+			m.at = Transform3D(Basis.from_scale(Vector3(1.14, 0.94, 1.26)), Vector3(0, -0.020, -0.010))
+			HeroReeve._folds(m, HeroReeve.SABLE)
+			m.at = Transform3D.IDENTITY
+			for row: int in 5:  # the mane goes on down between the shoulders
+				var y := 0.500 - 0.070 * row
+				var wide := 0.150 - 0.018 * row
+				_tufts(m, Vector3(-wide, y - 0.02, -0.135), Vector3(wide, y - 0.02, -0.135), Vector3(0, -0.60, -0.70), 5, 0.20, row)
+			m.paint = HeroReeve.WINE * 0.84
+			for i: int in 3:
+				var a0 := PI * (0.10 + 0.27 * i)
+				var a1 := PI * (0.10 + 0.27 * (i + 1))
+				var p0 := Vector3(0, 0.415 + 0.055 * sin(a0), 0.165 * cos(a0))
+				var p1 := Vector3(0, 0.415 + 0.055 * sin(a1), 0.165 * cos(a1))
+				m.quad(p0 + Vector3(0.078, 0.012, 0), p0 + Vector3(0.166, -0.012, 0), p1 + Vector3(0.166, -0.012, 0), p1 + Vector3(0.078, 0.012, 0))
+		"neck":
+			m.paint = MANE * 0.8
+			Forge.loft(m, [[-0.10, 0.125, 0.125], [0.05, 0.112, 0.118], [0.17, 0.094, 0.102], [0.29, 0.078, 0.086]], 9)
+			for row: int in 5:  # overlapping, from the skull back
+				var y := 0.300 - 0.075 * row
+				for j: int in 7:
+					var a := PI + (j - 3) * 0.50 + 0.2 * (row % 2)
+					var o := Vector3(sin(a), 0, cos(a))
+					_tufts(m, o * (0.080 + 0.010 * row) + Vector3(0, y, 0), o * (0.080 + 0.010 * row) + Vector3(0, y, 0), o * 0.60 + Vector3(0, -0.85, 0), 1, 0.150 + 0.02 * row, row * 7 + j)
+			for j: int in 5:  # and a beard of it under the throat
+				_tufts(m, Vector3((j - 2) * 0.034, 0.15 - 0.02 * (j % 2), 0.085), Vector3((j - 2) * 0.034, 0.15, 0.085), Vector3(0, -0.75, 0.55), 1, 0.12, j)
+		"head":
+			_skull(m)
+		"jaw":
+			var rows: Array = [[0.0, 0.056, -0.022], [0.12, 0.040, -0.026], [0.24, 0.025, -0.020], [0.335, 0.008, -0.004]]
+			for i: int in rows.size() - 1:
+				var a: Array = rows[i]
+				var b: Array = rows[i + 1]
+				for x: float in [-1.0, 1.0]:
+					m.paint = dark * 1.05
+					m.quad(Vector3(x * a[1], 0, a[0]), Vector3(x * b[1], 0, b[0]), Vector3(0, b[2], b[0]), Vector3(0, a[2], a[0]))
+					m.paint = Color(0.17, 0.09, 0.10)
+					m.quad(Vector3(0, 0.0, a[0]), Vector3(0, 0.0, b[0]), Vector3(x * b[1], 0.0, b[0]), Vector3(x * a[1], 0.0, a[0]))
+					m.paint = edge
+					_bone(m, Vector3(x * a[1], 0, a[0]), Vector3(x * b[1], 0, b[0]), 0.0045, 0.0045, 4)
+			_fangs(m, [[0.012, 0.0, 0.312, 0.034], [0.020, 0.0, 0.265, 0.020], [0.026, 0.0, 0.225, 0.022], [0.031, 0.0, 0.185, 0.018], [0.036, 0.0, 0.145, 0.018]], true)
+		"thigh":
+			m.at = Transform3D(Basis.from_scale(Vector3(1.10, legs.x / _him.legs.x, 1.14)), Vector3.ZERO)
+			_him._shape("thigh_l", m)
+			m.at = Transform3D.IDENTITY
+		"shin":
+			Forge.plate(m, [[0.050, 0.068, 0.078, 0, 0.012, 0.018], [-0.020, 0.086, 0.100, 0, 0.012, 0.030], [-0.100, 0.082, 0.096, 0, 0.006, 0.020]], -PI, PI, 9, iron * 1.04, edge, 0.008)
+			m.paint = dark * 1.25
+			m.stone(Vector3(0, 0.004, 0.012), Vector3(0.082, 0.086, 0.096), 0.0)
+			for i: int in 4:
+				var r := 0.071 - 0.007 * i
+				HeroReeve._cuff(m, -0.085 - 0.075 * i, -0.172 - 0.075 * i, Vector2(r * 0.97, r * 1.10), Vector2(r * 1.02, r * 1.16), dark * (1.05 if i % 2 else 1.18), edge * 0.8, 0.010)
+			Forge.plate(m, [[-legs.y + 0.075, 0.046, 0.056], [-legs.y - 0.005, 0.062, 0.082, 0, -0.008], [-legs.y - 0.050, 0.050, 0.062, 0, -0.006]], -PI, PI, 8, iron, edge, 0.007)
+		"hock":
+			for i: int in 4:
+				var r := 0.052 - 0.003 * i
+				HeroReeve._cuff(m, -0.010 - 0.088 * i, -0.112 - 0.088 * i, Vector2(r * 0.97, r * 1.12), Vector2(r * 1.02, r * 1.16), dark * (1.18 if i % 2 else 1.05), edge * 0.8, 0.010)
+			Forge.plate(m, [[-hock + 0.115, 0.044, 0.050], [-hock + 0.040, 0.066, 0.078, 0, 0.008, 0.016]], -PI, PI, 8, iron, edge, 0.008)
+		"foot":
+			m.paint = dark
+			m.box(Vector3(0, 0.050, 0.010), Vector3(0.112, 0.090, 0.150), Vector3.ZERO, 0.014)
+			for i: int in 4:  # toes as long as fingers
+				var x := (i - 1.5) * 0.040
+				var fan := (i - 1.5) * 0.030
+				var z := 0.175 - 0.014 * absf(i - 1.5)
+				m.paint = dark * (1.25 if i % 2 else 1.08)
+				_bone(m, Vector3(x * 0.8, 0.066, 0.040), Vector3(x + fan * 0.6, 0.060, z - 0.030), 0.034, 0.029, 5)
+				_bone(m, Vector3(x + fan * 0.6, 0.060, z - 0.030), Vector3(x + fan, 0.028, z + 0.045), 0.028, 0.021, 5)
+				m.paint = tone["bone"]
+				_bone(m, Vector3(x + fan, 0.034, z + 0.040), Vector3(x + fan * 1.6, 0.004, z + 0.135), 0.0165, 0.0, 5)
+		"upper", "fore":
+			m.at = Transform3D(Basis.from_scale(Vector3(1.10, arms.x / _him.arms.x if part == "upper" else arms.y / _him.arms.y, 1.10)), Vector3.ZERO)
+			_him._shape(id, m)
+			m.at = Transform3D.IDENTITY
+		"fist":
+			_claw(m, 1.0 if left else -1.0, dark, edge)
+		"sword":
+			HeroReeve._fork(m)
+
+
+## Shards of hair, flat and pointed, lying back.
+static func _tufts(m: LowPoly, a: Vector3, b: Vector3, way: Vector3, count: int, long: float, turn: int) -> void:
+	for i: int in count:
+		var h := absf(sin((i + 1) * 12.9 + turn * 4.7))
+		var at := a.lerp(b, float(i) / maxi(1, count - 1))
+		var to := (way.normalized() + Vector3(0.34 * sin(i * 2.4 + turn), 0.10 * cos(i * 3.1 + turn), 0)).normalized()
+		m.paint = MANE * (0.80 + 0.55 * h)
+		m.paint.a = 1.0
+		_bone(m, at - to * 0.03, at + to * long * 0.35, 0.026, 0.036, 4)
+		_bone(m, at + to * long * 0.35, at + to * long * (0.85 + 0.4 * h), 0.036, 0.0, 4)
+
+
+## Hands that reach the knees: a plated back, four long fingers and a thumb, each ending in a point.
+static func _claw(m: LowPoly, s: float, dark: Color, edge: Color) -> void:
+	m.paint = dark * 0.9
+	m.box(Vector3(0, -0.060, 0), Vector3(0.098, 0.130, 0.050), Vector3.ZERO, 0.010)
+	m.paint = dark * 1.25
+	m.box(Vector3(s * 0.010, -0.058, -0.022), Vector3(0.092, 0.112, 0.018), Vector3.ZERO, 0.006)
+	for i: int in 5:
+		var thumb := i == 4
+		var x := (i - 1.5) * 0.030 if not thumb else -s * 0.052
+		var fan := (i - 1.5) * 0.016 if not thumb else -s * 0.040
+		var k := 1.0 - 0.10 * absf(i - 1.4) if not thumb else 0.72
+		var p0 := Vector3(x, -0.115 if not thumb else -0.045, 0.0)
+		var p1 := p0 + Vector3(fan, -0.095, 0.022) * k
+		var p2 := p1 + Vector3(fan * 0.5, -0.085, 0.036) * k
+		var p3 := p2 + Vector3(-fan * 0.2, -0.100, 0.052) * k
+		m.paint = dark * 1.15
+		_bone(m, p0, p1, 0.0255, 0.0220, 5)
+		m.paint = dark * 0.95
+		_bone(m, p1, p2, 0.0245, 0.0195, 5)
+		m.paint = dark * 1.05
+		_bone(m, p2, p3, 0.0205, 0.0, 5)
+		m.paint = edge
+		_bone(m, p1 + Vector3(0, 0.006, 0), p1 - Vector3(0, 0.006, 0), 0.0260, 0.0260, 5)
+
+
+## Iron over a long skull: a ridge down the middle, a worn edge from each ear to the tip of the nose, two tall ears.
+func _skull(m: LowPoly) -> void:
+	var iron: Color = tone["iron"]
+	var dark: Color = tone["dark"]
+	var edge: Color = tone["worn"]
+	# along, ridge, half width and height of the edge, half width and height of the lip
+	var rows: Array = [[-0.085, 0.112, 0.074, 0.070, 0.070, -0.050], [0.030, 0.138, 0.098, 0.064, 0.082, -0.062], [0.135, 0.108, 0.082, 0.048, 0.066, -0.050], [0.215, 0.070, 0.054, 0.028, 0.050, -0.036], [0.340, 0.036, 0.034, 0.008, 0.032, -0.026], [0.470, -0.006, 0.006, -0.016, 0.005, -0.026]]
+	for i: int in rows.size() - 1:
+		var a: Array = rows[i]
+		var b: Array = rows[i + 1]
+		for x: float in [-1.0, 1.0]:
+			m.paint = iron * (1.06 if i % 2 else 0.94)
+			m.quad(Vector3(0, a[1], a[0]), Vector3(x * a[2], a[3], a[0]), Vector3(x * b[2], b[3], b[0]), Vector3(0, b[1], b[0]))
+			m.paint = dark * (1.12 if i % 2 else 0.98)
+			m.quad(Vector3(x * a[2], a[3], a[0]), Vector3(x * a[4], a[5], a[0]), Vector3(x * b[4], b[5], b[0]), Vector3(x * b[2], b[3], b[0]))
+			m.paint = Color(0.14, 0.08, 0.09)
+			m.quad(Vector3(x * a[4], a[5], a[0]), Vector3(0, a[5] + 0.012, a[0]), Vector3(0, b[5] + 0.006, b[0]), Vector3(x * b[4], b[5], b[0]))
+			if i > 0:
+				m.paint = edge * 1.12
+				_bone(m, Vector3(x * a[2], a[3], a[0]), Vector3(x * b[2], b[3], b[0]), 0.0060, 0.0052, 4)
+		if i > 0:
+			m.paint = edge * 0.95
+			_bone(m, Vector3(0, a[1], a[0]), Vector3(0, b[1], b[0]), 0.0050, 0.0050, 4)
+	m.paint = MANE
+	Forge.loft(m, [[-0.05, 0.070, 0.04, 0, -0.085], [0.05, 0.078, 0.05, 0, -0.085], [0.105, 0.05, 0.04, 0, -0.075]], 7)
+	for x: float in [-1.0, 1.0]:
+		var tip := Vector3(x * 0.112, 0.268, -0.070)
+		var front := Vector3(x * 0.062, 0.108, 0.050)
+		var inner := Vector3(x * 0.022, 0.120, -0.040)
+		var outer := Vector3(x * 0.104, 0.066, -0.030)
+		var behind := Vector3(x * 0.066, 0.082, -0.090)
+		var deep := Vector3(x * 0.072, 0.130, -0.030)
+		m.paint = MANE * 0.7
+		m.tri(front, deep, tip)
+		m.tri(outer, tip, deep)
+		m.tri(front, outer, deep)
+		m.paint = iron
+		m.tri(inner, front, tip)
+		m.tri(inner, tip, behind)
+		m.tri(outer, behind, tip)
+		m.paint = edge
+		_bone(m, front, tip, 0.0062, 0.0030, 4)
+		_bone(m, outer, tip, 0.0062, 0.0030, 4)
+		m.paint = VOID   # the eye lies under the edge
+		_bone(m, Vector3(x * 0.090, 0.024, 0.100), Vector3(x * 0.064, 0.008, 0.192), 0.0150, 0.0100, 4)
+		m.paint = Color(0.86, 0.78, 0.64)
+		_bone(m, Vector3(x * 0.094, 0.026, 0.120), Vector3(x * 0.075, 0.012, 0.176), 0.0098, 0.0050, 4)
+	_fangs(m, [[0.010, -0.026, 0.440, 0.030], [0.024, -0.026, 0.385, 0.040], [0.032, -0.028, 0.335, 0.022], [0.038, -0.030, 0.290, 0.024], [0.044, -0.034, 0.245, 0.020], [0.050, -0.038, 0.205, 0.018]], false)

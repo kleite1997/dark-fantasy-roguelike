@@ -7,7 +7,7 @@ extends Node3D
 ##   --steps=6          with --go: the pictures are that many ticks apart, all from the first side
 ##   --move=turn --at=40 a move of his, held at that tick
 
-const LOOKS: Dictionary = {"day": [Color(0.96, 0.95, 0.88), 1.5, Color(0.50, 0.53, 0.55), 0.85], "night": [Color(0.70, 0.79, 0.96), 2.1, Color(0.29, 0.35, 0.52), 0.92]}
+const LOOKS: Dictionary = {"day": [Color(0.96, 0.95, 0.88), 1.5, Color(0.50, 0.53, 0.55), 0.85], "night": [Color(0.70, 0.79, 0.96), 2.1, Color(0.29, 0.35, 0.52), 0.92], "sheet": [Color(1.0, 0.93, 0.90), 0.88, Color(0.54, 0.50, 0.54), 0.58]}
 
 
 static func make(who: String) -> HeroRig:
@@ -15,7 +15,12 @@ static func make(who: String) -> HeroRig:
 		"vigil": return HeroVigil.new()
 		"gleaner": return HeroGleaner.new()
 		"martyr": return HeroMartyr.new()
+		"reeve", "reeve_empty":
+			var man := HeroReeve.new()
+			man.empty = who.ends_with("_empty")
+			return man
 		"bare", "bare_more": return HeroBare.new(who == "bare_more")
+		"reeve_wolf": return WolfReeve.new()
 		"vigil_wolf": return WolfVigil.new()
 		"gleaner_wolf": return WolfGleaner.new()
 		"pierced":
@@ -27,9 +32,10 @@ static func make(who: String) -> HeroRig:
 
 func _ready() -> void:
 	var look: Array = LOOKS[Args.get_value("light", "day")]
+	var plain := Args.get_value("light", "day") == "sheet"   # as a model sheet is lit
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.085, 0.088, 0.115)
+	env.background_color = Color(0.085, 0.088, 0.115) if not plain else Color(0.205, 0.190, 0.210)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = look[2]
 	env.ambient_light_energy = look[3]
@@ -50,6 +56,8 @@ func _ready() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.17, 0.165, 0.17)
 	mat.roughness = 1.0
+	if plain:
+		mat.albedo_color = Color(0.150, 0.140, 0.156)
 	floor_.material_override = mat
 	add_child(floor_)
 	var names := Args.get_value("who", "vigil").split(",")
