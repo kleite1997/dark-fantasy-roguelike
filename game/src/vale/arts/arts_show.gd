@@ -1,0 +1,124 @@
+extends "res://src/vale/vale_lab.gd"
+## Films of the arts: a list of takes, each with who stands where, what he presses and when, and where the camera is.
+## The rules and the bodies are the game's own; only the camera and the staging are not.
+##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
+## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
+##   "foes": [["husk", ahead, aside]], "alive": false, "slow": 1, "plain": false, "at": [x, z, degrees]}
+
+var _reel: Array = []
+var _take: Dictionary = {}
+var _left: int = 0
+var _beat: int = 0
+var _heart: Vector3
+var _stood: Vector3
+var _said: Label = Label.new()
+
+
+func _ready() -> void:
+	super()
+	hud.visible = false
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_said.position = Vector2(28, 20)
+	_said.add_theme_font_size_override("font_size", 26)
+	_said.add_theme_color_override("font_outline_color", Color.BLACK)
+	_said.add_theme_constant_override("outline_size", 8)
+	layer.add_child(_said)
+	_stood = sim.pos
+	_reel = JSON.parse_string(FileAccess.get_file_as_string(Args.get_value("reel")))
+	_next()
+
+
+func _next() -> void:
+	if _reel.is_empty():
+		get_tree().quit()
+		return
+	_take = _reel.pop_front()
+	_left = int(_take["long"])
+	_beat = 0
+	_hold = 0
+	var show := sim as ArtsSim
+	var beast: bool = _take.get("beast", false)
+	show.zones.clear()
+	show.doing.stop()
+	show.blunt.clear()
+	show.action = ""
+	show.set_hour("night" if beast else "day")
+	show.become(beast)
+	show._fill()
+	show.foes.clear()
+	for one: Art in show.kit.book.learnt():
+		show.kit.grant(one.id)
+	var worn: Array = _take.get("wear", [])
+	for i: int in worn.size():
+		show.kit.wear(StringName(worn[i]), beast, i)
+	var at: Array = _take.get("at", [_stood.x, _stood.z, 0])
+	show.pos = show.terrain.grounded(Vector3(at[0], 0, at[1]))
+	show.prev = show.pos
+	show.vel = Vector3.ZERO
+	show.yaw = at[2]
+	show.facing = Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(at[2]))
+	show.gauge = 0.0
+	for one: Array in _take.get("foes", []):
+		var f := show.spawn(one[0], show.terrain.grounded(show.pos + Vector3(one[2], 0, -one[1]).rotated(Vector3.UP, deg_to_rad(at[2])))) as ValeSim.Dead
+		f.rise = 0
+		f.state = "hunt"
+		f.wait = 30 if _take.get("alive", false) else 100000
+		if not _take.get("alive", false):
+			f.max_hp = 4000.0
+			f.hp = 4000.0
+	show.events.clear()
+	view.rig.global_position = show.pos + Vector3(50, 0, 0)   # so that nothing trails over from the take before
+	_said.text = _take.get("text", "")
+	_heart = show.pos
+
+
+func _physics_process(_delta: float) -> void:
+	if _take.is_empty():
+		return
+	_beat += 1
+	if _beat % int(_take.get("slow", 1)) != 0:
+		return
+	if _hold > 0:
+		_hold -= 1
+		return
+	var t := int(_take["long"]) - _left
+	var does: Dictionary = _take.get("do", {})
+	if not _take.get("alive", false):   # they stay where they were put
+		for f: HordeSim.Foe in sim.foes:
+			(f as ValeSim.Dead).wait = 100000
+	sim.stamina = 100.0
+	sim.step(Vector2.ZERO, [{"do": does[str(t)]}] if does.has(str(t)) else [])
+	_hold = view.tell(sim.events)
+	sound.tell(sim.events)
+	sound.watch()
+	sim.events.clear()
+	_left -= 1
+	if _left <= 0:
+		_next()
+
+
+func _process(delta: float) -> void:
+	if _take.is_empty():
+		return
+	var slow := int(_take.get("slow", 1))
+	var between := float(_beat % slow + 1) / slow if _hold == 0 and slow > 1 else 1.0
+	var eye: Array = _take["eye"]
+	_heart = _heart.lerp(view.hero_at(between), 0.12)
+	var way := Basis.from_euler(Vector3(deg_to_rad(eye[1]), deg_to_rad(eye[0] + float((_take.get("at", [0, 0, 0]) as Array)[2])), 0))
+	cam.global_basis = way
+	cam.global_position = _heart + Vector3.UP * 1.15 + way.z * float(eye[2])
+	cam.global_position.y = maxf(cam.global_position.y, sim.terrain.height(cam.global_position.x, cam.global_position.z) + 0.4)
+	cam.h_offset = view.shake * 0.12 * sin(sim.t * 2.1)
+	cam.v_offset = view.shake * 0.12 * sin(sim.t * 2.9 + 1.0)
+	sound.follow(delta, _heart, cam, true)
+	view.draw(delta / slow, between, cam)
+	if _take.get("plain", false):   # the motion alone
+		for f: Dictionary in view._fx:
+			(f["node"] as Node3D).visible = false
+		(view as KnightsView)._shroud.visible = false
+		view._bits.visible_instance_count = 0
+		(view as HeroView).impact.visible = false
+		(view as HeroView).rig._smear_mesh.clear_surfaces()
+	else:
+		(view as HeroView).impact.visible = true

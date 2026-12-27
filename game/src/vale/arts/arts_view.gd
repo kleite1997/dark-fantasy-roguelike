@@ -78,6 +78,8 @@ func _in_the_way(pose: ArtPose) -> float:
 
 
 func tell(events: Array[Dictionary]) -> int:
+	if events.any(func(e: Dictionary) -> bool: return e["e"] == "art_blow" and e["hit"]):   # one mark at a time, as with his other great blows
+		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
 	var hold := super(events)
 	for e: Dictionary in events:
 		if e["e"] == "art_blow":

@@ -97,7 +97,16 @@ Audit: `audits/m1/2026-12-27-reeve-code-qa.md`; what was done about each finding
 and the shroud needs `hero_martyr.gd` and `hero_vigil.gd`: those three cannot be stripped yet.
 Missing: FPS on his PC, a fairness verdict, the sound judged by ear, `/code-review` and the T2 audit before any merge.
 
+## Arts, combos and ultimates (branch `claude/project-thread-spz2j8`, 2026-12-27)
+Keanu's eight-phase brief for skills, three paths and three ultimates. **Phase 1 (foundation) is built; phase 2 has its first six
+arts playable but not judged by him.** Architecture and rules: ADR 0015. Code `game/src/vale/arts/`, data `game/data/vale/arts/`.
+Man: Headsman's Reap (three grades), Guard Piercer, Iron Verdict. Wolf: Abyssal Fury (three blows), Beast's Charge, Earthbreaker.
+Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `--hour=night` for the wolf). A normal game cannot learn them yet.
+Film: `res://scenes/arts_show.tscn -- --reel=/abs/reel.json --alone --near` (format in `arts_show.gd`). Tests: `--only=arts`; walls: `body_audit.gd`.
+Next: his verdict on the six, then phase 3 (combos). The old tree stays until the new screen exists (phase 5).
+
 ## Open decisions (need Keanu)
+- "Perfect defence" in his combo list: use the perfect dodge he has, or add a parry.
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
