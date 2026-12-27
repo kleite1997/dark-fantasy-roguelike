@@ -58,6 +58,8 @@ func think(sim: ValeSim) -> Dictionary:
 			cmds.append({"do": "ultimate"})
 		elif sim.stamina < 18.0 or sim.heal_t > 0:
 			want = -d.normalized() * 0.7 + d.normalized().cross(Vector3.UP) * 0.7
+		elif _third(sim as PiercedSim, dist):
+			cmds.append({"do": "third"})
 		elif dist > 2.0:
 			want = d.normalized()
 		elif sim.action == "" or sim.action_t >= 15:
@@ -89,6 +91,15 @@ func think(sim: ValeSim) -> Dictionary:
 	var a := deg_to_rad(_yaw)
 	var stick := Vector2(want.dot(Vector3(cos(a), 0, -sin(a))), want.dot(Vector3(-sin(a), 0, -cos(a))))
 	return {"stick": Vector2(snappedf(stick.x, 0.001), snappedf(stick.y, 0.001)), "cmds": cmds}
+
+
+## His own button: by day once the Hound is wide awake, by night through more than one of them.
+func _third(him: PiercedSim, dist: float) -> bool:
+	if him == null or him.action != "" or him.stamina < 30.0:
+		return false
+	if him.beast:
+		return dist > 1.0 and dist < 6.0 and him.around(him.pos, 6.5).size() >= 2 and him.t % 5 == 0
+	return not him.sheathed and him.stir > 0.75 and dist < 2.5
 
 
 func _far(sim: ValeSim, foe: ValeSim.Dead) -> bool:

@@ -24,7 +24,7 @@ float noise(vec3 p) {
 void vertex() {
 	part = VERTEX;
 	high = VERTEX.y + UV2.x;
-	paint = pow(COLOR.rgb, vec3(OUTPUT_IS_SRGB ? 1.6 : 1.3));
+	paint = pow(COLOR.rgb, vec3(OUTPUT_IS_SRGB || COLOR.a < 0.5 ? 1.6 : 2.7));
 	hot = COLOR.a < 0.5 ? 1.0 : 0.0;
 }
 
@@ -37,9 +37,10 @@ void fragment() {
 		skin *= mix(1.0, mix(0.70, 1.2, step(0.45, run * 0.55 + spot * 0.45)), grime);
 		skin *= mix(1.0, 0.5 + 0.5 * smoothstep(0.0, 0.9, high), grime);
 	}
+	float soft = OUTPUT_IS_SRGB ? 1.0 : 0.35;  // what adds light of its own counts for more where the picture is kept linear
 	ALBEDO = mix(skin, vec3(1.0, 0.95, 0.88), flash);
-	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * flash * 0.6 + skin * own;
+	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * flash * 0.6 + skin * own * soft;
 	float rim = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), edge) * (1.0 - hot);
-	EMISSION += vec3(0.17, 0.22, 0.32) * step(0.25, rim) * (0.3 + rim);
+	EMISSION += vec3(0.17, 0.22, 0.32) * step(0.25, rim) * (0.3 + rim) * soft * (OUTPUT_IS_SRGB ? 1.0 : 0.5);
 	ROUGHNESS = 1.0;
 }

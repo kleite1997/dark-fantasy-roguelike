@@ -41,6 +41,11 @@ func _breathe() -> void:
 	stats["speed"] = 1.1 + 0.3 * heat
 
 
+## What the tree and the relics add to how far he reaches.
+func _reach() -> float:
+	return stats["area"] * stats["scythe_area"]
+
+
 func _warm(much: float) -> void:
 	heat = minf(1.0, heat + much)
 	_since = 0
@@ -55,12 +60,14 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 	var least := INF
 	var want := stick_to_world(stick).normalized() if stick.length() > 0.2 else facing
 	for f: Foe in around(pos, FAR):
+		if _walled(pos, f.pos):
+			continue
 		var cost: float = _flat(f.pos, pos) + absf(want.signed_angle_to(_dir_to(f), Vector3.UP)) * 4.0 - 1.5 * scent.get(f.id, 0)
 		if cost < least:
 			least = cost
 			best = f as Dead
-	if best == null:
-		return false
+	if best == null:  # nobody to leap at: his claws, so the button is never dead
+		return super(false, stick)
 	prey = best
 	_from = pos
 	action_face = _dir_to(prey)
@@ -73,12 +80,14 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 
 func _reap(_heavy: bool) -> void:
 	var spec: Dictionary = rules["player"]["light"]
+	var whole := combo == 3 and has("third_swing")
+	var reach := float(spec["reach"]) * _reach()
 	var any := false
-	for f: Foe in around(pos, float(spec["reach"]) + 1.7):
-		if _flat(f.pos, pos) < float(spec["reach"]) + f.radius and _ahead(f) < deg_to_rad(float(spec["arc"])) * 0.5:
+	for f: Foe in around(pos, reach + 1.7):
+		if _flat(f.pos, pos) < reach + f.radius and (whole or _ahead(f) < deg_to_rad(float(spec["arc"])) * 0.5):
 			any = true
 			scent[f.id] = mini(MOST, int(scent.get(f.id, 0)) + 1)
-			_strike(f, float(spec["damage"]) * (1.0 + 0.5 * heat), action_face * float(spec["knock"]), "light")
+			_strike(f, float(spec["damage"]) * (1.0 + 0.5 * heat) * (1.6 if whole else 1.0), action_face * float(spec["knock"]), "light")
 			_shake(f as Dead, float(spec["poise"]))
 	if any:
 		_warm(0.10)
@@ -135,6 +144,6 @@ func _slay(f: Foe, push: Vector3) -> void:
 
 
 func _place(at: Vector3, over: float) -> void:
-	pos = terrain.grounded(at) + Vector3.UP * over
+	pos = Vector3(at.x, terrain.floor_at(at, maxf(_from.y, prey.pos.y), 0.6), at.z) + Vector3.UP * over
 	vel = Vector3.ZERO
 	on_ground = over <= 0.02

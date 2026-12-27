@@ -7,7 +7,7 @@ signal travel_wanted(bell: int)
 signal leave_wanted
 signal restart_wanted
 
-const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow     Q  ultimate",
+const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night     F  the sword     Q  ultimate",
 	"R  drink a phial     Tab  lock on     E  use     M  map     Esc  pause"]
 
 var _note: String = ""
@@ -68,6 +68,8 @@ func _draw_play() -> void:
 	var w := size.x
 	var h := size.y
 	var v := vale()
+	if v.held_by_turn():  # nothing written over his face while he changes
+		return
 	var wide := minf(420.0, 250.0 * v.max_hp / 100.0)
 	_bar(Rect2(30, 28, wide, 11), _shown_hp, Color(0.72, 0.62, 0.46))
 	if v.hp > 0.0:
@@ -76,12 +78,13 @@ func _draw_play() -> void:
 		draw_rect(Rect2(27, 28, x1 - 27, 11), life.darkened(0.25))
 		draw_rect(Rect2(27, 30, x1 - 27, 3), life.lightened(0.15))
 	_bar(Rect2(30, 48, minf(380.0, 210.0 * v.max_stamina() / 100.0), 6), _shown_stamina, Color(0.36, 0.44, 0.30) if v.stamina > 0.0 else Color(0.5, 0.36, 0.2))
+	_draw_inside(v as PiercedSim)
 	for i: int in v.max_flasks():
-		var at := Vector2(36 + i * 21, 76)
+		var at := Vector2(36 + i * 21, 86)
 		var full := i < v.flasks
 		draw_colored_polygon(PackedVector2Array([at + Vector2(-3, -11), at + Vector2(3, -11), at + Vector2(3, -4), at + Vector2(8, 4), at + Vector2(6, 10), at + Vector2(-6, 10), at + Vector2(-8, 4), at + Vector2(-3, -4)]),
 			Color(0.70, 0.38, 0.18) if full else Color(0.16, 0.14, 0.14, 0.9))
-	_text(Vector2(34 + v.max_flasks() * 21, 82), "R", 15, PALE if v.flasks > 0 else DIM)
+	_text(Vector2(34 + v.max_flasks() * 21, 92), "R", 15, PALE if v.flasks > 0 else DIM)
 	draw_colored_polygon(PackedVector2Array([Vector2(w - 34, h - 44), Vector2(w - 26, h - 32), Vector2(w - 34, h - 20), Vector2(w - 42, h - 32)]), GOLD)
 	_text(Vector2(w - 254, h - 24), str(v.tree.embers), 24, PALE, HORIZONTAL_ALIGNMENT_RIGHT, 200)
 	for i: int in v.relics.size():
@@ -103,13 +106,28 @@ func _draw_play() -> void:
 	if _banner_t > 0.0:
 		var c := PALE
 		c.a = minf(1.0, _banner_t * 1.5)
-		_text(Vector2(w * 0.5, h * 0.27), _banner, 38, c, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(w * 0.5, h * 0.17), _banner, 38, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if _note_t > 0.0:
 		var c := GOLD
 		c.a = minf(1.0, _note_t * 1.5)
-		_text(Vector2(w * 0.5, h * 0.35), _note, 24, c, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(w * 0.5, h * 0.235), _note, 24, c, HORIZONTAL_ALIGNMENT_CENTER)
 		c = Color(DIM, c.a)
-		_text(Vector2(w * 0.5, h * 0.35 + 26), _small, 17, c, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(w * 0.5, h * 0.235 + 26), _small, 17, c, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## What is inside him. By day how far the Hound has stirred, by night how hot the hunt is; it blinks while it feeds on him.
+func _draw_inside(v: PiercedSim) -> void:
+	if v == null:
+		return
+	var k := v.heat if v.beast else v.stir
+	var eating := v.hunted() and (v.beast and v.heat <= 0.0 or not v.beast and v.stir >= 1.0)
+	var c := Color(0.62, 0.10, 0.13)
+	if eating and (v.t / 12) % 2 == 0:
+		c = Color(1.0, 0.45, 0.40)
+		k = 1.0
+	_bar(Rect2(30, 60, 150, 4), k, c)
+	if eating:
+		_text(Vector2(192, 68), "The Hound feeds on you", 15, Color(0.95, 0.42, 0.38))
 
 
 ## Thin, dark-edged, with pointed ends: part of the picture instead of a gauge laid on it.
@@ -208,7 +226,7 @@ func _draw_foes() -> void:
 
 
 func _draw_down() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.012, 0.015, minf(0.72, _down * 0.4)))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.012, 0.015, clampf(_down * 0.45 - 0.3, 0.0, 0.72)))
 	var c := Color(0.8, 0.25, 0.23, clampf(_down * 1.2 - 0.3, 0.0, 1.0))
 	_text(size * Vector2(0.5, 0.46), "The earth takes you back", 46, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if not vale().pile.is_empty():

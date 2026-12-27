@@ -33,6 +33,7 @@ var _step_at: Vector3
 var _hot: float = 0.0            # seconds the fight music still holds
 var _hearth: Array[Vector3] = []
 var _owned: int = 0
+var _hush: int = 0               # ticks the world holds its breath before a blow that needs the room
 
 
 func _ready() -> void:
@@ -99,6 +100,7 @@ func open(p_sim: ValeSim, hearth: Array[Vector3]) -> void:
 	_owned = sim.tree.owned.size()
 	_step_at = sim.pos
 	_hot = 0.0
+	_hush = 0
 
 
 func set_level(bus: String, much: float) -> void:
@@ -162,6 +164,7 @@ func _free(from: Array) -> Node:
 
 ## Once per tick of the world: things that have no event of their own.
 func watch() -> void:
+	_hush = maxi(0, _hush - 1)
 	if sim.tree.owned.size() > _owned:
 		play("bought")
 	_owned = sim.tree.owned.size()
@@ -241,6 +244,38 @@ func tell(events: Array[Dictionary]) -> void:
 			"ring":
 				if e["big"]:
 					play("bell_rest", at, -6.0)
+			"hush":
+				_hush = int(e["ticks"])
+			"drew":
+				play("swing_heavy", null, 3.0)
+				play("rite_cut", null, 1.0)
+			"cleft":
+				play("swing", null, 5.0)
+			"leapt", "mauled":
+				play("hit_heavy", null, 2.0)
+			"cracked":
+				play("hit_heavy", null, 8.0)
+				play("broken", null, 14.0)
+			"howled":
+				_hush = 0
+				play("rite_last", null, 4.0)
+				play("slam", null, 4.0)
+			"driven":
+				_hush = 0
+				play("rite_cut", null, 3.0)
+				play("slam", null, 2.0)
+			"sawn":
+				play("rite_cut", null, 1.0)
+			"reeled":
+				play("slam", null, 1.0)
+			"fell", "verdict":
+				_hush = 0
+				play("swing_heavy", null, 5.0)
+				play("slam", null, 2.0)
+			"burst":
+				_hush = 0
+				play("slam", null, 4.0)
+				play("rite_last", null, 3.0 * float(e["k"]))
 
 
 ## Every drawn frame: where the ears are, which fires are near, and which music is on top.
@@ -256,6 +291,9 @@ func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 				f.play(_rng.randf() * 8.0)
 		elif f.playing:
 			f.stop()
+	var bus := AudioServer.get_bus_index("Master")
+	var still := _hush > 0 and not quiet and sim.phase == "run"
+	AudioServer.set_bus_volume_db(bus, move_toward(AudioServer.get_bus_volume_db(bus), -20.0 if still else 0.0, delta * (120.0 if still else 1200.0)))
 	var boss := sim.boss != null and not sim.boss.dead and sim.boss_called
 	_hot = 3.5 if sim.hunted() and sim.phase == "run" else maxf(0.0, _hot - delta)
 	var down := sim.phase == "dead"

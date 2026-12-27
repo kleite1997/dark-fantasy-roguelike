@@ -1,9 +1,9 @@
 {
   "start_embers": 0,
   "branches": [
-    {"id": "reaper", "name": "THE REAPER", "text": "The scythe", "color": "#ff6d5e", "nodes": [
-      {"id": "long_haft", "name": "Long Haft", "text": "Scythe reach +15%", "cost": 20, "stats": {"scythe_area": 0.15}},
-      {"id": "honed_edge", "name": "Honed Edge", "text": "Scythe damage +20%", "cost": 30, "stats": {"scythe_damage": 0.2}},
+    {"id": "reaper", "name": "THE REAPER", "text": "The sword and the claws", "color": "#ff6d5e", "nodes": [
+      {"id": "long_haft", "name": "Long Haft", "text": "Reach +15%", "cost": 20, "stats": {"scythe_area": 0.15}},
+      {"id": "honed_edge", "name": "Honed Edge", "text": "Damage of your blows +20%", "cost": 30, "stats": {"scythe_damage": 0.2}},
       {"id": "third_swing", "name": "Third Swing", "text": "The third light blow in a row cuts all around you, 60% harder", "cost": 45, "flag": true},
       {"id": "executioner", "name": "Executioner", "text": "+40% damage to anything below 35% life", "cost": 60, "flag": true},
       {"id": "nine_cuts", "name": "Final Cut", "text": "LAST RITE: the seventh cut hits twice as hard and executes the weak", "cost": 110, "flag": true, "capstone": true}

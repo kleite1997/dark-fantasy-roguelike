@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-26 by Studio Director (main session)._
+_Last updated: 2026-12-27 by Studio Director (main session)._
 
 ## Current milestone
 M0 Proof of Concept (2.5D tech), with pre-production in parallel. Vision pivoted to tactical action RPG in 2.5D (ADR 0006). See `docs/production/milestones.md`.
@@ -78,7 +78,13 @@ Day and night (Keanu, 2026-12-27: the game moves between them, and the main char
 `ValeSim` (`clock`, `hour()`, `is_night()`, `night_k()`, `until_turn()`; events `dusk`, `nightfall`, `dawn`; `begin_turn()` for the change
 of body), looks in `vale_hours.gd`, lengths in `hours` in the rules (300 s day, 20 dusk, 180 night, 20 dawn; proposal, not confirmed).
 At night the dead see 35% further and give 50% more embers; their blows and life are unchanged. A bell can be waited at.
-Missing: final character (being built in PR 14's thread), FPS on his PC, a fairness verdict, `/code-review` and the T2 audit before any merge.
+The main character (2026-12-27): the Pierced, `game/src/vale/heroes/pierced_sim.gd` and `pierced_view.gd`. By day a man whose first blow
+pulls his own sword out of his chest; F drives it back in. By night the Hound: claws, leap, and F rolls round the sword. The change is
+forced by the hour (confirmed only by silence). Tree, relics, ultimate, death, saves and bells work in both bodies. The other heroes in that
+folder are rejected candidates used only by `scenes/hero_demo.tscn`; strip them before the T2 audit.
+Films must use `forward_plus`: the character was tuned in Compatibility and came out white in the real renderer (fixed in `vale_hero.gdshader`).
+Bot with him, same four seeds: four wins, after 0, 4, 0 and 4 deaths. Known: leaping over and over beats a Warden unhurt by his blows.
+Missing: FPS on his PC, a fairness verdict, the sound judged by ear, `/code-review` and the T2 audit before any merge.
 
 ## Open decisions (need Keanu)
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.

@@ -8,6 +8,10 @@ static func run(check: Callable) -> void:
 	_hound(check)
 	_change(check)
 	_repeat(check)
+	_in_the_vale(check)
+	_tree(check)
+	_rite(check)
+	_walls(check)
 
 
 static func _at(night: bool) -> PiercedSim:
@@ -87,3 +91,112 @@ static func _repeat(check: Callable) -> void:
 			sim.step(Vector2(sin(i * 0.01), 1.0), cmds)
 		ends.append([sim.pos, sim.hp, sim.beast, sim.stir, sim.heat, sim.foes.size()])
 	check.call("the same hands give the same night", ends[0] == ends[1])
+
+
+## Dying, waking, resting, waiting and saving, in both bodies.
+static func _in_the_vale(check: Callable) -> void:
+	var sim := _at(false)
+	sim.sheathed = false
+	sim.stir = 0.8
+	sim.iframes = 0
+	sim._hurt(999.0, sim.pos + Vector3.RIGHT, "test")
+	check.call("he can die", sim.phase == "dead")
+	_wait(sim, int(sim.rules["wake_after"]) + 1)
+	check.call("he wakes with the sword in him and nothing stirring", sim.phase == "run" and sim.sheathed and sim.stir == 0.0 and not sim.beast)
+	sim = _at(true)
+	sim.iframes = 0
+	sim._hurt(999.0, sim.pos + Vector3.RIGHT, "test")
+	_wait(sim, int(sim.rules["wake_after"]) + 1)
+	check.call("killed as the Hound he wakes as the Hound while it is night", sim.phase == "run" and sim.beast and sim.turn_t == 0)
+	sim = _at(false)
+	sim._stand_at(0)
+	_wait(sim, 2, [{"do": "use"}])
+	check.call("he rests at a bell", sim.phase == "rest")
+	_wait(sim, 1, [{"do": "wait"}])
+	check.call("waiting for night he rises as the Hound", sim.is_night() and sim.beast)
+	var kept: Variant = JSON.parse_string(JSON.stringify(sim.keep()))
+	var again := PiercedSim.new(5)
+	again.recall(kept)
+	check.call("a world saved at night opens on the Hound", again.is_night() and again.beast)
+	_wait(again, 3)
+	check.call("without the change starting over", again.turn_t == 0 and again.beast)
+	_wait(sim, 1, [{"do": "wait"}])
+	check.call("waiting for morning he rises as the man", not sim.beast and sim.sheathed)
+	sim = _at(false)
+	sim.clock = sim._ends()[1] - 5
+	_wait(sim, 40)
+	var hp := sim.hp
+	sim.iframes = 0
+	check.call("nothing hurts him while he changes", sim.turn_t > 0 and not sim._hurt(50.0, sim.pos, "test") and sim.hp == hp)
+
+
+static func _tree(check: Callable) -> void:
+	for night: bool in [false, true]:
+		var who := "the Hound" if night else "the man"
+		var dealt: Array[float] = []
+		for owned: Array[String] in [[] as Array[String], ["long_haft", "honed_edge"] as Array[String]]:
+			var sim := PiercedSim.new(5, owned)
+			sim.foes.clear()
+			sim.clock = sim._ends()[1] + 60 if night else 60
+			sim.become(night)
+			sim.rules["player"]["crit"] = 0.0
+			var f := _foe(sim, "bearer", 1.8)
+			_wait(sim, 30, [{"do": "light"}])
+			dealt.append(f.max_hp - f.hp)
+			check.call("blows of %s fill the ultimate" % who, sim.gauge > 0.0)
+		check.call("the tree makes %s hit harder" % who, dealt[0] > 0.0 and is_equal_approx(dealt[1], dealt[0] * 1.2))
+		var far: Array[bool] = []
+		for owned: Array[String] in [[] as Array[String], ["long_haft"] as Array[String]]:
+			var sim := PiercedSim.new(5, owned)
+			sim.foes.clear()
+			sim.become(night)
+			sim.combo = 1
+			sim.action_face = sim.facing
+			var reach := float(sim.rules["player"]["light"]["reach"])
+			var f := _foe(sim, "husk", 1.0)
+			f.pos = sim.pos + sim.facing * (reach + f.radius + 0.2)
+			sim._index_foes()
+			sim._reap(false)
+			far.append(f.hp < f.max_hp)
+		check.call("and reach further", far == [false, true])
+
+
+static func _rite(check: Callable) -> void:
+	for night: bool in [false, true]:
+		var sim := _at(night)
+		sim.gauge = 100.0
+		var f := _foe(sim, "husk", 3.0)
+		var seen := _wait(sim, 130, [{"do": "ultimate"}])
+		check.call("the ultimate works by %s" % ("night" if night else "day"), seen.count("cut") == 6 and "last_cut" in seen and f.dead and sim.action == "")
+		check.call("and leaves him the body he had", sim.beast == night and (night or not sim.sheathed))
+	var sim := _at(false)
+	sim.gauge = 100.0
+	sim.clock = sim._ends()[1] - 20
+	var seen := _wait(sim, 400, [{"do": "ultimate"}])
+	check.call("nightfall waits for the ultimate to end", seen.find("last_cut") < seen.find("turning") and sim.beast)
+
+
+## The moves that carry him stop at walls.
+static func _walls(check: Callable) -> void:
+	var sim := _at(true)
+	var wall: Dictionary = {}
+	for b: Dictionary in sim.terrain.blocks:
+		if float(b["top"]) - sim.terrain.height(b["pos"].x, b["pos"].z) > 2.4 and maxf(b["half"].x, b["half"].y) > 2.5:
+			wall = b
+			break
+	var thin := Vector3(1, 0, 0) if wall["half"].x < wall["half"].y else Vector3(0, 0, 1)
+	var near: float = minf(wall["half"].x, wall["half"].y)
+	for side: float in [-1.0, 1.0]:
+		sim = _at(true)
+		sim.pos = sim.terrain.grounded(wall["pos"] + thin * side * (near + 2.5))
+		sim.prev = sim.pos
+		sim.facing = -thin * side
+		_wait(sim, 60, [{"do": "third"}])
+		check.call("the wheel does not go through a wall", (sim.pos - wall["pos"]).dot(thin) * side > near)
+		sim.pos = sim.terrain.grounded(wall["pos"] + thin * side * (near + 2.5))
+		sim.facing = -thin * side
+		sim.stamina = 100.0
+		var f := _foe(sim, "husk", 1.0)
+		f.pos = sim.terrain.grounded(wall["pos"] - thin * side * (near + 1.5))
+		_wait(sim, 30, [{"do": "heavy"}])
+		check.call("nor does the leap", (sim.pos - wall["pos"]).dot(thin) * side > near)

@@ -9,6 +9,7 @@ const SOOT: Color = Color(0.055, 0.04, 0.06)
 var man: HeroPierced
 var hound: HeroTorn
 var _broken: int = 0          # how much of him has given way
+var _down_shown: int = 0
 var _hush: ColorRect
 var _hush_k: float = 0.0
 var _hush_to: float = 0.0
@@ -58,7 +59,35 @@ func _turn_at() -> int:
 	return sim.turn_len - sim.turn_t
 
 
+## The ultimate, told with the moves he has: [what, from tick, to tick, first tick of that move, last].
+func _rite() -> Array:
+	var s := me()
+	if s.action == "dark_shift":
+		return ["rise", 0, 118, 76, 141] if s.beast else ["verdict", 0, 118, 0, 64] if not s.pulled else ["draw", 0, 40, 0, 28] if s.action_t < 40 else ["verdict", 40, 118, 14, 66]
+	if s.action != "special":
+		return []
+	var cuts: Array = sim.rules["ultimate"]["rite"]["cuts"]
+	var first := int(cuts[0]) - 4
+	var end := int(cuts[-1]) + 1
+	if s.action_t < first:
+		return ["rise", 0, first, 82, 112] if s.beast else ["draw", 0, first, 0, 30] if s.pulled else ["verdict", 0, first, 0, 26]
+	if s.action_t >= end:
+		return ["wheel", end, 92, 7, 46] if s.beast else ["verdict", end, 118, 20, 66]
+	for i: int in cuts.size():
+		if s.action_t <= int(cuts[i]):
+			var from := int(cuts[i - 1]) + 1 if i > 0 else first
+			return [["claw_a", "claw_b"][i % 2] if s.beast else ["cut_down", "cut_back"][i % 2], from, int(cuts[i]), 2 if s.beast else 5, 6 if s.beast else 11]
+	return []
+
+
+func _rite_tick(r: Array) -> float:
+	return remap(minf(sim.action_t, r[2]), r[1], maxf(r[2], r[1] + 1), r[3], r[4])
+
+
 func _move_tick() -> float:
+	var rite := _rite()
+	if not rite.is_empty():
+		return _rite_tick(rite)
 	return float(_turn_at()) if sim.turn_t > 0 and sim.action == "" else super()
 
 
@@ -67,6 +96,9 @@ func _move_now() -> String:
 		if me().beast:
 			return "rise" if _turn_at() >= me().swap else "fold"
 		return "wake" if _turn_at() >= me().swap else "turn"
+	var rite := _rite()
+	if not rite.is_empty():
+		return rite[0]
 	if me().beast:
 		return super()
 	match sim.action:
@@ -78,6 +110,8 @@ func _move_now() -> String:
 
 
 func _smearing() -> bool:
+	if sim.busy():
+		return sim.action_t > 36
 	if sim.action == "wheel":
 		return sim.action_t >= 8 and sim.action_t <= 31
 	return super() if me().beast else man.sweeping(_move_now(), sim.action_t)
@@ -100,8 +134,10 @@ func _dress() -> void:
 		return
 	man.sheathed = s.sheathed
 	man.stir = s.stir
-	var winding := s.action == "heavy_attack" and s.action_t < s.action_hit or s.action == "shut" and s.action_t < 36
+	var winding := s.busy() and s.action_t < s.action_hit or s.action == "heavy_attack" and s.action_t < s.action_hit or s.action == "shut" and s.action_t < 36
 	_hush_to = 0.85 if winding and s.action_t > 3 else 0.0
+	if s.dark_t > 0:
+		winding = true
 	if s.turn_t > 0 and s.wants_beast():
 		winding = true
 		_hush_to = minf(0.95, 0.25 * _broken + 0.3)
@@ -112,7 +148,16 @@ func _dress() -> void:
 		_bit(at, Vector3(0, _rng.randf_range(3.5, 7.0) * man.aura + 2.0, 0), _rng.randf_range(0.02, 0.06), BLADE[1] if _rng.randf() < 0.35 else SOOT)
 
 
+## Dead, the world stands still but he does not: down on his knees, or the Hound folding up round the sword.
+func _go_down() -> void:
+	var down := (sim as ValeSim)._down_t
+	if sim.phase == "dead" and down != _down_shown:
+		rig.tick("fold" if me().beast else "turn", minf(down * 0.7, 56.0 if me().beast else 54.0), 0.0, sim.terrain.height(sim.pos.x, sim.pos.z))
+	_down_shown = down
+
+
 func _draw_hero(between: float, cam: Camera3D) -> void:
+	_go_down()
 	if Args.has("log") and sim.t != _was and rig == man:
 		man.report(sim.t, sim.action_t)
 	super(between, cam)
@@ -127,7 +172,20 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 func tell(events: Array[Dictionary]) -> int:
 	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["verdict", "drew", "burst", "fell"]):
 		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
-	var hold := super(events)
+	var rite := events.filter(func(e: Dictionary) -> bool: return e["e"] in ["cut", "last_cut"])
+	var hold := super(events.filter(func(e: Dictionary) -> bool: return e not in rite))
+	for e: Dictionary in rite:  # the bells ring for him in red
+		if e["e"] == "cut":
+			_slash({"pos": e["pos"], "dir": Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU), "r": 7.0, "arc": 2.6, "heavy": true, "tones": BLADE})
+			shake = maxf(shake, 0.35)
+			hold = maxi(hold, 2)
+		else:
+			_wall_ring(e["pos"], e["r"], 34, BLADE[0], BLADE[1], BLADE[2], 2.8)
+			_embers(e["pos"] + Vector3.UP * 1.2, 40, 11.0)
+			_slabs(e["pos"], 22)
+			_impact_at(e["pos"] + Vector3.UP * 1.2)
+			shake = 1.0
+			hold = maxi(hold, 12)
 	for e: Dictionary in events:
 		var tip := sim.terrain.grounded(e["pos"] + e.get("dir", Vector3.ZERO) * 2.3) if e.has("pos") else Vector3.ZERO
 		match e["e"]:

@@ -645,25 +645,11 @@ func _rest_look() -> void:
 ## What she dropped: her own mark, planted where she fell, and a thread of light to find it by.
 func fallen_mark() -> Node3D:
 	var root := Node3D.new()
-	var lp := LowPoly.new()
-	var lean := Basis.from_euler(Vector3(0.10, 0.5, 0.20))
-	lp.at = Transform3D(lean, Vector3(0, -0.1, 0))
-	lp.paint = Color(0.21, 0.12, 0.10)
-	lp.cone(Vector3.ZERO, 0.045, 0.04, 2.35, 5)
-	lp.paint = Color(0.52, 0.37, 0.16)
-	for y: float in [0.9, 1.0, 1.95]:
-		lp.cone(Vector3(0, y, 0), 0.065, 0.065, 0.05, 6)
-	lp.cone(Vector3(0, 2.12, 0), 0.10, 0.06, 0.2, 6)
-	lp.paint = Color(0.50, 0.55, 0.60)
-	lp.at = lp.at * Transform3D(Basis.IDENTITY, Vector3(0, 2.2, 0))
-	lp.slab(PackedVector2Array([Vector2(-0.12, 0.12), Vector2(0.32, 0.20), Vector2(0.74, 0.10), Vector2(1.10, -0.18), Vector2(1.34, -0.62), Vector2(1.40, -0.95), Vector2(1.12, -0.52), Vector2(0.78, -0.24), Vector2(0.36, -0.10), Vector2(-0.12, -0.08)]), 0.045)
-	lp.paint = Color(0.90, 0.95, 0.95)  # the edge still catches light
-	lp.slab(PackedVector2Array([Vector2(0.36, -0.10), Vector2(0.78, -0.24), Vector2(1.12, -0.52), Vector2(1.40, -0.95), Vector2(1.08, -0.60), Vector2(0.76, -0.33), Vector2(0.36, -0.17)]), 0.03)
-	lp.at = Transform3D(lean, Vector3(0, -0.1, 0))
-	lp.paint = Color(0.50, 0.08, 0.13)  # her ribbon, tied to the haft
-	lp.slab(PackedVector2Array([Vector2(0.03, 1.72), Vector2(-0.2, 1.62), Vector2(-0.42, 1.36), Vector2(-0.52, 1.0), Vector2(-0.4, 1.22), Vector2(-0.24, 1.46), Vector2(0.03, 1.6)]), 0.03)
-	lp.slab(PackedVector2Array([Vector2(0.03, 1.70), Vector2(-0.10, 1.44), Vector2(-0.14, 1.12), Vector2(-0.06, 1.18), Vector2(-0.02, 1.46), Vector2(0.03, 1.58)]), 0.03)
-	_put(lp.mesh(), _paint, Vector3.ZERO, 0.0, root)
+	var lp := LowPoly.new()  # a sword like his, driven into the stones
+	var smith := HeroPierced.new()
+	smith._shape("sword", lp)
+	smith.free()
+	_put(lp.mesh(), _paint, Vector3.ZERO, 0.0, root).transform = Transform3D(Basis.from_euler(Vector3(0.10, 0.5, 0.20)).scaled(Vector3.ONE * 1.2), Vector3(0, 1.45, 0))
 	var cairn := LowPoly.new()
 	for i: int in 9:
 		var a := TAU * i / 9.0 + 0.3 * (i % 2)

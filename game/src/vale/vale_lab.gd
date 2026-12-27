@@ -7,6 +7,9 @@ extends Node3D
 ##   -- --hour=night        day, dusk, last_light, night or dawn
 ##   -- --rush=25           the hours fly by and nobody attacks (for films)
 ##   -- --careless          the bot dies once, then goes back for what it dropped
+##   -- --before=5          seconds left before the next nightfall or dawn
+##   -- --do=60:light,85:third   what he does by himself, and at which tick
+##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
 
@@ -24,6 +27,7 @@ var _pitch: float = -16.0
 var _hold: int = 0
 var _late: Array = []
 var _rush: int = int(Args.get_value("rush", "0"))  # films only: extra ticks of the clock per tick
+var _taught: Dictionary = {}   # which body's buttons have been told
 var _keeps: bool = true   # write the world to disk
 
 
@@ -51,7 +55,7 @@ func _ready() -> void:
 	sound = ValeSound.new()
 	add_child(sound)
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "at", "tree", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 
 
@@ -70,7 +74,7 @@ func _open(from_save: bool) -> void:
 			if b["id"] == Args.get_value("tree"):
 				for n: Dictionary in b["nodes"]:
 					owned.append(n["id"])
-	sim = ValeSim.new(int(Args.get_value("seed", str(SEED))), owned)
+	sim = PiercedSim.new(int(Args.get_value("seed", str(SEED))), owned)
 	if from_save and FileAccess.file_exists(SAVE):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if d is Dictionary:
@@ -89,6 +93,8 @@ func _open(from_save: bool) -> void:
 		sim.facing = Vector3(-away.x, 0, -away.y)
 	if Args.has("hour"):
 		sim.set_hour(Args.get_value("hour"))
+	if Args.has("before"):
+		sim.clock += int((sim.until_turn() - float(Args.get_value("before"))) * 60.0)
 	if _rush > 0:
 		sim.foes.clear()
 	if Args.has("dropped"):
@@ -105,9 +111,11 @@ func _open(from_save: bool) -> void:
 			var b := bot.think(sim)
 			sim.step(b["stick"], b["cmds"])
 			sim.events.clear()
+	if Args.has("life"):
+		sim.hp = float(Args.get_value("life"))
 	if Args.has("charged"):
 		sim.gauge = 100.0
-	view = ValeView.new()
+	view = PiercedView.new()
 	add_child(view)
 	view.setup(sim)
 	sound.open(sim, (view.ground as ValeSet).hearth())
@@ -173,7 +181,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key == KEY_E and hud.screen == "rest":
 		Replay.push_command({"do": "leave"})
 	elif hud.screen == "play":
-		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_R: "heal", KEY_TAB: "lock"}.get(key, "")
+		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock"}.get(key, "")
 		if what != "":
 			Replay.push_command({"do": what})
 
@@ -189,6 +197,10 @@ func _physics_process(_delta: float) -> void:
 		_follow_lock()
 		if _yaw != sim.yaw or _pitch != sim.pitch:
 			Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
+	if Args.has("do") and _hold == 0:  # --do=60:light,85:light,120:heavy   what he does by himself, and when
+		for one: String in Args.get_value("do").split(","):
+			if int(one.get_slice(":", 0)) == sim.t:
+				Replay.inject({"move": [0.0, 0.0], "pressed": [], "held": [], "cmds": [{"do": one.get_slice(":", 1)}]})
 	var cmds := Replay.commands()
 	if hud.screen in ["paused", "map"]:
 		return
@@ -255,6 +267,14 @@ func _say(e: Dictionary) -> void:
 		"dawn":
 			hud.say("A grey morning")
 			_save()
+		"howled":
+			if not _taught.has("beast"):
+				_taught["beast"] = true
+				hud.note("Hunt, or it eats you", "Left click  claws     Right click  leap     F  roll round the sword", 8.0)
+		"drew":
+			if not _taught.has("man"):
+				_taught["man"] = true
+				hud.note("The sword is out, and what it held is stirring", "F  drive it back in: all that has stirred bursts out", 6.0)
 		"breath":
 			hud.say("Last Breath")
 		"dropped", "woke":
@@ -276,8 +296,38 @@ func _process(delta: float) -> void:
 	var by_hand := bot == null and Replay.mode != Replay.Mode.PLAY
 	var far := ChaseEye.DISTANCE * (0.86 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else 1.0)
 	cam.follow(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.terrain, view.shake)
+	if sim.turn_t > 0:
+		_look_at_the_change(view.hero_at(between) + Vector3.UP * 1.25)
 	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
+
+
+## While his hands are not his own the camera goes round to his face, on the side the light is, and is back before he runs.
+func _look_at_the_change(heart: Vector3) -> void:
+	var at := sim.turn_len - sim.turn_t
+	var leave: float = ((sim as WerewolfSim).howl if sim is WerewolfSim else 60) + 26.0
+	var k := smoothstep(2.0, 20.0, at) * (1.0 - smoothstep(leave, leave + 22.0, at))
+	var front := atan2(sim.facing.x, sim.facing.z)
+	var light := deg_to_rad(207.0)
+	var side := 0.65 if absf(angle_difference(front + 0.65, light)) < absf(angle_difference(front - 0.65, light)) else -0.65
+	if not _open_to(heart, front + side):  # a wall there: the other side, or stay behind him
+		side = -side
+		if not _open_to(heart, front + side):
+			return
+	var from := cam.global_basis.get_euler()
+	var far := cam.global_position.distance_to(heart)
+	var turn := Basis.from_euler(Vector3(lerpf(from.x, deg_to_rad(-3.0), k), from.y + angle_difference(from.y, front + side) * k, 0))
+	cam.global_basis = turn
+	cam.global_position = heart + Vector3.DOWN * 0.15 * k + turn.z * lerpf(far, 3.0, k)
+	cam.global_position.y = maxf(cam.global_position.y, sim.terrain.height(cam.global_position.x, cam.global_position.z) + 0.35)
+
+
+func _open_to(heart: Vector3, way: float) -> bool:
+	for i: int in range(1, 9):
+		var p := heart + Vector3(sin(way), 0, cos(way)) * 0.4 * i
+		if sim.terrain.floor_at(p, INF, 0.0) > p.y + 0.6:
+			return false
+	return true
 
 
 func get_state_string() -> String:
