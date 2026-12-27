@@ -22,6 +22,7 @@ var hock: float = 0.30              # hock to the ground
 var hock_lean: float = 24.0         # degrees back
 var tone: Dictionary = {}
 var drapes: Array = []
+var bare: bool = false              # somebody else puts the cloth on it this tick (BodyChange)
 var throat: Transform3D
 var level: Transform3D              # where the head is and how it looks
 var _glow: OmniLight3D
@@ -123,8 +124,19 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_parts["jaw"].global_transform = level * Transform3D(_turn(Vector3(p["jaw"], 0, 0)), _hinge())
 	_legs(p)
 	_put(p, move, t, floor_y)
+	if not bare:
+		dress(floor_y)
+
+
+## Cloth, chains and tail: whatever follows once the limbs are where they are.
+func dress(floor_y: float) -> void:
 	for d: Array in drapes:
 		(d[0] as Drape).tick((d[1] as Callable).call(), (d[2] as Callable).call(), floor_y, _wind(), _time <= 1)
+
+
+## What hangs from it and is not a part or a cloth.
+func extras() -> Array:
+	return []
 
 
 ## Where the jaw turns, from the root of the head.

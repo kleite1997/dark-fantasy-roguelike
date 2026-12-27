@@ -8,6 +8,7 @@ var stand: Dictionary = {}                  # his own values, on top of BASE, at
 var guard: Dictionary = {}                  # and with something in front of him
 var going: Vector3                          # metres a second, set by whoever moves him
 var gait: Gait = Gait.new([0.0, 0.5])
+var bare: bool = false                      # somebody else puts the cloth on him this tick (BodyChange)
 var drapes: Array = []                      # [Drape, pins: Callable, cores: Callable]
 var tone: Dictionary = {}                   # iron, dark, worn, hide, skin, light
 var stoop: float = 10.0                     # how far he leans into a run
@@ -38,7 +39,7 @@ func _build() -> void:
 	_add_parts(BODY)
 	_add_parts(["sword"])
 	_grow_fingers("_l", tone["iron"], tone["worn"], 0.6)
-	_grow_fingers("_r", tone["iron"], tone["worn"], 0.6)
+	_grow_fingers("_r", tone.get("claw", tone["iron"]), tone.get("nail", tone["worn"]), 0.0 if tone.has("claw") else 0.6)
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(tone["light"], 1.0)
 	_glow.omni_range = 2.2
@@ -135,6 +136,16 @@ func _legs(p: Dictionary) -> void:
 
 
 func _dress_down(floor_y: float) -> void:
+	if not bare:
+		dress(floor_y)
+
+
+## What hangs from him and is not a part or a cloth.
+func extras() -> Array:
+	return []
+
+
+func dress(floor_y: float) -> void:
 	for d: Array in drapes:
 		(d[0] as Drape).tick((d[1] as Callable).call(), (d[2] as Callable).call(), floor_y, _wind(), _time <= 1)
 

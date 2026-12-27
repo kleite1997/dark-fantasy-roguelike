@@ -7,6 +7,25 @@ extends WolfRig
 const RED: Color = HeroGleaner.RED
 const LINEN: Color = HeroGleaner.LINEN
 
+## Nightfall: bent double while it breaks out of him, then upright once, arms wide, for the whole valley.
+const RISE: Dictionary = {
+	"hip": [[0, Vector3(0, 1.08, -0.10)], [84, Vector3(0, 0.98, -0.12)], [94, Vector3(0, 1.06, -0.10), true], [104, Vector3(0, 0.96, -0.12)], [118, Vector3(0, 0.80, -0.18)], [128, Vector3(0, 1.32, -0.02), true], [160, Vector3(0, 1.33, -0.02)], [176, Vector3(0, 1.02, -0.18), true], [198, Vector3(0, 1.18, -0.16)]],
+	"hipr": [[0, Vector3(40, 0, 0)], [104, Vector3(46, 0, 0)], [118, Vector3(58, 0, 0)], [128, Vector3(-4, 0, 0), true], [160, Vector3(-6, 0, 0)], [176, Vector3(38, -4, 0)], [198, Vector3(24, -6, 0)]],
+	"chestr": [[0, Vector3(30, 0, 0)], [84, Vector3(38, 0, 0)], [94, Vector3(10, 10, 8), true], [104, Vector3(36, 0, 0)], [118, Vector3(44, 0, 0)], [128, Vector3(-18, 0, 0), true], [160, Vector3(-22, 0, 0)], [176, Vector3(36, 6, 2)], [198, Vector3(26, 10, 4)]],
+	"neckr": [[0, Vector3(94, 0, 0)], [104, Vector3(96, 0, 0)], [118, Vector3(112, 0, 0)], [128, Vector3(14, 0, 0), true], [160, Vector3(8, 0, 0)], [178, Vector3(78, 0, 0)], [198, Vector3(74, 0, 0)]],
+	"look": [[0, Vector3(40, 0, 0)], [102, Vector3(44, 0, 0)], [106, Vector3(-4, 14, 10), true], [118, Vector3(56, 0, 0)], [128, Vector3(-58, 0, 0), true], [160, Vector3(-64, 0, 0)], [178, Vector3(16, 4, 0)], [198, Vector3(12, 4, -4)]],
+	"jaw": [[0, 4.0], [104, 6.0], [106, 34.0, true], [118, 8.0], [128, 44.0, true], [156, 46.0], [172, 14.0], [198, 20.0]],
+	"heat": [[0, 1.7], [104, 4.0, true], [118, 2.5], [128, 7.0, true], [160, 5.0], [198, 1.7]],
+	"hl": [[0, Vector3(0.55, 0.30, 0.60)], [104, Vector3(0.52, 0.24, 0.62)], [118, Vector3(0.46, 0.20, 0.56)], [128, Vector3(1.10, 1.62, 0.16), true], [160, Vector3(1.12, 1.80, 0.0)], [176, Vector3(0.66, 0.42, 0.62)], [198, Vector3(0.62, 0.62, 0.52)]],
+	"hr": [[0, Vector3(-0.60, 0.60, 0.52)], [104, Vector3(-0.60, 0.50, 0.56)], [118, Vector3(-0.50, 0.45, 0.50)], [128, Vector3(-1.10, 1.72, 0.10), true], [160, Vector3(-1.12, 1.92, -0.05)], [176, Vector3(-0.72, 0.62, 0.52)], [198, Vector3(-0.66, 0.78, 0.40)]]}
+const FOLD: Dictionary = {
+	"hip": [[0, Vector3(0, 1.18, -0.16)], [16, Vector3(0, 1.26, -0.10)], [34, Vector3(0, 0.98, -0.14), true], [58, Vector3(0, 0.92, -0.12), true], [104, Vector3(0, 0.86, -0.10)]],
+	"hipr": [[0, Vector3(24, -6, 0)], [16, Vector3(4, 0, 0)], [34, Vector3(44, 0, 0)], [104, Vector3(46, 0, 0)]],
+	"chestr": [[0, Vector3(26, 10, 4)], [16, Vector3(-8, 0, 0)], [34, Vector3(40, 12, 8), true], [58, Vector3(34, 0, 0)], [104, Vector3(36, 0, 0)]],
+	"look": [[0, Vector3(12, 4, -4)], [16, Vector3(-50, 0, 0)], [34, Vector3(44, 0, 0), true], [104, Vector3(44, 0, 0)]],
+	"jaw": [[0, 20.0], [16, 44.0], [34, 6.0]],
+	"hl": [[0, Vector3(0.62, 0.62, 0.52)], [34, Vector3(0.50, 0.24, 0.60), true]], "hr": [[0, Vector3(-0.66, 0.78, 0.40)], [34, Vector3(-0.56, 0.44, 0.52), true]]}
+
 var _ball: Tether = Tether.new([0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], 0.12)
 var _links_at: Array[MeshInstance3D] = []
 
@@ -25,6 +44,7 @@ func _measure() -> void:
 	hock_lean = 26.0
 	stand = {"hip": Vector3(0, 1.18, -0.16), "hipr": Vector3(24, -6, 0), "chestr": Vector3(26, 10, 4), "neckr": Vector3(74, 0, 0), "look": Vector3(12, 4, -4), "jaw": 20.0, "fl": Vector3(0.28, 0, 0.16), "fr": Vector3(-0.30, 0, -0.26),
 		"hl": Vector3(0.62, 0.62, 0.52), "hr": Vector3(-0.66, 0.78, 0.40)}
+	moves = {"rise": HeroPierced._lined(RISE), "fold": HeroPierced._lined(FOLD)}
 	_tones(Color(1.0, 0.95, 0.84), Color(0.80, 0.40, 0.16), Color(0.24, 0.09, 0.07))
 
 
@@ -283,8 +303,12 @@ func _reach(side: String, s: float, to: Vector3, floor_y: float) -> void:
 		_parts["fist_r"].global_transform = _hang(f.origin, f.origin + way, global_basis * Vector3(-0.35, 0.55, 0.75))
 
 
-func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
-	super(p, move, t, floor_y)
+func extras() -> Array:
+	return _links_at
+
+
+func dress(floor_y: float) -> void:
+	super(floor_y)
 	_ball.tick(chest * Vector3(0.04, 0.62, 0.17), _leg_cores(0.22), floor_y, [], 0.0, 0.10)
 	for i: int in 13:
 		var up := (_ball.at[maxi(i - 1, 0)] - _ball.at[maxi(i, 1)]).normalized()

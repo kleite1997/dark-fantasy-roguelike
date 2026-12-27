@@ -28,6 +28,7 @@ var _hold: int = 0
 var _late: Array = []
 var _rush: int = int(Args.get_value("rush", "0"))  # films only: extra ticks of the clock per tick
 var _taught: Dictionary = {}   # which body's buttons have been told
+var turn_far: float = 3.0      # how close the camera comes to see him change
 var _keeps: bool = true   # write the world to disk
 
 
@@ -318,7 +319,7 @@ func _look_at_the_change(heart: Vector3) -> void:
 	var far := cam.global_position.distance_to(heart)
 	var turn := Basis.from_euler(Vector3(lerpf(from.x, deg_to_rad(-3.0), k), from.y + angle_difference(from.y, front + side) * k, 0))
 	cam.global_basis = turn
-	cam.global_position = heart + Vector3.DOWN * 0.15 * k + turn.z * lerpf(far, 3.0, k)
+	cam.global_position = heart + Vector3.DOWN * 0.15 * k + turn.z * lerpf(far, turn_far, k)
 	cam.global_position.y = maxf(cam.global_position.y, sim.terrain.height(cam.global_position.x, cam.global_position.z) + 0.35)
 
 

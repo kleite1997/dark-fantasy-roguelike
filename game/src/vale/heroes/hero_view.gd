@@ -68,8 +68,12 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		rig.dashing = clampf(1.0 - (sim.dash_t - 1) / ticks, 0.05, 1.0) if sim.dash_t > 0 else 0.0
 		rig.struck = pow(sim.hurt_t / 14.0, 1.5)
 		_dress()
-		rig.tick(_move_now(), _move_tick(), Vector2(sim.vel.x, sim.vel.z).length(), sim.terrain.height(sim.pos.x, sim.pos.z))
+		_tick_rig(sim.terrain.height(sim.pos.x, sim.pos.z))
 	rig.fade(_smearing())
+
+
+func _tick_rig(floor_y: float) -> void:
+	rig.tick(_move_now(), _move_tick(), Vector2(sim.vel.x, sim.vel.z).length(), floor_y)
 
 
 ## Two drawn frames in two tones where the worst of it lands. `--no-flash` leaves them out.

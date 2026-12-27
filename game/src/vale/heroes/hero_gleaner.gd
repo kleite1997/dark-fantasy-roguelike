@@ -10,6 +10,25 @@ const SOOT: Color = Color(0.185, 0.175, 0.185)
 var _ball: Tether = Tether.new([0.034, 0.034, 0.034, 0.034, 0.034, 0.034, 0.034, 0.034, 0.034, 0.034], 0.15)   # the chain, the weight at its end
 var _links_at: Array[MeshInstance3D] = []
 
+## Nightfall. It starts where he was bitten. He holds the arm up and watches it come.
+const DUSK: Dictionary = {
+	"hip": [[0, Vector3(0.02, 1.295, 0.0)], [18, Vector3(0.02, 1.27, -0.02)], [34, Vector3(0.06, 1.18, -0.05), true], [48, Vector3(0, 1.06, -0.04)], [58, Vector3(-0.06, 1.14, -0.05), true], [72, Vector3(0, 0.92, -0.10)], [79, Vector3(0, 0.98, -0.12), true], [90, Vector3(0, 0.88, -0.12)], [104, Vector3(0, 0.88, -0.12)]],
+	"hipr": [[0, Vector3(5, -10, -3)], [34, Vector3(-6, -16, 6), true], [48, Vector3(22, 0, 0)], [58, Vector3(-4, 14, -6), true], [72, Vector3(34, 0, 0)], [104, Vector3(40, 0, 0)]],
+	"chestr": [[0, Vector3(13, 4, 5)], [18, Vector3(20, -14, 0)], [30, Vector3(24, -16, 0)], [34, Vector3(-18, -34, 16), true], [48, Vector3(44, 6, 0)], [58, Vector3(-14, 32, -16), true], [72, Vector3(48, 0, 0)], [79, Vector3(14, -12, 8), true], [90, Vector3(46, 0, 0)], [104, Vector3(38, 0, 0)]],
+	"headr": [[0, Vector3(8, 6, -4)], [18, Vector3(14, -24, -8)], [30, Vector3(18, -26, -10)], [34, Vector3(-30, 24, 16), true], [48, Vector3(16, 0, 0)], [58, Vector3(-36, -20, -14), true], [72, Vector3(14, 0, 0)], [79, Vector3(-38, 14, 8), true], [90, Vector3(6, 0, 0)], [96, Vector3(-34, -10, -10), true], [104, Vector3(-20, 0, 0)]],
+	"hr": [[0, Vector3(-0.58, 1.12, 0.16)], [18, Vector3(-0.44, 1.32, 0.48)], [30, Vector3(-0.42, 1.38, 0.48)], [34, Vector3(-0.98, 1.62, 0.05), true], [48, Vector3(-0.60, 0.80, 0.52)], [72, Vector3(-0.56, 0.52, 0.56)]],
+	"way": [[0, Vector3(-0.62, -0.72, 0.34)], [18, Vector3(-0.52, 0.55, 0.62)], [30, Vector3(-0.52, 0.60, 0.60)], [36, Vector3(-0.85, 0.10, 0.4)], [48, Vector3(-0.5, -0.5, 0.7)]],
+	"hl": [[0, Vector3(0.56, 0.98, 0.14)], [18, Vector3(-0.10, 1.12, 0.40)], [30, Vector3(-0.12, 1.16, 0.42)], [36, Vector3(0.50, 1.10, 0.40)], [52, Vector3(0.30, 1.0, 0.50)], [58, Vector3(0.98, 1.62, 0.02), true], [72, Vector3(0.50, 0.40, 0.60)], [104, Vector3(0.48, 0.24, 0.60)]],
+	"cl": [[0, 0.12], [20, 0.75], [30, 0.85], [36, 0.1], [58, -0.15]], "cr": [[0, 1.0], [104, 1.0]],
+	"heat": [[0, 1.7], [20, 3.0], [34, 6.0, true], [48, 3.0], [58, 6.5, true], [72, 3.0], [79, 7.0, true], [104, 8.0]],
+	"fl": [[0, Vector3(0.17, 0, 0.30)], [48, Vector3(0.17, 0, 0.30)], [57, Vector3(0.24, 0.08, 0.26)], [64, Vector3(0.27, 0, 0.18), true]], "fr": [[0, Vector3(-0.20, 0, -0.18)], [62, Vector3(-0.20, 0, -0.18)], [70, Vector3(-0.26, 0.08, -0.24)], [76, Vector3(-0.29, 0, -0.30), true]]}
+const DAWN: Dictionary = {
+	"hip": [[0, Vector3(0, 0.90, -0.10)], [104, Vector3(0, 0.84, -0.06)], [124, Vector3(0, 0.86, -0.04)], [150, Vector3(0, 1.08, 0.0)], [178, Vector3(0.02, 1.295, 0.0)]],
+	"hipr": [[0, Vector3(36, 0, 0)], [104, Vector3(34, 0, 0)], [150, Vector3(18, -4, 0)], [178, Vector3(5, -10, -3)]],
+	"chestr": [[0, Vector3(38, 0, 0)], [94, Vector3(42, 0, 0)], [104, Vector3(26, -14, 0), true], [124, Vector3(38, 0, 0)], [150, Vector3(28, 0, 0)], [180, Vector3(13, 4, 5)]],
+	"headr": [[0, Vector3(6, 0, 0)], [34, Vector3(-20, 0, 0), true], [104, Vector3(8, -20, 0)], [124, Vector3(10, -30, -8)], [150, Vector3(4, 0, 0)], [184, Vector3(8, 6, -4)]],
+	"hr": [[0, Vector3(-0.56, 0.50, 0.54)], [104, Vector3(-0.56, 0.50, 0.54)], [124, Vector3(-0.42, 0.98, 0.46)], [150, Vector3(-0.50, 1.02, 0.36)], [182, Vector3(-0.58, 1.12, 0.16)]], "hl": [[0, Vector3(0.48, 0.24, 0.56)], [112, Vector3(0.48, 0.24, 0.56)], [150, Vector3(0.52, 0.70, 0.36)], [182, Vector3(0.56, 0.98, 0.14)]],
+	"fl": [[0, Vector3(0.27, 0, 0.18)], [140, Vector3(0.27, 0, 0.18)], [148, Vector3(0.22, 0.07, 0.24)], [156, Vector3(0.17, 0, 0.30)]], "fr": [[0, Vector3(-0.29, 0, -0.28)], [156, Vector3(-0.29, 0, -0.28)], [164, Vector3(-0.24, 0.07, -0.22)], [172, Vector3(-0.20, 0, -0.18)]]}
 
 func _measure() -> void:
 	tone = {"iron": Color(0.29, 0.28, 0.305), "dark": Color(0.205, 0.195, 0.215), "worn": Color(0.445, 0.415, 0.385), "hide": Color(0.275, 0.200, 0.170), "skin": Color(0.165, 0.150, 0.160), "light": Color(1.0, 0.50, 0.12, 0.0)}
@@ -26,6 +45,7 @@ func _measure() -> void:
 		"hr": Vector3(-0.58, 1.12, 0.16), "hl": Vector3(0.56, 0.98, 0.14), "way": Vector3(-0.62, -0.72, 0.34), "flat": Vector3(0.6, 0.0, 0.8), "cl": 0.12, "er": Vector3(-0.8, -0.3, -0.7), "el": Vector3(0.75, -0.2, -0.8)}
 	guard = {"hip": Vector3(0, 1.17, 0), "hipr": Vector3(12, -30, 0), "chestr": Vector3(16, -14, -4), "headr": Vector3(-8, 40, 0), "fl": Vector3(0.22, 0, 0.44), "fr": Vector3(-0.28, 0, -0.42),
 		"hr": Vector3(-0.40, 1.27, 0.10), "hl": Vector3(0.24, 1.25, 0.58), "gl": 1.0, "way": Vector3(0.52, -0.06, 0.84), "flat": Vector3(0.1, 1, 0)}
+	moves = {"turn": _lined(DUSK), "wake": _lined(DAWN)}
 	_tones(Color(1.0, 0.95, 0.84), Color(0.80, 0.40, 0.16), Color(0.24, 0.09, 0.07))
 
 
@@ -251,9 +271,13 @@ func _shape(id: String, m: LowPoly) -> void:
 					Vector2(0, -0.768), Vector2(x * 0.068, -0.780), Vector2(x * 0.146, -0.822), Vector2(x * 0.203, -0.76 - 0.20 * tall)]), 0.014)
 
 
-func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
-	super(p, move, t, floor_y)
+func dress(floor_y: float) -> void:
+	super(floor_y)
 	_swing_ball(floor_y)
+
+
+func extras() -> Array:
+	return _links_at
 
 
 ## Ten links and a weight, from the ring on his belt.
