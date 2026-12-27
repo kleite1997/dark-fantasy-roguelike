@@ -12,6 +12,7 @@ const WHIRL: Dictionary = {"length": 66, "hit": 32, "next": 48, "reach": 4.8, "a
 const POINTS: float = 1.0          # metres between him and them from which the points reach them
 const SHAFT: Vector3 = Vector3(0.45, 2.2, 1.7)   # what the shaft does of a blow's damage, push and poise
 const HOLDS: float = 0.5           # how far it must have stirred before a big one stays on the fork
+const WAITS: int = 200             # ticks before he can throw it again
 const FADES: float = 0.004
 
 
@@ -57,6 +58,8 @@ func _third() -> void:
 		super()
 	elif not busy() and action not in _own():
 		_throw()
+		if action == "chain":
+			chain_wait = WAITS
 
 
 func _cleave(reach: float, arc: float, much: float, push: float, poise: float, what: String) -> void:

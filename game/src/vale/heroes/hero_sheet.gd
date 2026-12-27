@@ -88,6 +88,7 @@ func _ready() -> void:
 			rig.tick("", 0.0, pace, 0.0)
 		if move != "":
 			for t: int in int(Args.get_value("at", "0")) + 1:
+				rig.global_basis = Basis.IDENTITY   # the view does this, and a move may turn him
 				rig.tick(move, float(t), 0.0, 0.0)
 		for n: int in turns.size():
 			for t: int in int(Args.get_value("steps", "0")) if n > 0 else 0:

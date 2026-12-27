@@ -6,6 +6,38 @@ extends WolfRig
 ## On all fours: the back level, the arms under the shoulders, the head up between them.
 const PRONE: Dictionary = {"hip": Vector3(0, 0.90, -0.30), "hipr": Vector3(66, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(62, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
 	"hl": Vector3(0.23, 0, 0.42), "hr": Vector3(-0.23, 0, 0.42), "fl": Vector3(0.25, 0, -0.34), "fr": Vector3(-0.25, 0, -0.34)}
+## Up on two legs, from over the shoulder, with all of its weight behind it.
+const RAKE: Array = [
+	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
+	{"t": 5.0, "hard": true, "hip": Vector3(0.04, 0.84, 0.34), "hipr": Vector3(24, 24, 0), "chestr": Vector3(38, 42, 10), "neckr": Vector3(74, -30, 0), "look": Vector3(18, -10, 0), "jaw": 32.0, "hr": Vector3(0.40, 0.74, 1.08), "hl": Vector3(0.66, 0.95, -0.30), "fr": Vector3(-0.32, 0, 0.64), "fl": Vector3(0.38, 0, -0.36)},
+	{"t": 8.0, "hr": Vector3(0.62, 0.54, 0.74), "chestr": Vector3(40, 50, 10)},
+	{"t": 15.0, "all": true}]
+const POUNCE: Array = [
+	{"t": 4.0, "hip": Vector3(0, 0.62, -0.28), "hipr": Vector3(44, 0, 0), "chestr": Vector3(36, 0, 0), "neckr": Vector3(84, 0, 0), "look": Vector3(14, 0, 0), "hr": Vector3(-0.36, 0.20, 0.42), "hl": Vector3(0.36, 0.20, 0.42), "fl": Vector3(0.36, 0, -0.10), "fr": Vector3(-0.36, 0, -0.26)},
+	{"t": 8.0, "hip": Vector3(0, 0.96, 0.0), "hipr": Vector3(60, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(6, 0, 0), "jaw": 30.0, "hr": Vector3(-0.42, 1.36, 1.05), "hl": Vector3(0.42, 1.36, 1.05), "fl": Vector3(0.22, 0.26, -1.0), "fr": Vector3(-0.24, 0.12, -1.1)},
+	{"t": 13.0, "hip": Vector3(0, 1.0, 0.0), "hipr": Vector3(20, 0, 0), "chestr": Vector3(-10, 0, 0), "neckr": Vector3(48, 0, 0), "look": Vector3(26, 0, 0), "jaw": 42.0, "hr": Vector3(-0.86, 1.95, 0.30), "hl": Vector3(0.86, 1.95, 0.30), "fl": Vector3(0.30, 0.48, 0.16), "fr": Vector3(-0.30, 0.40, 0.06)},
+	{"t": 17.0, "hard": true, "hip": Vector3(0, 0.72, 0.22), "hipr": Vector3(40, 0, 0), "chestr": Vector3(44, 0, 0), "neckr": Vector3(92, 0, 0), "look": Vector3(46, 0, 0), "jaw": 8.0, "hr": Vector3(-0.28, 0.72, 1.05), "hl": Vector3(0.28, 0.72, 1.05), "fl": Vector3(0.42, 0, 0.40), "fr": Vector3(-0.42, 0, 0.14)},
+	{"t": 20.0, "chestr": Vector3(50, 0, 0), "look": Vector3(52, 0, 0), "hr": Vector3(-0.26, 0.62, 1.0), "hl": Vector3(0.26, 0.62, 1.0)},
+	{"t": 23.0, "hard": true, "hip": Vector3(0, 0.94, 0.0), "chestr": Vector3(2, 12, 0), "neckr": Vector3(48, -20, 0), "look": Vector3(-10, -26, 20), "jaw": 36.0, "hr": Vector3(-1.0, 1.28, 0.28), "hl": Vector3(1.0, 1.34, 0.28)},
+	{"t": 31.0, "all": true}]
+## Twice round with its arms flung out, claws at the height of a throat; then it digs them in to stop. `spin` in degrees.
+const REEL: Array = [
+	{"t": 6.0, "spin": -58.0, "hip": Vector3(-0.04, 0.78, -0.22), "hipr": Vector3(26, -14, 0), "chestr": Vector3(38, -30, -8), "neckr": Vector3(80, 56, 0), "look": Vector3(16, 30, 0), "hr": Vector3(-0.62, 0.70, -0.40), "hl": Vector3(-0.10, 0.95, 0.60), "fl": Vector3(0.40, 0, 0.30), "fr": Vector3(-0.44, 0, -0.40)},
+	{"t": 9.0, "spin": 30.0, "hip": Vector3(0, 0.98, 0.0), "hipr": Vector3(20, 0, 0), "chestr": Vector3(16, 10, -14), "neckr": Vector3(60, 0, 0), "look": Vector3(14, 0, 0), "jaw": 40.0, "hr": Vector3(-1.06, 1.16, 0.10), "hl": Vector3(1.06, 1.02, -0.10), "fl": Vector3(0.26, 0.06, 0.20), "fr": Vector3(-0.28, 0.20, -0.26)},
+	{"t": 18.0, "spin": 360.0, "hip": Vector3(0, 1.10, 0.0), "chestr": Vector3(16, 10, 14), "fl": Vector3(0.28, 0.26, 0.10), "fr": Vector3(-0.26, 0.10, -0.10)},
+	{"t": 28.0, "spin": 700.0, "hip": Vector3(0, 0.94, 0.0), "hipr": Vector3(22, 0, 0), "chestr": Vector3(18, 10, -10), "hr": Vector3(-1.06, 1.06, 0.10), "hl": Vector3(1.06, 1.06, -0.10), "fl": Vector3(0.40, 0.04, 0.26), "fr": Vector3(-0.42, 0.06, -0.30)},
+	{"t": 31.0, "hard": true, "spin": 720.0, "hip": Vector3(0, 0.62, -0.12), "hipr": Vector3(38, 0, 0), "chestr": Vector3(42, 0, 0), "neckr": Vector3(78, 0, 0), "look": Vector3(8, 0, 0), "jaw": 24.0, "hr": Vector3(-0.70, 0.18, 0.56), "hl": Vector3(0.64, 0.18, 0.44), "fl": Vector3(0.50, 0, 0.22), "fr": Vector3(-0.48, 0, -0.44)},
+	{"t": 37.0, "spin": 720.0, "hip": Vector3(0, 0.66, -0.08), "chestr": Vector3(38, 0, 0)},
+	{"t": 46.0, "spin": 720.0, "all": true}]
+## It is hit, goes down on its hands, looks up once more, and lies down on its side under the fork.
+const SINKS: Array = [
+	{"t": 9.0, "hard": true, "hip": Vector3(0.08, 1.06, -0.16), "hipr": Vector3(-6, 12, 8), "chestr": Vector3(-8, 14, 12), "neckr": Vector3(20, -20, 0), "look": Vector3(-30, -20, 14), "jaw": 38.0, "hr": Vector3(-0.90, 1.30, 0.20), "hl": Vector3(0.70, 1.00, 0.30)},
+	{"t": 28.0, "hard": true, "hip": Vector3(0, 0.66, -0.20), "hipr": Vector3(44, 0, 4), "chestr": Vector3(46, -8, -6), "neckr": Vector3(100, 0, 0), "look": Vector3(56, 10, 0), "jaw": 12.0, "hr": Vector3(-0.44, 0.16, 0.52), "hl": Vector3(0.46, 0.16, 0.44), "fr": Vector3(-0.36, 0, -0.34)},
+	{"t": 52.0, "hip": Vector3(0.02, 0.74, -0.18), "hipr": Vector3(36, 0, -3), "chestr": Vector3(30, 6, 4), "neckr": Vector3(36, -8, 0), "look": Vector3(-34, -8, -6), "jaw": 30.0, "hr": Vector3(-0.44, 0.16, 0.52), "hl": Vector3(0.46, 0.16, 0.44)},
+	{"t": 80.0, "hard": true, "hip": Vector3(0.04, 0.27, -0.32), "hipr": Vector3(74, 0, 14), "chestr": Vector3(14, 0, 10), "neckr": Vector3(98, 14, 0), "look": Vector3(74, 20, 34), "jaw": 16.0, "hr": Vector3(-0.66, 0.10, 0.62), "hl": Vector3(0.52, 0.10, 0.92), "fl": Vector3(0.54, 0, -0.60), "fr": Vector3(-0.46, 0, -0.90)},
+	{"t": 130.0, "hip": Vector3(0.04, 0.24, -0.32), "look": Vector3(80, 22, 40), "jaw": 20.0}, {"t": 400.0, "hip": Vector3(0.04, 0.24, -0.32)}]
+## Which hand leaves a mark in the air, from which tick to which.
+const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 13, 17], ["_l", 20, 24]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
 
@@ -32,6 +64,7 @@ var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036,
 var _links_at: Array[MeshInstance3D] = []
 var _guard: MeshInstance3D
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
+var _spun: float = 0.0
 var wary: int = 0           # ticks it still keeps its hands free: set by whoever has just seen it fight
 var _down: bool = false
 var _fast: int = 0
@@ -53,11 +86,30 @@ func _measure() -> void:
 	neck_long = 0.250
 	spine = 0.215
 	hip_wide = 0.135
-	stand = {"hip": Vector3(0, 1.045, -0.05), "hipr": Vector3(10, 0, 0), "chestr": Vector3(30, 0, 0), "neckr": Vector3(72, 0, 0), "look": Vector3(31, 0, 0), "jaw": 9.0,
+	stand = {"spin": 0.0, "hip": Vector3(0, 1.045, -0.05), "hipr": Vector3(10, 0, 0), "chestr": Vector3(30, 0, 0), "neckr": Vector3(72, 0, 0), "look": Vector3(31, 0, 0), "jaw": 9.0,
 		"hl": Vector3(0.560, 0.775, 0.30), "hr": Vector3(-0.560, 0.775, 0.30), "fl": Vector3(0.40, 0, 0.02), "fr": Vector3(-0.40, 0, 0.02)}
 
-	moves = {"rise": HeroPierced._lined(RISE), "fold": HeroPierced._lined(FOLD)}
+	rest = BASE.merged(stand, true)
+	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Keyed.new(rest, POUNCE), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL), "die": Keyed.new(rest, SINKS), "rise": HeroPierced._lined(RISE), "fold": HeroPierced._lined(FOLD)}
 	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
+
+
+## On something too big to bring down at once: its feet in it, one hand and then the other.
+static func _hangs_on() -> Array:
+	var keys: Array = POUNCE.slice(0, 3)
+	var hold := {"hip": Vector3(0, 0.86, 0.02), "hipr": Vector3(12, 0, 0), "chestr": Vector3(22, 0, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(26, 0, 0), "jaw": 24.0, "hr": Vector3(-0.42, 1.52, 0.78), "hl": Vector3(0.42, 1.52, 0.78), "fl": Vector3(0.40, 0.26, 0.44), "fr": Vector3(-0.40, 0.12, 0.44)}
+	keys.append(hold.merged({"t": 17.0, "hard": true}))
+	for i: int in 3:
+		var s := 1.0 if i % 2 == 0 else -1.0
+		var t := 23.0 + 8.0 * i
+		var hand := "hr" if s > 0.0 else "hl"
+		keys.append(hold.merged({"t": t - 4.0, "chestr": Vector3(-14, -28.0 * s, 0), "neckr": Vector3(30, 14.0 * s, 0), "look": Vector3(-14, 8.0 * s, 0), "jaw": 40.0, hand: Vector3(-0.76 * s, 2.12, 0.06)}, true))
+		keys.append(hold.merged({"t": t, "hard": true, "hip": Vector3(0, 0.84, 0.14), "chestr": Vector3(34, 28.0 * s, 0), "neckr": Vector3(86, -12.0 * s, 0), "look": Vector3(48, -8.0 * s, 16.0 * s), "jaw": 6.0, hand: Vector3(0.22 * s, 1.10, 0.92)}, true))
+	keys.append(hold.merged({"t": 45.0, "hip": Vector3(0, 0.74, 0.10)}, true))
+	keys.append({"t": 50.0, "hip": Vector3(0, 1.05, -0.16), "hipr": Vector3(-20, 0, 0), "chestr": Vector3(-8, 0, 0), "neckr": Vector3(50, 0, 0), "look": Vector3(20, 0, 0), "hr": Vector3(-0.90, 1.40, 0.30), "hl": Vector3(0.90, 1.40, 0.30), "fl": Vector3(0.28, 0.32, 0.46), "fr": Vector3(-0.28, 0.28, 0.36)})
+	keys.append({"t": 56.0, "hard": true, "hip": Vector3(0, 0.64, -0.18), "hipr": Vector3(38, 0, 0), "chestr": Vector3(40, 0, 0), "neckr": Vector3(80, 0, 0), "look": Vector3(10, 0, 0), "hr": Vector3(-0.44, 0.18, 0.56), "hl": Vector3(0.44, 0.18, 0.56), "fl": Vector3(0.42, 0, 0.06), "fr": Vector3(-0.42, 0, -0.30)})
+	keys.append({"t": 60.0, "all": true})
+	return keys
 
 
 func _walks_on() -> Array:
@@ -77,7 +129,17 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_down = false
 	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
 	gait.active = 4 if prone > 0.35 else 2
+	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move == "wheel" else wrapf(_spun, -180.0, 180.0) * 0.72
+	if absf(_spun) > 0.1:
+		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(_spun))
 	super(move, t, speed, floor_y)
+	var claw := ""
+	for one: Array in STROKES.get(move, []):
+		if t >= one[1] and t <= one[2]:
+			claw = one[0]
+	if claw != "":
+		var hand: Transform3D = _parts["fist" + claw].global_transform
+		_stroke(hand * Vector3(0, -0.40, 0.09), hand.basis.x * 0.17, hand * Vector3(0, -0.05, 0), 13 if move == "wheel" else 8)
 
 
 ## Slowly it stalks: low, on two bent legs, the arms hanging and the head still. Fast it throws itself down on its hands and
@@ -246,7 +308,7 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)
 	_parts["fore" + side].global_transform = _hang(elbow, hand, front)
-	var limp := (hand - elbow).normalized() * 0.45 + Vector3.DOWN * 0.75
+	var limp := (hand - elbow).normalized() * (1.0 if STROKES.has(_doing) else 0.45) + Vector3.DOWN * (0.12 if STROKES.has(_doing) else 0.75)   # in a blow the claws lead
 	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z + Vector3.UP * 0.6, on))
 
 

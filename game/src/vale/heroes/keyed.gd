@@ -33,7 +33,7 @@ static func mirrored(keys: Array) -> Array:
 			var v: Variant = k[channel]
 			var to: String = {"hl": "hr", "hr": "hl", "fl": "fr", "fr": "fl"}.get(channel, channel)
 			if v is Vector3:
-				v = Vector3(v.x, -v.y, -v.z) if channel in ["hipr", "chestr", "headr"] else Vector3(-v.x, v.y, v.z)
+				v = Vector3(v.x, -v.y, -v.z) if channel in ["hipr", "chestr", "headr", "neckr", "look"] else Vector3(-v.x, v.y, v.z)
 			m[to] = v
 		out.append(m)
 	return out

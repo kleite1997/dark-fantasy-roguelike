@@ -38,9 +38,86 @@ const DAYBREAK: Dictionary = {
 	"cr": [[0, 0.0], [146, 0.0], [156, 1.0]], "cl": [[0, 0.1], [104, -0.1], [124, 0.6], [150, 0.25]], "heat": [[0, 1.7]],
 	"fl": [[0, Vector3(0.30, 0, 0.14)], [140, Vector3(0.30, 0, 0.14)], [148, Vector3(0.22, 0.07, 0.12)], [156, Vector3(0.165, 0, 0.10)]], "fr": [[0, Vector3(-0.32, 0, -0.18)], [156, Vector3(-0.32, 0, -0.18)], [164, Vector3(-0.24, 0.07, -0.12)], [172, Vector3(-0.165, 0, -0.06)]]}
 
+## His blows. `slip` is how far the pole has run out through his hands: short to turn it, long when the points arrive.
+const REAP: Array = [
+	{"t": 4.6, "hip": Vector3(-0.05, 1.19, -0.09), "hipr": Vector3(2, -36, 0), "chestr": Vector3(-4, -32, -7), "headr": Vector3(6, 58, 0), "hr": Vector3(-0.56, 1.52, -0.16), "way": Vector3(-0.55, 0.42, -0.72), "flat": Vector3(0.2, 1, 0.3), "slip": 0.10, "fl": Vector3(0.24, 0.05, 0.36)},
+	{"t": 7.6, "hr": Vector3(-0.56, 1.42, 0.26), "way": Vector3(-0.92, 0.08, 0.36), "slip": 0.55, "flat": Vector3(0, 1, 0.1), "fl": Vector3(0.24, 0, 0.58)},
+	{"t": 10, "hip": Vector3(0, 1.08, 0.20), "hipr": Vector3(10, 6, 0), "chestr": Vector3(15, 12, 4), "headr": Vector3(-4, -14, 0), "hr": Vector3(-0.12, 1.30, 0.62), "way": Vector3(-0.05, -0.04, 1.0), "slip": 0.90},
+	{"t": 12.6, "hipr": Vector3(12, 28, 0), "chestr": Vector3(18, 34, 8), "headr": Vector3(-6, -50, 0), "hr": Vector3(0.28, 1.18, 0.46), "way": Vector3(0.94, -0.18, 0.22), "slip": 0.90},
+	{"t": 18, "hip": Vector3(0, 1.08, 0.17), "hipr": Vector3(11, 32, 0), "chestr": Vector3(16, 40, 8), "headr": Vector3(-4, -60, 0), "hr": Vector3(0.32, 1.20, 0.30), "way": Vector3(0.78, 0.06, -0.62), "slip": 0.80, "fl": Vector3(0.24, 0, 0.58)},
+	{"t": 24, "fl": Vector3(0.32, 0.07, 0.36), "slip": 0.3},
+	{"t": 31, "all": true}]
+const REAP_BACK: Array = [
+	{"t": 4.0, "hip": Vector3(0.04, 1.06, 0.04), "hipr": Vector3(12, 38, 0), "chestr": Vector3(16, 42, 6), "headr": Vector3(-6, -66, 0), "hr": Vector3(0.30, 1.26, 0.30), "way": Vector3(0.62, 0.16, -0.76), "slip": 0.55, "flat": Vector3(0, 1, 0.1), "fl": Vector3(0.24, 0, 0.12), "fr": Vector3(-0.30, 0.14, 0.12)},
+	{"t": 7.6, "hr": Vector3(0.20, 1.34, 0.50), "way": Vector3(0.94, 0.04, 0.34), "slip": 0.80},
+	{"t": 10, "hip": Vector3(0, 1.09, 0.18), "hipr": Vector3(8, -8, 0), "chestr": Vector3(8, -12, -4), "headr": Vector3(0, 16, 0), "hr": Vector3(-0.20, 1.40, 0.62), "way": Vector3(-0.08, 0.06, 1.0), "slip": 0.90, "fr": Vector3(-0.32, 0, 0.58), "fl": Vector3(0.24, 0, -0.26)},
+	{"t": 12.8, "hipr": Vector3(4, -38, 0), "chestr": Vector3(2, -34, -9), "headr": Vector3(4, 60, 0), "hr": Vector3(-0.60, 1.50, 0.24), "way": Vector3(-0.94, 0.22, -0.02), "slip": 0.88},
+	{"t": 18, "hip": Vector3(-0.02, 1.14, 0.08), "hipr": Vector3(2, -44, 0), "chestr": Vector3(-2, -38, -10), "headr": Vector3(6, 70, 0), "hr": Vector3(-0.56, 1.58, 0.0), "way": Vector3(-0.58, 0.55, -0.60), "slip": 0.62, "fr": Vector3(-0.32, 0, 0.40), "fl": Vector3(0.24, 0, -0.12)},
+	{"t": 24, "fr": Vector3(-0.38, 0.09, 0.0), "fl": Vector3(0.32, 0.03, 0.10), "slip": 0.2},
+	{"t": 31, "all": true}]
+const FELL: Array = [
+	{"t": 5.0, "hip": Vector3(0, 1.30, -0.06), "hipr": Vector3(-6, -8, 0), "chestr": Vector3(-24, -4, 0), "headr": Vector3(6, 10, 0), "hr": Vector3(-0.17, 2.10, 0.0), "way": Vector3(-0.08, 0.50, -0.86), "slip": 0.45, "flat": Vector3(1, 0, 0), "er": Vector3(-0.8, 0.5, 0.4), "el": Vector3(0.8, 0.5, 0.4), "fl": Vector3(0.24, 0.14, 0.34)},
+	{"t": 7.4, "hip": Vector3(0, 1.22, 0.10), "hr": Vector3(-0.14, 2.12, 0.36), "way": Vector3(-0.02, 0.96, 0.24), "slip": 0.82},
+	{"t": 9.8, "hard": true, "hip": Vector3(0, 0.84, 0.30), "hipr": Vector3(28, 2, 0), "chestr": Vector3(40, 4, 0), "headr": Vector3(-36, 0, 0), "hr": Vector3(-0.10, 0.96, 0.84), "way": Vector3(0.02, -0.44, 0.90), "slip": 0.92, "flat": Vector3(1, 0, 0), "er": Vector3(-0.9, -0.3, -0.3), "el": Vector3(0.9, -0.3, -0.3), "fl": Vector3(0.26, 0, 0.70)},
+	{"t": 17, "hip": Vector3(0, 0.82, 0.28), "chestr": Vector3(42, 4, 0), "headr": Vector3(-28, 0, 0), "hr": Vector3(-0.12, 0.90, 0.78), "way": Vector3(0.02, -0.40, 0.90), "slip": 0.92},
+	{"t": 23, "way": Vector3(-0.60, -0.10, 0.75), "slip": 0.45, "fl": Vector3(0.28, 0.08, 0.50)},
+	{"t": 32, "all": true}]
+## He coils round it, low, and the whole of him goes round once behind the points. `spin` turns him, in degrees.
+const WHIRL: Array = [
+	{"t": 12, "spin": -46.0, "hip": Vector3(-0.05, 0.98, -0.12), "hipr": Vector3(14, -16, 0), "chestr": Vector3(20, -34, -6), "headr": Vector3(-6, 74, 0), "hr": Vector3(-0.50, 1.10, -0.16), "way": Vector3(-0.42, -0.22, -0.88), "slip": 0.62, "flat": Vector3(0, 1, 0.1), "fl": Vector3(0.30, 0, 0.40), "fr": Vector3(-0.38, 0, -0.42)},
+	{"t": 26, "spin": -62.0, "hip": Vector3(-0.06, 0.92, -0.16), "hipr": Vector3(16, -18, 0), "chestr": Vector3(24, -38, -6), "headr": Vector3(-8, 86, 0), "hr": Vector3(-0.48, 1.06, -0.20), "way": Vector3(-0.36, -0.20, -0.91), "slip": 0.70},
+	{"t": 29.5, "spin": -20.0, "hr": Vector3(-0.52, 1.20, 0.24), "way": Vector3(-0.86, -0.02, 0.10), "slip": 0.95, "headr": Vector3(-4, 40, 0)},
+	{"t": 32, "spin": 40.0, "hip": Vector3(0, 1.02, 0.12), "hipr": Vector3(12, 4, 0), "chestr": Vector3(12, 6, 0), "headr": Vector3(-6, 6, 0), "hr": Vector3(-0.22, 1.30, 0.56), "way": Vector3(-0.42, 0.02, 0.90), "slip": 1.0, "fl": Vector3(0.24, 0, 0.12), "fr": Vector3(-0.42, 0.12, 0.10)},
+	{"t": 40, "spin": 312.0, "hipr": Vector3(10, 8, 0), "chestr": Vector3(10, 12, 0), "headr": Vector3(-6, -10, 0), "hr": Vector3(-0.16, 1.32, 0.58), "way": Vector3(-0.10, 0.08, 1.0), "slip": 1.0, "fr": Vector3(-0.42, 0.12, 0.10)},
+	{"t": 45, "spin": 356.0, "hip": Vector3(0, 0.98, 0.16), "hipr": Vector3(12, 30, 0), "chestr": Vector3(14, 36, 6), "headr": Vector3(-6, -52, 0), "hr": Vector3(0.28, 1.22, 0.42), "way": Vector3(0.90, 0.10, 0.0), "slip": 0.90, "fr": Vector3(-0.42, 0, -0.10), "fl": Vector3(0.36, 0, 0.36)},
+	{"t": 52, "spin": 360.0, "hip": Vector3(0, 1.02, 0.12), "hr": Vector3(0.30, 1.30, 0.32), "way": Vector3(0.70, 0.40, -0.55), "slip": 0.60},
+	{"t": 66, "spin": 360.0, "all": true}]
+## The weight off his belt, thrown with the left hand; then he leans back and it comes, with whoever is on it.
+const THROWN: Array = [
+	{"t": 7, "hip": Vector3(-0.03, 1.14, -0.10), "hipr": Vector3(0, 26, 0), "chestr": Vector3(-6, 36, 6), "headr": Vector3(4, -56, 0), "gl": 0.0, "cl": 0.9, "hl": Vector3(0.62, 1.62, -0.36), "el": Vector3(0.9, 0.2, -0.4), "hr": Vector3(-0.40, 1.16, 0.34), "way": Vector3(-0.16, 0.10, 1.0), "slip": 0.45, "flat": Vector3(1, 0, 0)},
+	{"t": 12, "hip": Vector3(0, 1.10, 0.18), "hipr": Vector3(10, -16, 0), "chestr": Vector3(14, -28, -4), "headr": Vector3(-6, 40, 0), "gl": 0.0, "cl": 0.2, "hl": Vector3(0.16, 1.62, 0.84), "hr": Vector3(-0.50, 1.20, 0.10), "fl": Vector3(0.26, 0, 0.56)},
+	{"t": 18, "gl": 0.0, "cl": 1.0, "hl": Vector3(0.18, 1.52, 0.78), "way": Vector3(-0.10, 0.04, 1.0)},
+	{"t": 23, "hard": true, "hip": Vector3(0.02, 0.98, -0.16), "hipr": Vector3(-4, 22, 0), "chestr": Vector3(-8, 34, 6), "headr": Vector3(2, -52, 0), "gl": 0.0, "cl": 1.0, "hl": Vector3(0.62, 1.12, -0.20), "hr": Vector3(-0.28, 1.14, 0.44), "way": Vector3(0.05, 0.02, 1.0), "slip": 0.60},
+	{"t": 29, "gl": 0.0, "cl": 0.9, "hl": Vector3(0.60, 1.10, -0.10), "hr": Vector3(-0.24, 1.14, 0.48), "way": Vector3(0.05, 0.02, 1.0), "slip": 0.60},
+	{"t": 40, "all": true}]
+## On the points, up over his head, and down on the stones in front of him.
+const LIFTED: Array = [
+	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.22), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-14, -20, 0), "hr": Vector3(-0.10, 1.18, 0.56), "way": Vector3(0.02, -0.02, 1.0), "slip": 0.42, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.62)},
+	{"t": 8, "hip": Vector3(0, 0.88, 0.16), "chestr": Vector3(22, 10, 0), "hr": Vector3(-0.12, 1.04, 0.56), "way": Vector3(0, 0.14, 1.0), "slip": 0.42},
+	{"t": 17, "hip": Vector3(0, 1.26, 0.0), "hipr": Vector3(-8, 0, 0), "chestr": Vector3(-20, 0, 0), "headr": Vector3(-14, 0, 0), "hr": Vector3(-0.14, 1.94, 0.22), "way": Vector3(0, 0.96, 0.22), "slip": 0.42, "er": Vector3(-0.8, 0.4, 0.4), "el": Vector3(0.8, 0.4, 0.4)},
+	{"t": 21, "hip": Vector3(0, 1.28, 0.04), "hr": Vector3(-0.14, 2.02, 0.26), "way": Vector3(0, 0.92, 0.34), "slip": 0.42},
+	{"t": 26, "hard": true, "hip": Vector3(0, 0.80, 0.30), "hipr": Vector3(30, 0, 0), "chestr": Vector3(40, 0, 0), "headr": Vector3(-38, 0, 0), "hr": Vector3(-0.10, 0.98, 0.84), "way": Vector3(0, -0.40, 0.92), "slip": 0.62, "er": Vector3(-0.9, -0.3, -0.3), "el": Vector3(0.9, -0.3, -0.3), "fl": Vector3(0.26, 0, 0.74)},
+	{"t": 35, "hip": Vector3(0, 0.78, 0.28), "hr": Vector3(-0.12, 0.92, 0.80), "way": Vector3(0, -0.38, 0.92), "slip": 0.62},
+	{"t": 40, "way": Vector3(-0.50, 0.05, 0.85), "slip": 0.3, "fl": Vector3(0.30, 0.07, 0.46)},
+	{"t": 48, "all": true}]
+## Too big to lift: in, turned one way, turned the other, and out through whatever holds it.
+const TWISTED: Array = [
+	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.24), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-18, -20, 0), "hr": Vector3(-0.10, 1.26, 0.56), "way": Vector3(0.02, 0.18, 1.0), "slip": 0.62, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.64), "fr": Vector3(-0.34, 0, -0.46)},
+	{"t": 8, "hard": true, "hip": Vector3(0.05, 0.92, 0.30), "chestr": Vector3(20, 24, 14), "hr": Vector3(-0.04, 1.18, 0.62), "way": Vector3(-0.10, 0.24, 1.0), "flat": Vector3(0.1, 1, 0), "slip": 0.66},
+	{"t": 13, "chestr": Vector3(12, -4, -4), "hr": Vector3(-0.14, 1.28, 0.50), "slip": 0.58},
+	{"t": 17, "hard": true, "hip": Vector3(-0.05, 0.90, 0.32), "chestr": Vector3(24, -16, -14), "hr": Vector3(-0.22, 1.24, 0.62), "way": Vector3(0.12, 0.26, 1.0), "flat": Vector3(-1, -0.2, 0), "slip": 0.70},
+	{"t": 26, "hip": Vector3(0, 0.86, 0.12), "hipr": Vector3(18, 16, 0), "chestr": Vector3(28, 20, 0), "headr": Vector3(-24, -30, 0), "hr": Vector3(-0.16, 1.04, 0.46), "way": Vector3(0, 0.36, 1.0), "slip": 0.66},
+	{"t": 30, "hard": true, "hip": Vector3(-0.02, 1.22, -0.02), "hipr": Vector3(-6, -24, 0), "chestr": Vector3(-18, -26, -8), "headr": Vector3(4, 44, 0), "hr": Vector3(-0.34, 1.86, 0.30), "way": Vector3(-0.30, 0.94, 0.10), "slip": 0.50, "er": Vector3(-0.9, 0.3, 0.2)},
+	{"t": 38, "hr": Vector3(-0.36, 1.84, 0.24), "way": Vector3(-0.36, 0.92, -0.10), "slip": 0.4},
+	{"t": 50, "all": true}]
+## The end: he plants it, hangs from it, and stays there.
+const HANGS: Dictionary = {
+	"heat": [[0, 1.7]], "gr": [[0, 1.0]], "cr": [[0, 1.0]], "gl": [[0, 1.0], [8, 0.0], [20, 0.0], [32, 1.0]], "slip": [[0, 0.0], [30, 0.0]], "flat": [[0, Vector3(0.12, 0, 1)]],
+	"hip": [[0, Vector3(-0.02, 1.185, 0)], [12, Vector3(0.06, 1.10, -0.10)], [34, Vector3(0, 0.60, -0.10), true], [42, Vector3(0, 0.65, -0.08)], [120, Vector3(0, 0.55, -0.12)]],
+	"hipr": [[0, Vector3(3, -4, 0)], [12, Vector3(-10, 12, 4)], [34, Vector3(16, 0, 0)], [120, Vector3(20, 0, 2)]],
+	"chestr": [[0, Vector3(4, 2, 0)], [10, Vector3(-26, 10, 8), true], [34, Vector3(22, 0, 0), true], [62, Vector3(4, 0, 0)], [120, Vector3(26, 0, 5)]],
+	"headr": [[0, Vector3(6, 4, 0)], [10, Vector3(-24, 0, 8)], [34, Vector3(24, 0, 0)], [64, Vector3(-22, 0, -4)], [122, Vector3(40, 0, -12)]],
+	"hr": [[0, Vector3(-0.38, 1.545, 0.30)], [16, Vector3(-0.30, 1.50, 0.42)], [34, Vector3(-0.08, 1.34, 0.46), true], [120, Vector3(-0.08, 1.30, 0.44)]],
+	"way": [[0, Vector3(-0.72, 0.66, 0.12)], [16, Vector3(-0.20, 1, 0.05)], [34, Vector3(0.02, 1, 0.02), true], [120, Vector3(-0.06, 1, 0.08)]],
+	"hl": [[0, Vector3(0.24, 1.10, 0.34)], [12, Vector3(0.62, 1.30, 0.10)], [32, Vector3(0.0, 0.70, 0.46)]],
+	"er": [[0, Vector3(-0.9, -0.9, -0.2)]], "el": [[0, Vector3(1.0, -0.1, -0.5)]],
+	"fl": [[0, Vector3(0.40, 0, 0.16)], [18, Vector3(0.34, 0.06, 0.24)], [30, Vector3(0.28, 0, 0.32), true]], "fr": [[0, Vector3(-0.42, 0, 0.02)], [20, Vector3(-0.34, 0.04, -0.20)], [34, Vector3(-0.24, 0.02, -0.46), true]]}
+const STROKES: Dictionary = {"cut_down": Vector2(6, 14.5), "cut_back": Vector2(6, 14.5), "cut_fall": Vector2(6, 11.5), "verdict": Vector2(28, 47), "skewer": Vector2(20, 28), "drive": Vector2(27, 33), "chain": Vector2(-2, -1)}
+
 const FORK: float = 0.80      # from his right hand to the points
 const END: float = 1.24       # and to the other end
 
+var _spun: float = 0.0
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
 
 
@@ -58,7 +135,7 @@ func _measure() -> void:
 	hip_wide = 0.115
 	long = 0.80
 	held = -0.76
-	stand = {"hip": Vector3(0, 1.262, 0), "hipr": Vector3(1, -6, 0), "chestr": Vector3(3, 4, 0), "headr": Vector3(4, 4, 0), "fl": Vector3(0.165, 0, 0.10), "fr": Vector3(-0.165, 0, -0.06),
+	stand = {"slip": 0.0, "spin": 0.0, "hip": Vector3(0, 1.262, 0), "hipr": Vector3(1, -6, 0), "chestr": Vector3(3, 4, 0), "headr": Vector3(4, 4, 0), "fl": Vector3(0.165, 0, 0.10), "fr": Vector3(-0.165, 0, -0.06),
 		"hr": Vector3(-0.50, 1.34, 0.20), "way": Vector3(-0.10, 1.0, 0.04), "flat": Vector3(0.25, 0, 1), "er": Vector3(-0.8, -0.9, -0.5), "hl": Vector3(0.45, 1.085, 0.05), "el": Vector3(0.9, -0.1, -0.55), "cl": 0.25}
 	guard = {"hip": Vector3(-0.02, 1.185, 0), "hipr": Vector3(3, -4, 0), "chestr": Vector3(4, 2, 0), "headr": Vector3(6, 4, 0), "fl": Vector3(0.40, 0, 0.16), "fr": Vector3(-0.42, 0, 0.02),
 		"hr": Vector3(-0.38, 1.545, 0.30), "hl": Vector3(0.24, 1.10, 0.34), "gl": 1.0, "way": Vector3(-0.72, 0.66, 0.12), "flat": Vector3(0.12, 0.0, 1.0), "er": Vector3(-0.9, -0.9, -0.2), "el": Vector3(1.0, -0.1, -0.5)}
@@ -73,6 +150,29 @@ func _measure() -> void:
 
 
 ## `slip`: how far the pole has run out through his hands, in metres. Far out, the fork reaches and drags; the end is all he holds.
+func tick(move: String, t: float, speed: float, floor_y: float) -> void:
+	var turned := 0.0
+	if moves.has(move):
+		turned = float((moves[move] as Keyed).at(t).get("spin", 0.0))
+		_spun = turned
+	else:  # cut short: he finishes the turn by the nearer way
+		_spun = wrapf(_spun, -180.0, 180.0) * 0.72
+		turned = _spun
+	if absf(turned) > 0.1:
+		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(turned))
+	super(move, t, speed, floor_y)
+
+
+func sweeping(move: String, t: float) -> bool:
+	return STROKES.has(move) and moves.has(move) and t >= STROKES[move].x and t <= STROKES[move].y
+
+
+func _dodge(p: Dictionary, k: float) -> void:
+	super(p, k)
+	p["gl"] = lerpf(p["gl"], 0.0, smoothstep(0.0, 0.25, k))
+	p["slip"] = lerpf(p["slip"], 0.55, sin(k * PI))
+
+
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	var out: float = p.get("slip", 0.0)
 	long = FORK + out
@@ -83,6 +183,10 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 
 func _forge() -> void:
 	super()
+	for one: Array in [["cut_down", REAP], ["cut_back", REAP_BACK], ["cut_fall", FELL], ["verdict", WHIRL], ["chain", THROWN], ["skewer", LIFTED], ["drive", TWISTED]]:
+		moves[one[0]] = _flow(one[1])
+	moves["die_out"] = _lined(HANGS)
+	moves["die_in"] = moves["die_out"]
 	_glow.visible = false
 	_mat.set_shader_parameter("rust", 0.05)
 	_mat.set_shader_parameter("cold", 0.22)

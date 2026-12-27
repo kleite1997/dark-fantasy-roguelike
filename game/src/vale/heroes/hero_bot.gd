@@ -9,6 +9,8 @@ const CAST: Dictionary = {
 	"man": [["husk", Vector3(-0.3, 0, -5.0), 34], ["husk", Vector3(-1.8, 0, -13.0), 400], ["husk", Vector3(1.6, 0, -13.6), 400], ["cur", Vector3(3.0, 0, -21.0), 190], ["bearer", Vector3(0.4, 0, -16.0), 200]],
 	"dusk": [["husk", Vector3(-0.3, 0, -5.0), 34], ["husk", Vector3(-3.6, 0, -7.4), 400], ["husk", Vector3(3.4, 0, -7.8), 420], ["bearer", Vector3(0.4, 0, -11.0), 380], ["husk", Vector3(-5.0, 0, -13.0), 460]],
 	"pierced": [["husk", Vector3(-0.2, 0, -6.5), 70], ["husk", Vector3(1.7, 0, -8.6), 150], ["husk", Vector3(-2.2, 0, -9.2), 180], ["bearer", Vector3(0.6, 0, -12.5), 260], ["husk", Vector3(-3.6, 0, -13.5), 330], ["husk", Vector3(3.8, 0, -13.0), 350]],
+	"reeve": [["husk", Vector3(-0.2, 0, -6.5), 70], ["husk", Vector3(1.7, 0, -8.2), 130], ["husk", Vector3(-2.0, 0, -9.6), 300], ["bearer", Vector3(0.6, 0, -13.5), 330], ["husk", Vector3(-3.6, 0, -13.5), 330], ["husk", Vector3(3.8, 0, -13.0), 350]],
+	"reeve_night": [["husk", Vector3(-0.3, 0, -5.2), 150], ["husk", Vector3(0.6, 0, -6.8), 170], ["husk", Vector3(-0.2, 0, -8.4), 190], ["bearer", Vector3(0.4, 0, -15.0), 200], ["husk", Vector3(3.5, 0, -17.0), 300], ["husk", Vector3(-3.5, 0, -18.0), 360]],
 	"man_big": [["bearer", Vector3(0.0, 0, -5.6), 40]],
 	"seam": [["husk", Vector3(-3.4, 0, -10.0), 150], ["husk", Vector3(3.2, 0, -10.5), 190], ["bearer", Vector3(0.2, 0, -13.0), 240], ["husk", Vector3(-6.0, 0, -13.5), 260], ["cur", Vector3(5.4, 0, -14.0), 300]],
 	"hound": [["husk", Vector3(-1.4, 0, -13.5), 100], ["husk", Vector3(3.0, 0, -14.5), 170], ["bearer", Vector3(0.4, 0, -17.0), 220], ["cur", Vector3(-5.0, 0, -17.0), 360], ["husk", Vector3(4.5, 0, -18.0), 400]],
@@ -43,6 +45,9 @@ func think(sim: ValeSim) -> Dictionary:
 			"pierced":
 				var him := sim as PiercedSim
 				go = Vector3.ZERO if him.held_by_turn() else _hound(him, cmds) if him.beast else _pierced(him, cmds)
+			"reeve":
+				var reeve := sim as ReeveSim
+				go = Vector3.ZERO if reeve.held_by_turn() else _hound(reeve, cmds) if reeve.beast else _reeve(reeve, cmds)
 			"seam":
 				go = _seam(sim as SeamSim, cmds)
 			"hound":
@@ -285,6 +290,28 @@ func _man(sim: WerewolfSim, cmds: Array) -> Vector3:
 	if sim.action == "" and (foe.kind == "bearer" and d > 1.4 or sim.kills > 1 and d > 3.0):  # up to them, if they will not come
 		return _to(sim, foe.pos).normalized()
 	return Vector3.ZERO
+
+
+## Keeps them at the end of the fork: hauls in whoever hangs back, sweeps, and goes right round when they stand about him.
+func _reeve(sim: ReeveSim, cmds: Array) -> Vector3:
+	var foe := sim.nearest(sim.pos, 26.0) as ValeSim.Dead
+	if foe == null or sim.action not in ["", "attack"]:
+		return Vector3.ZERO
+	var to := _to(sim, foe.pos)
+	var d := to.length() - foe.radius
+	if sim.action == "":
+		var away := _dodge(sim, cmds)
+		if away != Vector3.ZERO:
+			return away
+	var calm := sim.around(sim.pos, 5.0).all(func(f: HordeSim.Foe) -> bool: return (f as ValeSim.Dead).state not in ["windup", "strike"])
+	var close := sim.around(sim.pos, 4.6).size()
+	if sim.action == "" and sim.chain_wait == 0 and sim.stamina > 25.0 and calm and d > 2.6 and d < 8.5 and (foe.mass < 2.0 or sim.stir >= ReeveSim.HOLDS):
+		cmds.append({"do": "third"})
+		return Vector3.ZERO
+	if (sim.action == "" or sim.action_t >= 17) and d < 2.9 and sim.stamina > 6.0:
+		cmds.append({"do": "heavy" if calm and sim.stamina > 45.0 and close >= 2 and sim.combo in [0, 3] else "light"})
+		return to.normalized() * 0.2
+	return to.normalized() * (1.0 if d > 2.2 else 0.0) if sim.action == "" else Vector3.ZERO
 
 
 ## Walks up to them with it still in him. Pulls it out into the first, cuts, takes his time over the heavy one when nobody is

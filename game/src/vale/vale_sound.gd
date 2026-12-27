@@ -251,6 +251,13 @@ func tell(events: Array[Dictionary]) -> void:
 				play("rite_cut", null, 1.0)
 			"cleft":
 				play("swing", null, 5.0)
+			"snared":
+				play("hit_iron", at)
+			"gored", "stabbed", "wrenched":
+				play("hit_heavy", at, 2.0)
+			"slammed":
+				play("slam", null, 2.0)
+				play("hit_heavy", null, 4.0)
 			"leapt", "mauled":
 				play("hit_heavy", null, 2.0)
 			"cracked":

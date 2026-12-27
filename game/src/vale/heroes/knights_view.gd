@@ -1,7 +1,7 @@
 class_name KnightsView
 extends PiercedView
-## One of the two new knights in the Vale, man by day and wolf by night. Standing, walking, running and the change (BodyChange); their
-## blows are not made yet, so in a fight they only stand there.
+## One of the new knights in the Vale, man by day and wolf by night: walking, running, the change (BodyChange). Only the Reeve
+## (ReeveSim) has blows of his own; the others stand there in a fight.
 
 var who: String
 var change: BodyChange
@@ -9,6 +9,11 @@ var _shroud: MeshInstance3D       # black fire round him while he changes, and w
 var _shroud_mat: ShaderMaterial
 var _fire: float = 0.0
 var _lean: Vector3
+var _moon: float = 0.0
+var _ready_t: int = 0             # ticks he keeps his guard up after a fight
+var _links: MultiMesh             # the chain while it is thrown
+var _weight: MeshInstance3D
+var _reel_to: Vector3             # where its end is
 
 
 func _init(p_who: String) -> void:
@@ -43,6 +48,12 @@ func setup(p_sim: HordeSim) -> void:
 	_shroud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_shroud.custom_aabb = HeroRig.WIDE
 	add_child(_shroud)
+	_links = _many(HeroReeve._link(0, 9), man._mat, 90)
+	_weight = MeshInstance3D.new()
+	_weight.mesh = HeroReeve._link(9, 9)
+	_weight.material_override = man._mat
+	add_child(_weight)
+	_weight.visible = false
 
 
 ## How much of the black fire there is now. In the change it climbs with every limb and is blown out by the howl.
@@ -50,7 +61,17 @@ func _burning() -> float:
 	if sim.turn_t > 0:
 		var at := float(_turn_at())
 		return smoothstep(4.0, 40.0, at) * (1.0 - smoothstep(150.0, 185.0, at)) if me().wants_beast() else smoothstep(4.0, 30.0, at) * (1.0 - smoothstep(110.0, 160.0, at))
-	return 0.0
+	if who != "reeve":
+		return 0.0
+	var s := me()
+	if s.busy() or s.dark_t > 0:
+		return 0.9
+	if s.beast:
+		return 0.30 * smoothstep(0.7, 1.0, s.heat) + (0.25 if s.action in ["leap", "maul", "wheel"] else 0.0)
+	var much := 0.55 * smoothstep(0.35, 1.0, s.stir)
+	if s.action == "heavy_attack" and s.action_t < s.action_hit + 6 or s.action in ["skewer", "drive"]:
+		much = maxf(much, 0.75)
+	return much
 
 
 func _tick_shroud() -> void:
@@ -92,11 +113,127 @@ func _dress() -> void:
 		var tip := man.sword * Vector3(_rng.randf_range(-0.12, 0.12), -man.long, 0)
 		for i: int in 2:
 			_bit(tip, -sim.vel * _rng.randf_range(0.0, 0.3) + Vector3(_rng.randf_range(-1.2, 1.2), _rng.randf_range(0.8, 3.0), _rng.randf_range(-1.2, 1.2)), _rng.randf_range(0.008, 0.022), Color(1.0, 0.72, 0.40) if i else Color(1.0, 0.93, 0.80))
-	if not me().beast:
-		man.sheathed = not Args.has("ready")   # he has no way of drawing it yet
+	if who == "reeve":
+		var busy := sim.action != "" or (sim as ValeSim).hunted()
+		_ready_t = 90 if busy else maxi(0, _ready_t - 1)
+		man.sheathed = _ready_t == 0 and not Args.has("ready")
+		if sim.action != "":
+			(hound as WolfReeve).wary = 32
+		_throw_chain()
+		var moon := 1.0 if me().beast and sim.turn_t == 0 else 0.0   # in the dark its outline catches the moon, or nobody could follow it
+		if not is_equal_approx(moon, _moon):
+			_moon = move_toward(_moon, moon, 0.02)
+			hound._mat.set_shader_parameter("cold", lerpf(0.22, 1.5, _moon))
+			hound._mat.set_shader_parameter("own", lerpf(0.34, 0.52, _moon))
+			for d: Array in (hound as WolfReeve).drapes:
+				(d[0] as Drape).look("cold", lerpf(0.25, 1.1, _moon))
+	elif not me().beast:
+		man.sheathed = not Args.has("ready")   # he has no way of drawing it
 	if sim.turn_t > 0 and _turn_at() < me().howl and sim.t % 2 == 0:  # it comes out of the ground round him
 		var a := _rng.randf() * TAU
 		_bit(sim.pos + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(0.2, 1.3) + Vector3.UP * 0.05, Vector3(0, _rng.randf_range(2.0, 5.0), 0), _rng.randf_range(0.015, 0.05), blade[1] if _rng.randf() < 0.4 else SOOT)
+
+
+## The chain runs out of his left hand to the weight, slack while it flies and tight when he pulls.
+func _throw_chain() -> void:
+	var s := me()
+	var out := 0.0
+	if s.action == "chain" and s.action_t >= WerewolfSim.THROW.x:
+		out = clampf(float(s.action_t - WerewolfSim.THROW.x + 1) / (WerewolfSim.THROW.y - WerewolfSim.THROW.x + 1), 0.0, 1.0)
+		if s.snared != null:
+			_reel_to = s.snared.pos + Vector3.UP * (1.1 if s.snared.kind != "cur" else 0.6)
+		elif s.action_t <= WerewolfSim.THROW.y:
+			_reel_to = s.pos + s.action_face * 7.0 + Vector3.UP * 0.8
+		elif s.action_t > WerewolfSim.HAUL.y:
+			out = 0.0
+		else:
+			_reel_to = _reel_to.lerp(s.pos + Vector3.UP, 0.22)
+	_weight.visible = out > 0.0
+	_links.visible_instance_count = 0
+	if out <= 0.0:
+		return
+	var from: Vector3 = man._parts["fist_l"].global_transform * Vector3(0, -0.06, 0.03)
+	var to := from.lerp(_reel_to, out)
+	var tight := smoothstep(WerewolfSim.THROW.y, WerewolfSim.HAUL.x, s.action_t)
+	var n := mini(_links.instance_count, int(from.distance_to(to) / 0.115) + 1)
+	var was := from
+	for i: int in n:
+		var k := float(i + 1) / n
+		var at := from.lerp(to, k) + Vector3(0.10 * sin(k * 9.0 + s.action_t), -0.5 + 0.16 * sin(k * 13.0 - s.action_t * 0.9), 0.0) * sin(k * PI) * (1.0 - tight)
+		_links.set_instance_transform(i, HeroRig._hang(at, was, Vector3.UP if absf((at - was).normalized().y) < 0.9 else Vector3.RIGHT).scaled_local(Vector3.ONE * 2.4))
+		was = at
+	_links.visible_instance_count = n
+	_weight.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * 2.0), to)
+
+
+## The howl of the ultimate comes later in this wolf's rise than in the old one's.
+func _rite() -> Array:
+	var r := super()
+	if who == "reeve" and not r.is_empty() and r[0] == "rise":
+		r[3] = 113
+		r[4] = 158
+	return r
+
+
+## A stroke left hanging in the air, leaning `lean` radians about the way it went, so that it shows from behind him too.
+func _hung(at: Vector3, dir: Vector3, r: float, arc: float, heavy: bool, lean: float) -> void:
+	_slash({"pos": at, "dir": dir, "r": r, "arc": arc, "heavy": heavy, "tones": blade})
+	(_fx[-1]["node"] as Node3D).basis = Basis(dir.normalized(), lean)
+
+
+func tell(events: Array[Dictionary]) -> int:
+	if who != "reeve":
+		return super(events)
+	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed"]):
+		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
+	var hold := super(events)
+	for e: Dictionary in events:
+		match e["e"]:
+			"cleft":  # the mark of it hangs in the air, wider than he is tall
+				_hung(e["pos"] + Vector3.UP * 0.55, e["dir"], e["r"] + 0.7, 2.9, e["hit"], -0.5 if sim.combo == 1 else 0.42)
+			"verdict":
+				for i: int in 2:
+					_hung(e["pos"] + Vector3.UP * (0.45 + 0.35 * i), e["dir"].rotated(Vector3.UP, PI * i), e["r"] + 0.9, 3.4, true, 0.16)
+			"clawed":
+				for i: int in 3:  # three claws, three marks
+					_hung(e["pos"] + Vector3.UP * (0.15 + 0.42 * i), e["dir"], 2.9 - 0.25 * absi(i - 1), 1.9, false, 0.55 if sim.combo == 2 else -0.55)
+			"sawn":
+				_hung(sim.pos + Vector3.UP * 0.55, sim.action_face.rotated(Vector3.UP, sim.action_t * 0.41), 2.8, 3.6, true, 0.2)
+			"fell":  # it splits the ground on in front of him
+				for i: int in 4:
+					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (2.2 + 0.75 * i))
+					_slabs(at, 5)
+					_embers(at, 5, 5.0)
+				_wall_ring(sim.terrain.grounded(e["pos"] + e["dir"] * 2.4), 2.8, 18, blade[0], blade[1], blade[2], 1.1)
+				if e["hit"]:
+					_impact_at(e["pos"] + e["dir"] * 2.2 + Vector3.UP * 0.8)
+			"pointed":
+				_embers(e["pos"] + Vector3.UP * 1.2, 9, 6.0)
+			"shafted":  # wood on bone: dust, no blood
+				_dust(e["pos"] + Vector3.UP, 4, Color(0.42, 0.36, 0.32), 3.0)
+			"snared":
+				_embers(e["pos"] + Vector3.UP * 1.1, 8, 4.0)
+				shake = maxf(shake, 0.25)
+				hold = maxi(hold, 4)
+			"gored", "stabbed":
+				_embers(e["pos"] + Vector3.UP * 1.1, 24, 8.0)
+				_impact_at(e["pos"] + Vector3.UP * 1.1)
+				shake = maxf(shake, 0.6)
+				hold = maxi(hold, 9 if e["e"] == "gored" else 5)
+			"wrenched":
+				_embers(e["pos"] - e["dir"] * 0.7 + Vector3.UP * 1.5, 10 + 8 * e["n"], 7.0)
+				shake = maxf(shake, 0.3 + 0.15 * e["n"])
+				hold = maxi(hold, 3 + e["n"])
+				if e["n"] == 3:
+					_impact_at(e["pos"] + Vector3.UP * 1.6)
+			"slammed":
+				_wall_ring(e["pos"], 3.8, 26, blade[0], blade[1], blade[2], 1.8)
+				_slabs(e["pos"], 22)
+				_dust(e["pos"], 18, Color(0.13, 0.115, 0.125), 7.0)
+				_impact_at(e["pos"] + Vector3.UP * 0.6)
+				shake = 1.0
+				hold = maxi(hold, 10)
+	return hold
 
 
 func _tick_rig(floor_y: float) -> void:
