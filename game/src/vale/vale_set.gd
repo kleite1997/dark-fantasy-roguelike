@@ -114,6 +114,11 @@ func _sky() -> void:
 	light_as(ValeHours.EMBER)
 
 
+## Which way the light of the hour travels over the ground.
+func moon_side() -> float:
+	return _sun.global_rotation.y
+
+
 ## Puts one hour's look on the world.
 func light_as(look: Dictionary) -> void:
 	_env.ambient_light_color = look["ambient"]
