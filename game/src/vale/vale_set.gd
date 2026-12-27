@@ -281,9 +281,7 @@ func _blocks() -> void:
 			if up > 0.12:
 				lp.box(Vector3(x + w * 0.5, top + up * 0.5 - 0.03, rng.randf_range(-0.1, 0.1)), Vector3(w, up, wide * rng.randf_range(1.3, 1.9)), Vector3(0, rng.randf_range(-0.06, 0.06), 0), 0.12)
 			x += w
-		var n := int(long / 2.2)
-		for i: int in n:
-			var bx := (i + 0.5) / n * long * 2.0 - long
+		for bx: float in ValeTerrain.buttresses(b):
 			var tall := (top - foot) * 0.66
 			lp.box(Vector3(bx, foot + tall * 0.5, 0), Vector3(0.75, tall, wide * 2.0 + 1.0), Vector3.ZERO, 0.06)
 			lp.box(Vector3(bx, foot + tall + 0.12, 0), Vector3(0.6, 0.5, wide * 2.0 + 0.55), Vector3.ZERO, 0.1)
@@ -600,10 +598,9 @@ func _tower_look() -> void:
 
 func _orchard_look() -> void:
 	var wood := LowPoly.new()
-	for i: int in 9:
-		var a := i * 2.4
-		var p := _spot("orchard", sin(a) * (5.0 + i * 1.6), cos(a) * (5.0 + i * 1.6))
-		wood.at = Transform3D(Basis(Vector3.UP, a * 1.7), p)
+	var stands := land().gallows()
+	for i: int in stands.size():
+		wood.at = Transform3D(Basis(Vector3.UP, stands[i]["turn"]), stands[i]["pos"])
 		wood.paint = Color(0.2, 0.16, 0.13)
 		wood.box(Vector3(0, 2.6, 0), Vector3(0.32, 5.6, 0.32), Vector3(0.03, 0, 0.04), 0.05).box(Vector3(1.0, 5.1, 0), Vector3(2.6, 0.28, 0.28), Vector3.ZERO, 0.04)
 		wood.box(Vector3(0.6, 4.5, 0), Vector3(0.16, 1.5, 0.16), Vector3(0, 0, -0.8))

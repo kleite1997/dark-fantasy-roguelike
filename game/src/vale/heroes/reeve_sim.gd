@@ -18,6 +18,8 @@ const REAVE: Dictionary = {"length": 28, "hit": 10, "next": 16, "reach": 3.5, "a
 const HEW: Vector2i = Vector2i(62, 30)            # length, when it lands
 const SPLIT: Vector3 = Vector3(6.2, 1.5, 62.0)    # how far on the ground splits, half how wide, what it does
 const GALLOPS: float = 4.6                        # faster than this it is on all fours and has only claws
+const UPRIGHT: Array[Vector2] = [Vector2(0.35, 0.35)]                       # its chest hangs ahead of its feet
+const ON_FOURS: Array[Vector2] = [Vector2(0.85, 0.3), Vector2(-0.5, 0.3)]   # muzzle and haunches: metres ahead, radius
 const WAITS: int = 200             # ticks before he can throw it again
 const PULLS: float = 0.9           # metres a tick at most, on his way to who is too heavy to come; walls are looked for first
 const FADES: float = 0.004
@@ -74,6 +76,17 @@ func feeding() -> bool:
 	return beast and super()
 
 
+## On all fours it is a head longer in front than a man, and its haunches trail behind. Rolling it is a ball.
+func _length() -> Array[Vector2]:
+	if turn_t > 0 and wants_beast():   # it finds the room before it needs it
+		return UPRIGHT
+	if not beast or action == "wheel":
+		return []
+	if action == "" and dash_t == 0 and vel.slide(Vector3.UP).length() < GALLOPS or forked and action in ["attack", "hew"]:
+		return UPRIGHT
+	return ON_FOURS
+
+
 func _own() -> Array:
 	return super() + ["skewer", "drive", "chain", "hew"]
 
@@ -107,7 +120,7 @@ func _reap(heavy: bool) -> void:
 	var last := combo == 3
 	var whole := last and has("third_swing")   # 400 degrees: 360 would miss, by a rounding, who stands exactly behind
 	var n := 0
-	for f: Foe in around(pos, reach + 1.7):
+	for f: Foe in struck(pos, reach + 1.7):
 		if _flat(f.pos, pos) > reach + f.radius or absf(f.pos.y - pos.y) > 2.8 or _ahead(f) > deg_to_rad(400.0 if whole else 80.0 if last else float(REAVE["arc"])) * 0.5 and _flat(f.pos, pos) > 1.0:
 			continue
 		n += 1
@@ -116,6 +129,7 @@ func _reap(heavy: bool) -> void:
 		_shake(f as Dead, float(REAVE["poise"]) * (1.6 if last else 1.0))
 	if n > 0:
 		_warm(0.12)
+	_scrape(reach, 1.2)
 	events.append({"e": "reaved", "pos": pos, "dir": action_face, "hit": n > 0, "n": n, "r": reach, "combo": combo})
 
 
@@ -130,7 +144,7 @@ func _act() -> void:
 	if action_t != HEW.y:
 		return
 	var n := 0
-	for f: Foe in around(pos, SPLIT.x + 1.7):   # along the crack, and whoever is under the iron itself
+	for f: Foe in struck(pos, SPLIT.x + 1.7):   # along the crack, and whoever is under the iron itself
 		var to := (f.pos - pos).slide(Vector3.UP)
 		var on := to.dot(action_face)
 		if on < -0.6 or on > SPLIT.x + f.radius or (to - action_face * on).length() > SPLIT.y + f.radius or absf(f.pos.y - pos.y) > 2.8:
@@ -141,6 +155,7 @@ func _act() -> void:
 		_shake(f as Dead, 75.0)
 	if n > 0:
 		_warm(0.25)
+	_scrape(2.4, 0.0)
 	events.append({"e": "hewn", "pos": pos, "dir": action_face, "hit": n > 0, "n": n, "r": SPLIT.x})
 
 
@@ -176,7 +191,7 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 	reach *= _reach()
 	var n := 0
 	var near := 0
-	for f: Foe in around(pos, reach + 1.7):
+	for f: Foe in struck(pos, reach + 1.7):
 		var d := f.pos - pos
 		if _flat(f.pos, pos) > reach + f.radius or absf(d.y) > 2.8 or _ahead(f) > deg_to_rad(arc) * 0.5 and d.length() > 1.0:
 			continue
@@ -193,6 +208,7 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 		_strike(f, much * by.x * _firm() * (float(rules["player"]["ambush"]) if asleep else 1.0), _dir_to(f) * push * by.y, "heavy" if what == "verdict" else "light")
 		_shake(f as Dead, poise * by.z)
 		events.append({"e": "pointed" if points else "shafted", "pos": at, "dir": _dir_to(f)})
+	_scrape(reach, deg_to_rad(minf(arc, 180.0)) * 0.5)
 	events.append({"e": what, "pos": pos, "dir": action_face, "hit": n > near, "n": n, "r": reach})
 
 
@@ -246,8 +262,8 @@ func _let_out(at: Vector3) -> void:
 	if stir < 0.15:
 		return
 	var wide := 2.8 + 3.2 * stir
-	events.append({"e": "burst", "pos": at, "dir": action_face, "r": wide, "k": stir, "n": around(at, wide).size()})
-	for f: Foe in around(at, wide):
+	events.append({"e": "burst", "pos": at, "dir": action_face, "r": wide, "k": stir, "n": struck(at, wide).size()})
+	for f: Foe in struck(at, wide):
 		_strike(f, 95.0 * stir, (f.pos - at).slide(Vector3.UP).normalized() * (5.0 + 7.0 * stir) + Vector3.UP * 3.0 * stir, "burst")
 		_shake(f as Dead, 80.0 * stir)
 	stir = 0.0

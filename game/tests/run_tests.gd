@@ -46,6 +46,7 @@ func _ready() -> void:
 	PiercedTest.run(_check)
 	SkeletonTest.run(self, _check)
 	ReeveTest.run(self, _check)
+	WallTest.run(_check)
 	ImpactTest.run(self, _check)
 	SyncTest.run(self, _check)
 	print("\n%d passed, %d failed" % [_passed, _failures])

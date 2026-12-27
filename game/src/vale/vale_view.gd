@@ -115,6 +115,9 @@ func tell(events: Array[Dictionary]) -> int:
 			"reap":
 				if e["hit"]:
 					hold = maxi(hold, 5 if e["heavy"] else 2)
+			"stone":
+				_dust(e["pos"] + e["dir"] * 0.15, 9, Color(1.0, 0.78, 0.42), 3.0)
+				_dust(e["pos"] + e["dir"] * 0.15, 7, Color(0.42, 0.40, 0.42), 1.6)
 			"broken":
 				_wall_ring(e["pos"], 3.4, 20, Color(1.0, 0.97, 0.82), Color(0.93, 0.7, 0.32), Color(0.42, 0.26, 0.12), 1.4)
 				shake = maxf(shake, 0.5)

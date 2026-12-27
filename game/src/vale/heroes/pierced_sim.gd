@@ -190,8 +190,8 @@ func _act() -> void:
 			if action_t == SHUT.y:
 				sheathed = true
 				var wide := 3.0 + 3.5 * stir
-				events.append({"e": "burst", "pos": pos, "dir": action_face, "r": wide, "k": stir, "n": around(pos, wide).size()})
-				for f: Foe in around(pos, wide):
+				events.append({"e": "burst", "pos": pos, "dir": action_face, "r": wide, "k": stir, "n": struck(pos, wide).size()})
+				for f: Foe in struck(pos, wide):
 					_strike(f, 30.0 + 95.0 * stir, (f.pos - pos).slide(Vector3.UP).normalized() * (6.0 + 8.0 * stir) + Vector3.UP * 3.0 * stir, "burst")
 					_shake(f as Dead, 40.0 + 80.0 * stir)
 				stir = 0.0
@@ -205,7 +205,7 @@ func _roll() -> void:
 	var slow := around(pos + action_face * 0.8, 1.9).any(func(f: Foe) -> bool: return f.mass > 2.0)
 	_carry_him(action_face * ROAD / (WHEEL.z - WHEEL.y + 1) * (0.35 if slow else 1.0))
 	var reach := (1.7 + 0.5 * heat) * _reach()
-	for f: Foe in around(pos + action_face * 0.6, reach + 1.0):
+	for f: Foe in struck(pos, reach + 1.6):
 		if _flat(f.pos, pos + action_face * 0.6) > reach + f.radius or action_t - int(_sawn.get(f.id, -99)) < 9:
 			continue
 		_sawn[f.id] = action_t
@@ -238,7 +238,7 @@ func _reap(heavy: bool) -> void:
 func _cleave(reach: float, arc: float, much: float, push: float, poise: float, what: String) -> void:
 	var n := 0
 	reach *= _reach()
-	for f: Foe in around(pos, reach + 1.7):
+	for f: Foe in struck(pos, reach + 1.7):
 		var d := f.pos - pos
 		if _flat(f.pos, pos) > reach + f.radius or absf(d.y) > 2.8 or _ahead(f) > deg_to_rad(arc) * 0.5 and d.length() > 1.0:
 			continue
