@@ -117,6 +117,7 @@ const STROKES: Dictionary = {"cut_down": Vector2(6, 14.5), "cut_back": Vector2(6
 const FORK: float = 0.80      # from his right hand to the points
 const END: float = 1.24       # and to the other end
 
+var _way: String = Args.get_value("way", "pilgrim")
 var _spun: float = 0.0
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
 
@@ -124,26 +125,25 @@ var empty: bool = false       # as on the sheet: arms away from him and nothing 
 ## Three ways for him to go; see KnightRig.pace for what each number is. `carry`: what he does with the fork, walking and running.
 const WAYS: Dictionary = {
 	# upright and unhurried, the fork a staff; running he carries it by the middle, level at his side
-	"pilgrim": {"carry": ["staff", "level"], "long": Vector2(0.95, 0.42), "share": Vector2(0.62, 0.34), "lift": Vector2(0.06, 0.24), "sway": Vector2(0.028, 0.012), "bob": Vector2(-0.020, 0.040), "settle": Vector2(0.050, 0.095), "lead": Vector2(0.02, 0.06),
+	"pilgrim": {"carry": ["staff", "level"], "long": Vector2(0.95, 0.42), "share": Vector2(0.62, 0.34), "lift": Vector2(0.06, 0.24), "sway": Vector2(0.028, 0.012), "bob": Vector2(-0.026, 0.040), "settle": Vector2(0.002, 0.050), "lead": Vector2(0.02, 0.06),
 		"behind": Vector2(0.14, 0.24), "hips": Vector2(1, 6), "chest": Vector2(2, 7), "turn": Vector2(6, 9), "drop": Vector2(3, 3), "twist": Vector2(8, 15), "roll": Vector2(2, 2), "give": Vector2(40, 50), "arm": Vector2(1.25, 1.15), "narrow": 0.58},
 	# all his iron on every step: slow, wide, rolling from foot to foot, the fork over his shoulder
-	"headsman": {"carry": ["shoulder", "shoulder"], "long": Vector2(0.98, 0.50), "share": Vector2(0.67, 0.38), "lift": Vector2(0.08, 0.20), "sway": Vector2(0.062, 0.034), "bob": Vector2(-0.030, 0.052), "settle": Vector2(0.075, 0.13), "lead": Vector2(0.03, 0.08),
+	"headsman": {"carry": ["shoulder", "shoulder"], "long": Vector2(0.98, 0.50), "share": Vector2(0.67, 0.38), "lift": Vector2(0.08, 0.20), "sway": Vector2(0.062, 0.034), "bob": Vector2(-0.030, 0.052), "settle": Vector2(0.022, 0.085), "lead": Vector2(0.03, 0.08),
 		"behind": Vector2(0.10, 0.20), "hips": Vector2(4, 9), "chest": Vector2(8, 12), "turn": Vector2(8, 10), "drop": Vector2(5, 5), "twist": Vector2(11, 14), "roll": Vector2(7, 6), "give": Vector2(130, 110), "arm": Vector2(1.0, 0.9), "narrow": 0.95},
 	# low and long, the head still, the points ahead of him; running he lets the fork trail
-	"hunter": {"carry": ["low", "drag"], "long": Vector2(1.15, 0.46), "share": Vector2(0.62, 0.32), "lift": Vector2(0.10, 0.28), "sway": Vector2(0.020, 0.010), "bob": Vector2(-0.008, 0.030), "settle": Vector2(0.130, 0.170), "lead": Vector2(0.05, 0.10),
+	"hunter": {"carry": ["low", "drag"], "long": Vector2(1.15, 0.46), "share": Vector2(0.62, 0.32), "lift": Vector2(0.10, 0.28), "sway": Vector2(0.020, 0.010), "bob": Vector2(-0.018, 0.034), "settle": Vector2(0.070, 0.125), "lead": Vector2(0.05, 0.10),
 		"behind": Vector2(0.14, 0.30), "hips": Vector2(9, 16), "chest": Vector2(14, 19), "turn": Vector2(9, 11), "drop": Vector2(2, 3), "twist": Vector2(10, 17), "roll": Vector2(2, 3), "give": Vector2(20, 40), "arm": Vector2(0.7, 1.25), "narrow": 0.50}}
 
 
 func _measure() -> void:
 	super()
-	pace = WAYS[Args.get_value("way", "pilgrim")]
 	tone = {"iron": Color(0.330, 0.302, 0.304), "dark": Color(0.246, 0.224, 0.228), "worn": Color(0.415, 0.376, 0.362), "hide": UMBER, "skin": Color(0.170, 0.152, 0.162), "light": Color(1.0, 0.5, 0.12, 0.0),
 		"glove": Color(0.215, 0.192, 0.202), "blunt": 0.8, "tip": Color(0.205, 0.182, 0.192), "claw": Color(0.215, 0.192, 0.202), "nail": Color(0.205, 0.182, 0.192)}
 	legs = Vector2(0.60, 0.505)
 	stoop = 8.0
-	gait.length = pace["long"]
-	gait.share = pace["share"]
-	gait.lift = pace["lift"]
+	palms = 0.05
+	gait.heel = 0.64
+	go(_way)
 	arms = Vector2(0.372, 0.350)
 	shoulders = Vector3(0.215, 0.405, 0.0)
 	neck = Vector3(0, 0.53, 0.015)
@@ -162,6 +162,15 @@ func _measure() -> void:
 
 	for one: Dictionary in [stand, guard]:
 		one["slip"] = 0.0
+
+
+## Which of WAYS he goes by.
+func go(way: String) -> void:
+	_way = way
+	pace = WAYS[way]
+	gait.length = pace["long"]
+	gait.share = pace["share"]
+	gait.lift = pace["lift"]
 
 
 ## `slip`: how far the pole has run out through his hands, in metres. Far out, the fork reaches and drags; the end is all he holds.
@@ -223,7 +232,7 @@ func _cloak() -> void:
 	# under it all, short and nearly black
 	var lining := Drape.new(16, 7, 0.74, 0.66, 1.35, SABLE * 0.85, 0.36, false, 0.10)
 	_plainly(lining)
-	_drape(lining, func() -> Array: return _hung(16, 1.35, TAU - 0.35, 0.07, 0.130, 0.105, 0.24), func() -> Array: return _leg_cores(0.098))
+	_drape(lining, func() -> Array: return _hung(16, 1.35, TAU - 0.35, 0.07, 0.130, 0.105, 0.24), func() -> Array: return _leg_cores(0.098) + _arm_cores(hips.origin, 0.075, 0.16))
 	# his right side: the long panel in front, longest at the side, round to the middle of the back
 	_panel([0.40, 0.66, 0.90, 1.02, 0.94, 0.90, 1.00, 1.14, 1.27, 1.24, 1.10, 1.00, 0.98, 0.94, 1.02, 0.88], 0.16, -PI + 0.05, 0.10, WINE)
 	# his left: cut away in front so the armoured leg comes out of it
@@ -246,7 +255,8 @@ func _skirt_cores() -> Array:
 	for s: String in ["_l", "_r"]:
 		var knee: Transform3D = _parts["shin" + s].global_transform
 		out.append([knee * Vector3(0, 0.10, 0.01), knee * Vector3(0, -0.10, 0.01), 0.148])
-	return out
+	var end := sword.basis.y.normalized()
+	return out + _arm_cores(hips.origin, 0.085, 0.16) + [[sword.origin - end * 0.4, sword.origin + end * 0.9, 0.05, hips.origin]]
 
 
 ## Broad pixels at the hem and no cold light on it, like the sheet.

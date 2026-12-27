@@ -28,6 +28,7 @@ var reach: float = 0.62                       # furthest a foot may be ahead of 
 var near: float = 0.62                        # the same for the fore feet of four, whose legs are shorter
 var fold: float = 0.0                         # metres more the fore feet are lifted than the hind ones
 var fling: Vector2 = Vector2.ZERO             # metres on and up the fore feet are thrown before they come down
+var heel: float = 0.50                        # how much of its time on the ground has passed when the heel comes up
 var ground: Callable                          # (Vector3) -> height; without it the floor is flat
 
 
@@ -112,7 +113,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 				foot.at = _floor(foot.at, flat)
 				landed = 1.0
 			foot.air = 0.0
-			foot.roll = 46.0 * smoothstep(0.50, 1.0, ph / duty) - 16.0 * (1.0 - smoothstep(0.0, 0.22, ph / duty))
+			foot.roll = 46.0 * smoothstep(heel, 1.0, ph / duty) - 16.0 * (1.0 - smoothstep(0.0, 0.22, ph / duty))
 			continue
 		if foot.down:
 			foot.down = false

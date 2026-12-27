@@ -42,7 +42,8 @@ func look(what: String, value: Variant) -> void:
 	_mat.set_shader_parameter(what, value)
 
 
-## `pins`: per column [where it hangs, which way it wants to fall]. `cores`: [foot, head, radius] to stay out of.
+## `pins`: per column [where it hangs, which way it wants to fall]. `cores`: [foot, head, radius] to stay out of;
+## with a fourth, the middle of the body, it is an arm, and the cloth stays between the two.
 func tick(pins: Array, cores: Array, floor_y: float, wind: Vector3, first: bool) -> void:
 	first = first or pts[0].distance_to(pins[0][0]) > 3.0
 	for c: int in cols:
@@ -94,6 +95,18 @@ func tick(pins: Array, cores: Array, floor_y: float, wind: Vector3, first: bool)
 					continue
 				var p := pts[i]
 				for core: Array in cores:
+					if core.size() > 3:   # an arm hangs outside the cloth: whatever is under it or in it is pressed in towards the body
+						var by := Geometry3D.get_closest_point_to_segment(p, core[0], core[1])
+						if absf(by.y - p.y) > core[2]:
+							continue
+						var out := Vector3(by.x - core[3].x, 0, by.z - core[3].z)
+						var far := out.length()
+						out /= maxf(far, 0.001)
+						var at := Vector3(p.x - core[3].x, 0, p.z - core[3].z)
+						var deep := at.dot(out) - maxf(0.05, far - core[2])
+						if deep > 0.0 and deep < 0.45 and (at - out * at.dot(out)).length() < core[2] * 1.3:
+							p -= out * deep
+						continue
 					var near := Geometry3D.get_closest_point_to_segment(p, core[0], core[1])
 					var off := p - near
 					if off.length_squared() < core[2] * core[2]:

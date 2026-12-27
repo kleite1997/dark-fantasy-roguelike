@@ -112,7 +112,7 @@ func _walk(p: Dictionary) -> void:
 	_spring.y += -_spring.x * 0.045 - _spring.y * 0.16
 	_spring.x += _spring.y
 	var a := gait.phase * TAU
-	var mid := a - PI * gait.duty * 0.85         # 0 when he is right over his left foot
+	var mid := a - PI * gait.duty * 0.74         # 0 when he is right over his left foot
 	var sway := cos(mid)
 	var step := cos(a)                           # 1 when the left foot lands in front
 	var drive := -cos(2.0 * mid)                 # 1 between two steps
@@ -135,11 +135,11 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 func _let_swing(p: Dictionary, s: float, k: float, run: float, swing: float, late: float) -> void:
 	var trunk := Transform3D(_turn(p["hipr"]), p["hip"]) * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
 	var from := trunk * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
-	var upper := deg_to_rad(lerpf(2.0 + 13.0 * swing * pace["arm"].x, -17.0 + 25.0 * swing * pace["arm"].y, run))
-	var bend := deg_to_rad(lerpf(14.0 + 9.0 * late * pace["arm"].x, 88.0 + 14.0 * late, run))
-	var out := lerpf(0.13, 0.17, run)
+	var upper := deg_to_rad(lerpf(2.0 + 13.0 * swing * pace["arm"].x, -13.0 + 27.0 * swing * pace["arm"].y, run))
+	var bend := deg_to_rad(lerpf(14.0 + 9.0 * late * pace["arm"].x, 54.0 + 15.0 * late, run))
+	var out := lerpf(0.27, 0.24, run)   # clear of the cloth over the hips
 	var elbow := from + Vector3(s * out, -cos(upper), sin(upper)).normalized() * arms.x
-	var hand := elbow + Vector3(s * lerpf(0.02, -0.15 - 0.08 * late, run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
+	var hand := elbow + Vector3(s * lerpf(0.10, -0.02 - 0.16 * late, run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
 	var side := "_l" if s > 0.0 else "_r"
 	p["h" + side[1]] = (p["h" + side[1]] as Vector3).lerp(hand, k)
 	p["e" + side[1]] = (p["e" + side[1]] as Vector3).normalized().lerp((trunk.basis.inverse() * (elbow - (from + hand) * 0.5)).normalized(), k)

@@ -158,6 +158,7 @@ var quick: Keyed                # the same, out of a fight: no struggle, the pul
 var sheathed: bool = true       # it is in him
 var aura: float = 0.0           # his hair and coat rise when it is close to getting out
 var stir: float = 0.0           # how close it is
+var palms: float = 0.4           # how far forward an empty hand faces; 0 the thigh
 var swell: float = 0.0          # 0 to 1: how much of him is already the other
 var worn: Dictionary            # every channel, standing with it in him
 var drawn: Dictionary           # and with it in his hand
@@ -338,7 +339,7 @@ func _reach(s: float, to: Vector3, on: Transform3D, k: float, pole: Vector3, lif
 	_elbows[side] = elbow
 	_parts["upper" + side].global_transform = Transform3D(_follow("upper" + side, (shoulder - elbow).normalized(), chest.basis.z), shoulder)
 	_parts["fore" + side].global_transform = Transform3D(_follow("fore" + side, (elbow - hand).normalized(), chest.basis.z), elbow)
-	var loose := _follow("fist" + side, (elbow - hand).normalized(), chest.basis * Vector3(-s * 0.8, 0, 0.5))
+	var loose := _follow("fist" + side, (elbow - hand).normalized(), chest.basis * Vector3(-s, 0, palms))
 	var from := loose.get_rotation_quaternion()
 	var over := from.inverse() * on.basis.get_rotation_quaternion()   # from hanging to holding; the same way round all the time
 	if over.dot(_overs.get(side, Quaternion.IDENTITY) if k > 0.0 else Quaternion.IDENTITY) < 0.0:

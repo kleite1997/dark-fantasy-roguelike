@@ -277,3 +277,13 @@ func fade(on: bool) -> void:
 			im.surface_set_uv(Vector2(c[1], 0.16 + c[2] * 0.84))
 			im.surface_add_vertex(c[0])
 	im.surface_end()
+
+
+## Forearms and hands, for cloth that hangs inside them (Drape).
+func _arm_cores(middle: Vector3, fat: float, fingers: float) -> Array:
+	var out: Array = []
+	for side: String in ["_l", "_r"]:
+		var fist: Transform3D = _parts["fist" + side].global_transform
+		out.append([_parts["fore" + side].global_position, fist.origin, fat, middle])
+		out.append([fist.origin, fist * Vector3(0, -fingers, 0.02), fat, middle])
+	return out

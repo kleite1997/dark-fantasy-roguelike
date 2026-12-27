@@ -6,6 +6,13 @@ extends WolfRig
 ## On all fours: the back level, the arms under the shoulders, the head up between them.
 const PRONE: Dictionary = {"hip": Vector3(0, 0.93, -0.42), "hipr": Vector3(80, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
 	"hl": Vector3(0.13, 0, 0.50), "hr": Vector3(-0.13, 0, 0.50), "fl": Vector3(0.19, 0, -0.80), "fr": Vector3(-0.19, 0, -0.80)}   # the feet never come as far as the hands
+## On two, with the fork in its hand: bowed over, the head hung below the shoulders, one arm limp and the other let down by the
+## weight of the iron. It does not hold itself; something holds it up.
+const BOWED: Dictionary = {"hip": Vector3(0.02, 0.985, -0.13), "hipr": Vector3(15, 7, -3), "chestr": Vector3(38, 8, 7), "neckr": Vector3(108, -6, 0), "look": Vector3(46, -8, 9), "jaw": 15.0,
+	"hl": Vector3(0.53, 0.55, 0.32), "hr": Vector3(-0.54, 0.64, 0.16), "fl": Vector3(0.33, 0, 0.16), "fr": Vector3(-0.38, 0, -0.10)}
+const GRASP: Vector3 = Vector3(0, -0.108, 0.040)   # where in the shut hand the pole lies
+const POINTS: float = 0.80      # from where the hand is on it to the points, as in the man's
+const RUNS: float = 0.46        # how far the pole has run out through its hand while it drags
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
 const RAKE: Array = [
 	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
@@ -44,6 +51,7 @@ const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]],
 const GALLOPS: Dictionary = {
 	"lope": {"beats": [0.0, 0.12, 0.38, 0.50], "long": Vector2(1.5, 0.22), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.42, "near": 0.33, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
 	"bound": {"beats": [0.0, 0.09, 0.44, 0.54], "long": Vector2(1.6, 0.27), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.45, "near": 0.40, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
+const FORKED: Array[String] = []   # moves made with the fork
 const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
 const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05
@@ -78,6 +86,12 @@ var _tail: Tether = Tether.new(TAIL, 0.42)
 var _joints: Array[MeshInstance3D] = []
 var _grown: float = 1.0        # the tail comes out of it when the man goes
 var gallop: Dictionary = GALLOPS[Args.get_value("gallop", "lope")]
+var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
+var fork: Transform3D       # where it is; its points are at -y
+var _hands: Array[Mesh] = []   # the right one open, and shut round the pole
+var _way: Vector3 = Vector3.DOWN
+var _jolt: Vector2          # a twitch, and how fast it goes
+var _jolt_at: int = 60
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _spun: float = 0.0
 var wary: int = 0           # ticks it still keeps its hands free: set by whoever has just seen it fight
@@ -144,6 +158,10 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_down = false
 	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
 	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
+	var free := busy and not FORKED.has(move) or prone > 0.45 or dashing > 0.0
+	armed = move_toward(armed, 0.0 if free or bare else 1.0, 1.0 / (4.0 if busy else 10.0))
+	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if armed > 0.55 else 0]
+	_twitch()
 	gait.active = 4 if prone > 0.35 else 2
 	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move == "wheel" else wrapf(_spun, -180.0, 180.0) * 0.72
 	if absf(_spun) > 0.1:
@@ -165,6 +183,9 @@ func _walk(p: Dictionary) -> void:
 	var speed := Vector3(going.x, 0, going.z).length()
 	var run := gait.running(speed)
 	var on := smoothstep(0.0, 1.0, prone)
+	var bent := smoothstep(0.0, 1.0, armed) * (1.0 - on)
+	for one: String in BOWED:
+		p[one] = lerp(p[one], BOWED[one], bent)
 	var upright := p.duplicate()
 	for one: String in PRONE:
 		p[one] = lerp(p[one], PRONE[one], on)
@@ -195,6 +216,7 @@ func _walk(p: Dictionary) -> void:
 	p["hr"] = upright["hr"]
 	_on_two(p, _run * (1.0 - on), run)
 	_on_four(p, _run * on, run)
+	_lurch(p, bent, run)
 	p["hip"] += Vector3(0, 0.10 * sin(PI * on) * (1.0 if not _down else -0.6), 0)   # it rises off its hands, and dives onto them
 	for i: int in 2:
 		var one: String = ["hl", "hr"][i]
@@ -218,6 +240,41 @@ func _on_two(p: Dictionary, k: float, run: float) -> void:
 	for side: Array in [["hl", 1.0], ["hr", -1.0]]:  # they hang; the shoulders swing them
 		var swing: float = -side[1] * cos(a - 0.75)
 		p[side[0]] += Vector3(-side[1] * 0.10, lerpf(-0.10, 0.02, run) + 0.05 * swing * swing + 0.05 * maxf(0.0, swing), lerpf(0.02, -0.06, run) + lerpf(0.17, 0.27, run) * swing) * k
+
+
+## It walks as if it were being walked. All of it falls onto the left foot; the right is brought up after, late; the head
+## swings behind the shoulders on a neck that does nothing; and now and then something jerks it straight.
+func _lurch(p: Dictionary, k: float, run: float) -> void:
+	if k <= 0.0:
+		return
+	var a := gait.phase * TAU
+	var walk := _run * (1.0 - 0.6 * run) * k
+	var fall := pow(maxf(0.0, cos(a - 0.7)), 2.0)        # just after the left foot has come down
+	p["hip"] += Vector3(0.045 * fall, -0.075 * fall, 0.03 * fall) * walk
+	p["hipr"] += Vector3(5.0 * fall, 0, -5.0 * fall) * walk
+	p["chestr"] += Vector3(9.0 * pow(maxf(0.0, cos(a - 1.1)), 2.0) - 3.0, 0, 9.0 * cos(a - 1.0)) * walk
+	p["neckr"] += Vector3(10.0 * pow(maxf(0.0, cos(a - 1.7)), 2.0), 9.0 * cos(a - 1.9), 0) * walk
+	p["look"] += Vector3(9.0 * pow(maxf(0.0, cos(a - 2.0)), 2.0), 8.0 * cos(a - 2.1), 10.0 * cos(a - 1.8)) * walk
+	p["hl"] += Vector3(-0.04 * cos(a - 1.4), 0.0, 0.10 * cos(a - 2.6)) * walk
+	p["hr"] = (p["hr"] as Vector3).lerp(Vector3(-0.54, 0.62 + 0.02 * cos(a), -0.02 + 0.05 * cos(a - 0.6)), _run * k)
+	var breath := sin(_clock * 0.055)
+	p["chestr"] += Vector3(2.6 * breath, 0, 0) * k * (1.0 - _run)
+	p["look"] += Vector3(2.0 * sin(_clock * 0.055 - 0.9), 0, 0) * k
+	var jolt := _jolt.x * k
+	p["chestr"] += Vector3(-15.0, 9.0, -7.0) * jolt
+	p["neckr"] += Vector3(-30.0, 14.0, 0) * jolt
+	p["look"] += Vector3(-34.0, 20.0, 26.0) * jolt
+	p["jaw"] += 22.0 * absf(jolt)
+	p["hl"] += Vector3(0.10, 0.16, -0.06) * jolt
+
+
+func _twitch() -> void:
+	_jolt_at -= 1
+	if _jolt_at <= 0:   # never evenly: sometimes twice running, sometimes not for three seconds
+		_jolt_at = 9 if _jolt.x < 0.05 and int(_clock) % 3 == 0 else 70 + int(_clock * 7) % 110
+		_jolt.y = 0.42 * (1.0 if int(_clock) % 2 == 0 else -0.8)
+	_jolt.y += -_jolt.x * 0.16 - _jolt.y * 0.38
+	_jolt.x += _jolt.y
 
 
 func _on_four(p: Dictionary, k: float, run: float) -> void:
@@ -251,6 +308,10 @@ func _build() -> void:
 	_glow.visible = false
 	_add_parts(["sword"])
 	var m := LowPoly.new()
+	m.lift = 0.5
+	_claw(m, -1.0, tone["dark"], tone["worn"], true)
+	_hands = [(_parts["fist_r"] as MeshInstance3D).mesh, m.mesh()]
+	m = LowPoly.new()
 	m.lift = 1.3
 	m.at = Transform3D(Basis.IDENTITY, -_him.shoulders)
 	HeroReeve._guard_plate(m, tone["iron"] * 1.05, HeroReeve.GILT * 0.92)
@@ -306,13 +367,13 @@ func _rag(lengths: Array, a0: float, a1: float, dye: Color, out: float) -> void:
 			var o := Vector3(sin(a), 0, cos(a))
 			var lean := Vector3(o.x * (0.70 if o.x > 0.0 else 0.42), 0, o.z * (0.30 if o.z > 0.0 else 0.50))
 			pins.append([hips * Vector3(o.x * (0.150 + out), 0.055, o.z * (0.122 + out)), (hips.basis * lean + Vector3.DOWN).normalized()])
-		return pins, func() -> Array: return _leg_cores(0.110))
+		return pins, func() -> Array: return _leg_cores(0.110) + (_arm_cores(hips.origin, 0.085, 0.30) if prone < 0.3 else []))
 
 
 func dress(floor_y: float) -> void:
 	super(floor_y)
 	_guard.global_transform = Transform3D(global_basis * Basis(Vector3.RIGHT, 0.10) * Basis((global_basis.inverse() * chest.basis).get_rotation_quaternion().slerp(Quaternion.IDENTITY, 0.80)), _parts["upper_l"].global_position)
-	_parts["sword"].global_transform = seated()
+	_take(floor_y)
 	_wag(floor_y)
 	_ball.tick(hips * Vector3(0.062, 0.070, 0.150), _leg_cores(0.165), floor_y, [], 0.0, 0.06)
 	for i: int in range(1, _ball.at.size()):
@@ -371,6 +432,39 @@ static func _tail_link(i: int) -> ArrayMesh:
 
 func extras() -> Array:
 	return _links_at + [_guard, _waist] + _joints
+
+
+## From its back into its hand, or in it. Let down, the points drag on the ground: before it when it stands, behind it when it goes.
+func _take(floor_y: float) -> void:
+	var back := seated()
+	var k := smoothstep(0.0, 1.0, armed)
+	if k <= 0.0:
+		fork = back
+		_way = -back.basis.y.normalized()
+		_parts["sword"].global_transform = back
+		return
+	var here := global_transform.basis.orthonormalized()
+	var out := RUNS
+	var want := Vector3.ZERO
+	var fist: Node3D = _parts["fist_r"]
+	var wrist := fist.global_position
+	var turn := lerpf(-0.42, -2.62, _run)                 # from before it, round its right side, to behind it
+	var level := here * Vector3(sin(turn), 0, cos(turn))
+	var down := clampf((wrist.y - floor_y - 0.10) / (POINTS + out), 0.0, 0.95)
+	want = level * sqrt(1.0 - down * down) + Vector3.DOWN * down
+	_way = _way.slerp(want, 0.22).normalized() if _way.dot(want) > -0.98 else want
+	# the hand shuts across the pole, its back turned out
+	var arm: Vector3 = (_parts["fore_r"].global_position - wrist).normalized()
+	var x := -_way
+	var y := arm - x * arm.dot(x)
+	y = y.normalized() if y.length() > 0.12 else (Vector3.UP - x * x.y).normalized()
+	var hand := Transform3D(Basis(x, y, x.cross(y)), wrist)
+	fist.global_transform = Transform3D(Basis(fist.global_basis.get_rotation_quaternion().slerp(hand.basis.get_rotation_quaternion(), k)), wrist)
+	var flat := here * Vector3(0, 1, 0)
+	var side := _way.cross(flat).normalized()
+	var held := Transform3D(Basis(side, -_way, side.cross(-_way)), fist.global_transform * GRASP + _way * out)
+	fork = Transform3D(Basis(back.basis.get_rotation_quaternion().slerp(held.basis.get_rotation_quaternion(), k)), back.origin.lerp(held.origin, k)).scaled_local(Vector3.ONE * lerpf(0.80, 1.0, k))
+	_parts["sword"].global_transform = fork
 
 
 ## The fork, slung: its head up behind the left shoulder, its end by the right hip.
@@ -522,11 +616,26 @@ static func _tufts(m: LowPoly, a: Vector3, b: Vector3, way: Vector3, count: int,
 
 
 ## Hands that reach the knees: a plated back, four long fingers and a thumb, each ending in a point.
-static func _claw(m: LowPoly, s: float, dark: Color, edge: Color) -> void:
+static func _claw(m: LowPoly, s: float, dark: Color, edge: Color, shut: bool = false) -> void:
 	m.paint = dark * 0.9
 	m.box(Vector3(0, -0.060, 0), Vector3(0.098, 0.130, 0.050), Vector3.ZERO, 0.010)
 	m.paint = dark * 1.25
 	m.box(Vector3(s * 0.010, -0.058, -0.022), Vector3(0.092, 0.112, 0.018), Vector3.ZERO, 0.006)
+	if shut:   # round a pole that lies along x
+		for i: int in 5:
+			var thumb := i == 4
+			var x := (i - 1.5) * 0.029 if not thumb else -s * 0.050
+			var line: Array[Vector3] = []
+			for j: int in 5:
+				var a := deg_to_rad(-150.0 + 72.0 * j) if not thumb else deg_to_rad(150.0 - 58.0 * j)   # over the knuckles and under, the claws back against the palm
+				var r := 0.050 if j < 4 else 0.036
+				line.append(GRASP + Vector3(x + (s * 0.012 * j if thumb else 0.0), -cos(a) * r if thumb else sin(a + PI * 0.5) * -r, sin(a) * r if thumb else -cos(a + PI * 0.5) * -r))
+			for j: int in 4 if not thumb else 3:
+				m.paint = dark * [1.15, 0.95, 1.05, 1.2][j]
+				_bone(m, line[j], line[j + 1], 0.0245 - 0.002 * j, (0.0225 - 0.002 * j) if j < (3 if not thumb else 2) else 0.0, 5)
+				m.paint = edge
+				_bone(m, line[j + 1] + Vector3(0.005, 0, 0), line[j + 1] - Vector3(0.005, 0, 0), 0.022, 0.022, 5)
+		return
 	for i: int in 5:
 		var thumb := i == 4
 		var x := (i - 1.5) * 0.030 if not thumb else -s * 0.052

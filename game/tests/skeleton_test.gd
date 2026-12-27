@@ -16,6 +16,17 @@ static func run(at: Node, check: Callable) -> void:
 		check.call("at %.1f m/s no limb is pulled longer than it is" % pace, m["stretch"] < 0.02)
 		check.call("at %.1f m/s no joint folds flat or locks straight" % pace, m["knee"].x > 38.0 and m["elbow"].x > 50.0)
 		check.call("at %.1f m/s what is on the ground stays there" % pace, m["slip"] < 0.05)
+	for way: String in HeroReeve.WAYS:
+		for pace: float in [1.8, 7.0]:
+			var man := HeroReeve.new()
+			var over := covered(at, man, pace, way)
+			if Args.has("bones"):
+				print("%s %.1f m/s cloth over his hands: %.4f" % [way, pace, over])
+			check.call("the %s at %.1f m/s keeps his hands outside his clothes" % [way, pace], over < 0.004)
+	var stalks := covered(at, WolfReeve.new(), 1.5)
+	if Args.has("bones"):
+		print("wolf cloth over its hands: %.4f" % stalks)
+	check.call("so does the wolf on two legs", stalks < 0.004)
 
 
 ## Runs it for four seconds and gives the worst of each: metres between limbs (their thickness taken off), degrees in a joint.
@@ -85,3 +96,46 @@ static func _gap(some: Array, others: Array) -> float:
 ## The same limb as its outline from the side.
 static func _flat(limb: Array) -> Array:
 	return limb.map(func(b: Array) -> Array: return [Vector3(0, b[0].y, b[0].z), Vector3(0, b[1].y, b[1].z), b[2]])
+
+
+## In how much of the frames any cloth lies over a forearm or a hand instead of under it: from points along them,
+## a line straight away from the body must meet no cloth.
+static func covered(at: Node, body: HeroRig, pace: float, way: String = "") -> float:
+	at.add_child(body)
+	if way != "":
+		(body as HeroReeve).go(way)
+	var over := 0
+	var all := 0
+	for t: int in 260:
+		body.global_position += Vector3(0, 0, pace / 60.0)
+		body.set("going", Vector3(0, 0, pace))
+		body.tick("", 0.0, pace, 0.0)
+		if t < 100 or t % 4 != 0:
+			continue
+		all += 1
+		var hit := false
+		for side: String in ["_l", "_r"]:
+			var fist: Transform3D = body._parts["fist" + side].global_transform
+			var elbow: Vector3 = body._parts["fore" + side].global_position
+			for p: Vector3 in [elbow.lerp(fist.origin, 0.4), elbow.lerp(fist.origin, 0.8), fist.origin, fist * Vector3(0, -0.07, 0.01), fist * Vector3(0, -0.14, 0.02)]:
+				var out := Vector3(p.x - body.hips.origin.x, 0, p.z - body.hips.origin.z)
+				if out.length() > 0.12 and not hit:
+					hit = _under_cloth(body.get("drapes"), p, p + out.normalized() * 0.35)
+		over += int(hit)
+	at.remove_child(body)
+	body.free()
+	return float(over) / all
+
+
+static func _under_cloth(drapes: Array, from: Vector3, to: Vector3) -> bool:
+	for d: Array in drapes:
+		var sheet: Drape = d[0]
+		for c: int in sheet.cols if sheet.closed else sheet.cols - 1:
+			for r: int in sheet.rows - 1:
+				var a := sheet.pts[c * sheet.rows + r]
+				var b := sheet.pts[((c + 1) % sheet.cols) * sheet.rows + r]
+				var e := sheet.pts[((c + 1) % sheet.cols) * sheet.rows + r + 1]
+				var f := sheet.pts[c * sheet.rows + r + 1]
+				if Geometry3D.segment_intersects_triangle(from, to, a, b, e) != null or Geometry3D.segment_intersects_triangle(from, to, a, e, f) != null:
+					return true
+	return false
