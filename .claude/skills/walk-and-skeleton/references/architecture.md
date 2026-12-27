@@ -1,0 +1,68 @@
+# How our bodies move: rig and system
+
+Read at commit 112e3ec (2026-12-27) of `claude/project-thread-lzmak4`; the files are in `game/src/vale/heroes/` once that branch is merged.
+It is being rebuilt, so check a name before relying on it.
+
+There is no Blender, model file, `Skeleton3D`, `AnimationPlayer` or root motion. A body is meshes made in code, placed by
+code on every tick. Tools for clips, retargeting or `AnimationTree` have nothing to hold on to here.
+
+## Rig conventions
+
+- One unit is a metre. A body faces +Z, +X is its **left**, Y is up. Angles in poses are degrees.
+- `_parts` maps a name to a `MeshInstance3D`, all `top_level`, so nothing inherits: each tick writes every transform.
+  A part's origin is its joint nearer the trunk, and it hangs along -Y.
+- Man: `hips chest head`, and `thigh shin foot upper fore fist` with `_l` and `_r`; `sword` is whatever he holds. The wolf
+  adds `neck jaw hock`.
+- **The end of a bone is not always the next part's origin.** A man's foot has its origin on the sole, 0.10 m under the
+  ankle; measure his shin to `foot * Vector3(0, 0.10, 0)`. The wolf's foot begins where the hock ends.
+- Lengths are set once in `_measure()`: `legs`, `arms`, `shoulders`, `hip_wide`, `hock`.
+- `HeroRig._elbow(a, b, l1, l2, pole)` solves two bones; `_hang(from, to, front)` draws one.
+
+## One tick, in order
+
+The controller moves the body, then gives the rig `going` (its real velocity) and calls `tick(move, t, speed, floor_y)`.
+
+1. `Gait.tick`: phase, which feet are down, where each foot is in the world, its `roll`. No body yet.
+2. `_walk`: hips, spine and head from the phase (for the man, through `Stride`), `_spring` for landings, `_surge` for speeding up.
+3. `_arms_on`: the hand on the weapon, then `_let_swing` for the free arm from its shoulder.
+4. A move in `moves` (`Keyed`) takes over the pose; `_gap` fades from the last pose over a few ticks.
+5. `_legs`, arms and weapon are solved and drawn.
+6. Cloth, hair and chain (`Drape`, `Strands`, `Tether`) follow what was drawn, and never push back.
+
+Everything runs in `_physics_process` at 60 ticks. The drawing rate cannot change a gait, only show more or fewer of its
+ticks; test it at 30 and 144 drawn frames for the camera and for stutter, not for the walk. A `delta` inside a rig is a fault.
+
+## Speed and stride
+
+- Metres a second = metres a stride x strides a second. A stride is two steps. `Gait` advances the phase by
+  `speed / 60 / stride`, with `stride = length.x + length.y * speed`, so feet and travel cannot disagree.
+- Use the speed the body really has, after walls and slopes, never the stick. Never change the speed of the game to hide a
+  walk that does not fit: change `length`.
+- **Room behind.** A foot goes `duty * stride / 2 + behind` behind its hip before it lifts. If the leg cannot reach that,
+  the foot is dragged however well it was planted. Lift it earlier, carry it less far back, or lower the
+  hips. Raise the heel first: the ankle comes forward and the leg gains room.
+- **The standing pose leaks into the walk.** Feet stand one ahead of the other (`fl`, `fr` in `stand`). If the gait takes
+  those as homes, one leg always trails further and limps. That offset must be gone once he moves.
+- `Gait.ground` gives the floor height under a foot; without it the floor is flat. On slopes hips follow the lower foot.
+
+## A way of going is data
+
+The man's walk is moving from cosines in `KnightRig._walk` to keyed poses: `stride.gd` (`Stride`) reads one profile per manner
+from `game/data/vale/walks.json`, with contact, down, passing and up and their own times; `HeroReeve.go("hunter")` or `--way=`
+picks one. This is as told by the thread that builds it, not yet read here: **read the profile for the names of its dials**.
+
+- A new manner is a new profile, never a branch in the code. No profile may depend on another.
+- A manner should be able to set, on its own: stride length, time on the ground, width, foot lift; height, sway, turn and drop of
+  the pelvis; lean and turn of the spine; arm swing; steadiness of the head; bend on landing; push-off; delays; weapon lag.
+- Frequency is not a dial: it follows from speed and stride. Add a dial only when two manners need different values.
+
+The wolf: `prone` runs from 0 (two legs) to 1 (four), `DROPS` and `STANDS` are the speeds where it changes, `GALLOPS` holds its
+runs, `_on_two`, `_lurch` and `_on_four` move the trunk.
+
+## Changing pace
+
+- Blend by speed and keep the phase. Never restart the stride.
+- A foot in the air goes on from where it is; a foot that is down stays until its turn.
+- Anticipation is drawn, not waited for: the controller obeys at once, the hips sink and the trunk leads for 4 to 8 ticks
+  while it is already moving. Order: sink, lean, one hard push, then longer and quicker steps.
+- Stopping: a last long step, weight on to it, trunk past the feet, then back. The gait must end when the travel ends.

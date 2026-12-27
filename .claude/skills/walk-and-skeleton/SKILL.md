@@ -3,8 +3,9 @@ name: walk-and-skeleton
 description: >
   Makes and repairs walks, runs and gallops for 3D bodies whose joints are solved in GDScript (two legs, four legs, or
   changing between them), and measures the skeleton: bones that stretch, joints that fold the wrong way, lock or snap,
-  feet that slide, paws that collide. Covers anatomy of man and wolf, and weight, cloth, chains and springs. Use when a walk
-  looks strange, stiff or floating, a limb looks broken, cloth misbehaves, or before showing any new gait.
+  feet that slide, paws that collide. Holds the character locomotion rules: animation principles, rig conventions, how the
+  system works, how to validate, and how each character moves (Pilgrim, Headsman, Hunter, wolf). Also anatomy, weight,
+  cloth, chains and springs. Use when a walk looks strange, stiff or floating, a limb looks broken, cloth misbehaves, or before showing any new gait.
   Not for blows and impact (`game-feel`), sprites (`pixel-art-sprites`) or clips keyed in Blender.
 ---
 
@@ -12,6 +13,15 @@ description: >
 
 A walk is judged twice: by numbers, which find a broken skeleton, and by eye, which finds a lifeless one. Do both, in that
 order. A body that passes the probe can still be dull; one that fails it will look wrong however good the idea is.
+
+| Read | For |
+| --- | --- |
+| [architecture.md](references/architecture.md) | Rig conventions, order of a tick, speed and stride, the dials of a manner. **First, before touching code** |
+| [identities.md](references/identities.md) | How each character must move, and must not |
+| [principles.md](references/principles.md) | The four poses of a walk, timing, overlap, arcs, weight |
+| [gaits.md](references/gaits.md), [anatomy.md](references/anatomy.md), [physics.md](references/physics.md) | Numbers; joints of man and wolf; weight and cloth |
+
+No Blender, clips or outside animation tools: our bodies are code. What was looked at and why: `docs/tech/tool-verification.md`.
 
 ## Loop
 
@@ -22,7 +32,8 @@ order. A body that passes the probe can still be dull; one that fails it will lo
    godot --headless --path game --script "$PWD/.claude/skills/walk-and-skeleton/scripts/joint_probe.gd" -- --rig=res://src/vale/heroes/wolf_reeve.gd --go=1.4
    ... --go=6.5        ... --go=1.4 --turn=90        ... --go=0:0,60:1.4,200:6.5,400:0 --skip=5
    ```
-   `--csv=` writes every tick, to find the moment. Its header lists the rest.
+   `--csv=` writes every tick, to find the moment; `--way=hunter` picks a manner. Its header lists the rest. At one steady
+   pace it also prints CHARACTER: stride, width, sway, when the hips are lowest, lean, arm travel.
 2. **Name the cause** from the table below. Fix one thing, and measure again: a fix in the shared `Gait` moves every body.
 3. **Look at it**: side view and the game's own camera, at game speed and at a quarter of it, with the skeleton's faults in
    mind. Compare against the last version he liked. Never change a motion Keanu approved to satisfy a limit in the probe.
@@ -40,6 +51,8 @@ order. A body that passes the probe can still be dull; one that fails it will lo
 | Snaps on starting or stopping | A foot in the air is given to another rule with old data | On every change of rule, start from where the foot is now |
 | Foot slides while down | The clamp drags it, or it is placed from the body and not the world | A foot that is down keeps its world position; the body comes to it |
 | Hind and front paws run into each other | Same line, same time | Hind feet wider than the hands, then their beats further apart: [anatomy.md](references/anatomy.md) |
+| Foot slides as the heel comes up | The leg is too short for how far back the foot stays | "Room behind" in [architecture.md](references/architecture.md) |
+| One side is worse than the other | The standing pose, one foot ahead, is carried into the walk | Fade that offset out as he sets off |
 | Foot under the floor | Heel roll turns about the ankle | Turn about the toe that is touching |
 
 ## Building a gait
@@ -72,6 +85,22 @@ Which bone is which, in man, wolf and the wolf that stands up: [anatomy.md](refe
 - Changing between two and four legs: blend hips, spine and head by one value; let each hand take the ground once, as a
   footfall of the new gait, and keep it there. Blending a hand towards a moving footprint drags it through the air.
 - `Gait` plans feet; the rig shows them. Always measure what is shown.
+
+## Validating
+
+Keep the version before yours: note its commit, and film it once with the same camera and pace.
+
+1. **Numbers**: probe at every pace, at every manner, and through start, stop, run, turn. Compare before and after; a limit
+   is ours, not a law.
+2. **Poses**: stills at contact, down, passing and up, from the side and the front. Check each against
+   [principles.md](references/principles.md). Most faults show here, before anything moves.
+3. **Motion**: slabs on the floor, at a quarter speed, then full speed, then from the game's own camera.
+4. **Character**: black shapes, no weapon or cloth, side by side.
+5. **In the game**: slopes, walls, quick turns, stopping, being hit. Does it still answer at once?
+
+Go round at least three times for a new manner. Say which of these were done. A clip nobody has watched is not validated,
+and numbers alone never prove that a walk looks good. **If the probe and the eye disagree, suspect the probe too**: until
+2026-12-27 it counted a rolling heel as a slide and a tilted foot as a stretched shin.
 
 ## Done when
 
