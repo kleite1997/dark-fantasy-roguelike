@@ -127,7 +127,9 @@ func _ready() -> void:
 				if n <= played.size():
 					rig.global_basis = Basis.IDENTITY
 					rig.tick(played[n - 1][0], played[n - 1][1], 0.0, 0.0)
-					rig.fade(rig is WolfReeve and WolfReeve.FORKED.has(played[n - 1][0]))
+					var strokes: Dictionary = WolfReeve.FORKED if rig is WolfReeve else HeroReeve.STROKES if rig is HeroReeve else {}
+					var stroke: Vector2 = strokes.get(played[n - 1][0], Vector2(-2, -1))
+					rig.fade(played[n - 1][1] >= stroke.x and played[n - 1][1] <= stroke.y)
 				else:
 					rig.tick("", 0.0, pace, 0.0)
 			var a := deg_to_rad(float(turns[n] if not Args.has("steps") else turns[0]))

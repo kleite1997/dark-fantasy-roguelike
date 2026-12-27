@@ -133,10 +133,10 @@ func _dress() -> void:
 		var moon := 1.0 if me().beast and sim.turn_t == 0 else 0.0   # in the dark its outline catches the moon, or nobody could follow it
 		if not is_equal_approx(moon, _moon):
 			_moon = move_toward(_moon, moon, 0.02)
-			hound._mat.set_shader_parameter("cold", lerpf(0.22, 1.5, _moon))
-			hound._mat.set_shader_parameter("own", lerpf(0.34, 0.52, _moon))
+			hound._mat.set_shader_parameter("cold", lerpf(0.22, 3.6, _moon))
+			hound._mat.set_shader_parameter("own", lerpf(0.34, 0.66, _moon))
 			for d: Array in (hound as WolfReeve).drapes:
-				(d[0] as Drape).look("cold", lerpf(0.25, 1.1, _moon))
+				(d[0] as Drape).look("cold", lerpf(0.25, 2.2, _moon))
 	elif not me().beast:
 		man.sheathed = not Args.has("ready")   # he has no way of drawing it
 	if sim.turn_t > 0 and _turn_at() < me().howl and sim.t % 2 == 0:  # it comes out of the ground round him
@@ -209,7 +209,8 @@ func tell(events: Array[Dictionary]) -> int:
 				_hung(e["pos"] + Vector3.UP * (0.75 if down else 0.45), e["dir"], e["r"] + 0.9, 1.9 if down else 3.3, true, 1.35 if down else -0.30 if e["combo"] == 2 else 0.34)
 				_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP, 6 + 6 * mini(e["n"], 4), 6.0)
 				if e["hit"]:
-					_impact_at(e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9)
+					if down:   # the first two are quick: the picture stays on him
+						_impact_at(e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9)
 					shake = maxf(shake, 0.45)
 					hold = maxi(hold, 6 if down else 4)
 				if down:
