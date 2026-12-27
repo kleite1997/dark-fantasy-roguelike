@@ -1,0 +1,21 @@
+class_name ArtStep
+extends Resource
+## A stretch of ground an art covers. It is walked, never jumped to: ValeSim._carry_him has the last word, so walls hold.
+
+@export var first: int = 0
+@export var last: int = 10
+@export var metres: float = 1.5
+@export var gap: float = 1.2           ## stops this far from whoever is ahead (from his near side); below 0: goes on through
+@export var ease_out: bool = false     ## most of it at the beginning, as after a push
+
+
+## Metres on this tick.
+func on(tick: int) -> float:
+	if tick < first or tick > last:
+		return 0.0
+	var n := last - first + 1
+	if not ease_out:
+		return metres / n
+	var a := float(tick - first) / n
+	var b := float(tick - first + 1) / n
+	return metres * ((1.0 - (1.0 - b) * (1.0 - b)) - (1.0 - (1.0 - a) * (1.0 - a)))
