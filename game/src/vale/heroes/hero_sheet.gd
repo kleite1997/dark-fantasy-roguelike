@@ -7,6 +7,8 @@ extends Node3D
 ##   --steps=6          with --go: the pictures are that many ticks apart, all from the first side
 ##   --film=/abs/dir     each tick its own picture, --steps of them, from the first of --turns; the floor gets slabs to see feet slide on
 ##   --then=60:1.6,150:8 with --film: the pace from those pictures on
+##   --near=fist_l --far=1.6   that part of it, close, the camera going along
+##   --whim=3            standing: begins with that gesture
 ##   --move=turn --at=40 a move of his, held at that tick
 
 const LOOKS: Dictionary = {"day": [Color(0.96, 0.95, 0.88), 1.5, Color(0.50, 0.53, 0.55), 0.85], "night": [Color(0.70, 0.79, 0.96), 2.1, Color(0.29, 0.35, 0.52), 0.92], "sheet": [Color(1.0, 0.93, 0.90), 0.88, Color(0.54, 0.50, 0.54), 0.58]}
@@ -106,6 +108,8 @@ func _ready() -> void:
 			if rig is KnightRig or rig is WolfRig:
 				rig.set("going", Vector3(0, 0, pace))
 			rig.tick("", 0.0, pace, 0.0)
+		if Args.has("whim"):   # one of the gestures it makes standing still, now
+			(rig.get("whim") as Whim).begin(int(Args.get_value("whim", "0")))
 		if move != "":
 			for t: int in int(Args.get_value("at", "0")) + 1:
 				rig.global_basis = Basis.IDENTITY   # the view does this, and a move may turn him
@@ -122,6 +126,8 @@ func _ready() -> void:
 			if Args.has("close"):
 				middle = rig.head * Vector3(0, 0.05, 0.12 if rig is WolfRig else 0.0)
 				far = 2.0
+			if Args.has("near"):   # a part of it, followed
+				middle = (rig._parts[Args.get_value("near", "fist_l")] as Node3D).global_transform * Vector3(0, -0.10, 0)
 			cam.global_position = middle + Vector3(sin(a), float(Args.get_value("rise", "0.10")), cos(a)).normalized() * far
 			cam.look_at(middle)
 			for i: int in 3:

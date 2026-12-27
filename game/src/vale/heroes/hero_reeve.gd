@@ -123,6 +123,18 @@ var empty: bool = false       # as on the sheet: arms away from him and nothing 
 
 
 ## Three ways for him to go; see KnightRig.pace for what each number is. `carry`: what he does with the fork, walking and running.
+## At rest with nobody near. He looks one way and then the other; weighs the fork and sets it down; loosens the shoulder under
+## the iron; and looks at the hand that will not be his tonight.
+const NOTHING: Dictionary = {"hip": Vector3.ZERO, "hipr": Vector3.ZERO, "chestr": Vector3.ZERO, "headr": Vector3.ZERO, "hl": Vector3.ZERO, "hr": Vector3.ZERO, "cl": 0.0}
+const WHIMS: Array = [
+	[{"t": 26.0, "headr": Vector3(2, -34, 0), "chestr": Vector3(0, -5, 0)}, {"t": 78.0, "headr": Vector3(1, -38, 2), "chestr": Vector3(0, -7, 0)}, {"t": 118.0, "headr": Vector3(5, 30, -2), "chestr": Vector3(1, 6, 0)}, {"t": 170.0, "headr": Vector3(3, 34, -2), "chestr": Vector3(1, 7, 0)}, {"t": 206.0, "all": true}],
+	[{"t": 16.0, "hip": Vector3(0, -0.012, 0), "chestr": Vector3(3, 3, 0), "headr": Vector3(6, -10, 0)}, {"t": 40.0, "hr": Vector3(0.02, 0.115, 0.02), "hip": Vector3(0.012, 0.006, 0), "chestr": Vector3(-3, 5, 2), "headr": Vector3(2, -14, 0)}, {"t": 54.0, "hr": Vector3(0.02, 0.120, 0.02)}, {"t": 62.0, "hard": true, "hr": Vector3.ZERO, "chestr": Vector3(3, 0, 0), "hip": Vector3(0, -0.014, 0)}, {"t": 96.0, "all": true}],
+	[{"t": 22.0, "chestr": Vector3(-3, -8, -6), "hl": Vector3(0.03, 0.07, -0.07), "headr": Vector3(3, 6, -7)}, {"t": 44.0, "chestr": Vector3(-5, -3, -9), "hl": Vector3(0.05, 0.10, 0.02), "headr": Vector3(2, 4, -11)}, {"t": 64.0, "chestr": Vector3(4, 7, 3), "hl": Vector3(0.01, -0.015, 0.07), "headr": Vector3(2, -4, 6)}, {"t": 100.0, "all": true}],
+	[{"t": 34.0, "hl": Vector3(-0.17, 0.20, 0.27), "cl": -0.25, "headr": Vector3(24, 16, 0), "chestr": Vector3(3, 3, 0)}, {"t": 66.0, "hl": Vector3(-0.17, 0.21, 0.27), "cl": -0.30, "headr": Vector3(27, 18, 3)}, {"t": 80.0, "cl": 0.62}, {"t": 104.0, "cl": 0.66, "hl": Vector3(-0.16, 0.19, 0.26), "headr": Vector3(28, 18, 3)}, {"t": 122.0, "cl": -0.10}, {"t": 164.0, "all": true}]]
+
+var loose: Dictionary = {"_l": Digits.new(1), "_r": Digits.new(2)}   # his hands, as far as they hold nothing
+var _firm: Dictionary = {"_l": 0.0, "_r": 0.0}                       # and how far they do
+var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(280, 620))
 var stride: Stride
 var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
 var heft: float = 0.0                       # metres his load is above where his hand would have it
@@ -176,11 +188,14 @@ func _stand(p: Dictionary) -> void:
 	super(p)
 	for key: String in ["hip", "chestr", "headr", "hl", "hr"]:
 		p[key] = (p[key] as Vector3).lerp(held[key], 0.9 * _gone)
+	if not empty:
+		whim.lay_on(p)
 
 
 ## The feet first; then the hips over the foot that carries, the back a moment after the hips, the arm after the back; the head
 ## gives back most of what the others do. Every curve is keyed on contact, down, passing and up (Stride).
 func _walk(p: Dictionary) -> void:
+	whim.tick(going.length() < 0.2 and dashing <= 0.0 and struck <= 0.0, sheathed)
 	var here := global_transform
 	var speed := Vector3(going.x, 0, going.z).length()
 	var run := gait.running(speed)
@@ -223,7 +238,7 @@ func _let_swing(p: Dictionary, s: float, k: float, run: float, _swing: float, _l
 	var hand := elbow + Vector3(-s * stride.of("hand_in", run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
 	p["hl"] = (p["hl"] as Vector3).lerp(hand, k)
 	p["el"] = (p["el"] as Vector3).normalized().lerp((trunk.basis.inverse() * (elbow - (from + hand) * 0.5)).normalized(), k)
-	p["cl"] = lerpf(p["cl"], lerpf(0.42, 0.78, run), k)
+	p["cl"] = lerpf(p["cl"], lerpf(0.26, 0.42, run), k)
 
 
 ## `slip`: how far the pole has run out through his hands, in metres. Far out, the fork reaches and drags; the end is all he holds.
@@ -248,6 +263,45 @@ func _dodge(p: Dictionary, k: float) -> void:
 	super(p, k)
 	p["gl"] = lerpf(p["gl"], 0.0, smoothstep(0.0, 0.25, k))
 	p["slip"] = lerpf(p["slip"], 0.55, sin(k * PI))
+
+
+func _reach(s: float, to: Vector3, on: Transform3D, k: float, pole: Vector3, lift: float) -> Vector3:
+	var grip := super(s, to, on, k, pole, lift)
+	var side := "_l" if s > 0.0 else "_r"
+	_firm[side] = clampf(k, 0.0, 1.0)
+	var hand: Digits = loose[side]
+	var fist: Node3D = _parts["fist" + side]
+	hand.tick(fist.global_transform, global_position, 0.30 * (1.0 - _gone))
+	if k >= 1.0:
+		return grip
+	fist.global_basis = fist.global_basis * hand.bent(k)
+	return fist.global_transform * PALM
+
+
+## A hand at rest is a row of fingers each a little more bent than the one before it, the thumb lying in front of the first.
+## Shut round something, they shut together and stay so.
+func _close(side: String, k: float) -> void:
+	var s: float = _fingers[side][0]
+	var nodes: Array = _fingers[side][1]
+	var hand: Transform3D = _parts["fist" + side].global_transform
+	var free: float = (1.0 - _firm[side]) * (1.0 - smoothstep(0.75, 1.0, k))
+	var gives: Digits = loose[side]
+	for i: int in 5:
+		var own := clampf(k + free * [-0.10, -0.01, 0.07, 0.13, -0.05][i], -0.4, 1.0)
+		var more_curl := gives.curl[i] * free
+		var root := Vector3((i - 1.5) * 0.031, -0.092 + 0.008 * absf(i - 1.5), 0.004)
+		var bend := lerpf(0.22, 1.32, own) + 0.06 * (i % 2) * (1.0 - free) + more_curl * 0.6
+		var more := lerpf(0.30, 1.75, own) + more_curl
+		var b := Basis(Vector3(0, 0, 1), (i - 1.5) * lerpf(0.16, 0.10, free) * (1.0 - clampf(own, 0.0, 1.0)))
+		if i == 4:  # the thumb comes from the side, over the top
+			root = Vector3(s * 0.052, -0.030, 0.012)
+			b = Basis(Vector3(0, 0, 1), s * lerpf(lerpf(0.75, 0.42, free), 0.15, own))
+			bend = lerpf(0.35, 1.15, own) + 0.10 * free + more_curl * 0.5
+			more = lerpf(0.25, 1.30, own) + more_curl * 0.5
+		var first := Transform3D(b * Basis(Vector3.RIGHT, -bend), root)
+		(nodes[i * 2] as Node3D).global_transform = hand * first
+		var joint := first * Vector3(0, -0.076 if i < 4 else -0.058, 0)
+		(nodes[i * 2 + 1] as Node3D).global_transform = hand * Transform3D(b * Basis(Vector3.RIGHT, -bend - more), joint)
 
 
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:

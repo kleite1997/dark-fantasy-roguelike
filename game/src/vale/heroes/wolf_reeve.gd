@@ -86,6 +86,16 @@ var _tail: Tether = Tether.new(TAIL, 0.42)
 var _joints: Array[MeshInstance3D] = []
 var _grown: float = 1.0        # the tail comes out of it when the man goes
 var gallop: Dictionary = GALLOPS[Args.get_value("gallop", "lope")]
+## Standing, with nothing to kill yet. It takes the wind, twice; listens to one side; stretches its back like a dog that has
+## slept; and turns the claws of its free hand over.
+const NOTHING: Dictionary = {"hip": Vector3.ZERO, "hipr": Vector3.ZERO, "chestr": Vector3.ZERO, "neckr": Vector3.ZERO, "look": Vector3.ZERO, "jaw": 0.0, "hl": Vector3.ZERO, "hr": Vector3.ZERO}
+const WHIMS: Array = [
+	[{"t": 34.0, "neckr": Vector3(-34, 8, 0), "look": Vector3(-52, 10, 0), "chestr": Vector3(-6, 0, 0), "jaw": -11.0}, {"t": 48.0, "look": Vector3(-57, 10, 0), "neckr": Vector3(-37, 8, 0)}, {"t": 58.0, "look": Vector3(-51, 11, 0), "neckr": Vector3(-34, 9, 0)}, {"t": 70.0, "look": Vector3(-58, 14, 0), "neckr": Vector3(-38, 11, 0)}, {"t": 104.0, "look": Vector3(-50, 16, 0), "neckr": Vector3(-33, 12, 0), "jaw": -9.0, "chestr": Vector3(-5, 2, 0)}, {"t": 150.0, "all": true}],
+	[{"t": 24.0, "neckr": Vector3(-14, -26, 0), "look": Vector3(-24, -46, 0), "chestr": Vector3(-3, -6, 0), "jaw": -10.0}, {"t": 96.0, "neckr": Vector3(-15, -28, 0), "look": Vector3(-25, -50, 9), "chestr": Vector3(-3, -7, 0), "jaw": -10.0}, {"t": 138.0, "all": true}],
+	[{"t": 40.0, "hip": Vector3(0, 0.03, -0.06), "hipr": Vector3(-5, 0, 0), "chestr": Vector3(-20, 0, 0), "neckr": Vector3(-22, 0, 0), "look": Vector3(-18, 0, 0), "hl": Vector3(0.05, 0.10, -0.20)}, {"t": 66.0, "hip": Vector3(0, 0.035, -0.07), "chestr": Vector3(-23, 0, 0), "neckr": Vector3(-24, 0, 0), "look": Vector3(-24, 0, 0), "jaw": 17.0, "hl": Vector3(0.06, 0.11, -0.22)}, {"t": 104.0, "hip": Vector3(0, -0.035, 0.02), "chestr": Vector3(5, 0, 0), "neckr": Vector3(4, 0, 0), "look": Vector3(3, 0, 0), "jaw": -6.0}, {"t": 146.0, "all": true}],
+	[{"t": 30.0, "hl": Vector3(-0.06, 0.20, 0.16), "chestr": Vector3(-2, 5, 0), "neckr": Vector3(-4, 6, 0), "look": Vector3(4, 14, 0)}, {"t": 74.0, "hl": Vector3(-0.08, 0.22, 0.17), "look": Vector3(6, 16, 5), "neckr": Vector3(-4, 7, 0), "jaw": -6.0}, {"t": 116.0, "all": true}]]
+
+var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(330, 720))
 var prowl: Stride = Stride.new("_wolf")
 var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
 var fork: Transform3D       # where it is; its points are at -y
@@ -162,8 +172,11 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
 	var free := busy and not FORKED.has(move) or prone > 0.45 or dashing > 0.0
 	armed = move_toward(armed, 0.0 if free or bare else 1.0, 1.0 / (4.0 if busy else 10.0))
-	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if armed > 0.55 else 0]
-	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * (0.0 if busy else 1.0)
+	var shut := armed > 0.55
+	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if shut else 0]
+	for one: Node3D in _digits["_r"]:
+		one.visible = not shut
+	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * (0.0 if busy else 1.0) * (1.0 - whim.busy())
 	fury = move_toward(fury, 1.0 if wary > 0 else 0.0, 1.0 / 40.0)
 	_twitch()
 	gait.active = 4 if prone > 0.35 else 2
@@ -224,6 +237,8 @@ func _walk(p: Dictionary) -> void:
 	_on_two(p, _run * (1.0 - on), run)
 	_on_four(p, _run * on, run)
 	_lurch(p, bent, run)
+	whim.tick(speed < 0.2 and prone < 0.05 and dashing <= 0.0 and struck <= 0.0, wary == 0)
+	whim.lay_on(p)
 	p["hip"] += Vector3(0, 0.10 * sin(PI * on) * (1.0 if not _down else -0.6), 0)   # it rises off its hands, and dives onto them
 	for i: int in 2:
 		var one: String = ["hl", "hr"][i]
@@ -319,6 +334,7 @@ func _build() -> void:
 	m.at = Transform3D(Basis.IDENTITY, -_him.shoulders)
 	HeroReeve._guard_plate(m, tone["iron"] * 1.05, HeroReeve.GILT * 0.92)
 	_guard = _node(m.mesh())
+	_grow_digits()
 	m = LowPoly.new()
 	m.lift = 1.0
 	m.paint = tone["skin"]
@@ -371,6 +387,12 @@ func _rag(lengths: Array, a0: float, a1: float, dye: Color, out: float) -> void:
 			var lean := Vector3(o.x * (0.70 if o.x > 0.0 else 0.42), 0, o.z * (0.30 if o.z > 0.0 else 0.50))
 			pins.append([hips * Vector3(o.x * (0.150 + out), 0.055, o.z * (0.122 + out)), (hips.basis * lean + Vector3.DOWN).normalized()])
 		return pins, func() -> Array: return _leg_cores(0.110) + (_arm_cores(hips.origin, 0.085, 0.30) if prone < 0.3 else []))
+
+
+func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
+	super(p, move, t, floor_y)
+	for side: String in ["_l", "_r"]:
+		_hand(side, move)
 
 
 func dress(floor_y: float) -> void:
@@ -639,23 +661,110 @@ static func _claw(m: LowPoly, s: float, dark: Color, edge: Color, shut: bool = f
 				m.paint = edge
 				_bone(m, line[j + 1] + Vector3(0.005, 0, 0), line[j + 1] - Vector3(0.005, 0, 0), 0.022, 0.022, 5)
 		return
+
+
+## Where a finger's joints lie from the wrist, as the sheet has them. The thumb is the last.
+static func _line_of(i: int, s: float) -> Array[Vector3]:
+	var thumb := i == 4
+	var x := (i - 1.5) * 0.030 if not thumb else -s * 0.052
+	var fan := (i - 1.5) * 0.016 if not thumb else -s * 0.040
+	var k := 1.0 - 0.10 * absf(i - 1.4) if not thumb else 0.72
+	var p0 := Vector3(x, -0.115 if not thumb else -0.045, 0.0)
+	var p1 := p0 + Vector3(fan, -0.095, 0.022) * k
+	var p2 := p1 + Vector3(fan * 0.5, -0.085, 0.036) * k
+	return [p0, p1, p2, p2 + Vector3(-fan * 0.2, -0.100, 0.052) * k]
+
+
+static func _digit(i: int, j: int, s: float, dark: Color, edge: Color) -> ArrayMesh:
+	var m := LowPoly.new()
+	m.lift = 0.5
+	var line := _line_of(i, s)
+	m.paint = dark * [1.15, 0.95, 1.05][j]
+	_bone(m, Vector3.ZERO, line[j + 1] - line[j], [0.0255, 0.0245, 0.0205][j], [0.0220, 0.0195, 0.0][j], 5)
+	if j == 1:
+		m.paint = edge
+		_bone(m, Vector3(0, 0.006, 0), Vector3(0, -0.006, 0), 0.0260, 0.0260, 5)
+	return m.mesh()
+
+
+## How the three joints of every finger are bent, on top of the sheet's shape. Radians: below 0 into the palm.
+const GRIPS: Dictionary = {
+	"hang": [-0.30, -0.32, -0.30],        # half shut, nothing on its mind
+	"stalk": [-0.16, -0.52, -0.56],       # the claws hooked
+	"rake": [0.12, -0.36, -0.50],       # spread and hard: for whoever is about to be hit
+	"shut": [-1.25, -1.45, -1.05],
+	"flat": [-0.66, 0.62, -0.18],       # on the ground, the hand standing on them
+	"fold": [-0.40, -0.48, -0.46],        # carried forward through the air
+	"meet": [-0.24, 0.16, -0.06]}       # and held out for the ground before it comes
+
+var _digits: Dictionary = {}           # side -> fifteen joints
+var loose: Dictionary = {"_l": Digits.new(3), "_r": Digits.new(4)}
+var _held: Dictionary = {"_l": GRIPS["hang"].duplicate(), "_r": GRIPS["hang"].duplicate()}
+var clench: Dictionary = {"_l": -1.0, "_r": -1.0}   # a blow may ask for a hand: 0 spread, 1 shut; below 0 it is left alone
+
+
+func _grow_digits() -> void:
+	for side: String in ["_l", "_r"]:
+		var nodes: Array = []
+		for i: int in 5:
+			for j: int in 3:
+				var one := _node(_digit(i, j, 1.0 if side == "_l" else -1.0, tone["dark"], tone["worn"]))
+				one.top_level = false
+				remove_child(one)
+				_parts["fist" + side].add_child(one)
+				nodes.append(one)
+		_digits[side] = nodes
+
+
+## Which shape a hand wants now, how fast it goes there, and how much of its own life it keeps.
+func _hand(side: String, move: String) -> void:
+	var s := 1.0 if side == "_l" else -1.0
+	var gives: Digits = loose[side]
+	var fist: Node3D = _parts["fist" + side]
+	var foot: Gait.Foot = gait.feet[2 if side == "_l" else 3]
+	var want: Array = GRIPS["hang"]
+	var quick := 0.10
+	var free := 1.0
+	if side == "_r" and armed > 0.0:
+		want = GRIPS["shut"]
+		quick = 0.35
+		free = 0.0
+	elif prone > 0.5 and not moves.has(move):
+		free = 0.35
+		if foot.down:
+			want = GRIPS["flat"].duplicate()
+			want[0] += deg_to_rad(foot.roll)      # the heel of the hand comes up; the fingers stay on the ground till the last
+			quick = 0.55
+		else:
+			want = GRIPS["fold"] if foot.air < 0.55 else GRIPS["meet"]
+			quick = 0.24
+	elif moves.has(move):
+		want = GRIPS["rake"]
+		quick = 0.45
+		free = 0.5
+	elif clench[side] >= 0.0:
+		want = [0, 1, 2].map(func(j: int) -> float: return lerpf(GRIPS["rake"][j], GRIPS["shut"][j], clench[side]))
+		quick = 0.40
+	else:
+		want = [0, 1, 2].map(func(j: int) -> float: return lerpf(GRIPS["hang"][j], GRIPS["stalk"][j], maxf(_run, fury)))
+	gives.tick(fist.global_transform, global_position, (-0.42 if _run < 0.2 else -0.15) * free)
+	var now: Array = _held[side]
+	for j: int in 3:
+		now[j] = lerpf(now[j], want[j], quick)
+	if free > 0.0 and prone < 0.5:
+		fist.global_basis = fist.global_basis * gives.bent(1.0 - free)
 	for i: int in 5:
 		var thumb := i == 4
-		var x := (i - 1.5) * 0.030 if not thumb else -s * 0.052
-		var fan := (i - 1.5) * 0.016 if not thumb else -s * 0.040
-		var k := 1.0 - 0.10 * absf(i - 1.4) if not thumb else 0.72
-		var p0 := Vector3(x, -0.115 if not thumb else -0.045, 0.0)
-		var p1 := p0 + Vector3(fan, -0.095, 0.022) * k
-		var p2 := p1 + Vector3(fan * 0.5, -0.085, 0.036) * k
-		var p3 := p2 + Vector3(-fan * 0.2, -0.100, 0.052) * k
-		m.paint = dark * 1.15
-		_bone(m, p0, p1, 0.0255, 0.0220, 5)
-		m.paint = dark * 0.95
-		_bone(m, p1, p2, 0.0245, 0.0195, 5)
-		m.paint = dark * 1.05
-		_bone(m, p2, p3, 0.0205, 0.0, 5)
-		m.paint = edge
-		_bone(m, p1 + Vector3(0, 0.006, 0), p1 - Vector3(0, 0.006, 0), 0.0260, 0.0260, 5)
+		var line := _line_of(i, s)
+		var uneven: float = [0.08, 0.0, -0.06, -0.13, 0.05][i] * free
+		var bend := Basis.IDENTITY
+		var at: Vector3 = line[0]
+		for j: int in 3:
+			var give: float = now[j] * (0.55 if thumb else 1.0) + uneven + gives.curl[i] * free * [0.5, 1.0, 0.8][j]
+			bend = bend * Basis(Vector3.RIGHT, -give)
+			var node: Node3D = _digits[side][i * 3 + j]
+			node.transform = Transform3D(bend, at)
+			at += bend * (line[j + 1] - line[j])
 
 
 ## Iron over a long skull: a ridge down the middle, a worn edge from each ear to the tip of the nose, two tall ears.
