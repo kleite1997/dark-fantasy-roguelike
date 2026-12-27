@@ -18,6 +18,9 @@ var _sure: bool = false
 var _help_t: float = 14.0
 
 
+var sound: ValeSound
+
+
 func vale() -> ValeSim:
 	return sim as ValeSim
 
@@ -203,8 +206,19 @@ func _tree_title(can_buy: bool) -> String:
 	return "The bell keeps you" if can_buy else "Paused"
 
 
+## Loudness, a tenth at a time.
+func _dial(at: Vector2, label: String, bus: String) -> void:
+	_text(at + Vector2(0, 19), label, 15, DIM)
+	_button(Rect2(at + Vector2(62, 0), Vector2(28, 28)), "-", func() -> void: sound.set_level(bus, float(sound.levels[bus]) - 0.1))
+	_text(at + Vector2(92, 20), "%d%%" % roundi(float(sound.levels[bus]) * 100.0), 16, PALE, HORIZONTAL_ALIGNMENT_CENTER, 52)
+	_button(Rect2(at + Vector2(146, 0), Vector2(28, 28)), "+", func() -> void: sound.set_level(bus, float(sound.levels[bus]) + 0.1))
+
+
 func _tree_footer(can_buy: bool, mid: float, y: float) -> void:
 	if not can_buy:
+		if sound != null:
+			_dial(Vector2(size.x - 206, 22), "Sound", "World")
+			_dial(Vector2(size.x - 206, 56), "Music", "Music")
 		_button(Rect2(mid - 150, y - 12, 300, 44), "Esc   Back", func() -> void: resume_wanted.emit())
 		_button(Rect2(mid + 200, y - 6, 260, 32), "Erase this world?  Click again" if _sure else "Begin the world again", func() -> void:
 			if _sure:

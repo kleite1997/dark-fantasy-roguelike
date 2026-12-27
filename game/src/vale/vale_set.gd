@@ -9,6 +9,15 @@ func land() -> ValeTerrain:
 	return terrain as ValeTerrain
 
 
+## Where fires burn that are big enough to hear.
+func hearth() -> Array[Vector3]:
+	var at: Array[Vector3] = []
+	for f: Dictionary in _flames:
+		if f["light"] != null and float(f["energy"]) > 3.0:
+			at.append((f["fire"] as Node3D).global_position)
+	return at
+
+
 func _materials() -> void:
 	super()
 	var ground := ShaderMaterial.new()

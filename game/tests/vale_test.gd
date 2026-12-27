@@ -12,6 +12,7 @@ static func run(check: Callable) -> void:
 	_lasting(check)
 	_tree(check)
 	_repeat(check)
+	_sound(check)
 
 
 ## A Vale with nobody in it.
@@ -222,3 +223,37 @@ static func _repeat(check: Callable) -> void:
 			sim.events.clear()
 		ends.append(sim.state_string())
 	check.call("vale: the same seed and input give the same world", ends[0] == ends[1])
+
+
+## Every sound the game can ask for exists, and blows are announced in time to dodge.
+static func _sound(check: Callable) -> void:
+	var names: Array[String] = ["swing", "swing_heavy", "step", "glint", "warn_ground", "hit", "hit_iron", "hit_heavy", "swipe", "swipe_big", "slam", "broken", "call", "relic", "boss",
+		"hurt", "jump", "land", "perfect", "dropped", "recovered", "sealed", "won", "dodge", "drink", "death", "wake", "bell_rest", "ember", "rite", "rite_cut", "rite_last", "place", "bought", "tap",
+		"loop_wind", "loop_fire", "music_walk", "music_fight", "music_sexton"]
+	for kind: String in ValeSim.new(1).rules["foes"]:
+		names.append_array(["warn_" + kind, "wake_" + kind, "fall_" + kind])
+	var missing: Array[String] = []
+	for n: String in names:
+		for i: int in int(ValeSound.TAKES.get(n, 1)):
+			var file := n if not ValeSound.TAKES.has(n) else "%s_%d" % [n, i + 1]
+			if not ResourceLoader.exists(ValeSound.PATH % file):
+				missing.append(file)
+	check.call("sound: every sound has its file %s" % str(missing), missing.is_empty())
+	var sound := ValeSound.new()
+	var sim := _empty()
+	var none: Array[Vector3] = []
+	sound.open(sim, none)
+	var f := _foe(sim, "husk", 2.0)
+	sim._begin(f, sim.rules["foes"]["husk"]["blows"][0])
+	var warned := -1
+	var rung := -1
+	for i: int in 60:
+		if f.state == "windup" and f.windup > 0:
+			sound.watch()
+			if warned < 0 and sound.played.has("warn_husk"):
+				warned = f.windup
+			if rung < 0 and sound.played.has("glint"):
+				rung = f.windup
+		sim.step(Vector2.ZERO, [])
+	check.call("sound: a blow is announced as it begins, and the bell to dodge rings 0.3 s before it lands", warned == f.windup_len and rung == 18)
+	sound.free()

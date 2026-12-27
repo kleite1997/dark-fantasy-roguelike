@@ -572,7 +572,7 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 	f.push += push / f.mass
 	if dark_t > 0:
 		hp = minf(max_hp, hp + float(rules["ultimate"]["pact"]["heal_per_hit"]))
-	events.append({"e": "hit", "pos": f.pos, "n": dmg, "crit": crit, "id": f.id})
+	events.append({"e": "hit", "pos": f.pos, "n": dmg, "crit": crit, "id": f.id, "kind": f.kind})
 	if f.hp <= 0.0:
 		_slay(f, push)
 

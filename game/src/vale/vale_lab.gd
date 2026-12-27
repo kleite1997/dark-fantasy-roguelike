@@ -15,6 +15,7 @@ var sim: ValeSim
 var view: ValeView
 var hud: ValeHud
 var cam: ChaseEye
+var sound: ValeSound
 var bot: ValeBot
 var _yaw: float = 0.0
 var _pitch: float = -16.0
@@ -43,6 +44,9 @@ func _ready() -> void:
 	hud.travel_wanted.connect(func(n: int) -> void: Replay.push_command({"do": "travel", "bell": n}))
 	hud.resume_wanted.connect(func() -> void: hud.screen = "play")
 	hud.restart_wanted.connect(_begin_again)
+	sound = ValeSound.new()
+	add_child(sound)
+	hud.sound = sound
 	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "at", "tree", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 
@@ -98,6 +102,7 @@ func _open(from_save: bool) -> void:
 	view = ValeView.new()
 	add_child(view)
 	view.setup(sim)
+	sound.open(sim, (view.ground as ValeSet).hearth())
 	hud.sim = sim
 	hud.view = view
 	hud.tree = sim.tree
@@ -186,6 +191,8 @@ func _physics_process(_delta: float) -> void:
 	sim.step(Replay.move_vector(), _late + cmds)
 	_late = []
 	_hold = view.tell(sim.events)
+	sound.tell(sim.events)
+	sound.watch()
 	for e: Dictionary in sim.events:
 		_say(e)
 	sim.events.clear()
@@ -250,6 +257,7 @@ func _process(delta: float) -> void:
 	var by_hand := bot == null and Replay.mode != Replay.Mode.PLAY
 	var far := ChaseEye.DISTANCE * (0.86 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else 1.0)
 	cam.follow(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.terrain, view.shake)
+	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
 
 

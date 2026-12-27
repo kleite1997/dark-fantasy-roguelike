@@ -71,7 +71,10 @@ Code `game/src/vale/` (extends the Horde Lab classes), scene `res://scenes/vale.
 Look: low sun behind the chapel, fires, mist. Keanu: "melhor", and "quanto mais dark e sinistro melhor". Seris does not fit, he says:
 a new character is being proposed in PR 14's thread, she is a stand-in here. Foes (`vale_foes.gd`) are code-built stand-ins too.
 Bot runs, seeds 1, 2, 3, 5 (20 minutes each): three wins, after 3, 1 and 1 deaths; seed 2 died four times without winning.
-Missing: sound, final foes and character, a human playtest, FPS on his PC, `/code-review` and the T2 audit before any merge.
+Keanu, 2026-12-27: "amei a jogabilidade e os mobs". Protect the combat feel and these foes in later changes.
+Sound: `vale_sound.gd` plays files synthesised by `tools/vale/sounds.py` (no samples, nothing to license); volumes in the pause screen.
+Nobody has judged the sound by ear yet: it was checked by levels and spectrograms only.
+Missing: final character (being built in PR 14's thread), FPS on his PC, a fairness verdict, `/code-review` and the T2 audit before any merge.
 
 ## Open decisions (need Keanu)
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.
