@@ -41,8 +41,10 @@ func setup(p_sim: HordeSim) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://assets/shaders/vale_hush.gdshader")
 	_hush.material = mat
-	_flash.get_parent().add_child(_hush)
-	_flash.get_parent().move_child(_hush, 0)
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	layer.add_child(_hush)
 
 
 ## Which body is drawn. The one that was away starts where it stands, with its cloth hanging straight.
@@ -184,12 +186,10 @@ func tell(events: Array[Dictionary]) -> int:
 			shake = maxf(shake, 0.35)
 			hold = maxi(hold, 2)
 		else:
-			_wall_ring(e["pos"], e["r"], 34, blade[0], blade[1], blade[2], 2.8)
+			_wall_ring(e["pos"], e["r"], 34, blade[0], blade[1], blade[2], 1.2)
 			_embers(e["pos"] + Vector3.UP * 1.2, 40, 11.0)
 			_slabs(e["pos"], 22)
-			_impact_at(e["pos"] + Vector3.UP * 1.2)
-			shake = 1.0
-			hold = maxi(hold, 12)
+			hold = maxi(hold, _landed(HitImpact.LAST, {}, events, e["pos"] + Vector3.UP * 1.2) + 2)
 	for e: Dictionary in events:
 		var tip := sim.terrain.grounded(e["pos"] + e.get("dir", Vector3.ZERO) * 2.3) if e.has("pos") else Vector3.ZERO
 		match e["e"]:
@@ -217,8 +217,8 @@ func tell(events: Array[Dictionary]) -> int:
 				_embers(e["pos"] + Vector3.UP * 1.5, 60, 12.0)
 				_dust(e["pos"], 18, Color(0.13, 0.115, 0.125), 10.0)
 				_slabs(e["pos"], 26)
-				_impact_at(e["pos"] + Vector3.UP * 1.9)
-				shake = 1.0
+				_impact_at(e["pos"] + Vector3.UP * 1.9, HitImpact.LAST)
+				shake = 0.9
 				hold = maxi(hold, 14)
 			"driven":
 				_wall_ring(e["pos"], 3.2, 24, blade[0], blade[1], blade[2], 1.4)
@@ -228,49 +228,45 @@ func tell(events: Array[Dictionary]) -> int:
 				hold = maxi(hold, 9)
 			"cleft":
 				if e["hit"]:
-					_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP * 1.1, 7, 4.0)
-					shake = maxf(shake, 0.2)
-					hold = maxi(hold, 3)
+					_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP * 1.1, 5, 4.0)
+					hold = maxi(hold, _landed(HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.8 + Vector3.UP * 1.1))
 			"fell":
 				_slabs(tip, 7)
 				_dust(tip, 8, Color(0.13, 0.115, 0.125), 3.5)
-				shake = maxf(shake, 0.5)
-				hold = maxi(hold, 6 if e["hit"] else 2)
+				shake = maxf(shake, 0.25)
+				if e["hit"]:
+					hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9))
 			"drew":
 				_embers(e["pos"] + Vector3.UP * 1.4, 16, 6.0)
 				_wall_ring(tip, 2.4, 18, blade[0], blade[1], blade[2], 0.8)
 				_slabs(tip, 9)
 				shake = maxf(shake, 0.6)
 				if e["hit"]:
-					_impact_at(tip + Vector3.UP)
-					hold = maxi(hold, 8)
+					hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, tip + Vector3.UP))
 			"sawn":
 				_embers(e["pos"] + Vector3.UP * 1.2, 12, 7.0)
-				shake = maxf(shake, 0.35)
-				hold = maxi(hold, 4)
+				hold = maxi(hold, _landed(HitImpact.LIGHT, e, events, e["pos"] + Vector3.UP * 1.1))
 			"reeled":
 				_slabs(e["pos"] + e["dir"] * 0.6, 12)
 				_dust(e["pos"], 10, Color(0.13, 0.115, 0.125), 5.0)
 				_wall_ring(e["pos"], 2.6, 20, blade[0], blade[1], blade[2], 0.8)
-				shake = maxf(shake, 0.6)
-				hold = maxi(hold, 5 if e["n"] > 0 else 2)
+				shake = maxf(shake, 0.4)
 				if e["n"] > 1:
-					_impact_at(e["pos"] + Vector3.UP)
+					hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + Vector3.UP))
 			"verdict":
 				_wall_ring(e["pos"], e["r"] + 0.8, 22, blade[0], blade[1], blade[2], 1.5)
 				_embers(e["pos"] + e["dir"] * 2.0 + Vector3.UP * 1.2, 26, 9.0)
 				_dust(e["pos"], 14, Color(0.13, 0.115, 0.125), 7.0)
-				_impact_at(e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.2)
-				shake = 0.9
-				hold = maxi(hold, 12 if e["hit"] else 4)
+				shake = maxf(shake, 0.25)
+				if e["hit"]:
+					hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.2) + 1)
 			"burst":
-				_wall_ring(e["pos"], e["r"], 30, blade[0], blade[1], blade[2], 1.4 + 2.2 * e["k"])
+				_wall_ring(e["pos"], e["r"], 30, blade[0], blade[1], blade[2], 0.6 + 0.8 * e["k"])
 				_embers(e["pos"] + Vector3.UP * 1.3, 14 + int(30 * e["k"]), 5.0 + 6.0 * e["k"])
 				if e["k"] > 0.3:
 					_slabs(e["pos"], 10 + int(14 * e["k"]))
-					_impact_at(e["pos"] + Vector3.UP * 1.3)
-					hold = maxi(hold, 6 + int(6 * e["k"]))
-				shake = maxf(shake, 0.3 + 0.7 * e["k"])
+					hold = maxi(hold, _landed(HitImpact.LAST if e["k"] > 0.6 else HitImpact.HEAVY, {}, events, e["pos"] + Vector3.UP * 1.3))
+				shake = maxf(shake, 0.25 + 0.55 * e["k"])
 	return hold
 
 

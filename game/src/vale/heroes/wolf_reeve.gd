@@ -102,13 +102,13 @@ const MANE: Color = Color(0.206, 0.182, 0.188)
 
 ## Up out of the crouch as the last of the man goes, then the howl, thrown open.
 const RISE: Dictionary = {
-	"hip": [[0, Vector3(0, 0.80, -0.10)], [90, Vector3(0, 0.78, -0.10)], [94, Vector3(0, 0.92, -0.10), true], [104, Vector3(0, 0.80, -0.10)], [120, Vector3(0, 0.66, -0.12)], [128, Vector3(0, 1.17, 0.02), true], [162, Vector3(0, 1.15, 0.02)], [180, Vector3(0, 0.98, -0.05)], [198, Vector3(0, 1.045, -0.05)]],
-	"hipr": [[0, Vector3(34, 0, 0)], [104, Vector3(36, 0, 0)], [120, Vector3(46, 0, 0)], [128, Vector3(-10, 0, 0), true], [162, Vector3(-8, 0, 0)], [198, Vector3(10, 0, 0)]],
-	"chestr": [[0, Vector3(38, 0, 0)], [90, Vector3(42, 0, 0)], [94, Vector3(12, 8, 10), true], [104, Vector3(40, 0, 0)], [120, Vector3(48, 0, 0)], [128, Vector3(-14, 0, 0), true], [162, Vector3(-10, 0, 0)], [182, Vector3(36, 0, 0)], [198, Vector3(30, 0, 0)]],
-	"neckr": [[0, Vector3(104, 0, 0)], [104, Vector3(104, 0, 0)], [120, Vector3(120, 0, 0)], [128, Vector3(6, 0, 0), true], [162, Vector3(4, 0, 0)], [182, Vector3(80, 0, 0)], [198, Vector3(72, 0, 0)]],
-	"look": [[0, Vector3(56, 0, 0)], [102, Vector3(56, 0, 0)], [106, Vector3(4, -18, -14), true], [120, Vector3(70, 0, 0)], [128, Vector3(-66, 0, 0), true], [146, Vector3(-60, 6, 4)], [162, Vector3(-68, 0, 0)], [182, Vector3(24, 0, 0)], [198, Vector3(31, 0, 0)]],
-	"jaw": [[0, 4.0], [104, 6.0], [106, 34.0, true], [120, 5.0], [128, 38.0, true], [158, 40.0], [176, 8.0], [198, 9.0]], "heat": [[0, 1.7]],
-	"hl": [[0, Vector3(0.50, 0.40, 0.46)], [120, Vector3(0.44, 0.34, 0.44)], [129, Vector3(1.00, 1.46, -0.14), true], [162, Vector3(0.96, 1.38, -0.12)], [198, Vector3(0.560, 0.775, 0.30)]], "hr": [[0, Vector3(-0.50, 0.40, 0.46)], [120, Vector3(-0.44, 0.34, 0.44)], [129, Vector3(-1.00, 1.46, -0.14), true], [162, Vector3(-0.96, 1.38, -0.12)], [198, Vector3(-0.560, 0.775, 0.30)]],
+	"hip": [[0, Vector3(0, 0.80, -0.10)], [90, Vector3(0, 0.78, -0.10)], [94, Vector3(0, 0.92, -0.10), true], [104, Vector3(0, 0.80, -0.10)], [120, Vector3(0, 0.66, -0.12)], [128, Vector3(0, 1.17, 0.02), true], [154, Vector3(0, 1.15, 0.02)], [164, Vector3(0, 0.92, -0.08)], [170, Vector3(0, 0.90, -0.08)], [178, Vector3(0, 1.00, -0.05), true], [198, Vector3(0, 1.045, -0.05)]],
+	"hipr": [[0, Vector3(34, 0, 0)], [104, Vector3(36, 0, 0)], [120, Vector3(46, 0, 0)], [128, Vector3(-10, 0, 0), true], [154, Vector3(-8, 0, 0)], [166, Vector3(18, 0, 0)], [198, Vector3(10, 0, 0)]],
+	"chestr": [[0, Vector3(38, 0, 0)], [90, Vector3(42, 0, 0)], [94, Vector3(12, 8, 10), true], [104, Vector3(40, 0, 0)], [120, Vector3(48, 0, 0)], [128, Vector3(-14, 0, 0), true], [154, Vector3(-10, 0, 0)], [164, Vector3(44, 0, 0)], [170, Vector3(47, 4, 0)], [178, Vector3(26, 0, 0), true], [198, Vector3(30, 0, 0)]],
+	"neckr": [[0, Vector3(104, 0, 0)], [104, Vector3(104, 0, 0)], [120, Vector3(120, 0, 0)], [128, Vector3(6, 0, 0), true], [154, Vector3(4, 0, 0)], [164, Vector3(98, 0, 0)], [170, Vector3(104, 0, 0)], [178, Vector3(66, 0, 0), true], [198, Vector3(72, 0, 0)]],
+	"look": [[0, Vector3(56, 0, 0)], [102, Vector3(56, 0, 0)], [106, Vector3(4, -18, -14), true], [120, Vector3(70, 0, 0)], [128, Vector3(-66, 0, 0), true], [146, Vector3(-60, 6, 4)], [154, Vector3(-68, 0, 0)], [164, Vector3(58, 0, 0)], [170, Vector3(64, 0, 0)], [178, Vector3(4, 0, 0), true], [188, Vector3(8, 0, 0)], [198, Vector3(31, 0, 0)]],
+	"jaw": [[0, 4.0], [104, 6.0], [106, 34.0, true], [120, 5.0], [128, 38.0, true], [152, 40.0], [164, 12.0], [170, 16.0], [178, 24.0, true], [198, 9.0]], "heat": [[0, 1.7]],
+	"hl": [[0, Vector3(0.50, 0.40, 0.46)], [120, Vector3(0.44, 0.34, 0.44)], [129, Vector3(1.00, 1.46, -0.14), true], [154, Vector3(0.96, 1.38, -0.12)], [178, Vector3(0.62, 0.70, 0.30)], [198, Vector3(0.560, 0.775, 0.30)]], "hr": [[0, Vector3(-0.50, 0.40, 0.46)], [120, Vector3(-0.44, 0.34, 0.44)], [129, Vector3(-1.00, 1.46, -0.14), true], [154, Vector3(-0.96, 1.38, -0.12)], [178, Vector3(-0.62, 0.70, 0.30)], [198, Vector3(-0.560, 0.775, 0.30)]],
 	"fl": [[0, Vector3(0.36, 0, 0.10)], [198, Vector3(0.40, 0, 0.02)]], "fr": [[0, Vector3(-0.36, 0, -0.10)], [198, Vector3(-0.40, 0, 0.02)]], "rl": [[0, 0.0]], "rr": [[0, 0.0]]}
 const FOLD: Dictionary = {
 	"hip": [[0, Vector3(0, 1.045, -0.05)], [16, Vector3(0, 1.10, 0.0)], [34, Vector3(0, 0.84, -0.10), true], [104, Vector3(0, 0.78, -0.10)]],
@@ -127,6 +127,11 @@ var _was_at: Vector3
 var _pace: Vector3
 var _tail: Tether = Tether.new(TAIL, 0.42)
 var _joints: Array[MeshInstance3D] = []
+var lash: float = 0.0            # radians the change throws the tail to one side
+var pinned: float = 0.0          # 0 to 1: its ears laid back, by pain or by the howl
+var _ears: Array = []            # [node, side, where it turns]
+var _lay: Vector2                # how far back they lie, and how fast
+var _nod: Basis
 var _grown: float = 1.0        # the tail comes out of it when the man goes
 var gallop: Dictionary = GALLOPS[Args.get_value("gallop", "lope")]
 ## Standing, with nothing to kill yet. It takes the wind, twice; listens to one side; stretches its back like a dog that has
@@ -427,6 +432,18 @@ func _build() -> void:
 	for i: int in 3:
 		Forge.band(m, -0.09 + 0.085 * i, 0.114, 0.097, 0.044, HeroReeve.SABLE * (0.78 + 0.10 * (i % 2)), Vector3(0.05, 0, 0.09 * (1 - i)), 10)
 	_waist = _node(m.mesh())
+	for x: float in [-1.0, 1.0]:   # they turn on the head, so they are its children and are seen with it
+		m = LowPoly.new()
+		m.lift = 0.9
+		var root := Vector3(x * 0.066, 0.092, -0.024)
+		m.at = Transform3D(Basis.IDENTITY, -root)
+		_ear(m, x)
+		var ear := _node(m.mesh())
+		remove_child(ear)
+		ear.top_level = false
+		ear.position = root
+		_parts["head"].add_child(ear)
+		_ears.append([ear, x])
 	for i: int in TAIL.size():
 		_joints.append(_node(_tail_link(i)))
 	for i: int in 9:
@@ -478,6 +495,8 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	super(p, move, t, floor_y)
 	for side: String in ["_l", "_r"]:
 		_hand(side, move)
+	if move == "rise" and t >= BodyChange.OVER:   # flat while it howls; up again with the head, when it has found what it is
+		pinned = 1.0 - smoothstep(160.0, 178.0, t)
 
 
 func dress(floor_y: float) -> void:
@@ -485,12 +504,25 @@ func dress(floor_y: float) -> void:
 	_guard.global_transform = Transform3D(global_basis * Basis(Vector3.RIGHT, 0.10) * Basis((global_basis.inverse() * chest.basis).get_rotation_quaternion().slerp(Quaternion.IDENTITY, 0.80)), _parts["upper_l"].global_position)
 	_take(floor_y)
 	_wag(floor_y)
+	_prick()
 	_ball.tick(hips * Vector3(0.062, 0.070, 0.150), _leg_cores(0.165), floor_y, [], 0.0, 0.06)
 	for i: int in range(1, _ball.at.size()):
 		_ball.at[i] -= hips.basis.x * 0.0014
 	for i: int in 9:
 		var up := (_ball.at[maxi(i - 1, 0)] - _ball.at[maxi(i, 1)]).normalized()
 		_links_at[i].global_transform = _hang(_ball.at[i], _ball.at[i] - up, hips.basis.z)
+
+
+## Its ears. Still while the head is; a turn of the head leaves them behind for a moment, and pain lays them flat.
+func _prick() -> void:
+	var now := level.basis.orthonormalized()
+	var turned := (_nod.inverse() * now).get_rotation_quaternion() if _time > 1 else Quaternion.IDENTITY
+	_nod = now
+	var by := clampf(-(turned.get_axis() * turned.get_angle()).x, -0.12, 0.12) if turned.get_angle() > 0.001 else 0.0
+	_lay.y = _lay.y * 0.74 + (pinned * 0.75 - _lay.x) * 0.12 + by * 0.35
+	_lay.x = clampf(_lay.x + _lay.y, -0.25, 0.95)
+	for one: Array in _ears:
+		(one[0] as Node3D).basis = Basis(Vector3.RIGHT, -_lay.x) * Basis(Vector3.BACK, float(one[1]) * -0.22 * maxf(0.0, _lay.x))
 
 
 ## The end of its spine. It hangs low and hooked while it stands and stalks, and goes out behind when it runs. Nothing wags it:
@@ -505,7 +537,7 @@ func _wag(floor_y: float) -> void:
 	var up := here.inverse() * hips.basis.y.normalized()
 	var pitch := atan2(up.z, up.y)
 	_level_at = pitch if _wake.is_empty() else lerpf(_level_at, pitch, 0.035)
-	var sway := Vector3(clampf(pitch - _level_at, -0.6, 0.6) * lerpf(0.5, 0.9, on), atan2(-side.z, side.x) * 1.5, asin(clampf(side.y, -1.0, 1.0)))
+	var sway := Vector3(clampf(pitch - _level_at, -0.6, 0.6) * lerpf(0.5, 0.9, on), atan2(-side.z, side.x) * 1.5 + lash, asin(clampf(side.y, -1.0, 1.0)))
 	_wake.push_front(here * Basis.from_euler(sway))
 	if _wake.size() > LAG * TAIL.size():
 		_wake.pop_back()
@@ -891,7 +923,7 @@ func _hand(side: String, move: String) -> void:
 			at += bend * (line[j + 1] - line[j])
 
 
-## Iron over a long skull: a ridge down the middle, a worn edge from each ear to the tip of the nose, two tall ears.
+## Iron over a long skull: a ridge down the middle, a worn edge from each ear to the tip of the nose. The ears are apart (_ear).
 func _skull(m: LowPoly) -> void:
 	var iron: Color = tone["iron"]
 	var dark: Color = tone["dark"]
@@ -917,28 +949,33 @@ func _skull(m: LowPoly) -> void:
 	m.paint = MANE
 	Forge.loft(m, [[-0.05, 0.070, 0.04, 0, -0.085], [0.05, 0.078, 0.05, 0, -0.085], [0.105, 0.05, 0.04, 0, -0.075]], 7)
 	for x: float in [-1.0, 1.0]:
-		var tip := Vector3(x * 0.112, 0.268, -0.070)
-		var front := Vector3(x * 0.062, 0.108, 0.050)
-		var inner := Vector3(x * 0.022, 0.120, -0.040)
-		var outer := Vector3(x * 0.104, 0.066, -0.030)
-		var behind := Vector3(x * 0.066, 0.082, -0.090)
-		var deep := Vector3(x * 0.072, 0.130, -0.030)
-		m.paint = MANE * 0.7
-		m.tri(front, deep, tip)
-		m.tri(outer, tip, deep)
-		m.tri(front, outer, deep)
-		m.paint = iron
-		m.tri(inner, front, tip)
-		m.tri(inner, tip, behind)
-		m.tri(outer, behind, tip)
-		m.paint = edge
-		_bone(m, front, tip, 0.0062, 0.0030, 4)
-		_bone(m, outer, tip, 0.0062, 0.0030, 4)
 		m.paint = VOID   # the eye lies under the edge
 		_bone(m, Vector3(x * 0.090, 0.024, 0.100), Vector3(x * 0.064, 0.008, 0.192), 0.0150, 0.0100, 4)
 		m.paint = Color(0.86, 0.78, 0.64)
 		_bone(m, Vector3(x * 0.094, 0.026, 0.120), Vector3(x * 0.075, 0.012, 0.176), 0.0098, 0.0050, 4)
 	_fangs(m, [[0.010, -0.026, 0.440, 0.030], [0.024, -0.026, 0.385, 0.040], [0.032, -0.028, 0.335, 0.022], [0.038, -0.030, 0.290, 0.024], [0.044, -0.034, 0.245, 0.020], [0.050, -0.038, 0.205, 0.018]], false)
+
+
+func _ear(m: LowPoly, x: float) -> void:
+	var iron: Color = tone["iron"]
+	var edge: Color = tone["worn"]
+	var tip := Vector3(x * 0.112, 0.268, -0.070)
+	var front := Vector3(x * 0.062, 0.108, 0.050)
+	var inner := Vector3(x * 0.022, 0.120, -0.040)
+	var outer := Vector3(x * 0.104, 0.066, -0.030)
+	var behind := Vector3(x * 0.066, 0.082, -0.090)
+	var deep := Vector3(x * 0.072, 0.130, -0.030)
+	m.paint = MANE * 0.7
+	m.tri(front, deep, tip)
+	m.tri(outer, tip, deep)
+	m.tri(front, outer, deep)
+	m.paint = iron
+	m.tri(inner, front, tip)
+	m.tri(inner, tip, behind)
+	m.tri(outer, behind, tip)
+	m.paint = edge
+	_bone(m, front, tip, 0.0062, 0.0030, 4)
+	_bone(m, outer, tip, 0.0062, 0.0030, 4)
 
 
 ## Where a finger ends after so many of its joints, seen from the wrist, with its joints bent so.
