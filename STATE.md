@@ -89,6 +89,7 @@ Bot with him, seeds 1, 2, 3, 5, 23 minutes at most: three wins, after 2, 1 and 1
 Keanu 2026-12-27): `reeve_sim.gd`, `hero_reeve.gd`, `wolf_reeve.gd`, shown by `KnightsView.new("reeve")`. The Pierced is no longer in the Vale. By day a forked polearm: points
 bite, the shaft only shoves, F throws a chain that hauls, lifts and slams. By night on two legs it swings the fork in one hand
 (Right click splits the ground); at a run it goes on all fours with claws and leap. Walks are keyed in `data/vale/walks.json`, feet by `gait.gd`.
+Stable reference of the walks: commit `2f27f05` (the clips Keanu accepted with four small notes, 2026-12-27); go back to it if a later change to them fails.
 His blows were shown to Keanu, no verdict yet; numbers estimated by hand. Bot runs quoted above are the Pierced's, not repeated for him.
 Audit: `audits/m1/2026-12-27-reeve-code-qa.md`; what was done about each finding is at its end. HeroReeve still extends `hero_gleaner.gd`,
 and the shroud needs `hero_martyr.gd` and `hero_vigil.gd`: those three cannot be stripped yet.
