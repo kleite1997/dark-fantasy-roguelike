@@ -7,6 +7,7 @@ const BONE_CUT: Array = [Color(1.0, 0.93, 0.82), Color(0.80, 0.30, 0.22), Color(
 var _glints: MultiMesh
 var _mark: Node3D
 var _mark_at: Vector3
+var _hour_shown: int = -1
 
 
 func vale() -> ValeSim:
@@ -43,6 +44,7 @@ func setup(p_sim: HordeSim) -> void:
 
 func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
+	_draw_hour()
 	if not sim.boss_called:
 		ground.veil.set_shader_parameter("open", 0.0)
 	var pile := vale().pile
@@ -54,6 +56,18 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 		_mark_at = pile["pos"]
 		_mark.position = _mark_at
 	_draw_glints(between, cam)
+
+
+## The light moves in small steps: a few times a second, more often while it is changing hands.
+func _draw_hour() -> void:
+	var now := vale().clock / (3 if vale().hour() in ["dusk", "dawn"] else 30)
+	if now == _hour_shown:
+		return
+	_hour_shown = now
+	var look := ValeHours.at(vale().clock, sim.rules["hours"])
+	(ground as ValeSet).light_as(look)
+	for m: ShaderMaterial in _foe_mats:
+		m.set_shader_parameter("heat", look["eyes"])
 
 
 func _draw_zones() -> void:

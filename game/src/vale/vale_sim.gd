@@ -32,6 +32,9 @@ var combo: int = 0
 var combo_t: int = 0
 var since_dash: int = 999
 var perfects: int = 0
+var turn_t: int = 0                   # ticks left of a change of body: nothing can hurt him, his hands are not his own
+var turn_len: int = 90
+var clock: int = 0                    # ticks into the cycle: day, dusk, night, dawn
 var lock: Dead
 var relics: Array[Dictionary] = []
 var found: Array[String] = []        # places seen
@@ -55,6 +58,7 @@ func _init(seed_value: int, owned: Array[String] = []) -> void:
 	tree.owned = owned.duplicate()
 	_bag = (rules["relics"] as Array).duplicate()
 	_rebuild()
+	clock = int(float(rules["hours"]["first"]) * 60.0)
 	pos = terrain.grounded(Vector3(0, 0, 90))
 	prev = pos
 	found.append("rest")
@@ -92,6 +96,85 @@ func _rebuild() -> void:
 	hp = minf(hp, max_hp)
 
 
+# --- day and night --------------------------------------------------------------------------------
+
+## When each part of the cycle ends, in ticks: day, dusk, night, dawn.
+func _ends() -> Array[int]:
+	var out: Array[int] = []
+	var sum := 0
+	for part: String in ["day", "dusk", "night", "dawn"]:
+		sum += int(float(rules["hours"][part]) * 60.0)
+		out.append(sum)
+	return out
+
+
+## "day", "dusk", "night" or "dawn".
+func hour() -> String:
+	var ends := _ends()
+	return "day" if clock < ends[0] else "dusk" if clock < ends[1] else "night" if clock < ends[2] else "dawn"
+
+
+## From nightfall to dawn. This alone decides which body he has.
+func is_night() -> bool:
+	return hour() == "night"
+
+
+## 0 by day, 1 by night, moving through dusk and dawn.
+func night_k() -> float:
+	var ends := _ends()
+	return smoothstep(float(ends[0]), float(ends[1]), clock) if clock < ends[2] else 1.0 - smoothstep(float(ends[2]), float(ends[3]), clock)
+
+
+## Seconds until the next nightfall or dawn.
+func until_turn() -> float:
+	var ends := _ends()
+	return (ends[1] - clock if clock < ends[1] else ends[2] - clock if clock < ends[2] else ends[3] - clock + ends[1]) / 60.0
+
+
+## Time stands still during the ultimate, so nightfall never cuts it short.
+func _pass_time() -> void:
+	if busy():
+		return
+	var before := hour()
+	clock = (clock + 1) % _ends()[3]
+	var now := hour()
+	if now != before and now != "day":
+		events.append({"e": "nightfall" if now == "night" else now, "pos": pos, "waited": false})
+
+
+## Sitting at a bell until the light changes.
+func _wait_for_turn() -> void:
+	var ends := _ends()
+	var night := is_night()
+	clock = 0 if night or clock >= ends[2] else ends[1]
+	events.append({"e": "dawn" if clock == 0 else "nightfall", "pos": pos, "waited": true})
+
+
+## Starts a change of body. What it means is up to whoever calls it. False if he is in the middle of the ultimate.
+func begin_turn(ticks: int = 90) -> bool:
+	if busy() or phase == "dead":
+		return false
+	turn_len = maxi(1, ticks)
+	turn_t = turn_len
+	action = ""
+	dash_t = 0
+	heal_t = 0
+	combo = 0
+	_want = ""
+	events.append({"e": "turning", "pos": pos, "ticks": turn_len})
+	return true
+
+
+## He can walk again in the last third.
+func held_by_turn() -> bool:
+	return turn_t > turn_len / 3
+
+
+func set_hour(what: String) -> void:
+	var ends := _ends()
+	clock = {"day": int(ends[0] * 0.3), "dusk": ends[0] - 30, "last_light": int(lerpf(ends[0], ends[1], 0.45)), "night": ends[1] + 60, "dawn": int(lerpf(ends[2], ends[3], 0.75))}.get(what, clock)
+
+
 func max_stamina() -> float:
 	return float(rules["player"]["stamina"]) + stats["stamina"]
 
@@ -110,6 +193,7 @@ func _fill() -> void:
 	hurt_t = 0
 	action = ""
 	dash_t = 0
+	turn_t = 0
 	dark_t = 0
 	vel = Vector3.ZERO
 	_want = ""
@@ -195,8 +279,12 @@ func step(stick: Vector2, cmds: Array) -> void:
 		return
 	t += 1
 	prev = pos
+	_pass_time()
 	_breathe()
-	_move(stick.limit_length(1.0))
+	if turn_t > 0:
+		turn_t -= 1
+		_want = ""
+	_move(Vector2.ZERO if held_by_turn() else stick.limit_length(1.0))
 	_act()
 	_wants(stick)
 	_index_foes()
@@ -208,6 +296,8 @@ func step(stick: Vector2, cmds: Array) -> void:
 
 
 func _command(c: Dictionary) -> void:
+	if held_by_turn() and c.get("do", "") in ["light", "heavy", "dash", "heal", "jump", "ultimate", "use"]:
+		return
 	match c.get("do", ""):
 		"light", "heavy", "dash", "heal":
 			_want = c["do"]
@@ -228,6 +318,9 @@ func _command(c: Dictionary) -> void:
 		"leave":
 			if phase == "rest":
 				phase = "run"
+		"wait":
+			if phase == "rest":
+				_wait_for_turn()
 		"travel":
 			var n := int(c.get("bell", 0))
 			if phase == "rest" and n >= 0 and n < terrain.bells.size() and terrain.bells[n]["done"]:
@@ -487,6 +580,8 @@ func _shake(f: Dead, much: float) -> void:
 
 
 func _hurt(amount: float, from: Vector3, source: String) -> bool:
+	if turn_t > 0:
+		return false
 	if since_dash <= int(rules["player"]["dash"]["perfect"]) and phase == "run" and not busy():
 		since_dash = 900
 		perfects += 1
@@ -589,7 +684,7 @@ func _think(f: Dead, turns: int) -> Vector2:
 	var dir := to / maxf(dist, 0.001)
 	match f.state:
 		"idle":
-			var sees := dist < float(spec["sight"]) and (f.face.dot(dir) > 0.1 or dist < 5.0) and absf(f.pos.y - pos.y) < 7.0
+			var sees := dist < float(spec["sight"]) * lerpf(1.0, float(rules["hours"]["night_sight"]), night_k()) and (f.face.dot(dir) > 0.1 or dist < 5.0) and absf(f.pos.y - pos.y) < 7.0
 			if sees and phase == "run":
 				_notice(f)
 			if f.kind != "warden" and (f.state_t + f.id * 37) % 400 < 90:  # a few slow steps now and then
@@ -720,7 +815,7 @@ func _slay(f: Foe, push: Vector3) -> void:
 	kills += 1
 	_charge(float(rules["ultimate"]["per_kill"]))
 	events.append({"e": "slain", "pos": f.pos, "kind": f.kind, "push": push / f.mass, "face": f.face})
-	gems.append({"pos": f.pos + Vector3.UP * 0.6, "prev": f.pos + Vector3.UP * 0.6, "v": f.xp, "pull": 0.2})
+	gems.append({"pos": f.pos + Vector3.UP * 0.6, "prev": f.pos + Vector3.UP * 0.6, "v": ceili(f.xp * (float(rules["hours"]["night_embers"]) if is_night() else 1.0)), "pull": 0.2})
 	if f.kind == "warden":
 		wardens_slain += 1
 		slain_wardens.append((f as Dead).warden_of)
@@ -829,7 +924,7 @@ func _wander() -> void:
 ## Everything worth keeping, as plain data. She always comes back at the last bell.
 func keep() -> Dictionary:
 	return {"version": 1, "owned": tree.owned, "embers": tree.embers, "found": found, "wardens": slain_wardens, "boss_slain": boss_slain,
-		"last_bell": last_bell, "deaths": deaths, "kills": kills, "bells": terrain.bells.map(func(b: Dictionary) -> bool: return b["done"]),
+		"last_bell": last_bell, "clock": clock, "deaths": deaths, "kills": kills, "bells": terrain.bells.map(func(b: Dictionary) -> bool: return b["done"]),
 		"chests": terrain.reliquaries.map(func(c: Dictionary) -> bool: return c["done"]), "relics": relics,
 		"pile": {} if pile.is_empty() else {"pos": [pile["pos"].x, pile["pos"].y, pile["pos"].z], "embers": pile["embers"], "relics": pile["relics"]}}
 
@@ -844,6 +939,7 @@ func recall(d: Dictionary) -> void:
 	wardens_slain = slain_wardens.size()
 	boss_slain = d["boss_slain"]
 	deaths = int(d["deaths"])
+	clock = int(d.get("clock", clock)) % _ends()[3]
 	kills = int(d["kills"])
 	for i: int in terrain.bells.size():
 		terrain.bells[i]["done"] = d["bells"][i]
@@ -863,4 +959,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths]
+	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d clock=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths, clock]

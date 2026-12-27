@@ -74,6 +74,10 @@ Bot runs, seeds 1, 2, 3, 5 (20 minutes each): three wins, after 3, 1 and 1 death
 Keanu, 2026-12-27: "amei a jogabilidade e os mobs". Protect the combat feel and these foes in later changes.
 Sound: `vale_sound.gd` plays files synthesised by `tools/vale/sounds.py` (no samples, nothing to license); volumes in the pause screen.
 Nobody has judged the sound by ear yet: it was checked by levels and spectrograms only.
+Day and night (Keanu, 2026-12-27: the game moves between them, and the main character is a man who becomes a beast): the clock is in
+`ValeSim` (`clock`, `hour()`, `is_night()`, `night_k()`, `until_turn()`; events `dusk`, `nightfall`, `dawn`; `begin_turn()` for the change
+of body), looks in `vale_hours.gd`, lengths in `hours` in the rules (300 s day, 20 dusk, 180 night, 20 dawn; proposal, not confirmed).
+At night the dead see 35% further and give 50% more embers; their blows and life are unchanged. A bell can be waited at.
 Missing: final character (being built in PR 14's thread), FPS on his PC, a fairness verdict, `/code-review` and the T2 audit before any merge.
 
 ## Open decisions (need Keanu)

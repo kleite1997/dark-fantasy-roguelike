@@ -62,10 +62,10 @@ func _ready() -> void:
 		var f := _speaker(3.0, 20.0)
 		f.stream = _looped("loop_fire")
 		_fires.append(f)
-	for layer: String in ["loop_wind", "music_walk", "music_fight", "music_sexton"]:
+	for layer: String in ["loop_wind", "loop_night", "music_walk", "music_fight", "music_sexton"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = _looped(layer)
-		p.bus = "World" if layer == "loop_wind" else "Music"
+		p.bus = "World" if layer.begins_with("loop") else "Music"
 		p.volume_db = -60.0
 		add_child(p)
 		p.play()
@@ -221,6 +221,8 @@ func tell(events: Array[Dictionary]) -> void:
 				play("drink")
 			"dead":
 				play("death")
+			"dusk", "nightfall", "dawn":
+				play(e["e"], null, 0.0, 0.0, 0.0)
 			"woke", "travelled":
 				play("wake")
 			"bell":
@@ -258,6 +260,9 @@ func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 	_hot = 3.5 if sim.hunted() and sim.phase == "run" else maxf(0.0, _hot - delta)
 	var down := sim.phase == "dead"
 	var want := {"loop_wind": -15.0 if not down else -24.0, "music_walk": -13.0, "music_fight": -60.0, "music_sexton": -60.0}
+	var dark := sim.night_k()  # at night the tune sinks and the dark itself is heard
+	want["loop_night"] = lerpf(-60.0, -9.0, minf(1.0, dark * 1.6)) if not down else -30.0
+	want["music_walk"] = lerpf(-13.0, -22.0, dark)
 	if down:
 		want["music_walk"] = -40.0
 	elif boss:
@@ -268,6 +273,6 @@ func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 		want["music_fight"] = -11.0
 	for layer: String in want:
 		var p: AudioStreamPlayer = _layers[layer]
-		var to: float = want[layer] - (8.0 if quiet and layer != "loop_wind" else 0.0)
+		var to: float = want[layer] - (8.0 if quiet and not layer.begins_with("loop") else 0.0)
 		var now := db_to_linear(p.volume_db)  # moves evenly to the ear; a fight arrives faster than it leaves
 		p.volume_db = linear_to_db(maxf(0.001, move_toward(now, db_to_linear(to), delta * (0.35 if db_to_linear(to) > now else 0.12))))

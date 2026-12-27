@@ -46,6 +46,7 @@
   },
   "fight": {"attackers": 2, "leash": 34.0, "pack": 11.0, "active": 9, "broken": 105, "poise_back": 0.12, "awake": 62.0, "turn": 0.09},
   "death": {"drops_embers": true, "drops_unbound_relics": true, "second_death_loses_pile": true},
+  "hours": {"day": 300, "dusk": 20, "night": 180, "dawn": 20, "first": 170, "night_sight": 1.35, "night_embers": 1.5},
   "wardens_needed": 2,
   "wake_after": 170,
   "found_embers": 12,

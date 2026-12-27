@@ -2,6 +2,7 @@ class_name ValeHud
 extends HordeHud
 ## Everything written over the Vale: life, stamina, phials, embers, the compass, foes in the fight, bells and the map.
 
+signal wait_wanted
 signal travel_wanted(bell: int)
 signal leave_wanted
 signal restart_wanted
@@ -86,6 +87,7 @@ func _draw_play() -> void:
 	for i: int in v.relics.size():
 		_chip(Rect2(24 + i * 34, h - 48, 26, 26), (v.relics[i]["name"] as String).left(1), 0, GOLD if v.relics[i]["bound"] else TEAL)
 	_draw_compass(w)
+	_draw_hour(Vector2(w * 0.5 + 262, 31))
 	if v.boss != null and not v.boss.dead:
 		_bar(Rect2(w * 0.5 - 280, h - 132, 560, 13), v.boss.hp / v.boss.max_hp, BLOOD)
 		_bar(Rect2(w * 0.5 - 280, h - 114, 560, 4), maxf(0.0, (v.boss as ValeSim.Dead).poise / (v.boss as ValeSim.Dead).max_poise), GOLD)
@@ -135,6 +137,19 @@ func _prompt() -> String:
 		"gate":
 			return "E   Open the bell gate" if v.gate_open() else "The gate is sealed.  Wardens still standing: %d of %d must fall" % [int(v.rules["wardens_needed"]) - v.wardens_slain, int(v.rules["wardens_needed"])]
 	return ""
+
+
+## A small sun or moon, and how long it has left.
+func _draw_hour(at: Vector2) -> void:
+	var v := vale()
+	var night := v.is_night() or v.hour() == "dawn"
+	var spec: Dictionary = v.rules["hours"]
+	var whole := float(spec["night"]) if v.is_night() else float(spec["dawn"]) + float(spec["day"]) + float(spec["dusk"])
+	draw_circle(at, 12.0, Color(0.03, 0.025, 0.035, 0.8))
+	draw_arc(at, 12.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(v.until_turn() / whole, 0.0, 1.0), 28, Color(0.62, 0.72, 0.95) if v.is_night() else GOLD, 2.0)
+	draw_circle(at, 6.0, Color(0.86, 0.84, 0.76) if night else Color(0.80, 0.52, 0.26))
+	if night:
+		draw_circle(at + Vector2(3.0, -1.5), 5.0, Color(0.03, 0.025, 0.035))
 
 
 ## Bells she has rung, the gate, and what she dropped, along the top of the screen.
@@ -230,6 +245,7 @@ func _tree_footer(can_buy: bool, mid: float, y: float) -> void:
 	var v := vale()
 	_button(Rect2(mid - 150, y - 12, 300, 44), "E   Rise", func() -> void: leave_wanted.emit())
 	_button(Rect2(mid + 180, y - 6, 150, 32), "Take all back", func() -> void: refund_wanted.emit(), not tree.owned.is_empty())
+	_button(Rect2(mid + 340, y - 6, 170, 32), "Wait for morning" if v.is_night() or v.hour() == "dawn" else "Wait for night", func() -> void: wait_wanted.emit())
 	var x := 24.0
 	_text(Vector2(x, y - 24), "Walk the bell road to", 14, DIM)
 	for i: int in v.terrain.bells.size():

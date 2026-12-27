@@ -2,6 +2,9 @@ class_name ValeSet
 extends HordeSet
 ## Draws the Vale with the stones, trees and fog of HordeSet, and gives each place a shape that can be told from afar.
 
+var _env: Environment
+var _over: ShaderMaterial
+var _sun: DirectionalLight3D
 var _raw: Material  # uncut stone: graves, rocks, pillars, rubble
 
 
@@ -72,58 +75,66 @@ func _plan() -> ImageTexture:
 
 
 func _sky() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	var over := ShaderMaterial.new()
-	over.shader = preload("res://assets/shaders/vale_sky.gdshader")
-	env.sky = Sky.new()
-	env.sky.sky_material = over
-	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.50, 0.72)
-	env.ambient_light_energy = 0.78
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.fog_enabled = true  # far things fade into the colour of the sky behind them
-	env.fog_light_color = Color(0.13, 0.165, 0.235)
-	env.fog_density = 0.0105
-	env.fog_aerial_perspective = 0.25
-	env.fog_sun_scatter = 0.04
-	env.fog_sky_affect = 0.0
-	env.volumetric_fog_enabled = true  # near things: mist that takes the light of the fires
-	env.volumetric_fog_density = 0.011
-	env.volumetric_fog_albedo = Color(0.58, 0.68, 0.86)
-	env.volumetric_fog_anisotropy = 0.45
-	env.volumetric_fog_length = 56.0
-	env.volumetric_fog_ambient_inject = 0.25
-	env.ssao_enabled = true
-	env.ssao_radius = 1.4
-	env.ssao_intensity = 3.0
-	env.glow_enabled = true
-	env.glow_intensity = 0.55
-	env.glow_bloom = 0.0
-	env.glow_hdr_threshold = 1.0
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.08
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 1.08
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_SKY
+	_over = ShaderMaterial.new()
+	_over.shader = preload("res://assets/shaders/vale_sky.gdshader")
+	_env.sky = Sky.new()
+	_env.sky.sky_material = _over
+	_env.sky.radiance_size = Sky.RADIANCE_SIZE_64
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	_env.fog_enabled = true  # far things fade into the colour of the sky behind them
+	_env.fog_aerial_perspective = 0.25
+	_env.fog_sun_scatter = 0.04
+	_env.fog_sky_affect = 0.0
+	_env.volumetric_fog_enabled = true  # near things: mist that takes the light of the fires
+	_env.volumetric_fog_anisotropy = 0.45
+	_env.volumetric_fog_length = 56.0
+	_env.volumetric_fog_ambient_inject = 0.25
+	_env.ssao_enabled = true
+	_env.ssao_radius = 1.4
+	_env.ssao_intensity = 3.0
+	_env.glow_enabled = true
+	_env.glow_intensity = 0.55
+	_env.glow_bloom = 0.0
+	_env.glow_hdr_threshold = 1.0
+	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_env.adjustment_enabled = true
+	_env.adjustment_contrast = 1.12
 	var we := WorldEnvironment.new()
-	we.environment = env
+	we.environment = _env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.86, 0.68)
-	sun.light_energy = 2.5
-	sun.light_volumetric_fog_energy = 0.2
-	sun.shadow_enabled = true
-	sun.shadow_normal_bias = 3.0
-	sun.directional_shadow_max_distance = 60.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	add_child(sun)
-	sun.rotation_degrees = Vector3(-23.0, 158.0, 0.0)
-	var travel := -sun.global_basis.z
-	over.set_shader_parameter("sun_at", -travel)
+	_sun = DirectionalLight3D.new()
+	_sun.shadow_enabled = true
+	_sun.shadow_normal_bias = 3.0
+	_sun.directional_shadow_max_distance = 60.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(_sun)
+	light_as(ValeHours.EMBER)
+
+
+## Puts one hour's look on the world.
+func light_as(look: Dictionary) -> void:
+	_env.ambient_light_color = look["ambient"]
+	_env.ambient_light_energy = look["fill"]
+	_env.fog_light_color = look["fog"]
+	_env.fog_density = look["thick"]
+	_env.volumetric_fog_density = look["mist"]
+	_env.volumetric_fog_albedo = look["mist_tone"]
+	_env.tonemap_exposure = look["open"]
+	_env.adjustment_saturation = look["colour"]
+	_sun.light_color = look["light"]
+	_sun.light_energy = look["power"]
+	_sun.light_volumetric_fog_energy = look["beams"]
+	_sun.rotation_degrees = Vector3(look["drop"], look["turn"], 0.0)
+	var travel := -_sun.global_basis.z if _sun.is_inside_tree() else -_sun.basis.z
+	_over.set_shader_parameter("sun_at", -travel)
+	for part: String in ["high", "mid", "low", "sun", "bite", "wide", "stars"]:
+		_over.set_shader_parameter(part, look[part])
+	(_far as StandardMaterial3D).albedo_color = look["far"]
 	SpriteQuad.key_light_dir = Vector3(travel.x, 0.0, travel.z).normalized()
-	SpriteQuad.key_light_reach = Vector2(travel.x, travel.z).length() / absf(travel.y)
+	SpriteQuad.key_light_reach = Vector2(travel.x, travel.z).length() / maxf(absf(travel.y), 0.36)
 
 
 ## The same triangles the simulation walks on, lit as one rounded surface instead of facet by facet.

@@ -4,6 +4,8 @@ extends Node3D
 ##   -- --fresh             ignores the saved world          -- --tree=reaper|toller|debtor   the whole branch, not saved
 ##   -- --bot               plays itself, saves nothing      -- --route=chapel,graves,keep    where the bot goes
 ##   -- --from=90           skips ahead (seconds, bot plays) -- --at=orchard                  starts at that place, saves nothing
+##   -- --hour=night        day, dusk, last_light, night or dawn
+##   -- --rush=25           the hours fly by and nobody attacks (for films)
 ##   -- --careless          the bot dies once, then goes back for what it dropped
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
@@ -21,6 +23,7 @@ var _yaw: float = 0.0
 var _pitch: float = -16.0
 var _hold: int = 0
 var _late: Array = []
+var _rush: int = int(Args.get_value("rush", "0"))  # films only: extra ticks of the clock per tick
 var _keeps: bool = true   # write the world to disk
 
 
@@ -41,6 +44,7 @@ func _ready() -> void:
 	hud.node_wanted.connect(func(id: String) -> void: Replay.push_command({"do": "buy", "id": id}))
 	hud.refund_wanted.connect(func() -> void: Replay.push_command({"do": "refund"}))
 	hud.leave_wanted.connect(func() -> void: Replay.push_command({"do": "leave"}))
+	hud.wait_wanted.connect(func() -> void: Replay.push_command({"do": "wait"}))
 	hud.travel_wanted.connect(func(n: int) -> void: Replay.push_command({"do": "travel", "bell": n}))
 	hud.resume_wanted.connect(func() -> void: hud.screen = "play")
 	hud.restart_wanted.connect(_begin_again)
@@ -83,6 +87,10 @@ func _open(from_save: bool) -> void:
 			away = Vector2(0, 1)
 		sim.yaw = rad_to_deg(atan2(away.x, away.y))
 		sim.facing = Vector3(-away.x, 0, -away.y)
+	if Args.has("hour"):
+		sim.set_hour(Args.get_value("hour"))
+	if _rush > 0:
+		sim.foes.clear()
 	if Args.has("dropped"):
 		var ahead := Vector3(0, 0, -5.5).rotated(Vector3.UP, deg_to_rad(sim.yaw - 14.0))
 		sim.pile = {"pos": sim.terrain.grounded(sim.pos + ahead), "embers": 47, "relics": []}
@@ -188,6 +196,8 @@ func _physics_process(_delta: float) -> void:
 		_hold -= 1
 		_late.append_array(cmds)
 		return
+	for i: int in _rush:
+		sim._pass_time()
 	sim.step(Replay.move_vector(), _late + cmds)
 	_late = []
 	_hold = view.tell(sim.events)
@@ -235,6 +245,15 @@ func _say(e: Dictionary) -> void:
 		"won":
 			hud.say("The bell falls silent")
 			hud.note("The Sexton is in his own grave", "The Vale stays open to you", 7.0)
+			_save()
+		"dusk":
+			hud.note("The light is failing", "Night comes to the Vale", 5.0)
+		"nightfall":
+			hud.say("Night")
+			hud.note("The dead see further in the dark", "Their embers burn brighter")
+			_save()
+		"dawn":
+			hud.say("A grey morning")
 			_save()
 		"breath":
 			hud.say("Last Breath")

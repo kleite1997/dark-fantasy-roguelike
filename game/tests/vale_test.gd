@@ -13,6 +13,7 @@ static func run(check: Callable) -> void:
 	_tree(check)
 	_repeat(check)
 	_sound(check)
+	_hours(check)
 
 
 ## A Vale with nobody in it.
@@ -229,7 +230,7 @@ static func _repeat(check: Callable) -> void:
 static func _sound(check: Callable) -> void:
 	var names: Array[String] = ["swing", "swing_heavy", "step", "glint", "warn_ground", "hit", "hit_iron", "hit_heavy", "swipe", "swipe_big", "slam", "broken", "call", "relic", "boss",
 		"hurt", "jump", "land", "perfect", "dropped", "recovered", "sealed", "won", "dodge", "drink", "death", "wake", "bell_rest", "ember", "rite", "rite_cut", "rite_last", "place", "bought", "tap",
-		"loop_wind", "loop_fire", "music_walk", "music_fight", "music_sexton"]
+		"dusk", "nightfall", "dawn", "loop_night", "loop_wind", "loop_fire", "music_walk", "music_fight", "music_sexton"]
 	for kind: String in ValeSim.new(1).rules["foes"]:
 		names.append_array(["warn_" + kind, "wake_" + kind, "fall_" + kind])
 	var missing: Array[String] = []
@@ -257,3 +258,58 @@ static func _sound(check: Callable) -> void:
 		sim.step(Vector2.ZERO, [])
 	check.call("sound: a blow is announced as it begins, and the bell to dodge rings 0.3 s before it lands", warned == f.windup_len and rung == 18)
 	sound.free()
+
+
+static func _hours(check: Callable) -> void:
+	var sim := _empty()
+	var spec: Dictionary = sim.rules["hours"]
+	var length := int((float(spec["day"]) + float(spec["dusk"]) + float(spec["night"]) + float(spec["dawn"])) * 60.0)
+	var order: Array[String] = []
+	var right := true
+	for i: int in length:
+		sim.events.clear()
+		sim._pass_time()
+		for e: Dictionary in sim.events:
+			order.append(e["e"])
+			right = right and sim.is_night() == (e["e"] == "nightfall")
+	check.call("hours: one cycle warns, brings night, then dawn, once each %s" % str(order), order == (["dusk", "nightfall", "dawn"] as Array[String]) and right)
+	sim.set_hour("dusk")
+	sim.clock = sim._ends()[0]
+	check.call("hours: dusk warns %d s ahead of night" % int(spec["dusk"]), is_equal_approx(sim.until_turn(), float(spec["dusk"])))
+	sim.clock = sim._ends()[1] - 1
+	sim.gauge = 100.0
+	sim.foes.clear()
+	_wait(sim, 3, [{"do": "ultimate"}])
+	var held := sim.busy() and not sim.is_night()
+	_wait(sim, 600)
+	check.call("hours: night waits for the ultimate to end", held and sim.is_night())
+	var again := ValeSim.new(5)
+	again.recall(JSON.parse_string(JSON.stringify(sim.keep())))
+	check.call("hours: the hour is saved", again.clock == sim.clock and again.is_night())
+	sim.foes.clear()
+	sim.phase = "rest"
+	sim.step(Vector2.ZERO, [{"do": "wait"}])
+	check.call("hours: a bell can be waited at until morning, and until night", not sim.is_night())
+	sim.step(Vector2.ZERO, [{"do": "wait"}])
+	check.call("hours: and back", sim.is_night())
+	sim.phase = "run"
+	sim.iframes = 0
+	sim.since_dash = 999
+	var at := sim.pos
+	sim.begin_turn(90)
+	var hp := sim.hp
+	for i: int in 58:
+		sim.step(Vector2(0, 1), [{"do": "light"}])
+		sim._hurt(30.0, sim.pos + Vector3.RIGHT, "test")
+	var still := Vector2(sim.pos.x - at.x, sim.pos.z - at.z).length() < 0.2 and sim.action == ""
+	for i: int in 25:
+		sim.step(Vector2(0, 1), [])
+	check.call("turning: held and unharmed, then free to walk in the last third", still and sim.hp == hp and sim.pos.distance_to(at) > 0.5)
+	var smooth := true
+	var before := ValeHours.at(0.0, spec)
+	for i: int in length / 6:
+		var now := ValeHours.at(i * 6.0, spec)
+		if float(before["power"]) > 0.15 and absf(float(now["turn"]) - float(before["turn"])) > 1.0:
+			smooth = false
+		before = now
+	check.call("hours: the light never jumps while it casts a shadow", smooth)

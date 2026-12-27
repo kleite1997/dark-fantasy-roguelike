@@ -352,8 +352,24 @@ def loops():
     save("music_sexton", push(ring_mix(s, parts), 1.5), 0.8, True)
 
 
+def night():
+    def howl(top, sec, far):
+        x = voice([top * 0.55, top * 0.8, top, top * 1.02, top * 0.98, top * 0.7, top * 0.5], sec,
+                  [(480, 620, 120, 1), (980, 1150, 160, 0.55), (2500, 2500, 260, 0.12)], 0.10, 0.05, 1.1)
+        k = np.linspace(0, 1, len(x))
+        return hall(band(x * np.clip(k * 5, 0, 1) * np.clip((1 - k) * 2.6, 0, 1), 150, far), 3.6, 0.75, 1500)
+    save("dusk", hall(mix((bell(98, 7.0, 0.35), 0, 1), (bell(92.5, 7.0, 0.3), 2.1, 0.85), (band(white(5.0), 80, 380) * env(5.0, 2.0, 1.0, 2), 0, 0.15)), 3.4, 0.5, 1700, 10.0), 0.75)
+    save("nightfall", hall(mix((thump(66, 26, 2.2, 0.6), 0, 1.0), (bell(73.4, 7.0, 0.5, 0.2), 0, 0.7), (unit(howl(392, 3.2, 1900)), 0.9, 0.55), (unit(howl(330, 2.8, 1100)), 2.6, 0.30)), 2.6, 0.3, 2000, 10.0), 0.9)
+    save("dawn", hall(mix((bell(293.7, 5.0, 0.35), 0, 0.6), (bell(220, 5.0, 0.3), 1.3, 0.5), (band(white(4.0), 300, 1600) * env(4.0, 1.4, 0.9, 2), 0, 0.22)), 3.2, 0.5, 2600, 8.0), 0.6)
+    s = 40.0
+    low = drone(s, [(36.7, 1.0), (73.4, 0.5), (77.8, 0.28), (103.8, 0.2)], 3, 4, 0.6, 21)
+    cries = [(howl(349, 3.0, 800), 9.0, 0.30), (howl(294, 2.6, 650), 26.0, 0.22)]
+    cries += [(hall(voice([210, 180], 0.5, [(700, 600, 120, 1), (1500, 1300, 200, 0.5)], 0.6, 0.6, 1.6) * env(0.5, 0.05, 0.12), 2.5, 0.8, 1200), a, 0.10) for a in (3.5, 17.0, 34.0)]  # crows that do not sleep
+    save("loop_night", 0.7 * unit(low) + unit(ring_mix(s, cries)) * 0.55 + 0.22 * ring_noise(s, 200, 700) * slow(s, 9, 0.0, 1.0, 22), 0.6, True)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for part in (her, warnings, dead, fate, loops):
+    for part in (her, warnings, dead, fate, loops, night):
         if len(sys.argv) < 2 or part.__name__ in sys.argv[1:]:
             part()
