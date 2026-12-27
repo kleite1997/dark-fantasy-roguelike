@@ -10,6 +10,8 @@ extends Node3D
 ##   -- --before=5          seconds left before the next nightfall or dawn
 ##   -- --do=60:light,85:third   what he does by himself, and at which tick
 ##   -- --stand=0,-84,0    where he stands and looks        -- --push=0:1                    the stick held that way
+##   -- --colliders (or F3)   shows what is solid            -- --wall-log                    prints whoever stands in stone
+##   -- --crowd=husk:5,cur:2   only these, round him, and awake
 ##   -- --alone             nobody else in the Vale
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
@@ -24,6 +26,7 @@ var hud: ValeHud
 var cam: ChaseEye
 var sound: ValeSound
 var bot: ValeBot
+var walls: WallSight
 var _yaw: float = 0.0
 var _pitch: float = -16.0
 var _hold: int = 0
@@ -58,8 +61,11 @@ func _ready() -> void:
 	hud.restart_wanted.connect(_begin_again)
 	sound = ValeSound.new()
 	add_child(sound)
+	walls = WallSight.new()
+	add_child(walls)
+	walls.visible = Args.has("colliders")
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 
 
@@ -101,8 +107,10 @@ func _open(from_save: bool) -> void:
 		sim.prev = sim.pos
 		sim.yaw = o[2]
 		sim.facing = Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(o[2]))
-	if Args.has("alone"):
+	if Args.has("alone") or Args.has("crowd"):
 		sim.foes.clear()
+	if Args.has("crowd"):
+		_crowd(Args.get_value("crowd"))
 	if Args.has("hour"):
 		sim.set_hour(Args.get_value("hour"))
 	if Args.has("before"):
@@ -143,6 +151,19 @@ func _open(from_save: bool) -> void:
 	if not Args.has("bot") and not Args.has("at") and not Args.has("stand"):
 		hud.say(sim.vale().place(sim.here_name)["name"])
 		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
+
+
+## Only these stand round him, and they have seen him.
+func _crowd(who: String) -> void:
+	var kinds: Array[String] = []
+	for one: String in who.split(","):
+		for i: int in int(one.get_slice(":", 1)):
+			kinds.append(one.get_slice(":", 0))
+	for i: int in kinds.size():
+		var a := TAU * i / kinds.size() + 0.4
+		var f := sim.spawn(kinds[i], sim._open_ground(sim.pos + Vector3(sin(a), 0, cos(a)) * (6.0 + i % 3))) as ValeSim.Dead
+		f.state = "hunt"
+		f.wait = 40 + 25 * i
 
 
 func _begin_again() -> void:
@@ -188,6 +209,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				Replay.push_command({"do": "leave"})
 			_:
 				hud.screen = "play"
+	elif key == KEY_F3:
+		walls.visible = not walls.visible
 	elif key == KEY_M and hud.screen in ["play", "map"]:
 		hud.screen = "map" if hud.screen == "play" else "play"
 	elif key == KEY_E and hud.screen == "rest":
@@ -228,6 +251,8 @@ func _physics_process(_delta: float) -> void:
 		sim._pass_time()
 	sim.step(Replay.move_vector(), _late + cmds)
 	_late = []
+	if Args.has("wall-log"):
+		walls.watch(sim)
 	_hold = view.tell(sim.events)
 	sound.tell(sim.events)
 	sound.watch()
@@ -315,6 +340,7 @@ func _process(delta: float) -> void:
 	if sim.turn_t > 0:
 		_look_at_the_change(view.hero_at(between) + Vector3.UP * 1.25)
 	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
+	walls.draw(sim)
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
 
 
