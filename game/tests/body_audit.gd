@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/body_audit.gd -- [--every=3]
 ## Fails (exit 1) if there is a single one.
 
-const MOVES: Array[String] = ["run", "dash", "light", "heavy", "third", "jump", "leap", "chain"]
+const MOVES: Array[String] = ["run", "dash", "light", "heavy", "third", "jump", "leap", "chain", "art1", "art2", "art3"]
 const TICKS: int = 80
 
 var map: ValeTerrain   # what is solid
@@ -18,7 +18,9 @@ func _initialize() -> void:
 			every = int(a.get_slice("=", 1))
 	var bad := 0
 	for night: bool in [false, true]:
-		var sim := ReeveSim.new(5)
+		var sim := ArtsSim.new(5)
+		for one: Art in sim.kit.book.learnt():
+			sim.kit.grant(one.id)
 		if map == null:
 			map = _solid_map(sim)
 		sim.foes.clear()
@@ -63,7 +65,7 @@ func _spots() -> Array[Array]:
 
 
 ## x: ticks inside. y: 1 if a straight line from where he was a tick ago to where he is goes through stone.
-func _throw(sim: ReeveSim, spot: Array, turn: float, move: String) -> Vector2i:
+func _throw(sim: ArtsSim, spot: Array, turn: float, move: String) -> Vector2i:
 	var way := (spot[1] as Vector3).rotated(Vector3.UP, turn)
 	sim._fill()
 	sim.action = ""
@@ -89,7 +91,8 @@ func _throw(sim: ReeveSim, spot: Array, turn: float, move: String) -> Vector2i:
 		var cmds: Array = []
 		if t % 26 == 2:
 			match move:
-				"dash", "light", "heavy", "third", "jump":
+				"dash", "light", "heavy", "third", "jump", "art1", "art2", "art3":
+					sim.blunt.clear()
 					cmds = [{"do": move}]
 				"leap":
 					cmds = [{"do": "heavy"}]

@@ -86,7 +86,7 @@ const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]],
 const GALLOPS: Dictionary = {
 	"lope": {"beats": [0.0, 0.12, 0.38, 0.50], "long": Vector2(1.5, 0.22), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.42, "near": 0.33, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
 	"bound": {"beats": [0.0, 0.09, 0.44, 0.54], "long": Vector2(1.6, 0.27), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.45, "near": 0.40, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
-const FORKED: Dictionary = {"reave_a": Vector2i(6, 15), "reave_b": Vector2i(6, 15), "reave_c": Vector2i(6, 12), "hew": Vector2i(24, 32)}   # moves made with the fork, and from when to when it cuts
+static var FORKED: Dictionary = {"reave_a": Vector2i(6, 15), "reave_b": Vector2i(6, 15), "reave_c": Vector2i(6, 12), "hew": Vector2i(24, 32)}   # moves made with the fork, and from when to when it cuts
 const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
 const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05

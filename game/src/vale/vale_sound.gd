@@ -191,6 +191,11 @@ func watch() -> void:
 		_action_t = sim.action_t
 	else:
 		_action_t = 999
+	var doing := (sim as ArtsSim).doing if sim is ArtsSim else null
+	if doing != null and doing.busy() and doing.art.bites != &"":   # the air before the iron, as above
+		for b: ArtBlow in doing.art.blows:
+			if doing.tick == b.first - (9 if b.weight > 1 else 4) and b.shape != ArtBlow.Shape.WAVE:
+				play(doing.art.bites, null, 2.0 * b.weight)
 	if sim.on_ground and sim.dash_t == 0 and sim.phase == "run":
 		if _step_at.distance_to(sim.pos) > 2.3:
 			play("step", null, 0.0, 0.0, 0.12)
@@ -251,6 +256,18 @@ func tell(events: Array[Dictionary]) -> void:
 				play("rite_cut", null, 1.0)
 			"cleft":
 				play("swing", null, 5.0)
+			"art":
+				var one := ArtBook.open().art(e["id"])
+				if one.voice != &"":
+					play(one.voice)
+			"art_blow":
+				var b: ArtBlow = e["blow"]
+				if e["hit"] and e["first"]:
+					play("hit_heavy", null, 1.5 * b.weight)
+				if e["opens"] and b.mark in [ArtBlow.Mark.CRACK, ArtBlow.Mark.DOWN]:
+					play("slam", null, b.weight - 2.0)
+			"broke_off":
+				play("broken", at, 3.0)
 			"reaved":
 				play("swing_heavy", null, 5.0 if e["combo"] == 3 else 3.0)
 				if e["hit"]:

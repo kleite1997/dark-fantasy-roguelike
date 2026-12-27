@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="Art" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 16
+last = 18
+reach = 3.0
+half_width = 0.42
+damage = 38.0
+poise = 46.0
+push = 3.0
+points_only = true
+stops_mass = 1.6
+to_winding = 2.2
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 12
+last = 17
+metres = 1.9
+gap = 1.5
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"iron_verdict"
+by = 1
+when = 1
+first = 22
+last = 40
+grade = 2
+
+[sub_resource type="Resource" id="link_2"]
+script = ExtResource("link")
+to = &"headsmans_reap"
+by = 1
+when = 1
+first = 22
+last = 40
+grade = 2
+
+[resource]
+script = ExtResource("art")
+id = &"guard_piercer"
+name = "Guard Piercer"
+text = "One straight thrust, both points together. A foe in the middle of his own blow has nothing left to hold it with."
+path = 0
+form = 0
+pose = &"guard_piercer"
+length = 44
+tracks = 12
+feint = 7
+dodges = 26
+frees = 32
+stamina = 16.0
+whet = 3
+voice = &""
+bites = &"swing"
+grades = PackedStringArray("A long thrust that breaks off the blow of anyone up to his own size.", "The other art may follow as soon as it has hit.")
+costs = PackedInt32Array(30, 45)
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2")])

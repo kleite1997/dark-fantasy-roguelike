@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="Art" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 8
+last = 13
+from_deg = 50.0
+to_deg = -35.0
+reach = 3.6
+damage = 44.0
+poise = 34.0
+push = 3.0
+lift = 5.5
+weight = 2
+mark = 1
+tilt = -1.0
+angles = PackedFloat32Array(50, 41, 18, 2, -6, -35)
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 6
+last = 12
+metres = 1.1
+gap = 0.9
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"abyssal_fall"
+by = 0
+when = 0
+first = 15
+last = 34
+
+[resource]
+script = ExtResource("art")
+id = &"abyssal_rise"
+name = "Abyssal Fury, rising"
+part_of = &"abyssal_fury"
+path = 1
+form = 1
+pose = &"abyssal_rise"
+length = 44
+tracks = 6
+feint = 3
+dodges = 26
+frees = 32
+stamina = 12.0
+voice = &""
+bites = &"swing_heavy"
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1")])

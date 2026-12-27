@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="Art" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 50
+last = 51
+reach = 3.2
+half_width = 0.75
+damage = 96.0
+poise = 70.0
+push = 2.0
+lift = 6.0
+lift_grade = 2
+weight = 4
+mark = 3
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 2
+first = 51
+last = 62
+reach = 5.4
+ahead = 2.0
+damage = 30.0
+poise = 42.0
+push = 6.0
+lift = 1.5
+weight = 2
+mark = 4
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 44
+last = 50
+metres = 0.8
+gap = 1.0
+
+[resource]
+script = ExtResource("art")
+id = &"earthbreaker"
+name = "Earthbreaker"
+text = "Both hands on the pole, and the ground is what it hits. The shock runs out along the floor until stone stops it."
+path = 1
+form = 1
+pose = &"earthbreaker"
+length = 94
+tracks = 36
+feint = 16
+dodges = 72
+frees = 80
+stamina = 30.0
+whet = 4
+firm = Vector2i(30, 52)
+bears = 18.0
+voice = &""
+bites = &"swing_heavy"
+needs = Array[StringName]([&"abyssal_fury"])
+grades = PackedStringArray("The iron, and a ring through the ground around it.", "Whoever the iron itself hits is thrown up.")
+costs = PackedInt32Array(45, 60)
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

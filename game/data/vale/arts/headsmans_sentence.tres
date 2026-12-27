@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 31
+last = 37
+from_deg = -55.0
+to_deg = 85.0
+reach = 3.7
+damage = 64.0
+poise = 30.0
+push = 3.0
+points_only = true
+to_broken = 2.0
+weight = 4
+mark = 2
+angles = PackedFloat32Array(-55, -35, -18, -2, 9, 27, 85)
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 28
+last = 34
+metres = 1.1
+gap = 0.8
+
+[resource]
+script = ExtResource("art")
+id = &"headsmans_sentence"
+name = "Headsman's Sentence"
+part_of = &"headsmans_reap"
+path = 0
+form = 0
+pose = &"headsmans_sentence"
+length = 76
+tracks = 28
+feint = 12
+dodges = 54
+frees = 62
+stamina = 20.0
+voice = &""
+bites = &"swing_heavy"
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

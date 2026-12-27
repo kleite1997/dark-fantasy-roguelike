@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="Art" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 22
+last = 28
+from_deg = -90.0
+to_deg = 90.0
+reach = 3.8
+damage = 42.0
+poise = 34.0
+push = 8.0
+points_only = true
+weight = 2
+mark = 1
+angles = PackedFloat32Array(-90, -60, -28, -4, 21, 52, 90)
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 17
+last = 26
+metres = 0.7
+gap = 0.9
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"headsmans_return"
+by = 0
+when = 0
+first = 34
+last = 48
+grade = 2
+
+[sub_resource type="Resource" id="link_2"]
+script = ExtResource("link")
+to = &"iron_verdict"
+by = 1
+when = 1
+first = 38
+last = 54
+grade = 1
+
+[resource]
+script = ExtResource("art")
+id = &"headsmans_reap"
+name = "Headsman's Reap"
+text = "A full circle of iron at the height of the ribs. It takes everyone who stands around him, and it takes them slowly enough to be seen coming."
+path = 0
+form = 0
+pose = &"headsmans_reap"
+length = 62
+tracks = 16
+feint = 10
+dodges = 38
+frees = 46
+stamina = 22.0
+whet = 3
+voice = &""
+bites = &"swing_heavy"
+grades = PackedStringArray("One wide cut that throws back whoever is around him.", "Press again as it drags him round: the pole comes back the way it went.", "With two or more broken in reach, a last fall across all of them.")
+costs = PackedInt32Array(30, 45, 70)
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2")])

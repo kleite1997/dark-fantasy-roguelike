@@ -25,7 +25,7 @@ static func make(who: String) -> HeroRig:
 			man.empty = who.ends_with("_empty")
 			return man
 		"bare", "bare_more": return HeroBare.new(who == "bare_more")
-		"reeve_wolf": return WolfReeve.new()
+		"reeve_wolf": return ArtsWolf.new()
 		"vigil_wolf": return WolfVigil.new()
 		"gleaner_wolf": return WolfGleaner.new()
 		"pierced":
@@ -104,6 +104,7 @@ func _ready() -> void:
 	for who: String in names:
 		var rig := make(who)
 		add_child(rig)
+		ArtPoses.teach(rig)
 		if rig is HeroPierced:
 			(rig as HeroPierced).sheathed = not Args.has("ready")
 		var move := Args.get_value("move", "")

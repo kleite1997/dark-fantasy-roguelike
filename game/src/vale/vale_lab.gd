@@ -8,6 +8,7 @@ extends Node3D
 ##   -- --rush=25           the hours fly by and nobody attacks (for films)
 ##   -- --careless          the bot dies once, then goes back for what it dropped
 ##   -- --before=5          seconds left before the next nightfall or dawn
+##   -- --arts=all   every art known in full, three worn in each body: keys 1, 2, 3
 ##   -- --do=60:light,85:third   what he does by himself, and at which tick
 ##   -- --stand=0,-84,0    where he stands and looks        -- --push=0:1                    the stick held that way
 ##   -- --colliders (or F3)   shows what is solid            -- --wall-log                    prints whoever stands in stone
@@ -65,7 +66,7 @@ func _ready() -> void:
 	add_child(walls)
 	walls.visible = Args.has("colliders")
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 
 
@@ -84,11 +85,19 @@ func _open(from_save: bool) -> void:
 			if b["id"] == Args.get_value("tree"):
 				for n: Dictionary in b["nodes"]:
 					owned.append(n["id"])
-	sim = ReeveSim.new(int(Args.get_value("seed", str(SEED))), owned)
+	sim = ArtsSim.new(int(Args.get_value("seed", str(SEED))), owned)
 	if from_save and FileAccess.file_exists(SAVE):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if d is Dictionary:
 			sim.recall(d)
+	if Args.has("arts"):   # --arts=all, or --arts=headsmans_reap,guard_piercer: known in full and worn in that order, to try them out
+		var kit := (sim as ArtsSim).kit
+		var named := Args.get_value("arts").split(",", false)
+		for one: Art in kit.book.learnt():
+			if named.is_empty() or named[0] == "all":
+				kit.grant(one.id)
+		for id: String in named:
+			kit.grant(StringName(id))
 	if Args.has("at"):
 		var p := sim.vale().place(Args.get_value("at"))
 		var away := (-(p["at"] as Vector2)).normalized() if (p["at"] as Vector2).length() > 1.0 else Vector2(0, 1)
@@ -135,7 +144,7 @@ func _open(from_save: bool) -> void:
 		sim.hp = float(Args.get_value("life"))
 	if Args.has("charged"):
 		sim.gauge = 100.0
-	view = KnightsView.new("reeve")
+	view = ArtsView.new("reeve")
 	add_child(view)
 	view.setup(sim)
 	sound.open(sim, (view.ground as ValeSet).hearth())
@@ -216,7 +225,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key == KEY_E and hud.screen == "rest":
 		Replay.push_command({"do": "leave"})
 	elif hud.screen == "play":
-		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock"}.get(key, "")
+		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock", KEY_1: "art1", KEY_2: "art2", KEY_3: "art3"}.get(key, "")
 		if what != "":
 			Replay.push_command({"do": what})
 

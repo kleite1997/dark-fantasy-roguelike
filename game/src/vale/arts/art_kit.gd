@@ -45,6 +45,17 @@ func learn(id: StringName, embers: int) -> int:
 	return cost
 
 
+## Knows it in full from now on, and has it ready if there is room. For trying things out; the game itself only learns.
+func grant(id: StringName) -> void:
+	var one := book.art(id)
+	if one == null or one.part_of != &"":
+		return
+	known[id] = one.most()
+	for side: String in _sides(one):
+		if not one.passive and id not in worn[side] and &"" in worn[side]:
+			worn[side][worn[side].find(&"")] = id
+
+
 ## The rite of unlearning: everything back, and what it had cost.
 func unlearn() -> int:
 	var back := 0

@@ -10,7 +10,7 @@ var _passed: int = 0
 func _ready() -> void:
 	if Args.has("only"):   # -- --only=impact,sync   just these, while something is being fixed
 		var suites := {"pierced": func() -> void: PiercedTest.run(_check), "skeleton": func() -> void: SkeletonTest.run(self, _check), "reeve": func() -> void: ReeveTest.run(self, _check),
-			"wall": func() -> void: WallTest.run(_check), "vale": func() -> void: ValeTest.run(_check), "impact": func() -> void: ImpactTest.run(self, _check), "sync": func() -> void: SyncTest.run(self, _check)}
+			"wall": func() -> void: WallTest.run(_check), "vale": func() -> void: ValeTest.run(_check), "impact": func() -> void: ImpactTest.run(self, _check), "sync": func() -> void: SyncTest.run(self, _check), "arts": func() -> void: ArtsTest.run(self, _check)}
 		for one: String in Args.get_value("only").split(","):
 			(suites[one] as Callable).call()
 		_finish()
@@ -56,6 +56,7 @@ func _ready() -> void:
 	WallTest.run(_check)
 	ImpactTest.run(self, _check)
 	SyncTest.run(self, _check)
+	ArtsTest.run(self, _check)
 	_finish()
 
 

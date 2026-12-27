@@ -112,7 +112,7 @@ const HANGS: Dictionary = {
 	"hl": [[0, Vector3(0.24, 1.10, 0.34)], [12, Vector3(0.62, 1.30, 0.10)], [32, Vector3(0.0, 0.70, 0.46)]],
 	"er": [[0, Vector3(-0.9, -0.9, -0.2)]], "el": [[0, Vector3(1.0, -0.1, -0.5)]],
 	"fl": [[0, Vector3(0.40, 0, 0.16)], [18, Vector3(0.34, 0.06, 0.24)], [30, Vector3(0.28, 0, 0.32), true]], "fr": [[0, Vector3(-0.42, 0, 0.02)], [20, Vector3(-0.34, 0.04, -0.20)], [34, Vector3(-0.24, 0.02, -0.46), true]]}
-const STROKES: Dictionary = {"cut_down": Vector2(6, 14.5), "cut_back": Vector2(6, 14.5), "cut_fall": Vector2(6, 11.5), "verdict": Vector2(28, 47), "skewer": Vector2(20, 28), "drive": Vector2(27, 33), "chain": Vector2(-2, -1)}
+static var STROKES: Dictionary = {"cut_down": Vector2(6, 14.5), "cut_back": Vector2(6, 14.5), "cut_fall": Vector2(6, 11.5), "verdict": Vector2(28, 47), "skewer": Vector2(20, 28), "drive": Vector2(27, 33), "chain": Vector2(-2, -1)}
 
 const FORK: float = 0.80      # from his right hand to the points
 const END: float = 1.24       # and to the other end

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 13
+last = 14
+reach = 3.3
+half_width = 0.8
+damage = 88.0
+poise = 62.0
+push = 5.0
+weight = 3
+mark = 3
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 6
+last = 13
+metres = 1.2
+gap = 1.0
+
+[resource]
+script = ExtResource("art")
+id = &"abyssal_fall"
+name = "Abyssal Fury, falling"
+part_of = &"abyssal_fury"
+path = 1
+form = 1
+pose = &"abyssal_fall"
+length = 58
+tracks = 9
+feint = 4
+dodges = 38
+frees = 46
+stamina = 16.0
+voice = &""
+bites = &"swing_heavy"
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

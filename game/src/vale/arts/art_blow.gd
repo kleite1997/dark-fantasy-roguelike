@@ -22,10 +22,12 @@ enum Mark { NONE, ARC, DOWN, CRACK, WAVE }   # what is left hanging in the air o
 @export var poise: float = 14.0
 @export var push: float = 4.0
 @export var lift: float = 0.0
+@export var lift_grade: int = 1             ## grade of the art from which it lifts
 @export var points_only: bool = false       ## the man's rule: who has come in under the points only gets the shaft
 @export var stops_mass: float = 0.0         ## breaks off the blow of anyone up to this heavy who is winding up
 @export var to_winding: float = 1.0         ## times the poise it takes from someone in the middle of his own blow
 @export var to_broken: float = 1.0          ## times the damage to someone already broken
+@export var broken_grade: int = 1           ## and the grade from which it does
 ## Stone stops every blow. Only what is not iron may say otherwise, and it must say why.
 @export var through_stone: String = ""
 

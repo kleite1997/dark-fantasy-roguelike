@@ -170,7 +170,7 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 
 ## Some arts are not broken off by a small blow. It still hurts.
 func _hurt(amount: float, from: Vector3, source: String) -> bool:
-	var firm := action == ART and doing.holds(amount)
+	var firm := action == ART and doing.holds(amount) and _grade() >= doing.art.firm_grade
 	var at := action_t
 	var ends := action_len
 	var lands := action_hit
@@ -183,6 +183,11 @@ func _hurt(amount: float, from: Vector3, source: String) -> bool:
 		action_hit = lands
 		hurt_t = 5
 	return true
+
+
+## The grade of what he is doing.
+func _grade() -> int:
+	return kit.grade(kit.book.root(doing.art).id)
 
 
 # --- what the runner may do ----------------------------------------------------------------------------------
@@ -220,8 +225,9 @@ func reached(b: ArtBlow, tick: int) -> Array[Dead]:
 	var out: Array[Dead] = []
 	var from := pos + action_face * b.ahead
 	if b.ahead > 0.0 and b.through_stone == "":
-		from = pos + action_face * b.ahead * vale().stopped_at(pos, from)
-	var far := b.reach * (_reach() if b.shape != ArtBlow.Shape.WAVE else stats["area"])
+		var open := vale().stopped_at(pos, from)
+		from = pos + action_face * (b.ahead if open >= 1.0 else maxf(0.0, b.ahead * open - 0.3))   # on his side of the stone
+	var far: float = b.reach * (_reach() if b.shape != ArtBlow.Shape.WAVE else stats["area"])
 	for f: Foe in around(from, far + 1.7):
 		var d := _flat(f.pos, from) - f.radius
 		if absf(f.pos.y - from.y) > (1.4 if b.shape == ArtBlow.Shape.WAVE else 2.8):
@@ -255,7 +261,7 @@ func land(b: ArtBlow, f: Dead) -> void:
 	var much := b.damage * by.x * (_firm() if not beast else 1.0 + 0.5 * heat)
 	if f.state == "idle":
 		much *= float(rules["player"]["ambush"])
-	if f.state == "broken":
+	if f.state == "broken" and _grade() >= b.broken_grade:
 		much *= b.to_broken
 	var winding := f.state == "windup"
 	if winding and f.mass <= b.stops_mass:
@@ -264,7 +270,7 @@ func land(b: ArtBlow, f: Dead) -> void:
 		f.wait = maxi(f.wait, 40)
 		zones = zones.filter(func(z: Dictionary) -> bool: return z["foe"] != f)
 		events.append({"e": "broke_off", "pos": f.pos, "kind": f.kind})
-	_strike(f, much, dir * b.push * by.y + Vector3.UP * b.lift, "heavy" if b.weight > 1 else "light")
+	_strike(f, much, dir * b.push * by.y + Vector3.UP * (b.lift if _grade() >= b.lift_grade else 0.0), "heavy" if b.weight > 1 else "light")
 	_shake(f, b.poise * by.z * (b.to_winding if winding else 1.0))
 	if beast:
 		_warm(0.10)

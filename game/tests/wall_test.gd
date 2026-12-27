@@ -17,8 +17,8 @@ static func run(check: Callable) -> void:
 
 
 ## An empty yard with these in it: [x, z, half x, half z, height] from the yard's middle, and him in the middle, looking north.
-static func _yard(night: bool, walls: Array, posts: Array = []) -> ReeveSim:
-	var sim := ReeveSim.new(5)
+static func _yard(night: bool, walls: Array, posts: Array = [], own: ReeveSim = null) -> ReeveSim:
+	var sim := own if own != null else ReeveSim.new(5)
 	sim.foes.clear()
 	sim.set_hour("night" if night else "day")
 	sim.become(night)

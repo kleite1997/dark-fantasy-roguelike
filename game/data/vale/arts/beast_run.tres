@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="Art" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 1
+last = 44
+metres = 10.0
+gap = 1.0
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"beast_strike"
+by = 2
+when = 3
+near = 2.4
+first = 4
+
+[sub_resource type="Resource" id="link_2"]
+script = ExtResource("link")
+to = &"beast_strike"
+by = 2
+when = 5
+first = 2
+
+[sub_resource type="Resource" id="link_3"]
+script = ExtResource("link")
+to = &"beast_strike"
+by = 2
+when = 4
+first = 44
+
+[resource]
+script = ExtResource("art")
+id = &"beast_run"
+name = "Beast's Charge, running"
+part_of = &"beast_charge"
+path = 1
+form = 1
+four = true
+length = 60
+tracks = 40
+feint = 0
+dodges = 10
+frees = 10
+stamina = 0.0
+firm = Vector2i(0, 60)
+bears = 14.0
+firm_grade = 2
+voice = &""
+bites = &""
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2"), SubResource("link_3")])

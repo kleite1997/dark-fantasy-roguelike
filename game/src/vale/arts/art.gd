@@ -35,6 +35,7 @@ enum Form { MAN, BEAST, EITHER }
 @export var frees: int = 48                       ## from here any other blow may follow
 @export var firm: Vector2i = Vector2i(-1, -1)     ## between these, blows weaker than `bears` do not break it off
 @export var bears: float = 0.0
+@export var firm_grade: int = 1                   ## the grade from which it holds
 
 @export_group("Parts")
 @export var pose: StringName                      ## in ArtPoses; empty: he goes as he goes
