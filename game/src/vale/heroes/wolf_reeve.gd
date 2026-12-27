@@ -4,8 +4,8 @@ extends WolfRig
 ## over a long snout. Everything the man wears is still on it; the fork hangs across its back.
 
 ## On all fours: the back level, the arms under the shoulders, the head up between them.
-const PRONE: Dictionary = {"hip": Vector3(0, 0.93, -0.30), "hipr": Vector3(80, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
-	"hl": Vector3(0.09, 0, 0.29), "hr": Vector3(-0.09, 0, 0.29), "fl": Vector3(0.275, 0, -0.52), "fr": Vector3(-0.275, 0, -0.52)}   # the hands run close together, the feet come down outside them
+const PRONE: Dictionary = {"hip": Vector3(0, 0.93, -0.42), "hipr": Vector3(80, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
+	"hl": Vector3(0.13, 0, 0.50), "hr": Vector3(-0.13, 0, 0.50), "fl": Vector3(0.19, 0, -0.80), "fr": Vector3(-0.19, 0, -0.80)}   # the feet never come as far as the hands
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
 const RAKE: Array = [
 	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
@@ -42,10 +42,12 @@ const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]],
 ## stride, still and per metre a second. `curl`: degrees the back rounds as the hind legs come under and hollows as they push.
 ## `rock`: degrees it pitches, up over the hind legs and down over the hands. `leap`: metres it rises when nothing touches the ground.
 const GALLOPS: Dictionary = {
-	"lope": {"beats": [0.0, 0.15, 0.49, 0.64], "long": Vector2(1.5, 0.27), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.60, "near": 0.43, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
-	"bound": {"beats": [0.0, 0.11, 0.50, 0.61], "long": Vector2(1.6, 0.35), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.62, "near": 0.45, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
+	"lope": {"beats": [0.0, 0.12, 0.38, 0.50], "long": Vector2(1.5, 0.22), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.42, "near": 0.33, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
+	"bound": {"beats": [0.0, 0.09, 0.44, 0.54], "long": Vector2(1.6, 0.27), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.45, "near": 0.40, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
 const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
+const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05
+const TAIL: Array = [0.13, 0.14, 0.15, 0.15, 0.15, 0.14, 0.13, 0.12, 0.10]
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
 
@@ -71,6 +73,10 @@ const FOLD: Dictionary = {
 var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036], 0.15)
 var _links_at: Array[MeshInstance3D] = []
 var _guard: MeshInstance3D
+var _waist: MeshInstance3D
+var _tail: Tether = Tether.new(TAIL, 0.42)
+var _joints: Array[MeshInstance3D] = []
+var _grown: float = 1.0        # the tail comes out of it when the man goes
 var gallop: Dictionary = GALLOPS[Args.get_value("gallop", "lope")]
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _spun: float = 0.0
@@ -137,6 +143,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	elif pace < STANDS or busy:
 		_down = false
 	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
+	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
 	gait.active = 4 if prone > 0.35 else 2
 	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move == "wheel" else wrapf(_spun, -180.0, 180.0) * 0.72
 	if absf(_spun) > 0.1:
@@ -222,7 +229,7 @@ func _on_four(p: Dictionary, k: float, run: float) -> void:
 	var more := run * k
 	var bend: float = gallop["curl"]
 	var nod: float = gallop["nod"]
-	p["hip"] += Vector3(0, _spring.x * 0.5 + (gallop["leap"] * up - 0.05 * curl - 0.04 * rock) * run, 0.09 * run * curl) * k
+	p["hip"] += Vector3(0, _spring.x * 0.5 + (gallop["leap"] * up - 0.05 * curl - 0.04 * rock) * run, 0.03 * run * curl) * k
 	p["hipr"] += Vector3(-bend * curl - gallop["rock"] * rock, 0, 0) * more
 	p["chestr"] += Vector3(1.75 * bend * curl, 0, 3.0 * sin((gait.phase - 0.60) * TAU)) * more
 	p["neckr"] += Vector3(nod * curl - nod * 0.8 * rock, 0, 0) * more
@@ -248,6 +255,15 @@ func _build() -> void:
 	m.at = Transform3D(Basis.IDENTITY, -_him.shoulders)
 	HeroReeve._guard_plate(m, tone["iron"] * 1.05, HeroReeve.GILT * 0.92)
 	_guard = _node(m.mesh())
+	m = LowPoly.new()
+	m.lift = 1.0
+	m.paint = tone["skin"]
+	Forge.loft(m, [[-0.16, 0.100, 0.086], [0.0, 0.112, 0.094], [0.16, 0.110, 0.092]], 10)
+	for i: int in 3:
+		Forge.band(m, -0.09 + 0.085 * i, 0.114, 0.097, 0.044, HeroReeve.SABLE * (0.78 + 0.10 * (i % 2)), Vector3(0.05, 0, 0.09 * (1 - i)), 10)
+	_waist = _node(m.mesh())
+	for i: int in TAIL.size():
+		_joints.append(_node(_tail_link(i)))
 	for i: int in 9:
 		_links_at.append(_node(HeroReeve._link(i, 8)))
 
@@ -297,6 +313,7 @@ func dress(floor_y: float) -> void:
 	super(floor_y)
 	_guard.global_transform = Transform3D(global_basis * Basis(Vector3.RIGHT, 0.10) * Basis((global_basis.inverse() * chest.basis).get_rotation_quaternion().slerp(Quaternion.IDENTITY, 0.80)), _parts["upper_l"].global_position)
 	_parts["sword"].global_transform = seated()
+	_wag(floor_y)
 	_ball.tick(hips * Vector3(0.062, 0.070, 0.150), _leg_cores(0.165), floor_y, [], 0.0, 0.06)
 	for i: int in range(1, _ball.at.size()):
 		_ball.at[i] -= hips.basis.x * 0.0014
@@ -305,8 +322,55 @@ func dress(floor_y: float) -> void:
 		_links_at[i].global_transform = _hang(_ball.at[i], _ball.at[i] - up, hips.basis.z)
 
 
+## Low and hooked while it stands and stalks, straight out behind when it runs, where it whips against the bend of the back
+## and swings out of every turn.
+func _wag(floor_y: float) -> void:
+	_waist.global_transform = _hang(hips.origin.lerp(chest.origin, 0.42), hips.origin, chest.basis.z)
+	_grown = move_toward(_grown, 1.0 if _joints[0].visible else 0.0, 1.0 / 45.0)
+	var here := global_transform.basis
+	var root := hips * Vector3(0, -0.045, -0.085)
+	var on := smoothstep(0.0, 1.0, prone)
+	var a := gait.phase * TAU
+	var shape: Array = [root]
+	for i: int in TAIL.size():
+		var k := float(i) / (TAIL.size() - 1)
+		var low := Vector3(0.10 * sin(_clock * 0.035 - k * 2.0) + 0.16 * sin(a - k * 2.2) * _run, lerpf(-0.75, -0.95, sin(k * PI)) + 0.95 * k * k, -0.75)
+		var out := Vector3(0.10 * sin(a - k * 2.6), -0.16 + 0.30 * k + 0.42 * (0.4 + 0.6 * k) * cos(a - 0.6 - k * 2.4), -1.0)
+		var way := low.normalized().lerp(out.normalized(), on).normalized()
+		shape.append(shape[-1] + here * way * TAIL[i])
+	_tail.tick(root, _leg_cores(0.10), floor_y, shape, lerpf(0.10, 0.20, on), 0.05)
+	for i: int in TAIL.size():
+		var k := clampf(_grown * 1.6 - 0.6 * i / TAIL.size(), 0.001, 1.0)
+		_joints[i].global_transform = _hang(root.lerp(_tail.at[i], _grown), root.lerp(_tail.at[i + 1], _grown), here.y).scaled_local(Vector3(k, maxf(0.01, _grown), k))
+
+
+## Mane all along it, longest past the middle; iron rings where it leaves the back, and a strip of his coat still tied round it.
+static func _tail_link(i: int) -> ArrayMesh:
+	var m := LowPoly.new()
+	m.lift = 1.1
+	var k := float(i) / (TAIL.size() - 1)
+	var r := lerpf(0.046, 0.018, k)
+	var long: float = TAIL[i]
+	m.paint = MANE * 0.75
+	Forge.loft(m, [[0.02, r, r], [-long * 0.5, r * 1.04, r * 1.04], [-long - 0.02, r * 0.90, r * 0.90]], 7)
+	if i < 3:   # plates, one over the next
+		m.paint = Color(0.330, 0.302, 0.304) * (0.95 - 0.08 * i)
+		Forge.loft(m, [[0.015, r + 0.010, r + 0.010], [-long * 0.62, r + 0.026, r + 0.026], [-long * 0.62 - 0.004, r, r]], 7)
+		_bone(m, Vector3(0, -long * 0.30, r + 0.008), Vector3(0, -long * 0.75, r + 0.075), 0.020, 0.0, 4)
+		return m.mesh()
+	var bush := 0.075 + 0.115 * sin(PI * clampf(0.15 + 0.75 * k, 0.0, 1.0))
+	for j: int in 6:
+		var a := TAU * j / 6.0 + i * 0.5
+		var o := Vector3(sin(a), 0, cos(a))
+		for row: int in 2:
+			_tufts(m, o * r * 0.7 + Vector3(0, -long * (0.15 + 0.5 * row), 0), o * r * 0.7 + Vector3(0, -long * (0.15 + 0.5 * row), 0), o * 0.42 + Vector3(0, -1, 0), 1, bush, i * 7 + j * 3 + row)
+	if i == 3:
+		Forge.band(m, -0.03, r + 0.022, r + 0.022, 0.060, HeroReeve.WINE * 1.05, Vector3(0.1, 0, 0.15), 8)
+	return m.mesh()
+
+
 func extras() -> Array:
-	return _links_at + [_guard]
+	return _links_at + [_guard, _waist] + _joints
 
 
 ## The fork, slung: its head up behind the left shoulder, its end by the right hip.
@@ -414,6 +478,8 @@ func _shape(id: String, m: LowPoly) -> void:
 				HeroReeve._cuff(m, -0.085 - 0.075 * i, -0.172 - 0.075 * i, Vector2(r * 0.97, r * 1.10), Vector2(r * 1.02, r * 1.16), dark * (1.05 if i % 2 else 1.18), edge * 0.8, 0.010)
 			Forge.plate(m, [[-legs.y + 0.075, 0.046, 0.056], [-legs.y - 0.005, 0.062, 0.082, 0, -0.008], [-legs.y - 0.050, 0.050, 0.062, 0, -0.006]], -PI, PI, 8, iron, edge, 0.007)
 		"hock":
+			m.paint = dark * 1.1
+			m.stone(Vector3(0, 0.004, -0.004), Vector3(0.056, 0.060, 0.064), 0.0)   # the heel, seen from behind
 			for i: int in 4:
 				var r := 0.052 - 0.003 * i
 				HeroReeve._cuff(m, -0.010 - 0.088 * i, -0.112 - 0.088 * i, Vector2(r * 0.97, r * 1.12), Vector2(r * 1.02, r * 1.16), dark * (1.18 if i % 2 else 1.05), edge * 0.8, 0.010)

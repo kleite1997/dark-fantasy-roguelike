@@ -6,6 +6,7 @@ extends Node3D
 ##   --ready             weapon up      --close   head and shoulders     --rows=360   drawn pixels in height
 ##   --steps=6          with --go: the pictures are that many ticks apart, all from the first side
 ##   --film=/abs/dir     each tick its own picture, --steps of them, from the first of --turns; the floor gets slabs to see feet slide on
+##   --then=60:1.6,150:8 with --film: the pace from those pictures on
 ##   --move=turn --at=40 a move of his, held at that tick
 
 const LOOKS: Dictionary = {"day": [Color(0.96, 0.95, 0.88), 1.5, Color(0.50, 0.53, 0.55), 0.85], "night": [Color(0.70, 0.79, 0.96), 2.1, Color(0.29, 0.35, 0.52), 0.92], "sheet": [Color(1.0, 0.93, 0.90), 0.88, Color(0.54, 0.50, 0.54), 0.58]}
@@ -29,6 +30,13 @@ static func make(who: String) -> HeroRig:
 			him.look = "g"
 			return him
 	return null
+
+
+func _pace(n: int, now: float) -> float:
+	for one: String in Args.get_value("then", "").split(",", false):
+		if n >= int(one.get_slice(":", 0)):
+			now = float(one.get_slice(":", 1))
+	return now
 
 
 func _ready() -> void:
@@ -104,6 +112,7 @@ func _ready() -> void:
 				rig.tick(move, float(t), 0.0, 0.0)
 		for n: int in turns.size():
 			for t: int in (1 if film != "" else int(Args.get_value("steps", "0"))) if n > 0 else 0:
+				pace = move_toward(pace, _pace(n, pace), 0.22)
 				rig.global_position += Vector3(0, 0, pace / 60.0)
 				rig.set("going", Vector3(0, 0, pace))
 				rig.tick("", 0.0, pace, 0.0)
