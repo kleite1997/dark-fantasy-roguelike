@@ -3,6 +3,12 @@ extends WolfRig
 ## What the man of Keanu's first sheet turns into, after his second: up on two bent legs, bowed, arms to the knees, iron grown
 ## over a long snout. Everything the man wears is still on it; the fork hangs across its back.
 
+## On all fours: the back level, the arms under the shoulders, the head up between them.
+const PRONE: Dictionary = {"hip": Vector3(0, 0.90, -0.30), "hipr": Vector3(66, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(62, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
+	"hl": Vector3(0.23, 0, 0.42), "hr": Vector3(-0.23, 0, 0.42), "fl": Vector3(0.25, 0, -0.34), "fr": Vector3(-0.25, 0, -0.34)}
+const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
+const STANDS: float = 3.0       # and at which it gets up again
+
 const MANE: Color = Color(0.206, 0.182, 0.188)
 
 ## Up out of the crouch as the last of the man goes, then the howl, thrown open.
@@ -25,6 +31,10 @@ const FOLD: Dictionary = {
 var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036], 0.15)
 var _links_at: Array[MeshInstance3D] = []
 var _guard: MeshInstance3D
+var prone: float = 0.0      # 0 up on two legs, 1 down on four
+var wary: int = 0           # ticks it still keeps its hands free: set by whoever has just seen it fight
+var _down: bool = false
+var _fast: int = 0
 var _him: HeroReeve          # only asked for his shapes
 
 
@@ -50,12 +60,96 @@ func _measure() -> void:
 	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
 
 
+func _walks_on() -> Array:
+	return ["fl", "fr", "hl", "hr"]
+
+
+# --- on the move ---------------------------------------------------------------------------------------
+
+func tick(move: String, t: float, speed: float, floor_y: float) -> void:
+	var pace := Vector3(going.x, 0, going.z).length() if going != Vector3.ZERO else speed
+	wary = maxi(0, wary - 1)
+	var busy := moves.has(move)
+	_fast = _fast + 1 if pace > DROPS and not busy and wary == 0 else 0
+	if _fast > 7:
+		_down = true
+	elif pace < STANDS or busy:
+		_down = false
+	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
+	gait.active = 4 if prone > 0.35 else 2
+	super(move, t, speed, floor_y)
+
+
+## Slowly it stalks: low, on two bent legs, the arms hanging and the head still. Fast it throws itself down on its hands and
+## gallops, and when it slows it pushes off the ground and is up again.
+func _walk(p: Dictionary) -> void:
+	var here := global_transform
+	var speed := Vector3(going.x, 0, going.z).length()
+	var run := gait.running(speed)
+	var on := smoothstep(0.0, 1.0, prone)
+	var upright := p.duplicate()
+	for one: String in PRONE:
+		p[one] = lerp(p[one], PRONE[one], on)
+	gait.length = Vector2(1.15, 0.40).lerp(Vector2(1.5, 0.34), on)
+	gait.share = Vector2(0.64, 0.34).lerp(Vector2(0.60, 0.30), on)
+	gait.lift = Vector2(0.15, 0.26).lerp(Vector2(0.12, 0.24), on)
+	gait.reach = lerpf(0.56, 0.66, on)
+	gait.beats = [lerpf(0.0, 0.10, on), lerpf(0.5, 0.98, on), 0.60, 0.48]
+	var homes: Array = [p["fl"], p["fr"], PRONE["hl"], PRONE["hr"]]
+	gait.tick(here, going, homes, _time <= 1)
+	var back := here.affine_inverse()
+	p["fl"] = back * gait.feet[0].at
+	p["fr"] = back * gait.feet[1].at
+	p["rl"] = gait.feet[0].roll
+	p["rr"] = gait.feet[1].roll
+	if gait.landed > 0.99:
+		_spring.y -= lerpf(0.004, 0.010, run)
+	_spring.y += -_spring.x * 0.045 - _spring.y * 0.16
+	_spring.x += _spring.y
+	_run = smoothstep(0.3, 1.8, speed)
+	p["hl"] = upright["hl"]
+	p["hr"] = upright["hr"]
+	_on_two(p, _run * (1.0 - on), run)
+	_on_four(p, _run * on, run)
+	p["hip"] += Vector3(0, 0.10 * sin(PI * on) * (1.0 if not _down else -0.6), 0)   # it rises off its hands, and dives onto them
+	for i: int in 2:
+		var one: String = ["hl", "hr"][i]
+		p[one] = (p[one] as Vector3).lerp(back * gait.feet[i + 2].at, on)
+		p["rh" + one[1]] = gait.feet[i + 2].roll * on
+
+
+## Every step is put down with care: the hips drop between them, the shoulders roll, and the head stays where it was.
+func _on_two(p: Dictionary, k: float, run: float) -> void:
+	if k <= 0.0:
+		return
+	var a := gait.phase * TAU
+	var mid := a - PI * gait.duty
+	var drive := -cos(2.0 * mid)
+	p["hip"] += Vector3(0.050 * cos(mid), _spring.x + lerpf(-0.022, 0.045, run) * drive - lerpf(0.06, 0.13, run), lerpf(0.02, 0.10, run)) * k
+	p["hipr"] += Vector3(lerpf(6.0, 14.0, run) + 2.0 * drive, -10.0 * cos(a), 5.0 * cos(mid)) * k
+	p["chestr"] += Vector3(lerpf(6.0, 10.0, run) - 70.0 * _spring.x, 15.0 * cos(a - 0.3), -8.0 * cos(mid - 0.2)) * k
+	p["neckr"] += Vector3(lerpf(4.0, 8.0, run), 5.0 * cos(a - 0.6), 0) * k
+	p["look"] += Vector3(lerpf(-6.0, -12.0, run) + 40.0 * _spring.x, 4.0 * sin(_clock * 0.031), 0) * k
+	p["jaw"] += (3.0 + 8.0 * run) * k
+	for side: Array in [["hl", 1.0], ["hr", -1.0]]:  # they hang; the shoulders swing them
+		var swing: float = -side[1] * cos(a - 0.75)
+		p[side[0]] += Vector3(-side[1] * 0.10, lerpf(-0.10, 0.02, run) + 0.05 * swing * swing + 0.05 * maxf(0.0, swing), lerpf(0.02, -0.06, run) + lerpf(0.17, 0.27, run) * swing) * k
+
+
+func _on_four(p: Dictionary, k: float, run: float) -> void:
+	if k <= 0.0:
+		return
+	super(p, k, run)
+	p["look"] = (p["look"] as Vector3).lerp(PRONE["look"], k)
+
+
 func _hinge() -> Vector3:
 	return Vector3(0, -0.040, 0.075)
 
 
 func _build() -> void:
 	super()
+	gait = Gait.new([0.0, 0.5, 0.6, 0.48])
 	_mat.set_shader_parameter("rust", 0.05)
 	_mat.set_shader_parameter("cold", 0.22)
 	_mat.set_shader_parameter("grain", 34.0)
@@ -139,15 +233,21 @@ func _facing_back(y: Vector3) -> Basis:
 	return Basis(side, y, side.cross(y))
 
 
-## Arms that hang, elbows behind; the hands drop from the wrists.
+## Arms that hang, elbows behind; the hands drop from the wrists. On four they stand on the hands, claws spread, and the
+## claws are the last to leave the ground.
 func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
+	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else 0.0
+	var roll: float = _last.get("rh" + side[1], 0.0)
+	var palm := global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
 	var from := chest * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
-	var elbow := _elbow(from, to, arms.x, arms.y, global_basis * Vector3(s * 0.45, 0.05, -1.0))
-	var hand := elbow + (to - elbow).normalized() * arms.y
+	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * 0.075, on)
+	var elbow := _elbow(from, wrist, arms.x, arms.y, global_basis * Vector3(s * 0.45, 0.05, -1.0))
+	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)
 	_parts["fore" + side].global_transform = _hang(elbow, hand, front)
-	_parts["fist" + side].global_transform = _hang(hand, hand + (hand - elbow).normalized() * 0.45 + Vector3.DOWN * 0.75, front)
+	var limp := (hand - elbow).normalized() * 0.45 + Vector3.DOWN * 0.75
+	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z + Vector3.UP * 0.6, on))
 
 
 # --- shapes --------------------------------------------------------------------------------------------
@@ -243,6 +343,9 @@ func _shape(id: String, m: LowPoly) -> void:
 		"upper", "fore":
 			m.at = Transform3D(Basis.from_scale(Vector3(1.10, arms.x / _him.arms.x if part == "upper" else arms.y / _him.arms.y, 1.10)), Vector3.ZERO)
 			_him._shape(id, m)
+			if id == "fore_l":  # so its elbow is not hollow when it closes on four legs
+				m.paint = dark * 1.2
+				m.stone(Vector3(0, 0.030, 0), Vector3(0.062, 0.050, 0.066), 0.0)
 			m.at = Transform3D.IDENTITY
 		"fist":
 			_claw(m, 1.0 if left else -1.0, dark, edge)

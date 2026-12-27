@@ -82,7 +82,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var p := rest.duplicate()
 	if playing:
 		p.merge((moves[move] as Keyed).at(t), true)
-	var feet: Array = ["fl", "fr", "hl", "hr"] if four else ["fl", "fr"]
+	var feet := _walks_on()
 	if playing or dashing > 0.0:
 		if not _last.is_empty():
 			gait.set_down(feet.map(func(f: String) -> Vector3: return global_transform * (_last[f] as Vector3)))
@@ -126,6 +126,10 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_put(p, move, t, floor_y)
 	if not bare:
 		dress(floor_y)
+
+
+func _walks_on() -> Array:
+	return ["fl", "fr", "hl", "hr"] if four else ["fl", "fr"]
 
 
 ## Cloth, chains and tail: whatever follows once the limbs are where they are.

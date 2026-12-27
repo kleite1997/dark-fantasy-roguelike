@@ -13,6 +13,7 @@ var bare: bool = false                      # somebody else puts the cloth on hi
 var drapes: Array = []                      # [Drape, pins: Callable, cores: Callable]
 var tone: Dictionary = {}                   # iron, dark, worn, hide, skin, light
 var stoop: float = 10.0                     # how far he leans into a run
+var settle: Vector2 = Vector2(0.045, 0.11)  # how much lower his hips are walking, and running
 var gaze: float = 0.0                       # how much lower than level he keeps his eyes when he runs
 var _spring: Vector2                        # how far the last step pushed him down, and how fast
 var _slow: Vector3                          # his speed a moment ago
@@ -107,20 +108,33 @@ func _walk(p: Dictionary) -> void:
 	var sway := cos(mid)
 	var step := cos(a)                           # 1 when the left foot lands in front
 	var drive := -cos(2.0 * mid)                 # 1 between two steps
-	p["hip"] += Vector3(lerpf(0.045, 0.020, run) * sway, _spring.x + lerpf(-0.022, 0.050, run) * drive - lerpf(0.03, 0.13, run), 0.02) * k
-	p["hipr"] = (p["hipr"] as Vector3).lerp(Vector3(lerpf(3.0, stoop, run) + 2.0 * drive, -lerpf(7.0, 13.0, run) * step, lerpf(3.5, 5.0, run) * sway), k)
-	p["chestr"] = (p["chestr"] as Vector3).lerp(Vector3(lerpf(3.0, stoop * 1.2, run) - 60.0 * _spring.x, lerpf(12.0, 24.0, run) * step, -lerpf(5.0, 6.0, run) * sway), k)
-	p["headr"] = (p["headr"] as Vector3).lerp(Vector3(-lerpf(2.0, stoop * 1.7, run) + gaze + 40.0 * _spring.x, -lerpf(5.0, 11.0, run) * step, 0), k)
+	p["hip"] += Vector3(lerpf(0.038, 0.018, run) * sway, _spring.x + lerpf(-0.018, 0.045, run) * drive - lerpf(settle.x, settle.y, run), lerpf(0.06, 0.13, run)) * k
+	p["hipr"] = (p["hipr"] as Vector3).lerp(Vector3(lerpf(2.0, stoop, run) + 1.5 * drive, -lerpf(6.0, 9.0, run) * step, lerpf(3.0, 3.5, run) * sway), k)
+	p["chestr"] = (p["chestr"] as Vector3).lerp(Vector3(lerpf(3.0, stoop, run) - 60.0 * _spring.x, lerpf(9.0, 14.0, run) * cos(a - 0.25), -lerpf(3.5, 4.0, run) * sway), k)
+	p["headr"] = (p["headr"] as Vector3).lerp(Vector3(-lerpf(2.0, stoop * 1.4, run) + gaze + 40.0 * _spring.x, -lerpf(3.0, 5.0, run) * cos(a - 0.25), 0), k)
 	p["hipr"] += Vector3(clampf(_surge.z * 0.35, -9.0, 9.0), 0, clampf(-_surge.x * 0.5, -8.0, 8.0))
 	_arms_on(p, k, run, a)
 
 
-## What his arms do meanwhile. The free one swings against its leg, a little late; the elbow closes the faster he goes.
+## What his arms do meanwhile.
 func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
-	var swing := -cos(a - 0.35)
-	var hip: float = (p["hip"] as Vector3).y
-	p["hl"] = (p["hl"] as Vector3).lerp(Vector3(lerpf(0.36, 0.38, run) - 0.10 * maxf(0.0, swing), hip + lerpf(-0.12, 0.10, run) + lerpf(0.05, 0.16, run) * swing, 0.06 + lerpf(0.22, 0.40, run) * swing), k)
-	p["el"] = (p["el"] as Vector3).lerp(Vector3(0.55, -0.45, -0.9), k)
+	_let_swing(p, 1.0, k, run, -cos(a - 0.45), -cos(a - 0.85))
+
+
+## A free arm hangs from its shoulder and swings against its leg, a little behind it; the forearm comes later still. It goes
+## further forward than back, and running the elbow closes and the hand crosses towards the chest.
+func _let_swing(p: Dictionary, s: float, k: float, run: float, swing: float, late: float) -> void:
+	var trunk := Transform3D(_turn(p["hipr"]), p["hip"]) * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
+	var from := trunk * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
+	var upper := deg_to_rad(lerpf(-1.0 + 13.0 * swing, -17.0 + 25.0 * swing, run))
+	var bend := deg_to_rad(lerpf(15.0 + 7.0 * late, 92.0 + 12.0 * late, run))
+	var out := lerpf(0.13, 0.17, run)
+	var elbow := from + Vector3(s * out, -cos(upper), sin(upper)).normalized() * arms.x
+	var hand := elbow + Vector3(s * lerpf(0.02, -0.15 - 0.08 * late, run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
+	var side := "_l" if s > 0.0 else "_r"
+	p["h" + side[1]] = (p["h" + side[1]] as Vector3).lerp(hand, k)
+	p["e" + side[1]] = (p["e" + side[1]] as Vector3).normalized().lerp((trunk.basis.inverse() * (elbow - (from + hand) * 0.5)).normalized(), k)
+	p["c" + side[1]] = lerpf(p["c" + side[1]], lerpf(0.42, 0.78, run), k)
 
 
 func _dodge(p: Dictionary, k: float) -> void:

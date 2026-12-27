@@ -21,6 +21,7 @@ var length: Vector2 = Vector2(1.5, 0.42)      # metres a stride covers: at a cre
 var share: Vector2 = Vector2(0.62, 0.30)      # duty walking, and at a full run
 var span: Vector2 = Vector2(1.6, 6.8)         # metres a second: still a walk, already a full run
 var lift: Vector2 = Vector2(0.12, 0.30)
+var active: int = 4                            # only the first so many are walked on; the others wait under him
 var reach: float = 0.62                       # furthest a foot may be ahead of or behind its hip
 var ground: Callable                          # (Vector3) -> height; without it the floor is flat
 
@@ -62,6 +63,12 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			feet[i].at = _floor(here * (homes[i] as Vector3), flat)
 			feet[i].from = feet[i].at
 			feet[i].down = true
+	for i: int in range(active, feet.size()):
+		feet[i].at = _floor(here * (homes[i] as Vector3), flat)
+		feet[i].from = feet[i].at
+		feet[i].down = true
+		feet[i].air = 0.0
+		feet[i].roll = 0.0
 	if speed < 0.45:
 		going = false
 		_shuffle(here, homes, flat)
@@ -72,12 +79,12 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	if not going:  # the foot that is furthest behind goes first
 		going = true
 		var back := 0
-		for i: int in feet.size():
+		for i: int in mini(active, feet.size()):
 			if (feet[i].at - here.origin).dot(way) < (feet[back].at - here.origin).dot(way):
 				back = i
 		phase = fposmod(duty - beats[back] + 0.02, 1.0)
 	phase = fposmod(phase + speed / 60.0 / long, 1.0)
-	for i: int in feet.size():
+	for i: int in mini(active, feet.size()):
 		var foot := feet[i]
 		var ph := fposmod(phase - beats[i], 1.0)
 		if ph < duty:
@@ -107,7 +114,7 @@ func _shuffle(here: Transform3D, homes: Array, flat: float) -> void:
 	var busy := false
 	for foot: Foot in feet:
 		busy = busy or not foot.down
-	for i: int in feet.size():
+	for i: int in mini(active, feet.size()):
 		var foot := feet[i]
 		var home := _floor(here * (homes[i] as Vector3), flat)
 		if foot.down:

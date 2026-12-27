@@ -49,6 +49,9 @@ func _measure() -> void:
 	tone = {"iron": Color(0.330, 0.302, 0.304), "dark": Color(0.246, 0.224, 0.228), "worn": Color(0.415, 0.376, 0.362), "hide": UMBER, "skin": Color(0.170, 0.152, 0.162), "light": Color(1.0, 0.5, 0.12, 0.0),
 		"glove": Color(0.215, 0.192, 0.202), "blunt": 0.8, "tip": Color(0.205, 0.182, 0.192), "claw": Color(0.215, 0.192, 0.202), "nail": Color(0.205, 0.182, 0.192)}
 	legs = Vector2(0.60, 0.505)
+	stoop = 8.0
+	gait.length = Vector2(1.05, 0.46)
+	gait.lift = Vector2(0.09, 0.26)
 	arms = Vector2(0.372, 0.350)
 	shoulders = Vector3(0.215, 0.405, 0.0)
 	neck = Vector3(0, 0.53, 0.015)
@@ -186,18 +189,28 @@ static func _link(i: int, last: int) -> Mesh:
 	return m.mesh()
 
 
-## Walking he has it upright like a staff. Running he lets it run out behind him, and its points drag along the stones.
+## Walking he leans on it like a staff: its end comes down with the left foot, stays where it is while he goes past it, and is
+## lifted on. Running he lets it run out behind him, and its points drag along the stones.
 func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	var upright: Array = [p["hr"], p["way"], p["flat"], p["er"]]
 	super(p, k, run, a)
 	var hip: float = (p["hip"] as Vector3).y
 	var fast := smoothstep(0.05, 0.45, run) * k
-	var plant := cos(a - 0.35)
-	p["hr"] = (upright[0] as Vector3 + Vector3(0, 0.05 * maxf(0.0, plant), 0.14 * plant) * k).lerp(Vector3(-0.44, hip - 0.12 + 0.02 * plant, -0.16 + 0.07 * plant), fast)
-	p["way"] = (upright[1] as Vector3 + Vector3(0, 0, -0.20 * plant) * k).lerp(Vector3(-0.36, -0.62, -0.78), fast)
+	var ph := fposmod(gait.phase + 0.02, 1.0)
+	var far := 0.27 * (gait.length.x + gait.length.y * 1.8)   # half of what he covers while it stands
+	var up := smoothstep(0.54, 1.0, ph)
+	var foot := lerpf(far, -far, ph / 0.54) if ph < 0.54 else lerpf(-far, far, up)
+	var lifted := 0.10 * sin(PI * up)
+	var hand := Vector3(-0.44, 0, 0.21 + 0.30 * foot)
+	var lean := hand.z - (foot + 0.20)
+	hand.y = 0.07 + lifted + sqrt(END * END - lean * lean) - 0.02
+	var staff := (hand - Vector3(-0.47, 0.05 + lifted, foot + 0.20)).normalized()
+	p["hr"] = (upright[0] as Vector3).lerp(hand, k).lerp(Vector3(-0.42, hip - 0.13 + 0.015 * cos(2.0 * a), -0.15 - 0.045 * cos(a - 0.45)), fast)
+	p["way"] = (upright[1] as Vector3).normalized().lerp(staff, k).lerp(Vector3(-0.30 - 0.03 * cos(a), -0.62, -0.80), fast)
 	p["flat"] = (upright[2] as Vector3).lerp(Vector3(0.3, 0.9, -0.5), fast)
 	p["er"] = (upright[3] as Vector3).lerp(Vector3(-0.7, -0.2, -0.9), fast)
 	p["slip"] = lerpf(p.get("slip", 0.0), 0.86, fast)
+	p["gl"] = lerpf(p["gl"], 0.0, maxf(fast, smoothstep(0.4, 1.0, k)))   # only one hand on it when he goes anywhere
 
 
 # --- shapes --------------------------------------------------------------------------------------------
