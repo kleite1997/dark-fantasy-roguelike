@@ -121,14 +121,29 @@ var _spun: float = 0.0
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
 
 
+## Three ways for him to go; see KnightRig.pace for what each number is. `carry`: what he does with the fork, walking and running.
+const WAYS: Dictionary = {
+	# upright and unhurried, the fork a staff; running he carries it by the middle, level at his side
+	"pilgrim": {"carry": ["staff", "level"], "long": Vector2(0.95, 0.42), "share": Vector2(0.62, 0.34), "lift": Vector2(0.06, 0.24), "sway": Vector2(0.028, 0.012), "bob": Vector2(-0.020, 0.040), "settle": Vector2(0.050, 0.095), "lead": Vector2(0.02, 0.06),
+		"behind": Vector2(0.14, 0.24), "hips": Vector2(1, 6), "chest": Vector2(2, 7), "turn": Vector2(6, 9), "drop": Vector2(3, 3), "twist": Vector2(8, 15), "roll": Vector2(2, 2), "give": Vector2(40, 50), "arm": Vector2(1.25, 1.15), "narrow": 0.58},
+	# all his iron on every step: slow, wide, rolling from foot to foot, the fork over his shoulder
+	"headsman": {"carry": ["shoulder", "shoulder"], "long": Vector2(0.98, 0.50), "share": Vector2(0.67, 0.38), "lift": Vector2(0.08, 0.20), "sway": Vector2(0.062, 0.034), "bob": Vector2(-0.030, 0.052), "settle": Vector2(0.075, 0.13), "lead": Vector2(0.03, 0.08),
+		"behind": Vector2(0.10, 0.20), "hips": Vector2(4, 9), "chest": Vector2(8, 12), "turn": Vector2(8, 10), "drop": Vector2(5, 5), "twist": Vector2(11, 14), "roll": Vector2(7, 6), "give": Vector2(130, 110), "arm": Vector2(1.0, 0.9), "narrow": 0.95},
+	# low and long, the head still, the points ahead of him; running he lets the fork trail
+	"hunter": {"carry": ["low", "drag"], "long": Vector2(1.15, 0.46), "share": Vector2(0.62, 0.32), "lift": Vector2(0.10, 0.28), "sway": Vector2(0.020, 0.010), "bob": Vector2(-0.008, 0.030), "settle": Vector2(0.130, 0.170), "lead": Vector2(0.05, 0.10),
+		"behind": Vector2(0.14, 0.30), "hips": Vector2(9, 16), "chest": Vector2(14, 19), "turn": Vector2(9, 11), "drop": Vector2(2, 3), "twist": Vector2(10, 17), "roll": Vector2(2, 3), "give": Vector2(20, 40), "arm": Vector2(0.7, 1.25), "narrow": 0.50}}
+
+
 func _measure() -> void:
 	super()
+	pace = WAYS[Args.get_value("way", "pilgrim")]
 	tone = {"iron": Color(0.330, 0.302, 0.304), "dark": Color(0.246, 0.224, 0.228), "worn": Color(0.415, 0.376, 0.362), "hide": UMBER, "skin": Color(0.170, 0.152, 0.162), "light": Color(1.0, 0.5, 0.12, 0.0),
 		"glove": Color(0.215, 0.192, 0.202), "blunt": 0.8, "tip": Color(0.205, 0.182, 0.192), "claw": Color(0.215, 0.192, 0.202), "nail": Color(0.205, 0.182, 0.192)}
 	legs = Vector2(0.60, 0.505)
 	stoop = 8.0
-	gait.length = Vector2(1.05, 0.46)
-	gait.lift = Vector2(0.09, 0.26)
+	gait.length = pace["long"]
+	gait.share = pace["share"]
+	gait.lift = pace["lift"]
 	arms = Vector2(0.372, 0.350)
 	shoulders = Vector3(0.215, 0.405, 0.0)
 	neck = Vector3(0, 0.53, 0.015)
@@ -309,11 +324,22 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	var lean := hand.z - (foot + 0.20)
 	hand.y = 0.07 + lifted + sqrt(END * END - lean * lean) - 0.02
 	var staff := (hand - Vector3(-0.47, 0.05 + lifted, foot + 0.20)).normalized()
-	p["hr"] = (upright[0] as Vector3).lerp(hand, k).lerp(Vector3(-0.42, hip - 0.13 + 0.015 * cos(2.0 * a), -0.15 - 0.045 * cos(a - 0.45)), fast)
-	p["way"] = (upright[1] as Vector3).normalized().lerp(staff, k).lerp(Vector3(-0.30 - 0.03 * cos(a), -0.62, -0.80), fast)
-	p["flat"] = (upright[2] as Vector3).lerp(Vector3(0.3, 0.9, -0.5), fast)
-	p["er"] = (upright[3] as Vector3).lerp(Vector3(-0.7, -0.2, -0.9), fast)
-	p["slip"] = lerpf(p.get("slip", 0.0), 0.86, fast)
+	var trunk := Transform3D(_turn(p["hipr"]), p["hip"]) * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
+	var swing := cos(a - 0.45)
+	# where the hand is, which way the points go, how the blade lies, where the elbow goes, how far the pole has run out
+	var holds: Dictionary = {
+		"staff": [hand, staff, upright[2], upright[3], 0.0],
+		"level": [Vector3(-0.37 - 0.02 * swing, hip - 0.02 + 0.03 * absf(swing), 0.04 + 0.13 * swing), Vector3(0.05, 0.13 + 0.05 * swing, 1.0), Vector3(0, 1, 0), Vector3(-0.5, -0.2, -1.0), 0.02],
+		"shoulder": [trunk * Vector3(-0.245, 0.135, 0.275), trunk.basis * Vector3(-0.10, 0.80, -0.68), Vector3(1, 0, 0.2), Vector3(-0.8, -0.8, -0.1), 0.42],
+		"low": [Vector3(-0.37, hip - 0.14 + 0.012 * cos(2.0 * a), 0.02 + 0.05 * swing), Vector3(0.10, -0.20 + 0.03 * swing, 1.0), Vector3(0.3, 1, 0), Vector3(-0.6, -0.1, -1.0), 0.10],
+		"drag": [Vector3(-0.42, hip - 0.13 + 0.015 * cos(2.0 * a), -0.15 - 0.045 * swing), Vector3(-0.30 - 0.03 * cos(a), -0.62, -0.80), Vector3(0.3, 0.9, -0.5), Vector3(-0.7, -0.2, -0.9), 0.86]}
+	var slow: Array = holds[pace["carry"][0]]
+	var quick: Array = holds[pace["carry"][1]]
+	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
+	p["way"] = (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).lerp((quick[1] as Vector3).normalized(), fast)
+	p["flat"] = (upright[2] as Vector3).lerp(slow[2], k).lerp(quick[2], fast)
+	p["er"] = (upright[3] as Vector3).lerp(slow[3], k).lerp(quick[3], fast)
+	p["slip"] = lerpf(lerpf(p.get("slip", 0.0), slow[4], k), quick[4], fast)
 	p["gl"] = lerpf(p["gl"], 0.0, maxf(fast, smoothstep(0.4, 1.0, k)))   # only one hand on it when he goes anywhere
 
 
