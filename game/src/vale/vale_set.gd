@@ -645,11 +645,9 @@ func _rest_look() -> void:
 ## What she dropped: her own mark, planted where she fell, and a thread of light to find it by.
 func fallen_mark() -> Node3D:
 	var root := Node3D.new()
-	var lp := LowPoly.new()  # a sword like his, driven into the stones
-	var smith := HeroPierced.new()
-	smith._shape("sword", lp)
-	smith.free()
-	_put(lp.mesh(), _paint, Vector3.ZERO, 0.0, root).transform = Transform3D(Basis.from_euler(Vector3(0.10, 0.5, 0.20)).scaled(Vector3.ONE * 1.2), Vector3(0, 1.45, 0))
+	var lp := LowPoly.new()  # a fork like his, driven into the stones
+	HeroReeve._fork(lp)
+	_put(lp.mesh(), _paint, Vector3.ZERO, 0.0, root).transform = Transform3D(Basis.from_euler(Vector3(PI + 0.10, 0.5, 0.20)).scaled(Vector3.ONE * 1.1), Vector3(0, 1.25, 0))
 	var cairn := LowPoly.new()
 	for i: int in 9:
 		var a := TAU * i / 9.0 + 0.3 * (i % 2)
