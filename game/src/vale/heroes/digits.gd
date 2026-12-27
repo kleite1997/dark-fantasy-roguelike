@@ -50,5 +50,6 @@ func tick(hand: Transform3D, about: Vector3, restless: float = 0.0) -> void:
 
 
 ## The wrist's own turn, for what is left of it when `k` of the hand is taken by something it holds.
-func bent(k: float = 0.0) -> Basis:
-	return Basis(Vector3.RIGHT, wrist.x * (1.0 - k)) * Basis(Vector3.BACK, wrist.y * (1.0 - k))
+func bent(k: float = 0.0, more: float = 1.0) -> Basis:
+	var by := (wrist * more).limit_length(0.62) * (1.0 - k)
+	return Basis(Vector3.RIGHT, by.x) * Basis(Vector3.BACK, by.y)

@@ -91,6 +91,9 @@ const OUT: float = 0.18         # galloping, the knees pass outside the arms by 
 const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05
 const TAIL: Array = [0.13, 0.14, 0.15, 0.15, 0.15, 0.14, 0.13, 0.12, 0.10]
+const GIVE: Vector2 = Vector2(5.5, 0.028)   # landing on its hands: degrees the breast sinks, metres the heel of the hand does
+const RESTS: Array[float] = [0.024, 0.021, 0.004]   # how high the end of each joint of a finger lies when the hand stands
+const HIGH: float = 0.10       # how steeply a link of the tail may point up before it is held back
 const LAG: int = 3             # ticks each link of the tail comes after the one before
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
@@ -145,6 +148,7 @@ var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights an
 var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
 var _jolt_at: int = 60
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
+var _sunk: float = 0.0
 var _leans: bool = false    # its hands carry it
 var _lets: float = 0.0      # 1 when they have just left the ground, falling to 0
 var _left: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # and from where
@@ -315,6 +319,16 @@ func _walk(p: Dictionary) -> void:
 		var one: String = ["hl", "hr"][i]
 		p[one] = back * gait.feet[i + 2].at if _leans else (p[one] as Vector3).lerp(_left[i], smoothstep(0.0, 1.0, _lets))
 		p["rh" + one[1]] = gait.feet[i + 2].roll * on
+	var sinks := maxf(_gives(0), _gives(1)) * _run * on    # the elbows take it: the breast comes down between them, and the head does not go with it
+	_sunk = lerpf(_sunk, sinks, 0.45)
+	p["chestr"] += Vector3(GIVE.x * _sunk, 0, 0)
+	p["neckr"] -= Vector3(GIVE.x * 0.8 * _sunk, 0, 0)
+
+
+## How far a hand gives under the weight that has just come onto it: at once, and slowly back. 0 to 1.
+func _gives(i: int) -> float:
+	var foot := gait.feet[i + 2]
+	return smoothstep(0.0, 0.22, foot.spent) * (1.0 - smoothstep(0.30, 0.85, foot.spent)) if foot.down and _leans and gait.going else 0.0
 
 
 ## Every step is put down with care, near its own line: hips over the foot that carries, the back a moment after them, the
@@ -509,7 +523,10 @@ func _wag(floor_y: float) -> void:
 		var low := Vector3(0.10 * sin(_clock * 0.021 - k * 1.7) * tense * (1.0 - _run), lerpf(-0.75, -0.95, sin(k * PI)) + (0.80 + 0.30 * tense) * k * k, -0.75)
 		var out := Vector3(0, -0.20 + 0.34 * k, -1.0)
 		var way := (_wake[mini(i * LAG, _wake.size() - 1)] as Basis) * low.normalized().lerp(out.normalized(), on).normalized()
-		way = (way + thrown * k + Vector3.UP * thrown.length() * 0.35 * k).normalized()
+		way = (way + thrown * k + Vector3.UP * thrown.length() * 0.12 * k).normalized()
+		if way.y > HIGH:   # it may lift, not stand up
+			way.y = HIGH + (way.y - HIGH) * 0.2
+			way = way.normalized()
 		shape.append(shape[-1] + way * TAIL[i])
 	_tail.tick(root, _leg_cores(0.10), floor_y, shape, lerpf(0.13, 0.22, on), 0.05, 0.40, shape[1] - root)
 	for i: int in TAIL.size():
@@ -601,7 +618,7 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var roll: float = _last.get("rh" + side[1], 0.0)
 	var palm := global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
 	var from := chest * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
-	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * 0.075, on)
+	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
 	if on > 0.0 and from.distance_to(wrist) > most:
 		wrist = from + (wrist - from).normalized() * most
@@ -788,6 +805,7 @@ const GRIPS: Dictionary = {
 	"fold": [-0.40, -0.48, -0.46],        # carried forward through the air
 	"meet": [-0.24, 0.16, -0.06]}       # and held out for the ground before it comes
 
+var _stood: Dictionary = {"_l": 0.0, "_r": 0.0}      # how high the ground was where each hand last stood
 var _digits: Dictionary = {}           # side -> fifteen joints
 var loose: Dictionary = {"_l": Digits.new(3), "_r": Digits.new(4)}
 var _held: Dictionary = {"_l": GRIPS["hang"].duplicate(), "_r": GRIPS["hang"].duplicate()}
@@ -844,14 +862,29 @@ func _hand(side: String, move: String) -> void:
 		now[j] = lerpf(now[j], want[j], quick)
 	if free > 0.0 and prone < 0.5:
 		fist.global_basis = fist.global_basis * gives.bent(1.0 - free)
+	var stands := smoothstep(0.35, 1.0, prone) if _doing == "" and _leans else 0.0
+	if foot.down:
+		_stood[side] = foot.at.y
+	var here := fist.global_transform
 	for i: int in 5:
 		var thumb := i == 4
 		var line := _line_of(i, s)
 		var uneven: float = [0.08, 0.0, -0.06, -0.13, 0.05][i] * free
+		if prone < 0.5 and armed * (1.0 if side == "_r" else 0.0) <= 0.0:   # never all alike: each opens and shuts in its own time, and a step runs through them
+			uneven += (0.10 * sin(_clock * [0.031, 0.023, 0.027, 0.019, 0.017][i] + i * 1.9 + s) + 0.07 * _run * sin(gait.phase * TAU - 0.7 * i + s)) * free
+		var give3: Array[float] = [0.0, 0.0, 0.0]
+		for j: int in 3:
+			give3[j] = now[j] * (0.55 if thumb else 1.0) + uneven + gives.curl[i] * free * [0.5, 1.0, 0.8][j]
+		if stands > 0.0:   # each claw finds the ground for itself
+			for j: int in 3:   # knuckle by knuckle, none of them through it; the claw itself comes down to it
+				for n: int in 2:
+					var off: float = float(_stood[side]) + RESTS[j] - (here * _tip(line, give3, j + 1)).y
+					if off > 0.0 or j == 2 and foot.down:
+						give3[j] = clampf(give3[j] + off / 0.095 * stands, -1.4, 1.2)
 		var bend := Basis.IDENTITY
 		var at: Vector3 = line[0]
 		for j: int in 3:
-			var give: float = now[j] * (0.55 if thumb else 1.0) + uneven + gives.curl[i] * free * [0.5, 1.0, 0.8][j]
+			var give := give3[j]
 			bend = bend * Basis(Vector3.RIGHT, -give)
 			var node: Node3D = _digits[side][i * 3 + j]
 			node.transform = Transform3D(bend, at)
@@ -906,3 +939,13 @@ func _skull(m: LowPoly) -> void:
 		m.paint = Color(0.86, 0.78, 0.64)
 		_bone(m, Vector3(x * 0.094, 0.026, 0.120), Vector3(x * 0.075, 0.012, 0.176), 0.0098, 0.0050, 4)
 	_fangs(m, [[0.010, -0.026, 0.440, 0.030], [0.024, -0.026, 0.385, 0.040], [0.032, -0.028, 0.335, 0.022], [0.038, -0.030, 0.290, 0.024], [0.044, -0.034, 0.245, 0.020], [0.050, -0.038, 0.205, 0.018]], false)
+
+
+## Where a finger ends after so many of its joints, seen from the wrist, with its joints bent so.
+static func _tip(line: Array, give: Array[float], joints: int) -> Vector3:
+	var bend := Basis.IDENTITY
+	var at: Vector3 = line[0]
+	for j: int in joints:
+		bend = bend * Basis(Vector3.RIGHT, -give[j])
+		at += bend * (line[j + 1] - line[j])
+	return at

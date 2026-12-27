@@ -119,6 +119,8 @@ const END: float = 1.24       # and to the other end
 
 var _way: String = Args.get_value("way", "hunter")
 var _spun: float = 0.0
+const SUPPLE: float = 0.9     # how much more his empty hand gives at a run than walking
+var _hurry: float = 0.0
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
 
 
@@ -202,6 +204,7 @@ func _walk(p: Dictionary) -> void:
 	var here := global_transform
 	var speed := Vector3(going.x, 0, going.z).length()
 	var run := gait.running(speed)
+	_hurry = run
 	var set_off := smoothstep(0.3, 1.8, speed)
 	var shift := Vector3(0, 0, -stride.of("behind", run) * set_off)
 	var close := Vector3(lerpf(1.0, stride.of("wide", run), set_off), 1, 1.0 - set_off)   # going, neither foot is the front one
@@ -284,7 +287,7 @@ func _reach(s: float, to: Vector3, on: Transform3D, k: float, pole: Vector3, lif
 	hand.tick(fist.global_transform, global_position, 0.30 * (1.0 - _gone))
 	if k >= 1.0:
 		return grip
-	fist.global_basis = fist.global_basis * hand.bent(k)
+	fist.global_basis = fist.global_basis * hand.bent(k, 1.0 + SUPPLE * _hurry)
 	return fist.global_transform * PALM
 
 
@@ -298,7 +301,7 @@ func _close(side: String, k: float) -> void:
 	var gives: Digits = loose[side]
 	for i: int in 5:
 		var own := clampf(k + free * [-0.10, -0.01, 0.07, 0.13, -0.05][i], -0.4, 1.0)
-		var more_curl := gives.curl[i] * free
+		var more_curl := gives.curl[i] * free * (1.0 + SUPPLE * _hurry)
 		var root := Vector3((i - 1.5) * 0.031, -0.092 + 0.008 * absf(i - 1.5), 0.004)
 		var bend := lerpf(0.22, 1.32, own) + 0.06 * (i % 2) * (1.0 - free) + more_curl * 0.6
 		var more := lerpf(0.30, 1.75, own) + more_curl
