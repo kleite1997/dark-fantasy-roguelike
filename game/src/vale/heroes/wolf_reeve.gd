@@ -4,8 +4,8 @@ extends WolfRig
 ## over a long snout. Everything the man wears is still on it; the fork hangs across its back.
 
 ## On all fours: the back level, the arms under the shoulders, the head up between them.
-const PRONE: Dictionary = {"hip": Vector3(0, 0.90, -0.30), "hipr": Vector3(66, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(62, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
-	"hl": Vector3(0.12, 0, 0.24), "hr": Vector3(-0.12, 0, 0.24), "fl": Vector3(0.33, 0, -0.38), "fr": Vector3(-0.33, 0, -0.38)}   # the hands run close together, the feet come down outside them
+const PRONE: Dictionary = {"hip": Vector3(0, 0.93, -0.30), "hipr": Vector3(80, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
+	"hl": Vector3(0.09, 0, 0.29), "hr": Vector3(-0.09, 0, 0.29), "fl": Vector3(0.275, 0, -0.52), "fr": Vector3(-0.275, 0, -0.52)}   # the hands run close together, the feet come down outside them
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
 const RAKE: Array = [
 	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
@@ -38,7 +38,13 @@ const SINKS: Array = [
 	{"t": 130.0, "hip": Vector3(0.04, 0.24, -0.32), "look": Vector3(80, 22, 40), "jaw": 20.0}, {"t": 400.0, "hip": Vector3(0.04, 0.24, -0.32)}]
 ## Which hand leaves a mark in the air, from which tick to which.
 const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 13, 17], ["_l", 20, 24]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
-const OUT: float = 0.85         # galloping, the knees pass outside the arms by so much
+## Two ways to gallop. `beats`: when in the stride each foot lands (hind left, hind right, left hand, right hand). `long`: metres a
+## stride, still and per metre a second. `curl`: degrees the back rounds as the hind legs come under and hollows as they push.
+## `rock`: degrees it pitches, up over the hind legs and down over the hands. `leap`: metres it rises when nothing touches the ground.
+const GALLOPS: Dictionary = {
+	"lope": {"beats": [0.0, 0.15, 0.49, 0.64], "long": Vector2(1.5, 0.27), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.60, "near": 0.43, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
+	"bound": {"beats": [0.0, 0.11, 0.50, 0.61], "long": Vector2(1.6, 0.35), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.62, "near": 0.45, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
+const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
 const IN: float = 0.05
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
@@ -65,6 +71,7 @@ const FOLD: Dictionary = {
 var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036], 0.15)
 var _links_at: Array[MeshInstance3D] = []
 var _guard: MeshInstance3D
+var gallop: Dictionary = GALLOPS[Args.get_value("gallop", "lope")]
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _spun: float = 0.0
 var wary: int = 0           # ticks it still keeps its hands free: set by whoever has just seen it fight
@@ -154,14 +161,17 @@ func _walk(p: Dictionary) -> void:
 	var upright := p.duplicate()
 	for one: String in PRONE:
 		p[one] = lerp(p[one], PRONE[one], on)
-	gait.length = Vector2(1.15, 0.40).lerp(Vector2(1.5, 0.34), on)
+	gait.length = Vector2(1.15, 0.40).lerp(gallop["long"], on)
 	gait.share = Vector2(0.64, 0.34).lerp(Vector2(0.60, 0.30), on)
 	gait.lift = Vector2(0.15, 0.26).lerp(Vector2(0.10, 0.12), on)
 	tuck = on
 	splay = lerpf(0.12, OUT, on)
-	gait.reach = lerpf(0.56, 0.60, on)
-	gait.near = 0.42
-	gait.beats = [lerpf(0.0, 0.10, on), lerpf(0.5, 0.98, on), 0.60, 0.48]
+	gait.reach = lerpf(0.56, gallop["reach"], on)
+	gait.near = gallop["near"]
+	gait.fold = 0.14 * on
+	gait.fling = gallop["fling"] * on * run
+	var beats: Array = gallop["beats"]
+	gait.beats = [beats[0], lerpf(0.5, beats[1], on), beats[2], beats[3]]
 	var homes: Array = [p["fl"], p["fr"], PRONE["hl"], PRONE["hr"]]
 	gait.tick(here, going, homes, _time <= 1)
 	var back := here.affine_inverse()
@@ -206,9 +216,18 @@ func _on_two(p: Dictionary, k: float, run: float) -> void:
 func _on_four(p: Dictionary, k: float, run: float) -> void:
 	if k <= 0.0:
 		return
-	super(p, k, run)
-	p["hip"] += Vector3(0, 0.055 * run * k, 0)   # room under the hips for the legs to come through
-	p["look"] = (p["look"] as Vector3).lerp(PRONE["look"], k)
+	var curl := cos((gait.phase - 0.97) * TAU)     # 1 with all four gathered under it, -1 stretched out
+	var rock := cos((gait.phase - 0.20) * TAU)     # 1 over the hind legs, -1 over the hands
+	var up := cos((gait.phase - 0.95) * TAU)
+	var more := run * k
+	var bend: float = gallop["curl"]
+	var nod: float = gallop["nod"]
+	p["hip"] += Vector3(0, _spring.x * 0.5 + (gallop["leap"] * up - 0.05 * curl - 0.04 * rock) * run, 0.09 * run * curl) * k
+	p["hipr"] += Vector3(-bend * curl - gallop["rock"] * rock, 0, 0) * more
+	p["chestr"] += Vector3(1.75 * bend * curl, 0, 3.0 * sin((gait.phase - 0.60) * TAU)) * more
+	p["neckr"] += Vector3(nod * curl - nod * 0.8 * rock, 0, 0) * more
+	p["look"] = (p["look"] as Vector3).lerp(PRONE["look"], k) + Vector3(-nod * 0.5 * rock, 0, 0) * more
+	p["jaw"] += (10.0 - 7.0 * curl) * more
 
 
 func _hinge() -> Vector3:

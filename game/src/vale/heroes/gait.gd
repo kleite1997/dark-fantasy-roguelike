@@ -26,6 +26,8 @@ var lift: Vector2 = Vector2(0.12, 0.30)
 var active: int = 4                            # only the first so many are walked on; the others wait under him
 var reach: float = 0.62                       # furthest a foot may be ahead of or behind its hip
 var near: float = 0.62                        # the same for the fore feet of four, whose legs are shorter
+var fold: float = 0.0                         # metres more the fore feet are lifted than the hind ones
+var fling: Vector2 = Vector2.ZERO             # metres on and up the fore feet are thrown before they come down
 var ground: Callable                          # (Vector3) -> height; without it the floor is flat
 
 
@@ -122,7 +124,10 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		var k := u * u * (3.0 - 2.0 * u)
 		k = lerpf(u, k, 0.6)
 		foot.at = foot.from.lerp(land, k)
-		foot.at.y += lerpf(lift.x, lift.y, running(speed)) * sin(PI * pow(u, 0.75))
+		foot.at.y += (lerpf(lift.x, lift.y, running(speed)) + (fold if i > 1 else 0.0)) * sin(PI * pow(u, 0.75))
+		if i > 1:
+			var thrown := pow(sin(PI * smoothstep(0.30, 1.0, u)), 1.5)
+			foot.at += way * fling.x * thrown + Vector3.UP * fling.y * thrown
 		foot.roll = lerpf(46.0 + 30.0 * sin(PI * minf(1.0, u * 1.6)), -16.0, smoothstep(0.25, 0.85, u))
 	duty = hind
 

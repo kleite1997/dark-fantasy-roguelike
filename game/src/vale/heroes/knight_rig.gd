@@ -15,6 +15,12 @@ var tone: Dictionary = {}                   # iron, dark, worn, hide, skin, ligh
 var stoop: float = 10.0                     # how far he leans into a run
 var settle: Vector2 = Vector2(0.045, 0.11)  # how much lower his hips are walking, and running
 var gaze: float = 0.0                       # how much lower than level he keeps his eyes when he runs
+## How he goes, walking (x) and running (y). Metres: `sway` to the foot that carries him, `bob`, `settle` how much lower than
+## standing, `lead` hips ahead of the feet, `behind` how much more of a step is behind him than before him. Degrees: `hips` and
+## `chest` lean, `turn` of the pelvis with the leg, `drop` of its free side, `twist` of the shoulders against it, `roll` over the
+## carrying foot, `give` of the back when a step lands. `arm`: how far the free arm swings. `narrow`: how near his line the feet fall.
+var pace: Dictionary = {"sway": Vector2(0.038, 0.018), "bob": Vector2(-0.018, 0.045), "settle": Vector2(0.045, 0.11), "lead": Vector2(0.06, 0.13), "behind": Vector2.ZERO, "hips": Vector2(2, 10), "chest": Vector2(3, 10),
+	"turn": Vector2(6, 9), "drop": Vector2(3, 3.5), "twist": Vector2(9, 14), "roll": Vector2(3.5, 4), "give": Vector2(60, 60), "arm": Vector2(1, 1), "narrow": 1.0}
 var _spring: Vector2                        # how far the last step pushed him down, and how fast
 var _slow: Vector3                          # his speed a moment ago
 var _surge: Vector3                         # what he gains or loses of it, in his own space
@@ -90,7 +96,9 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 func _walk(p: Dictionary) -> void:
 	var here := global_transform
 	var speed := Vector3(going.x, 0, going.z).length()
-	gait.tick(here, going, [p["fl"], p["fr"]], _time <= 1)
+	var shift := Vector3(0, 0, -lerpf((pace["behind"] as Vector2).x, (pace["behind"] as Vector2).y, gait.running(speed)) * smoothstep(0.3, 1.8, speed))
+	var close := lerpf(1.0, pace["narrow"], smoothstep(0.3, 1.8, speed))   # going anywhere, the feet come nearly under him
+	gait.tick(here, going, [p["fl"] * Vector3(close, 1, 1) + shift, p["fr"] * Vector3(close, 1, 1) + shift], _time <= 1)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at
@@ -104,14 +112,15 @@ func _walk(p: Dictionary) -> void:
 	_spring.y += -_spring.x * 0.045 - _spring.y * 0.16
 	_spring.x += _spring.y
 	var a := gait.phase * TAU
-	var mid := a - PI * gait.duty                # 0 when he is right over his left foot
+	var mid := a - PI * gait.duty * 0.85         # 0 when he is right over his left foot
 	var sway := cos(mid)
 	var step := cos(a)                           # 1 when the left foot lands in front
 	var drive := -cos(2.0 * mid)                 # 1 between two steps
-	p["hip"] += Vector3(lerpf(0.038, 0.018, run) * sway, _spring.x + lerpf(-0.018, 0.045, run) * drive - lerpf(settle.x, settle.y, run), lerpf(0.06, 0.13, run)) * k
-	p["hipr"] = (p["hipr"] as Vector3).lerp(Vector3(lerpf(2.0, stoop, run) + 1.5 * drive, -lerpf(6.0, 9.0, run) * step, lerpf(3.0, 3.5, run) * sway), k)
-	p["chestr"] = (p["chestr"] as Vector3).lerp(Vector3(lerpf(3.0, stoop, run) - 60.0 * _spring.x, lerpf(9.0, 14.0, run) * cos(a - 0.25), -lerpf(3.5, 4.0, run) * sway), k)
-	p["headr"] = (p["headr"] as Vector3).lerp(Vector3(-lerpf(2.0, stoop * 1.4, run) + gaze + 40.0 * _spring.x, -lerpf(3.0, 5.0, run) * cos(a - 0.25), 0), k)
+	var at := func(key: String) -> float: return lerpf((pace[key] as Vector2).x, (pace[key] as Vector2).y, run)
+	p["hip"] += Vector3(at.call("sway") * sway, _spring.x + at.call("bob") * drive - at.call("settle"), at.call("lead")) * k
+	p["hipr"] = (p["hipr"] as Vector3).lerp(Vector3(at.call("hips") + 1.5 * drive, -at.call("turn") * step, at.call("drop") * sway), k)
+	p["chestr"] = (p["chestr"] as Vector3).lerp(Vector3(at.call("chest") - at.call("give") * _spring.x, at.call("twist") * cos(a - 0.35), -at.call("roll") * cos(mid - 0.3)), k)
+	p["headr"] = (p["headr"] as Vector3).lerp(Vector3(-(at.call("hips") + at.call("chest")) * 0.75 + gaze + at.call("give") * 0.7 * _spring.x, -(at.call("twist") - at.call("turn")) * 0.8 * cos(a - 0.35), (at.call("roll") - at.call("drop")) * 0.7 * sway), k)
 	p["hipr"] += Vector3(clampf(_surge.z * 0.35, -9.0, 9.0), 0, clampf(-_surge.x * 0.5, -8.0, 8.0))
 	_arms_on(p, k, run, a)
 
@@ -126,8 +135,8 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 func _let_swing(p: Dictionary, s: float, k: float, run: float, swing: float, late: float) -> void:
 	var trunk := Transform3D(_turn(p["hipr"]), p["hip"]) * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
 	var from := trunk * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
-	var upper := deg_to_rad(lerpf(-1.0 + 13.0 * swing, -17.0 + 25.0 * swing, run))
-	var bend := deg_to_rad(lerpf(15.0 + 7.0 * late, 92.0 + 12.0 * late, run))
+	var upper := deg_to_rad(lerpf(2.0 + 13.0 * swing * pace["arm"].x, -17.0 + 25.0 * swing * pace["arm"].y, run))
+	var bend := deg_to_rad(lerpf(14.0 + 9.0 * late * pace["arm"].x, 88.0 + 14.0 * late, run))
 	var out := lerpf(0.13, 0.17, run)
 	var elbow := from + Vector3(s * out, -cos(upper), sin(upper)).normalized() * arms.x
 	var hand := elbow + Vector3(s * lerpf(0.02, -0.15 - 0.08 * late, run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
@@ -154,8 +163,19 @@ func _legs(p: Dictionary) -> void:
 		var rolled := flat_foot * _turn(Vector3(p[s[4]], 0, 0))
 		var toe := here * (p[s[2]] as Vector3) + flat_foot * Vector3(0, 0.02, 0.15)
 		var ankle := toe + rolled * Vector3(0, 0.08, -0.15) if p[s[4]] > 0.0 else here * (p[s[2]] as Vector3) + Vector3.UP * 0.10
-		var most := legs.x + legs.y - 0.004
-		if from.distance_to(ankle) > most:
+		var most := (legs.x + legs.y) * 0.992
+		if from.distance_to(ankle) > most and p[s[4]] >= 0.0:   # the leg behind him is too short for the step: the heel comes up for the rest
+			var least: float = p[s[4]]
+			var far := 75.0
+			for i: int in 8:
+				var tried := (least + far) * 0.5
+				if from.distance_to(toe + flat_foot * _turn(Vector3(tried, 0, 0)) * Vector3(0, 0.08, -0.15)) > most:
+					least = tried
+				else:
+					far = tried
+			rolled = flat_foot * _turn(Vector3(far, 0, 0))
+			ankle = toe + rolled * Vector3(0, 0.08, -0.15)
+		if from.distance_to(ankle) > most:   # still: then the whole foot
 			ankle = from + (ankle - from).normalized() * most
 		var knee := _elbow(from, ankle, legs.x, legs.y, flat_foot * Vector3.BACK + Vector3.UP * 0.15)
 		_parts["thigh" + s[0]].global_transform = _hang(from, knee, flat_foot.z)
