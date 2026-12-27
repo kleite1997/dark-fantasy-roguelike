@@ -13,6 +13,7 @@ var sim: HordeSim
 var ground: HordeSet
 var hero: SpriteQuad
 var shake: float = 0.0
+var shake_way: Vector3      # which way what shook it was going; nothing if it had none
 var numbers: Array[Dictionary] = []   # {pos, n, crit, t} read by the HUD
 var _hero_right: bool = true
 var _hero_back: bool = false

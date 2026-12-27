@@ -35,6 +35,24 @@ func is_wolf(group: String) -> bool:
 	return (since(group) >= 0.0) == _to_wolf
 
 
+## The pain of a part about to go: it climbs, holds, and lets go once the part has given way.
+func _pang(group: String) -> float:
+	var t := since(group)
+	return smoothstep(-20.0, -3.0, t) * (1.0 - smoothstep(0.0, 11.0, t))
+
+
+## What is left of the blow of its giving way.
+func _after(group: String) -> float:
+	var t := since(group)
+	return exp(-t / 8.0) if t >= 0.0 else 0.0
+
+
+## He breathes like one who is being held under: long pulls that come faster, and stop short whenever something is about to go.
+func _breath() -> float:
+	var on := smoothstep(2.0, 18.0, _at)
+	return sin(_at * 0.20 + 0.0007 * _at * _at) * on * (1.0 - 0.7 * maxf(_pang("trunk"), maxf(_pang("arm_r"), _pang("arm_l"))))
+
+
 ## Thickness: it swells and shudders before it gives, comes out too big, and swings back.
 func _fat(group: String) -> float:
 	var t := since(group)
@@ -54,6 +72,9 @@ func step(at: float, to_wolf: bool, floor_y: float) -> void:
 	man.sheathed = true
 	man.tick("turn" if to_wolf else "wake", at, 0.0, floor_y)
 	wolf.tick("rise" if to_wolf else "fold", at, 0.0, floor_y)
+	if wolf is WolfReeve:
+		(wolf as WolfReeve).lash = 0.55 * _after("trunk") * sin(since("trunk") * 0.45) if to_wolf else 0.35 * _pang("trunk") * sin(at * 0.8)
+		(wolf as WolfReeve).pinned = maxf(_pang("trunk"), 1.0 - 0.6 * smoothstep(8.0, 24.0, since("head"))) if to_wolf else _pang("head")
 	_trunk()
 	for side: String in ["_l", "_r"]:
 		_arm(side)
@@ -77,6 +98,9 @@ func step(at: float, to_wolf: bool, floor_y: float) -> void:
 
 ## Everything back as it is worn by one body alone.
 func finish(beast: bool) -> void:
+	if wolf is WolfReeve:
+		(wolf as WolfReeve).lash = 0.0
+		(wolf as WolfReeve).pinned = 0.0
 	for rig: HeroRig in [man, wolf]:
 		rig.set("bare", false)
 		rig.set("fire", 1.0)
@@ -107,6 +131,13 @@ func _trunk() -> void:
 	var fat := _fat("trunk")
 	var hips := _between(man.hips, wolf.hips, k)
 	var chest := _between(man.chest, wolf.chest, k)
+	# the two of them pull at the same back: he curls round what hurts, and it throws him open when it gets its way
+	var right := _pang("arm_r")
+	var left := _pang("arm_l")
+	var breath := _breath()
+	var curl := 7.0 * maxf(maxf(right, left), _pang("trunk")) - 8.0 * maxf(_after("arm_r"), maxf(_after("arm_l"), _after("trunk"))) - 2.6 * breath
+	var shiver := sin(_at * 2.3) * 0.7 * maxf(right, maxf(left, _pang("trunk")))
+	chest.basis = chest.basis * HeroRig._turn(Vector3(curl, 4.0 * (right - left) + shiver, 5.0 * (left - right) + shiver))
 	var throat := _between(Transform3D(man.head.basis, man.head.origin), wolf.throat, maxf(k, kh))
 	throat.origin = chest * man.neck.lerp(wolf.neck, k)
 	var head := _between(man.head, wolf.level.orthonormalized(), maxf(kh, k * 0.6))
@@ -121,7 +152,7 @@ func _trunk() -> void:
 	wolf.head = wolf.level
 	for rig: HeroRig in [man, wolf]:
 		rig._parts["hips"].global_transform = hips.scaled_local(Vector3(fat, 1.0, fat))
-		rig._parts["chest"].global_transform = chest.scaled_local(Vector3(fat, lerpf(1.0, fat, 0.4), fat))
+		rig._parts["chest"].global_transform = chest.scaled_local(Vector3(fat * (1.0 + 0.018 * breath), lerpf(1.0, fat, 0.4), fat * (1.0 + 0.045 * breath)))
 	man._parts["head"].global_transform = head
 	wolf._parts["neck"].global_transform = throat.scaled_local(Vector3(1, maxf(0.15, kh), 1))
 	wolf._parts["head"].global_transform = wolf.level
@@ -135,16 +166,33 @@ func _arm(side: String) -> void:
 	var fat := _fat(g)
 	var trunk: float = _k("trunk", 50.0, 10.0) if _to_wolf else _k("trunk", 12.0, 40.0)
 	var from := man.chest * (Vector3(s, 1, 1) * man.shoulders.lerp(wolf.shoulders, trunk))
+	var pang := _pang(g)
+	from += man.chest.basis.orthonormalized() * Vector3(-0.015 * s * pang, 0.045 * pang + 0.010 * _breath(), 0.02 * pang)   # the shoulder comes up round the neck
 	var elbow: Vector3 = (man._parts["fore" + side].global_position as Vector3).lerp(wolf._parts["fore" + side].global_position, k)
 	var hand: Vector3 = (man._parts["fist" + side].global_position as Vector3).lerp(wolf._parts["fist" + side].global_position, k)
 	var front := _facing(man._parts["fore" + side].global_basis.z, wolf._parts["fore" + side].global_basis.z, k)
 	var fist := _between(man._parts["fist" + side].global_transform, wolf._parts["fist" + side].global_transform.orthonormalized(), k)
 	fist.origin = hand
+	# the sinews of the wrist draw tight: the hand is pulled in and turned, and shakes
+	var tight := smoothstep(-26.0, -4.0, since(g)) * (1.0 - smoothstep(0.0, 9.0, since(g)))
+	var shake := sin(_at * 2.7 + s) * 0.05 * tight
+	fist.basis = fist.basis * Basis(Vector3.UP, s * 0.35 * tight + shake) * Basis(Vector3.RIGHT, -0.50 * tight + shake)
+	front = front.rotated((hand - elbow).normalized(), s * 0.30 * tight + shake)
 	for rig: HeroRig in [man, wolf]:
 		rig._parts["upper" + side].global_transform = HeroRig._hang(from, elbow, front, from.distance_to(elbow) / rig.arms.x).scaled_local(Vector3(fat, 1, fat))
 		rig._parts["fore" + side].global_transform = HeroRig._hang(elbow, hand, front, elbow.distance_to(hand) / rig.arms.y).scaled_local(Vector3(fat, 1, fat))
 		rig._parts["fist" + side].global_transform = fist.scaled_local(Vector3.ONE * lerpf(1.0, fat, 0.7))
-	man._close(side, man._last["cr" if side == "_r" else "cl"])
+	var closed: float = man._last["cr" if side == "_r" else "cl"]
+	if tight > 0.0 and man is HeroReeve:   # one finger after another, the smallest first, against his will
+		var gives: Digits = (man as HeroReeve).loose[side]
+		var was := gives.curl.duplicate()
+		for i: int in 5:
+			var late := float([9, 6, 3, 0, 11][i])
+			gives.curl[i] += 0.95 * smoothstep(-26.0 + late, -14.0 + late, since(g)) * tight * (1.0 + 0.10 * sin(_at * 1.9 + i * 2.0))
+		man._close(side, minf(closed, 0.55))
+		gives.curl = was
+	else:
+		man._close(side, closed)
 
 
 func _leg(side: String) -> void:

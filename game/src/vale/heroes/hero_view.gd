@@ -6,9 +6,11 @@ var rig: HeroRig
 var _was: int = -1
 var _yaw: float = 0.0
 var _behind: float = 0.0      # ticks the body is still behind the game while it catches up
-var _flash: ColorRect
-var _flash_t: int = 0
-var _flash_at: Vector3
+var impact: HitImpact
+var _land: Array = []         # the blow that has landed and is still to be shown: [strength, where, way, who it hit]
+var _jerks: Dictionary = {}   # foe id -> [way, how hard, seconds]: how the struck take it
+var _delta: float = 0.0
+var _still: float = 0.0       # seconds the world has been holding its breath
 
 
 func _make_rig() -> HeroRig:
@@ -37,17 +39,8 @@ func setup(p_sim: HordeSim) -> void:
 	hero.visible = false
 	rig = _make_rig()
 	add_child(rig)
-	var layer := CanvasLayer.new()
-	layer.layer = 0
-	add_child(layer)
-	_flash = ColorRect.new()
-	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://assets/shaders/vale_impact.gdshader")
-	_flash.material = mat
-	_flash.visible = false
-	layer.add_child(_flash)
+	impact = HitImpact.new()
+	add_child(impact)
 	_yaw = atan2(sim.facing.x, sim.facing.z)
 	if Args.has("near"):  # a closer camera must not thin out everyone
 		for m: ShaderMaterial in _foe_mats:
@@ -55,11 +48,16 @@ func setup(p_sim: HordeSim) -> void:
 			m.set_shader_parameter("her_ring", Vector2(0.05, 0.15))
 
 
+func draw(delta: float, between: float, cam: Camera3D) -> void:
+	_delta = delta
+	super(delta, between, cam)
+
+
 func _draw_hero(between: float, cam: Camera3D) -> void:
 	super(between, cam)
 	hero.visible = false
 	var now := hero_at(between)
-	_impact(cam)
+	_still = 0.0 if sim.t != _was else _still + _delta
 	if sim.t != _was:   # the body lives in ticks, not in drawn frames: one for each the game has gone, however many fit in a frame
 		var ticked := clampi(sim.t - _was, 1, 6) if _was >= 0 else 1
 		_was = sim.t
@@ -77,27 +75,107 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 			_dress()
 			_tick_rig(sim.terrain.height(rig.global_position.x, rig.global_position.z))
 	rig.fade(_smearing())
+	_show_impact(cam)
 
 
 func _tick_rig(floor_y: float) -> void:
 	rig.tick(_move_now(), maxf(0.0, _move_tick() - _behind), Vector2(sim.vel.x, sim.vel.z).length(), floor_y)
 
 
-## Two drawn frames in two tones where the worst of it lands. `--no-flash` leaves them out.
-func _impact(cam: Camera3D) -> void:
-	_flash.visible = _flash_t > 0 and not Args.has("no-flash")
-	if _flash_t <= 0:
+## Both ends of what he strikes with, or twice the same place if it is his hands.
+func _iron() -> Array:
+	return [rig.global_position + Vector3.UP, rig.global_position + Vector3.UP]
+
+
+func _show_impact(cam: Camera3D) -> void:
+	var iron := _iron()
+	if not _land.is_empty():
+		var at: Vector3 = _land[1]
+		var way: Vector3 = _land[2]
+		if not (_land[3] as Array).is_empty() and iron[0] != iron[1]:   # where the iron is nearest to one of them, on the outside of him
+			var least := INF
+			for hit: Array in _land[3]:
+				var middle: Vector3 = hit[0] + Vector3.UP * 1.1
+				var near := Geometry3D.get_closest_point_to_segment(middle, iron[0], iron[1])
+				if near.distance_to(middle) < least:
+					least = near.distance_to(middle)
+					at = middle + (near - middle).limit_length(0.45)
+			if rig._trail.size() > 2 and way != Vector3.ZERO:   # and the way the points really went
+				var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
+				if went.length() > 0.15:
+					way = went.normalized()
+		impact.strike(_land[0], at, way)
+		_land = []
+	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
+	if impact.level > 0:
+		for f: HordeSim.Foe in sim.around(sim.pos, 7.0):
+			if _jerks.has(f.id):
+				bodies.append([f.pos, f.radius + 0.45, 3.4 if f.mass > 2.0 else 2.3])
+	impact.draw(_delta, cam, bodies, iron)
+
+
+## Something landed at `at`, going `way` (nothing: it goes out all round). `struck`: [where, foe id] of each it hit.
+func _impact_at(at: Vector3, want: int = HitImpact.HEAVY, way: Vector3 = Vector3.ZERO, struck: Array = []) -> void:
+	if _land.is_empty() or want >= int(_land[0]):
+		_land = [want, at, way, struck]
+
+
+## One blow that hit, whole: what is seen of it, how the camera takes it, and for how many ticks the world stops.
+func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -> int:
+	var struck: Array = []
+	for one: Dictionary in events:
+		if one["e"] == "hit":
+			struck.append([one["pos"], one["id"]])
+		elif one["e"] == "slain" and one["kind"] not in ["husk", "cur"] and want == HitImpact.HEAVY:
+			want = HitImpact.LAST   # the blow that ends a big one
+	var way: Vector3 = e.get("dir", Vector3.ZERO)
+	_impact_at(at, want, way, struck)
+	shake = maxf(shake, HitImpact.JOLT[want])
+	shake_way = way
+	return HitImpact.HOLD[want]
+
+
+## The struck go the way of the blow and come back; while the world stands still they tremble under it.
+func _draw_foes(between: float) -> void:
+	super(between)
+	for id: int in _jerks.keys():
+		_jerks[id][2] += _delta if _still < 0.02 else 0.0
+		if _jerks[id][2] > 0.6:
+			_jerks.erase(id)
+	if _jerks.is_empty():
 		return
-	var mat := _flash.material as ShaderMaterial
-	mat.set_shader_parameter("turned", _flash_t <= 2)
-	mat.set_shader_parameter("rows", ROWS)
-	mat.set_shader_parameter("middle", cam.unproject_position(_flash_at) / get_viewport().get_visible_rect().size)
-	_flash_t -= 1
+	var used := {}
+	for f: HordeSim.Foe in sim.foes:
+		var mm: MultiMesh = _mobs[f.kind]
+		var i: int = used.get(f.kind, 0)
+		if i >= mm.instance_count:
+			continue
+		used[f.kind] = i + 1
+		if not _jerks.has(f.id):
+			continue
+		var j: Array = _jerks[f.id]
+		var way: Vector3 = j[0]
+		var t: float = j[2]
+		var bent: float = j[1] * exp(-t * 7.0) * cos(t * 17.0)
+		var was := mm.get_instance_transform(i)
+		var shiver := way * 0.035 * sin(_still * 190.0) * exp(-_still * 9.0) if _still > 0.02 else Vector3.ZERO
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP.cross(way).normalized(), bent) * was.basis, was.origin + shiver))
+		var c := mm.get_instance_custom_data(i)
+		c.g *= 0.14 * Comfort.flashes   # a paler moment, not a white cut-out
+		mm.set_instance_custom_data(i, c)
 
 
-func _impact_at(at: Vector3) -> void:
-	_flash_at = at
-	_flash_t = 4
+func _feel(events: Array[Dictionary]) -> void:
+	for e: Dictionary in events:
+		if e["e"] != "hit":
+			continue
+		for f: HordeSim.Foe in sim.foes:
+			if f.id == e["id"]:
+				var way := f.push.slide(Vector3.UP)
+				way = way.normalized() if way.length() > 0.3 else (f.pos - sim.pos).slide(Vector3.UP).normalized()
+				if way != Vector3.ZERO:
+					_jerks[f.id] = [way, clampf(0.10 + float(e["n"]) * 0.006, 0.12, 0.55) / maxf(1.0, f.mass * 0.45), 0.0]
+				break
 
 
 func _slabs(at: Vector3, many: int = 16) -> void:
@@ -120,4 +198,5 @@ func tell(events: Array[Dictionary]) -> int:
 		for e: Dictionary in events:
 			if e["e"] in ["grave_set", "taken", "grave_home", "grave_down", "grave_shut", "lid_stops", "all_torn", "toll", "seventh", "lost_count", "leapt", "mauled", "fed", "sewn", "hauled", "worn", "shed", "stone", "gored", "slammed", "snared", "wrenched", "cracked", "changed", "howled"]:
 				print("EV F%d L%d %s %s" % [Engine.get_process_frames(), sim.t, e["e"], str((e["falls"] as Array).size() if e.has("falls") else e.get("n", e.get("hit", "")))])
+	_feel(events)
 	return super(events)

@@ -9,6 +9,8 @@ extends Node3D
 ##   -- --careless          the bot dies once, then goes back for what it dropped
 ##   -- --before=5          seconds left before the next nightfall or dawn
 ##   -- --do=60:light,85:third   what he does by himself, and at which tick
+##   -- --stand=0,-84,0    where he stands and looks        -- --push=0:1                    the stick held that way
+##   -- --alone             nobody else in the Vale
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
@@ -57,7 +59,7 @@ func _ready() -> void:
 	sound = ValeSound.new()
 	add_child(sound)
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 
 
@@ -93,6 +95,14 @@ func _open(from_save: bool) -> void:
 			away = Vector2(0, 1)
 		sim.yaw = rad_to_deg(atan2(away.x, away.y))
 		sim.facing = Vector3(-away.x, 0, -away.y)
+	if Args.has("stand"):   # x,z,yaw
+		var o := Args.get_value("stand").split_floats(",")
+		sim.pos = sim.terrain.grounded(Vector3(o[0], 0, o[1]))
+		sim.prev = sim.pos
+		sim.yaw = o[2]
+		sim.facing = Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(o[2]))
+	if Args.has("alone"):
+		sim.foes.clear()
 	if Args.has("hour"):
 		sim.set_hour(Args.get_value("hour"))
 	if Args.has("before"):
@@ -130,7 +140,7 @@ func _open(from_save: bool) -> void:
 	_hold = 0
 	_late = []
 	_yaw = sim.yaw
-	if not Args.has("bot") and not Args.has("at"):
+	if not Args.has("bot") and not Args.has("at") and not Args.has("stand"):
 		hud.say(sim.vale().place(sim.here_name)["name"])
 		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
 
@@ -199,10 +209,14 @@ func _physics_process(_delta: float) -> void:
 		_follow_lock()
 		if _yaw != sim.yaw or _pitch != sim.pitch:
 			Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
-	if Args.has("do") and _hold == 0:  # --do=60:light,85:light,120:heavy   what he does by himself, and when
-		for one: String in Args.get_value("do").split(","):
+	if (Args.has("do") or Args.has("push")) and _hold == 0:  # --do=60:light,85:light,120:heavy   what he does by himself, and when
+		var now: Array = []
+		for one: String in Args.get_value("do", "").split(",", false):
 			if int(one.get_slice(":", 0)) == sim.t:
-				Replay.inject({"move": [0.0, 0.0], "pressed": [], "held": [], "cmds": [{"do": one.get_slice(":", 1)}]})
+				now.append({"do": one.get_slice(":", 1)})
+		if not now.is_empty() or Args.has("push"):
+			var way := Args.get_value("push", "0:0").split_floats(":")
+			Replay.inject({"move": [way[0], way[1]], "pressed": [], "held": [], "cmds": now})
 	var cmds := Replay.commands()
 	if hud.screen in ["paused", "map"]:
 		return
