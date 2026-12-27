@@ -442,7 +442,7 @@ func _build() -> void:
 	for i: int in 3:
 		Forge.band(m, -0.09 + 0.085 * i, 0.114, 0.097, 0.044, HeroReeve.SABLE * (0.78 + 0.10 * (i % 2)), Vector3(0.05, 0, 0.09 * (1 - i)), 10)
 	_waist = _node(m.mesh())
-	for x: float in [-1.0, 1.0]:   # they turn on the head, so they are its children and are seen with it
+	for x: float in [-1.0, 1.0] if BodyChange.refined else []:   # they turn on the head, so they are its children and are seen with it
 		m = LowPoly.new()
 		m.lift = 0.9
 		var root := Vector3(x * 0.066, 0.092, -0.024)
@@ -507,6 +507,8 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 		_hand(side, move)
 	if BodyChange.refined and move == "rise" and t >= BodyChange.OVER:   # flat while it howls; up again with the head, when it has found what it is
 		pinned = 1.0 - smoothstep(160.0, 178.0, t)
+	elif not bare:
+		pinned = move_toward(pinned, 0.0, 0.05)
 
 
 func dress(floor_y: float) -> void:
@@ -723,6 +725,9 @@ func _shape(id: String, m: LowPoly) -> void:
 				_tufts(m, Vector3((j - 2) * 0.034, 0.15 - 0.02 * (j % 2), 0.085), Vector3((j - 2) * 0.034, 0.15, 0.085), Vector3(0, -0.75, 0.55), 1, 0.12, j)
 		"head":
 			_skull(m)
+			if not BodyChange.refined:
+				_ear(m, -1.0)
+				_ear(m, 1.0)
 		"jaw":
 			var rows: Array = [[0.0, 0.056, -0.022], [0.12, 0.040, -0.026], [0.24, 0.025, -0.020], [0.335, 0.008, -0.004]]
 			for i: int in rows.size() - 1:

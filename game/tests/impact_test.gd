@@ -35,26 +35,43 @@ static func _curves(check: Callable) -> void:
 
 static func _turns(check: Callable) -> void:
 	var hit := HitImpact.new()
-	var blow := func(want: int, now: int) -> int: return hit.strike(want, Vector3.ZERO, Vector3.RIGHT, now)
-	check.call("the strongest is given when it is asked for", blow.call(HitImpact.LAST, 100) == HitImpact.LAST)
-	check.call("a light one does not cut it short", blow.call(HitImpact.LIGHT, 104) == HitImpact.LAST and hit.level == HitImpact.LAST)
-	hit.level = 0
-	check.call("nor does it come twice in a second", blow.call(HitImpact.LAST, 150) < HitImpact.LAST)
-	hit.level = 0
-	check.call("and then it may again", blow.call(HitImpact.LAST, 100 + HitImpact.REST[5]) == HitImpact.LAST)
-	var first := 0.0
+	check.call("the strongest is given when it is asked for", hit.book(HitImpact.LAST, 100) == HitImpact.LAST and hit.stop == HitImpact.HOLD[5])
+	hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT)
+	hit.strike(HitImpact.LIGHT, Vector3.ZERO, Vector3.RIGHT)
+	check.call("a light one does not cut it short", hit.level == HitImpact.LAST)
+	check.call("nor does it come twice in a second", hit.book(HitImpact.LAST, 150) < HitImpact.LAST)
+	check.call("and then it may again", hit.book(HitImpact.LAST, 100 + HitImpact.REST[5]) == HitImpact.LAST)
 	hit.free()
 	hit = HitImpact.new()
+	check.call("two things told of one tick are one blow", hit.book(HitImpact.HEAVY, 10) == HitImpact.HEAVY and hit.book(HitImpact.HEAVY, 10) == HitImpact.HEAVY)
+	var first := 0.0
 	for i: int in 12:
-		hit.level = 0
-		hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT, 1000 + i * 14)
+		hit.book(HitImpact.HEAVY, 1000 + i * 14)
 		if i == 0:
-			first = hit.much
-	check.call("many blows together each show less", first == 1.0 and hit.much < 0.6 and hit.much > 0.35)
-	hit.level = 0
-	hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT, 1400)
-	check.call("until it is quiet again", hit.much == 1.0)
+			first = hit.due
+	check.call("many blows together each show less and hold less", first == 1.0 and hit.due < 0.6 and hit.due > 0.35 and hit.stop < HitImpact.HOLD[2])
+	hit.book(HitImpact.HEAVY, 1400)
+	check.call("until it is quiet again", hit.due == 1.0 and hit.stop == HitImpact.HOLD[2])
 	hit.free()
+	# the world's stops belong to the fight: however often it is drawn in between, they are the same
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 3
+	var stops: Array = [[], []]
+	var two := [HitImpact.new(), HitImpact.new()]
+	var now := 0
+	for i: int in 200:
+		now += dice.randi_range(1, 30)
+		var want := dice.randi_range(1, 5)
+		for which: int in 2:
+			var one: HitImpact = two[which]
+			var got := one.book(want, now)
+			stops[which].append(one.stop)
+			if which == 0 or i % 3 == 0:   # the second machine drops two pictures of three
+				one.strike(got, Vector3.ZERO, Vector3.RIGHT)
+				one.life += 0.02 if which == 0 else 0.2
+	check.call("how long the world stops does not hang on how often it is drawn", stops[0] == stops[1])
+	for one: HitImpact in two:
+		one.free()
 
 
 static func _shown(host: Node, check: Callable) -> void:
@@ -64,7 +81,7 @@ static func _shown(host: Node, check: Callable) -> void:
 	var hit := HitImpact.new()
 	host.add_child(hit)
 	var iron := [Vector3.ZERO, Vector3.UP]
-	hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT, 0)
+	hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT)
 	hit.draw(0.05, cam, [[Vector3.ZERO, 0.9, 2.5]], iron)
 	var seen := hit.visible
 	for i: int in 10:
@@ -72,7 +89,7 @@ static func _shown(host: Node, check: Callable) -> void:
 	check.call("an impact is seen, and is over by itself", seen and not hit.visible and hit.level == 0)
 	var was := Comfort.impact
 	Comfort.impact = 0.0
-	hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT, 0)
+	hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT)
 	hit.draw(0.05, cam, [], iron)
 	check.call("whoever turned impacts off sees none", not hit.visible)
 	Comfort.impact = was
@@ -82,11 +99,11 @@ static func _shown(host: Node, check: Callable) -> void:
 
 ## Tick by tick through nightfall and daybreak: no joint of either body may leap, and none goes under the floor.
 static func _changes(host: Node, check: Callable) -> void:
+	BodyChange.refined = true   # the one with more movement in it; a wolf is built with it or without
 	var man := HeroReeve.new()
 	var wolf := WolfReeve.new()
 	host.add_child(man)
 	host.add_child(wolf)
-	BodyChange.refined = true   # the one with more movement in it
 	for night: bool in [true, false]:
 		var change := BodyChange.new(man, wolf)
 		var was: Dictionary = {}
@@ -104,6 +121,10 @@ static func _changes(host: Node, check: Callable) -> void:
 		check.call("nothing leaps in the change %s" % ("to wolf" if night else "to man"), worst < 0.30)
 		check.call("nor goes under the floor %s" % ("to wolf" if night else "to man"), low > 0.0)
 		change.finish(night)
+	for i: int in range(124, 155):   # the ultimate lets go of the howl before its ears are up again
+		wolf.tick("rise", i, 0.0, 0.0)
+	for i: int in 60:
+		wolf.tick("", i, 0.0, 0.0)
 	check.call("the wolf keeps nothing of the pain afterwards", wolf.lash == 0.0 and wolf.pinned == 0.0)
 	BodyChange.refined = false
 	man.free()

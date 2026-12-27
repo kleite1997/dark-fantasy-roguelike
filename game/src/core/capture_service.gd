@@ -22,7 +22,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var f: int = Replay.frame
 	if not _capture_frames.is_empty():   # frames nobody will see are not drawn; needs --fixed-fps, and no GPU particles
-		RenderingServer.render_loop_enabled = f < 3 or f in _capture_frames
+		RenderingServer.render_loop_enabled = f < 3 or f in _capture_frames or f > _capture_frames.max()
 	if f in _capture_frames and not _done.has(f):
 		_done[f] = true
 		await RenderingServer.frame_post_draw
