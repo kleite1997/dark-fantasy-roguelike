@@ -47,16 +47,31 @@ ticks; test it at 30 and 144 drawn frames for the camera and for stutter, not fo
 
 ## A way of going is data
 
-The man's walk is moving from cosines in `KnightRig._walk` to keyed poses: `stride.gd` (`Stride`) reads one profile per manner
-from `game/data/vale/walks.json`, with contact, down, passing and up and their own times; `HeroReeve.go("hunter")` or `--way=`
-picks one. This is as told by the thread that builds it, not yet read here: **read the profile for the names of its dials**.
+The man's walk, and the wolf's prowl on two legs, are keyed poses: `Stride` (`stride.gd`) reads one profile per manner from
+`game/data/vale/walks.json` and runs a smooth curve through the keys. `HeroReeve.go("hunter")` or `--way=` picks one. Read at
+f420d4c. A new manner is a new profile, never a branch in the code. Centimetres and degrees; stride length in metres.
 
-- A new manner is a new profile, never a branch in the code. No profile may depend on another.
-- A manner should be able to set, on its own: stride length, time on the ground, width, foot lift; height, sway, turn and drop of
-  the pelvis; lean and turn of the spine; arm swing; steadiness of the head; bend on landing; push-off; delays; weapon lag.
+| Dial | Means |
+| --- | --- |
+| `walk`, `run` | The same dials twice; the body blends between them by speed |
+| `when` | Where contact, down, passing and up fall within one **step**, 0 to 1 |
+| Curves of four keys | Those four poses. The other foot's step is the same, or turned over for `x`, `hip_turn`, `hip_tilt`, `back_turn`, `back_tilt` |
+| `y`, `x`, `z` | Hips up, sideways over the standing foot, forward |
+| `hip_*`, `back_*` | Pelvis and spine: `lean`, `turn`, `tilt` |
+| `arm`, `elbow` | Free arm, eight keys over a whole **stride** from the left foot's landing |
+| `arm_out`, `hand_in` | How the free arm hangs: away from the body, hand in across it |
+| `long`, `stance`, `wide`, `behind`, `lift` | Stride (`walk` + `run` x speed), share of it on the ground, width, how far back the feet work, foot height |
+| `strike`, `flat`, `heel`, `push` | Foot angle landing; share of ground time when the sole is fully down, and when the heel starts up; heel angle leaving |
+| `uneven` | How much smaller the right foot's step is |
+| `late` | How far the back trails the hips, in strides |
+| `still` | How much of the trunk's lean the head gives back |
+| `heft` | How much the weapon lags the hips, up and down |
+| `blend` | How fast the walk sets in and dies away, share a tick |
+
 - Frequency is not a dial: it follows from speed and stride. Add a dial only when two manners need different values.
+- Smooth keys for the hips do not make a smooth knee: the knee is solved from hip and foot. Probe after every change of key.
 
-The wolf: `prone` runs from 0 (two legs) to 1 (four), `DROPS` and `STANDS` are the speeds where it changes, `GALLOPS` holds its
+The wolf: `_wolf` in the same file is its prowl; the gallop has its own cosines. `prone` runs from 0 (two legs) to 1 (four), `DROPS` and `STANDS` are the speeds where it changes, `GALLOPS` holds its
 runs, `_on_two`, `_lurch` and `_on_four` move the trunk.
 
 ## Changing pace
