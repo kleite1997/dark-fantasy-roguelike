@@ -17,7 +17,7 @@ Left foot lands at 0, right at 50; the second half mirrors the first, plus the c
 A heavy walk goes down later and stays longer; a light one passes through. In a run the low point is while a foot is down,
 the high point in the air: contact, down, push, flight.
 
-Shape it by these poses. Sines are fine for joining them, but `bob` as one cosine puts the lowest hips midway between two
+Shape it by these poses. Sines are fine for joining them, but one cosine for the height of the hips puts the lowest hips midway between two
 steps, just before landing, and a body whose hips are lowest *before* it lands seems to have no weight. The probe prints the moment.
 
 ## What each principle means here

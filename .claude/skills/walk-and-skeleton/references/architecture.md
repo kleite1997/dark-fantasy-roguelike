@@ -1,6 +1,6 @@
 # How our bodies move: rig and system
 
-Read at commit 112e3ec of `claude/project-thread-lzmak4`; the files are in `game/src/vale/heroes/` once that branch is merged.
+Read at commit 112e3ec (2026-12-27) of `claude/project-thread-lzmak4`; the files are in `game/src/vale/heroes/` once that branch is merged.
 It is being rebuilt, so check a name before relying on it.
 
 There is no Blender, model file, `Skeleton3D`, `AnimationPlayer` or root motion. A body is meshes made in code, placed by
@@ -23,7 +23,7 @@ code on every tick. Tools for clips, retargeting or `AnimationTree` have nothing
 The controller moves the body, then gives the rig `going` (its real velocity) and calls `tick(move, t, speed, floor_y)`.
 
 1. `Gait.tick`: phase, which feet are down, where each foot is in the world, its `roll`. No body yet.
-2. `_walk`: hips, spine and head from the phase, `_spring` for landings, `_surge` for speeding up.
+2. `_walk`: hips, spine and head from the phase (for the man, through `Stride`), `_spring` for landings, `_surge` for speeding up.
 3. `_arms_on`: the hand on the weapon, then `_let_swing` for the free arm from its shoulder.
 4. A move in `moves` (`Keyed`) takes over the pose; `_gap` fades from the last pose over a few ticks.
 5. `_legs`, arms and weapon are solved and drawn.
@@ -39,27 +39,22 @@ ticks; test it at 30 and 144 drawn frames for the camera and for stutter, not fo
 - Use the speed the body really has, after walls and slopes, never the stick. Never change the speed of the game to hide a
   walk that does not fit: change `length`.
 - **Room behind.** A foot goes `duty * stride / 2 + behind` behind its hip before it lifts. If the leg cannot reach that,
-  the foot is dragged however well it was planted. Lift it earlier (`share`), carry it less far back (`behind`), or lower the
+  the foot is dragged however well it was planted. Lift it earlier, carry it less far back, or lower the
   hips. Raise the heel first: the ankle comes forward and the leg gains room.
 - **The standing pose leaks into the walk.** Feet stand one ahead of the other (`fl`, `fr` in `stand`). If the gait takes
-  those as homes, one leg always trails further and limps. Fade that offset out as he sets off.
+  those as homes, one leg always trails further and limps. That offset must be gone once he moves.
 - `Gait.ground` gives the floor height under a foot; without it the floor is flat. On slopes hips follow the lower foot.
 
 ## A way of going is data
 
-`HeroReeve.WAYS` holds one dictionary per manner; `go(way)` applies it. Each pair is (walking, running). A new manner is a new
-entry, not a new branch in the code.
+The man's walk is moving from cosines in `KnightRig._walk` to keyed poses: `stride.gd` (`Stride`) reads one profile per manner
+from `game/data/vale/walks.json`, with contact, down, passing and up and their own times; `HeroReeve.go("hunter")` or `--way=`
+picks one. This is as told by the thread that builds it, not yet read here: **read the profile for the names of its dials**.
 
-| Brief asks for | Here |
-| --- | --- |
-| Step length, frequency | `long`; frequency follows from speed |
-| Stance duration, foot lift, step width | `share`, `lift`, `narrow` |
-| Pelvis height, lateral sway, bounce | `settle`, `sway`, `bob` |
-| Pelvis lean, turn, drop | `hips`, `turn`, `drop` |
-| Spine lean, turn, shoulder roll | `chest`, `twist`, `roll` |
-| Knee compression on landing | `give`, and `_spring` in `_walk` |
-| Arm swing, weapon | `arm`, `carry` |
-| Head steadiness, push-off, secondary delay, blend time, weapon lag | no entry seen: fixed in the code or missing. Add one only when two manners need different values |
+- A new manner is a new profile, never a branch in the code. No profile may depend on another.
+- A manner should be able to set, on its own: stride length, time on the ground, width, foot lift; height, sway, turn and drop of
+  the pelvis; lean and turn of the spine; arm swing; steadiness of the head; bend on landing; push-off; delays; weapon lag.
+- Frequency is not a dial: it follows from speed and stride. Add a dial only when two manners need different values.
 
 The wolf: `prone` runs from 0 (two legs) to 1 (four), `DROPS` and `STANDS` are the speeds where it changes, `GALLOPS` holds its
 runs, `_on_two`, `_lurch` and `_on_four` move the trunk.
