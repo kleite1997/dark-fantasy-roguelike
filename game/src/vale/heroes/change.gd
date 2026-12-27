@@ -8,6 +8,7 @@ const BY_NIGHT: Dictionary = {"arm_r": 34.0, "arm_l": 58.0, "leg_r": 76.0, "leg_
 const BY_DAY: Dictionary = {"head": 34.0, "trunk": 58.0, "leg_l": 76.0, "leg_r": 80.0, "arm_l": 94.0, "arm_r": 104.0}
 const OVER: float = 124.0      # by then he is all one thing again
 
+static var refined: bool = Args.get_value("change") == "refined"   # the approved one, or the one with more of the struggle in it: not decided
 var man: KnightRig
 var wolf: WolfRig
 var weapon: Callable           # (k of the wolf, tick, to the wolf?) -> void: what becomes of what he carried
@@ -37,18 +38,24 @@ func is_wolf(group: String) -> bool:
 
 ## The pain of a part about to go: it climbs, holds, and lets go once the part has given way.
 func _pang(group: String) -> float:
+	if not refined:
+		return 0.0
 	var t := since(group)
 	return smoothstep(-20.0, -3.0, t) * (1.0 - smoothstep(0.0, 11.0, t))
 
 
 ## What is left of the blow of its giving way.
 func _after(group: String) -> float:
+	if not refined:
+		return 0.0
 	var t := since(group)
 	return exp(-t / 8.0) if t >= 0.0 else 0.0
 
 
 ## He breathes like one who is being held under: long pulls that come faster, and stop short whenever something is about to go.
 func _breath() -> float:
+	if not refined:
+		return 0.0
 	var on := smoothstep(2.0, 18.0, _at)
 	return sin(_at * 0.20 + 0.0007 * _at * _at) * on * (1.0 - 0.7 * maxf(_pang("trunk"), maxf(_pang("arm_r"), _pang("arm_l"))))
 
@@ -72,7 +79,7 @@ func step(at: float, to_wolf: bool, floor_y: float) -> void:
 	man.sheathed = true
 	man.tick("turn" if to_wolf else "wake", at, 0.0, floor_y)
 	wolf.tick("rise" if to_wolf else "fold", at, 0.0, floor_y)
-	if wolf is WolfReeve:
+	if refined and wolf is WolfReeve:
 		(wolf as WolfReeve).lash = 0.55 * _after("trunk") * sin(since("trunk") * 0.45) if to_wolf else 0.35 * _pang("trunk") * sin(at * 0.8)
 		(wolf as WolfReeve).pinned = maxf(_pang("trunk"), 1.0 - 0.6 * smoothstep(8.0, 24.0, since("head"))) if to_wolf else _pang("head")
 	_trunk()
@@ -174,7 +181,7 @@ func _arm(side: String) -> void:
 	var fist := _between(man._parts["fist" + side].global_transform, wolf._parts["fist" + side].global_transform.orthonormalized(), k)
 	fist.origin = hand
 	# the sinews of the wrist draw tight: the hand is pulled in and turned, and shakes
-	var tight := smoothstep(-26.0, -4.0, since(g)) * (1.0 - smoothstep(0.0, 9.0, since(g)))
+	var tight := smoothstep(-26.0, -4.0, since(g)) * (1.0 - smoothstep(0.0, 9.0, since(g))) if refined else 0.0
 	var shake := sin(_at * 2.7 + s) * 0.05 * tight
 	fist.basis = fist.basis * Basis(Vector3.UP, s * 0.35 * tight + shake) * Basis(Vector3.RIGHT, -0.50 * tight + shake)
 	front = front.rotated((hand - elbow).normalized(), s * 0.30 * tight + shake)

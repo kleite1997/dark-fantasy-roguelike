@@ -102,6 +102,16 @@ const MANE: Color = Color(0.206, 0.182, 0.188)
 
 ## Up out of the crouch as the last of the man goes, then the howl, thrown open.
 const RISE: Dictionary = {
+	"hip": [[0, Vector3(0, 0.80, -0.10)], [90, Vector3(0, 0.78, -0.10)], [94, Vector3(0, 0.92, -0.10), true], [104, Vector3(0, 0.80, -0.10)], [120, Vector3(0, 0.66, -0.12)], [128, Vector3(0, 1.17, 0.02), true], [162, Vector3(0, 1.15, 0.02)], [180, Vector3(0, 0.98, -0.05)], [198, Vector3(0, 1.045, -0.05)]],
+	"hipr": [[0, Vector3(34, 0, 0)], [104, Vector3(36, 0, 0)], [120, Vector3(46, 0, 0)], [128, Vector3(-10, 0, 0), true], [162, Vector3(-8, 0, 0)], [198, Vector3(10, 0, 0)]],
+	"chestr": [[0, Vector3(38, 0, 0)], [90, Vector3(42, 0, 0)], [94, Vector3(12, 8, 10), true], [104, Vector3(40, 0, 0)], [120, Vector3(48, 0, 0)], [128, Vector3(-14, 0, 0), true], [162, Vector3(-10, 0, 0)], [182, Vector3(36, 0, 0)], [198, Vector3(30, 0, 0)]],
+	"neckr": [[0, Vector3(104, 0, 0)], [104, Vector3(104, 0, 0)], [120, Vector3(120, 0, 0)], [128, Vector3(6, 0, 0), true], [162, Vector3(4, 0, 0)], [182, Vector3(80, 0, 0)], [198, Vector3(72, 0, 0)]],
+	"look": [[0, Vector3(56, 0, 0)], [102, Vector3(56, 0, 0)], [106, Vector3(4, -18, -14), true], [120, Vector3(70, 0, 0)], [128, Vector3(-66, 0, 0), true], [146, Vector3(-60, 6, 4)], [162, Vector3(-68, 0, 0)], [182, Vector3(24, 0, 0)], [198, Vector3(31, 0, 0)]],
+	"jaw": [[0, 4.0], [104, 6.0], [106, 34.0, true], [120, 5.0], [128, 38.0, true], [158, 40.0], [176, 8.0], [198, 9.0]], "heat": [[0, 1.7]],
+	"hl": [[0, Vector3(0.50, 0.40, 0.46)], [120, Vector3(0.44, 0.34, 0.44)], [129, Vector3(1.00, 1.46, -0.14), true], [162, Vector3(0.96, 1.38, -0.12)], [198, Vector3(0.560, 0.775, 0.30)]], "hr": [[0, Vector3(-0.50, 0.40, 0.46)], [120, Vector3(-0.44, 0.34, 0.44)], [129, Vector3(-1.00, 1.46, -0.14), true], [162, Vector3(-0.96, 1.38, -0.12)], [198, Vector3(-0.560, 0.775, 0.30)]],
+	"fl": [[0, Vector3(0.36, 0, 0.10)], [198, Vector3(0.40, 0, 0.02)]], "fr": [[0, Vector3(-0.36, 0, -0.10)], [198, Vector3(-0.40, 0, 0.02)]], "rl": [[0, 0.0]], "rr": [[0, 0.0]]}
+## The same with a last moment of its own (BodyChange.refined): the howl breaks off, it sinks, and then the head comes up.
+const RISE_LATE: Dictionary = {
 	"hip": [[0, Vector3(0, 0.80, -0.10)], [90, Vector3(0, 0.78, -0.10)], [94, Vector3(0, 0.92, -0.10), true], [104, Vector3(0, 0.80, -0.10)], [120, Vector3(0, 0.66, -0.12)], [128, Vector3(0, 1.17, 0.02), true], [154, Vector3(0, 1.15, 0.02)], [164, Vector3(0, 0.92, -0.08)], [170, Vector3(0, 0.90, -0.08)], [178, Vector3(0, 1.00, -0.05), true], [198, Vector3(0, 1.045, -0.05)]],
 	"hipr": [[0, Vector3(34, 0, 0)], [104, Vector3(36, 0, 0)], [120, Vector3(46, 0, 0)], [128, Vector3(-10, 0, 0), true], [154, Vector3(-8, 0, 0)], [166, Vector3(18, 0, 0)], [198, Vector3(10, 0, 0)]],
 	"chestr": [[0, Vector3(38, 0, 0)], [90, Vector3(42, 0, 0)], [94, Vector3(12, 8, 10), true], [104, Vector3(40, 0, 0)], [120, Vector3(48, 0, 0)], [128, Vector3(-14, 0, 0), true], [154, Vector3(-10, 0, 0)], [164, Vector3(44, 0, 0)], [170, Vector3(47, 4, 0)], [178, Vector3(26, 0, 0), true], [198, Vector3(30, 0, 0)]],
@@ -186,7 +196,7 @@ func _measure() -> void:
 
 	rest = BASE.merged(stand, true)
 	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Keyed.new(rest, POUNCE), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL),
-		"reave_a": Keyed.new(rest, REAVE_A), "reave_b": Keyed.new(rest, REAVE_B), "reave_c": Keyed.new(rest, REAVE_C), "hew": Keyed.new(rest, HEW), "die": Keyed.new(rest, SINKS), "rise": HeroPierced._lined(RISE), "fold": HeroPierced._lined(FOLD)}
+		"reave_a": Keyed.new(rest, REAVE_A), "reave_b": Keyed.new(rest, REAVE_B), "reave_c": Keyed.new(rest, REAVE_C), "hew": Keyed.new(rest, HEW), "die": Keyed.new(rest, SINKS), "rise": HeroPierced._lined(RISE_LATE if BodyChange.refined else RISE), "fold": HeroPierced._lined(FOLD)}
 	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
 
 
@@ -495,7 +505,7 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	super(p, move, t, floor_y)
 	for side: String in ["_l", "_r"]:
 		_hand(side, move)
-	if move == "rise" and t >= BodyChange.OVER:   # flat while it howls; up again with the head, when it has found what it is
+	if BodyChange.refined and move == "rise" and t >= BodyChange.OVER:   # flat while it howls; up again with the head, when it has found what it is
 		pinned = 1.0 - smoothstep(160.0, 178.0, t)
 
 
@@ -515,6 +525,8 @@ func dress(floor_y: float) -> void:
 
 ## Its ears. Still while the head is; a turn of the head leaves them behind for a moment, and pain lays them flat.
 func _prick() -> void:
+	if not BodyChange.refined:
+		return
 	var now := level.basis.orthonormalized()
 	var turned := (_nod.inverse() * now).get_rotation_quaternion() if _time > 1 else Quaternion.IDENTITY
 	_nod = now

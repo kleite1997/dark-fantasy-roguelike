@@ -63,14 +63,11 @@ func tell(events: Array[Dictionary]) -> int:
 					_dust(e["pos"] + e["dir"] * 1.1 + Vector3.UP * 0.9, 5, RED[1], 4.5)
 					hold = maxi(hold, _landed(HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.2 + Vector3.UP * 1.0))
 			"leapt":
-				_wall_ring(e["pos"], 2.6, 18, blood[0], blood[1], blood[2], 0.9)
 				_dust(e["pos"], 14, Color(0.42, 0.36, 0.32), 5.0)
 				hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + Vector3.UP))
 			"mauled":
 				_dust(e["pos"] + Vector3.UP * 1.7, 12, RED[1], 6.0)
-				hold = maxi(hold, _landed(HitImpact.LAST if e["n"] == 3 else HitImpact.LIGHT, e, events, e["pos"] + Vector3.UP * 1.5) + e["n"] - 1)
-				if e["n"] == 3:
-					_wall_ring(e["pos"], 4.2, 24, blood[0], blood[1], blood[2], 1.2)
+				hold = maxi(hold, _landed(HitImpact.SPECIAL if e["n"] == 3 else HitImpact.LIGHT, e, events, e["pos"] + Vector3.UP * 1.5) + e["n"] - 1)
 			"fed":
 				_dust(e["pos"] + Vector3.UP, 16, RED[1], 7.0)
 				if e["jaws"]:

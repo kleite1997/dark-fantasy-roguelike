@@ -31,7 +31,8 @@ static func run(host: Node, check: Callable) -> void:
 		cam.global_position = sim.pos + Vector3(4, 2.5, 4)
 		cam.look_at(sim.pos + Vector3.UP)
 		view.impact.level = 0
-		view.impact._since_last = 99.0
+		view.impact._last.fill(-9999)
+		view.impact.crowd = 0.0
 		view._jerks.clear()
 		var hit_at := -1
 		var gaps: Array[float] = []
