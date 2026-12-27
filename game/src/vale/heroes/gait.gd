@@ -11,6 +11,8 @@ class Foot:
 	var roll: float = 0.0      # degrees: heel up (+), toes up (-)
 	var air: float = 0.0       # 0 to 1 through the swing, 0 when down
 
+const TURNS: float = 11.0      # degrees a foot may turn in a tick
+
 var feet: Array[Foot] = []
 var beats: Array[float]        # per foot, when in the stride it lands
 var phase: float = 0.0
@@ -23,6 +25,7 @@ var span: Vector2 = Vector2(1.6, 6.8)         # metres a second: still a walk, a
 var lift: Vector2 = Vector2(0.12, 0.30)
 var active: int = 4                            # only the first so many are walked on; the others wait under him
 var reach: float = 0.62                       # furthest a foot may be ahead of or behind its hip
+var near: float = 0.62                        # the same for the fore feet of four, whose legs are shorter
 var ground: Callable                          # (Vector3) -> height; without it the floor is flat
 
 
@@ -54,6 +57,13 @@ func set_down(spots: Array) -> void:
 
 ## `homes`: under its hip or shoulder, where each foot stands when he stands (in his own space).
 func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
+	var rolls := feet.map(func(f: Foot) -> float: return f.roll)
+	_step(here, vel, homes, first)
+	for i: int in feet.size():   # starting, stopping and landing included, an ankle turns; it does not jump
+		feet[i].roll = move_toward(rolls[i], feet[i].roll, TURNS)
+
+
+func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	vel.y = 0.0
 	var speed := vel.length()
 	var flat := here.origin.y
@@ -70,6 +80,11 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		feet[i].air = 0.0
 		feet[i].roll = 0.0
 	if speed < 0.45:
+		if going:  # a foot caught in the air goes on from where it is, not from where it left the ground
+			for foot: Foot in feet:
+				if not foot.down:
+					foot.from = foot.at
+					foot.step = 0.0
 		going = false
 		_shuffle(here, homes, flat)
 		return
@@ -84,16 +99,18 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 				back = i
 		phase = fposmod(duty - beats[back] + 0.02, 1.0)
 	phase = fposmod(phase + speed / 60.0 / long, 1.0)
+	var hind := duty
 	for i: int in mini(active, feet.size()):
 		var foot := feet[i]
 		var ph := fposmod(phase - beats[i], 1.0)
+		duty = hind if i < 2 else minf(hind, 2.0 * near / long)
 		if ph < duty:
 			if not foot.down:
 				foot.down = true
 				foot.at = _floor(foot.at, flat)
 				landed = 1.0
 			foot.air = 0.0
-			foot.roll = 46.0 * smoothstep(0.50, 1.0, ph / duty)
+			foot.roll = 46.0 * smoothstep(0.50, 1.0, ph / duty) - 16.0 * (1.0 - smoothstep(0.0, 0.22, ph / duty))
 			continue
 		if foot.down:
 			foot.down = false
@@ -107,6 +124,7 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		foot.at = foot.from.lerp(land, k)
 		foot.at.y += lerpf(lift.x, lift.y, running(speed)) * sin(PI * pow(u, 0.75))
 		foot.roll = lerpf(46.0 + 30.0 * sin(PI * minf(1.0, u * 1.6)), -16.0, smoothstep(0.25, 0.85, u))
+	duty = hind
 
 
 ## Standing or turning on the spot: one foot at a time, and only when it has got too far from where it belongs.

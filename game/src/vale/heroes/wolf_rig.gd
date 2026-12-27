@@ -21,6 +21,8 @@ var pastern: float = 0.17           # wrist to the ground
 var hock: float = 0.30              # hock to the ground
 var hock_lean: float = 24.0         # degrees back
 var tone: Dictionary = {}
+var splay: float = 0.12             # how far out the knees point
+var tuck: float = 0.0               # how far the hocks close in the air: 1 on four legs
 var drapes: Array = []
 var bare: bool = false              # somebody else puts the cloth on it this tick (BodyChange)
 var throat: Transform3D
@@ -51,6 +53,7 @@ func _build() -> void:
 		gait.share = Vector2(0.62, 0.27)
 		gait.lift = Vector2(0.13, 0.24)
 		gait.reach = 0.78
+		gait.near = 0.78
 	else:
 		gait = Gait.new([0.0, 0.5])
 		gait.lift = Vector2(0.14, 0.32)
@@ -225,11 +228,15 @@ func _legs(p: Dictionary) -> void:
 		var sole := here * (p[s[2]] as Vector3)
 		var turned := here.basis * _turn(Vector3(0, s[1] * 7.0, 0))
 		var heel := turned * _turn(Vector3(p[s[3]] * 0.8, 0, 0))   # it already stands on its toes; the hock rolls forward over them
-		var ankle := sole + heel * _turn(Vector3(-hock_lean, 0, 0)) * Vector3(0, hock, 0)
-		var most := legs.x + legs.y - 0.004
-		if from.distance_to(ankle) > most:
-			ankle = from + (ankle - from).normalized() * most
-		var knee := _elbow(from, ankle, legs.x, legs.y, turned * Vector3(s[1] * 0.12, 0.25, 1.0))
+		var fold := 18.0 * sin(PI * gait.feet[0 if s[1] > 0.0 else 1].air) * tuck   # carried forward, the hock closes and stays under the hip
+		var ankle := sole + heel * _turn(Vector3(-hock_lean - fold, 0, 0)) * Vector3(0, hock, 0)
+		var most := (legs.x + legs.y) * 0.985
+		if from.distance_to(ankle) > most:   # the hock gives first; what it cannot give, the foot comes along for
+			for i: int in 6:
+				ankle = sole + (from + (ankle - from).limit_length(most) - sole).normalized() * hock
+			ankle = from + (ankle - from).limit_length(most)
+			sole = ankle + (sole - ankle).normalized() * hock
+		var knee := _elbow(from, ankle, legs.x, legs.y, turned * Vector3(s[1] * splay, 0.25, 1.0))
 		_parts["thigh" + s[0]].global_transform = _hang(from, knee, turned.z)
 		_parts["shin" + s[0]].global_transform = _hang(knee, ankle, turned.z)
 		_parts["hock" + s[0]].global_transform = _hang(ankle, sole + heel.y * 0.04, turned.z)

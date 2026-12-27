@@ -5,7 +5,7 @@ extends WolfRig
 
 ## On all fours: the back level, the arms under the shoulders, the head up between them.
 const PRONE: Dictionary = {"hip": Vector3(0, 0.90, -0.30), "hipr": Vector3(66, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(62, 0, 0), "look": Vector3(10, 0, 0), "jaw": 14.0,
-	"hl": Vector3(0.23, 0, 0.42), "hr": Vector3(-0.23, 0, 0.42), "fl": Vector3(0.25, 0, -0.34), "fr": Vector3(-0.25, 0, -0.34)}
+	"hl": Vector3(0.12, 0, 0.24), "hr": Vector3(-0.12, 0, 0.24), "fl": Vector3(0.33, 0, -0.38), "fr": Vector3(-0.33, 0, -0.38)}   # the hands run close together, the feet come down outside them
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
 const RAKE: Array = [
 	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
@@ -38,6 +38,8 @@ const SINKS: Array = [
 	{"t": 130.0, "hip": Vector3(0.04, 0.24, -0.32), "look": Vector3(80, 22, 40), "jaw": 20.0}, {"t": 400.0, "hip": Vector3(0.04, 0.24, -0.32)}]
 ## Which hand leaves a mark in the air, from which tick to which.
 const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 13, 17], ["_l", 20, 24]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
+const OUT: float = 0.85         # galloping, the knees pass outside the arms by so much
+const IN: float = 0.05
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
 
@@ -154,8 +156,11 @@ func _walk(p: Dictionary) -> void:
 		p[one] = lerp(p[one], PRONE[one], on)
 	gait.length = Vector2(1.15, 0.40).lerp(Vector2(1.5, 0.34), on)
 	gait.share = Vector2(0.64, 0.34).lerp(Vector2(0.60, 0.30), on)
-	gait.lift = Vector2(0.15, 0.26).lerp(Vector2(0.12, 0.24), on)
-	gait.reach = lerpf(0.56, 0.66, on)
+	gait.lift = Vector2(0.15, 0.26).lerp(Vector2(0.10, 0.12), on)
+	tuck = on
+	splay = lerpf(0.12, OUT, on)
+	gait.reach = lerpf(0.56, 0.60, on)
+	gait.near = 0.42
 	gait.beats = [lerpf(0.0, 0.10, on), lerpf(0.5, 0.98, on), 0.60, 0.48]
 	var homes: Array = [p["fl"], p["fr"], PRONE["hl"], PRONE["hr"]]
 	gait.tick(here, going, homes, _time <= 1)
@@ -202,6 +207,7 @@ func _on_four(p: Dictionary, k: float, run: float) -> void:
 	if k <= 0.0:
 		return
 	super(p, k, run)
+	p["hip"] += Vector3(0, 0.055 * run * k, 0)   # room under the hips for the legs to come through
 	p["look"] = (p["look"] as Vector3).lerp(PRONE["look"], k)
 
 
@@ -303,7 +309,10 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var palm := global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
 	var from := chest * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * 0.075, on)
-	var elbow := _elbow(from, wrist, arms.x, arms.y, global_basis * Vector3(s * 0.45, 0.05, -1.0))
+	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
+	if on > 0.0 and from.distance_to(wrist) > most:
+		wrist = from + (wrist - from).normalized() * most
+	var elbow := _elbow(from, wrist, arms.x, arms.y, global_basis * Vector3(s * lerpf(0.45, IN, on), 0.05, -1.0))   # galloping the elbows keep in, between the knees
 	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)

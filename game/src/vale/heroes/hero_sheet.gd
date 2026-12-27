@@ -5,6 +5,7 @@ extends Node3D
 ##   --go=6.5            running at that many metres a second (--ticks: how far into it)
 ##   --ready             weapon up      --close   head and shoulders     --rows=360   drawn pixels in height
 ##   --steps=6          with --go: the pictures are that many ticks apart, all from the first side
+##   --film=/abs/dir     each tick its own picture, --steps of them, from the first of --turns; the floor gets slabs to see feet slide on
 ##   --move=turn --at=40 a move of his, held at that tick
 
 const LOOKS: Dictionary = {"day": [Color(0.96, 0.95, 0.88), 1.5, Color(0.50, 0.53, 0.55), 0.85], "night": [Color(0.70, 0.79, 0.96), 2.1, Color(0.29, 0.35, 0.52), 0.92], "sheet": [Color(1.0, 0.93, 0.90), 0.88, Color(0.54, 0.50, 0.54), 0.58]}
@@ -58,10 +59,21 @@ func _ready() -> void:
 	mat.roughness = 1.0
 	if plain:
 		mat.albedo_color = Color(0.150, 0.140, 0.156)
+	var turns := Args.get_value("turns", "0,40,90,180").split(",")
+	var film := Args.get_value("film", "")
+	if film != "":   # slabs half a metre wide
+		var slabs := Image.create(64, 64, false, Image.FORMAT_RGB8)
+		slabs.fill(Color(0.62, 0.62, 0.64))
+		slabs.fill_rect(Rect2i(0, 0, 32, 32), Color.WHITE)
+		slabs.fill_rect(Rect2i(32, 32, 32, 32), Color.WHITE)
+		mat.albedo_texture = ImageTexture.create_from_image(slabs)
+		mat.uv1_scale = Vector3(60, 60, 60)
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mat.albedo_color *= 1.35
+		turns.resize(int(Args.get_value("steps", "60")))
 	floor_.material_override = mat
 	add_child(floor_)
 	var names := Args.get_value("who", "vigil").split(",")
-	var turns := Args.get_value("turns", "0,40,90,180").split(",")
 	var rows := int(Args.get_value("rows", "360"))
 	var win := SubViewport.new()
 	win.size = Vector2i(int(rows * float(Args.get_value("wide", "0.72"))), rows)
@@ -91,7 +103,7 @@ func _ready() -> void:
 				rig.global_basis = Basis.IDENTITY   # the view does this, and a move may turn him
 				rig.tick(move, float(t), 0.0, 0.0)
 		for n: int in turns.size():
-			for t: int in int(Args.get_value("steps", "0")) if n > 0 else 0:
+			for t: int in (1 if film != "" else int(Args.get_value("steps", "0"))) if n > 0 else 0:
 				rig.global_position += Vector3(0, 0, pace / 60.0)
 				rig.set("going", Vector3(0, 0, pace))
 				rig.tick("", 0.0, pace, 0.0)
@@ -107,12 +119,18 @@ func _ready() -> void:
 				await RenderingServer.frame_post_draw
 			var shot := win.get_texture().get_image()
 			shot.convert(Image.FORMAT_RGB8)
+			if film != "":
+				shot.save_png("%s/%s_%04d.png" % [film, who, n])
+				continue
 			var wide := shot.get_width()
 			if sheet == null:
 				sheet = Image.create(wide * turns.size(), rows * names.size(), false, Image.FORMAT_RGB8)
 			sheet.blit_rect(shot, Rect2i(0, 0, wide, rows), Vector2i(wide * n, rows * names.find(who)))
 		remove_child(rig)
 		rig.queue_free()
+	if film != "":
+		get_tree().quit()
+		return
 	sheet.resize(sheet.get_width() * 2, sheet.get_height() * 2, Image.INTERPOLATE_NEAREST)
 	sheet.save_png(Args.get_value("out", "user://sheet.png"))
 	print("Captured ", Args.get_value("out"))
