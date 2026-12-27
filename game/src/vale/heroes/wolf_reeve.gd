@@ -5,6 +5,23 @@ extends WolfRig
 
 const MANE: Color = Color(0.206, 0.182, 0.188)
 
+## Up out of the crouch as the last of the man goes, then the howl, thrown open.
+const RISE: Dictionary = {
+	"hip": [[0, Vector3(0, 0.80, -0.10)], [90, Vector3(0, 0.78, -0.10)], [94, Vector3(0, 0.92, -0.10), true], [104, Vector3(0, 0.80, -0.10)], [120, Vector3(0, 0.66, -0.12)], [128, Vector3(0, 1.17, 0.02), true], [162, Vector3(0, 1.15, 0.02)], [180, Vector3(0, 0.98, -0.05)], [198, Vector3(0, 1.045, -0.05)]],
+	"hipr": [[0, Vector3(34, 0, 0)], [104, Vector3(36, 0, 0)], [120, Vector3(46, 0, 0)], [128, Vector3(-10, 0, 0), true], [162, Vector3(-8, 0, 0)], [198, Vector3(10, 0, 0)]],
+	"chestr": [[0, Vector3(38, 0, 0)], [90, Vector3(42, 0, 0)], [94, Vector3(12, 8, 10), true], [104, Vector3(40, 0, 0)], [120, Vector3(48, 0, 0)], [128, Vector3(-14, 0, 0), true], [162, Vector3(-10, 0, 0)], [182, Vector3(36, 0, 0)], [198, Vector3(30, 0, 0)]],
+	"neckr": [[0, Vector3(104, 0, 0)], [104, Vector3(104, 0, 0)], [120, Vector3(120, 0, 0)], [128, Vector3(6, 0, 0), true], [162, Vector3(4, 0, 0)], [182, Vector3(80, 0, 0)], [198, Vector3(72, 0, 0)]],
+	"look": [[0, Vector3(56, 0, 0)], [102, Vector3(56, 0, 0)], [106, Vector3(4, -18, -14), true], [120, Vector3(70, 0, 0)], [128, Vector3(-66, 0, 0), true], [146, Vector3(-60, 6, 4)], [162, Vector3(-68, 0, 0)], [182, Vector3(24, 0, 0)], [198, Vector3(31, 0, 0)]],
+	"jaw": [[0, 4.0], [104, 6.0], [106, 34.0, true], [120, 5.0], [128, 38.0, true], [158, 40.0], [176, 8.0], [198, 9.0]], "heat": [[0, 1.7]],
+	"hl": [[0, Vector3(0.50, 0.40, 0.46)], [120, Vector3(0.44, 0.34, 0.44)], [129, Vector3(1.00, 1.46, -0.14), true], [162, Vector3(0.96, 1.38, -0.12)], [198, Vector3(0.560, 0.775, 0.30)]], "hr": [[0, Vector3(-0.50, 0.40, 0.46)], [120, Vector3(-0.44, 0.34, 0.44)], [129, Vector3(-1.00, 1.46, -0.14), true], [162, Vector3(-0.96, 1.38, -0.12)], [198, Vector3(-0.560, 0.775, 0.30)]],
+	"fl": [[0, Vector3(0.36, 0, 0.10)], [198, Vector3(0.40, 0, 0.02)]], "fr": [[0, Vector3(-0.36, 0, -0.10)], [198, Vector3(-0.40, 0, 0.02)]], "rl": [[0, 0.0]], "rr": [[0, 0.0]]}
+const FOLD: Dictionary = {
+	"hip": [[0, Vector3(0, 1.045, -0.05)], [16, Vector3(0, 1.10, 0.0)], [34, Vector3(0, 0.84, -0.10), true], [104, Vector3(0, 0.78, -0.10)]],
+	"hipr": [[0, Vector3(10, 0, 0)], [16, Vector3(-6, 0, 0)], [34, Vector3(34, 0, 0), true], [104, Vector3(36, 0, 0)]], "chestr": [[0, Vector3(30, 0, 0)], [16, Vector3(-6, 0, 0)], [34, Vector3(42, 0, 0), true], [104, Vector3(40, 0, 0)]],
+	"neckr": [[0, Vector3(72, 0, 0)], [16, Vector3(12, 0, 0)], [34, Vector3(104, 0, 0), true]], "look": [[0, Vector3(31, 0, 0)], [16, Vector3(-58, 0, 0)], [34, Vector3(56, 0, 0), true]], "jaw": [[0, 9.0], [16, 38.0], [34, 4.0]], "heat": [[0, 1.7]],
+	"hl": [[0, Vector3(0.560, 0.775, 0.30)], [16, Vector3(0.90, 1.20, 0.0)], [34, Vector3(0.48, 0.40, 0.46), true]], "hr": [[0, Vector3(-0.560, 0.775, 0.30)], [16, Vector3(-0.90, 1.20, 0.0)], [34, Vector3(-0.48, 0.40, 0.46), true]],
+	"fl": [[0, Vector3(0.40, 0, 0.02)]], "fr": [[0, Vector3(-0.40, 0, 0.02)]], "rl": [[0, 0.0]], "rr": [[0, 0.0]]}
+
 var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036], 0.15)
 var _links_at: Array[MeshInstance3D] = []
 var _guard: MeshInstance3D
@@ -28,6 +45,9 @@ func _measure() -> void:
 	hip_wide = 0.135
 	stand = {"hip": Vector3(0, 1.045, -0.05), "hipr": Vector3(10, 0, 0), "chestr": Vector3(30, 0, 0), "neckr": Vector3(72, 0, 0), "look": Vector3(31, 0, 0), "jaw": 9.0,
 		"hl": Vector3(0.560, 0.775, 0.30), "hr": Vector3(-0.560, 0.775, 0.30), "fl": Vector3(0.40, 0, 0.02), "fr": Vector3(-0.40, 0, 0.02)}
+
+	moves = {"rise": HeroPierced._lined(RISE), "fold": HeroPierced._lined(FOLD)}
+	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
 
 
 func _hinge() -> Vector3:

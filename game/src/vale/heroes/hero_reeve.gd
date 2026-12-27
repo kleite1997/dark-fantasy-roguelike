@@ -13,6 +13,34 @@ const BLADE: Color = Color(0.520, 0.465, 0.460)
 ## Half his width and depth at each height of the trunk, in the chest's space.
 const TRUNK: Array = [[-0.06, 0.122, 0.092], [0.04, 0.112, 0.088], [0.14, 0.122, 0.095], [0.27, 0.158, 0.112], [0.37, 0.180, 0.118], [0.43, 0.172, 0.108], [0.48, 0.110, 0.088], [0.54, 0.062, 0.066]]
 
+## Nightfall. The fork goes on his back first, as if he knew he would need both hands. Then it starts in the linen arm.
+const NIGHTFALL: Dictionary = {
+	"hip": [[0, Vector3(0, 1.262, 0)], [18, Vector3(0.02, 1.23, -0.02)], [34, Vector3(0.06, 1.14, -0.05), true], [48, Vector3(0, 1.02, -0.04)], [58, Vector3(-0.06, 1.10, -0.05), true], [72, Vector3(0, 0.88, -0.10)], [79, Vector3(0, 0.95, -0.12), true], [90, Vector3(0, 0.85, -0.12)], [104, Vector3(0, 0.85, -0.12)]],
+	"hipr": [[0, Vector3(1, -6, 0)], [14, Vector3(-4, -18, 2)], [34, Vector3(-6, -16, 6), true], [48, Vector3(22, 0, 0)], [58, Vector3(-4, 14, -6), true], [72, Vector3(34, 0, 0)], [104, Vector3(40, 0, 0)]],
+	"chestr": [[0, Vector3(3, 4, 0)], [12, Vector3(-10, -24, -8)], [22, Vector3(4, -20, 0)], [30, Vector3(22, -14, 0)], [34, Vector3(-20, -34, 16), true], [48, Vector3(44, 6, 0)], [58, Vector3(-16, 32, -16), true], [72, Vector3(48, 0, 0)], [79, Vector3(14, -12, 8), true], [90, Vector3(46, 0, 0)], [104, Vector3(38, 0, 0)]],
+	"headr": [[0, Vector3(4, 4, 0)], [12, Vector3(6, 22, 6)], [28, Vector3(20, -24, -10)], [34, Vector3(-32, 24, 16), true], [48, Vector3(16, 0, 0)], [58, Vector3(-38, -20, -14), true], [72, Vector3(14, 0, 0)], [79, Vector3(-40, 14, 8), true], [90, Vector3(6, 0, 0)], [96, Vector3(-34, -10, -10), true], [104, Vector3(-20, 0, 0)]],
+	"hr": [[0, Vector3(-0.50, 1.34, 0.20)], [10, Vector3(-0.50, 1.92, 0.20)], [17, Vector3(-0.26, 2.00, -0.20)], [27, Vector3(-0.42, 1.42, 0.44)], [31, Vector3(-0.42, 1.44, 0.46)], [35, Vector3(-0.88, 1.62, 0.02), true], [48, Vector3(-0.56, 0.78, 0.50)], [72, Vector3(-0.52, 0.48, 0.54)]],
+	"way": [[0, Vector3(-0.10, 1.0, 0.04)], [10, Vector3(-0.30, 0.90, -0.20)], [17, Vector3(0.45, 0.80, -0.35)]], "flat": [[0, Vector3(0.25, 0, 1)]],
+	"hl": [[0, Vector3(0.45, 1.085, 0.05)], [18, Vector3(0.40, 1.10, 0.22)], [30, Vector3(-0.12, 1.22, 0.42)], [36, Vector3(0.50, 1.10, 0.40)], [52, Vector3(0.30, 0.98, 0.50)], [58, Vector3(0.86, 1.60, 0.02), true], [72, Vector3(0.46, 0.40, 0.58)], [104, Vector3(0.44, 0.26, 0.58)]],
+	"er": [[0, Vector3(-0.8, -0.9, -0.5)], [12, Vector3(-0.9, 0.5, 0.2)], [26, Vector3(-0.8, -0.6, -0.5)]],
+	"cl": [[0, 0.12], [20, 0.75], [30, 0.85], [36, 0.0], [58, -0.15]], "cr": [[0, 1.0], [16, 1.0], [24, 0.0], [34, -0.15], [104, 0.1]], "heat": [[0, 1.7]],
+	"fl": [[0, Vector3(0.165, 0, 0.10)], [48, Vector3(0.165, 0, 0.10)], [57, Vector3(0.24, 0.08, 0.16)], [64, Vector3(0.30, 0, 0.14), true]], "fr": [[0, Vector3(-0.165, 0, -0.06)], [62, Vector3(-0.165, 0, -0.06)], [70, Vector3(-0.26, 0.08, -0.14)], [76, Vector3(-0.32, 0, -0.18), true]]}
+## Daybreak. He comes up out of the crouch by himself, and the last thing he does is take the fork down again.
+const DAYBREAK: Dictionary = {
+	"hip": [[0, Vector3(0, 0.88, -0.10)], [104, Vector3(0, 0.80, -0.06)], [124, Vector3(0, 0.83, -0.04)], [150, Vector3(0, 1.10, 0.0)], [178, Vector3(0, 1.262, 0)]],
+	"hipr": [[0, Vector3(36, 0, 0)], [104, Vector3(34, 0, 0)], [150, Vector3(12, -10, 0)], [178, Vector3(1, -6, 0)]],
+	"chestr": [[0, Vector3(38, 0, 0)], [94, Vector3(42, 0, 0)], [104, Vector3(24, -14, 0), true], [124, Vector3(38, 0, 0)], [146, Vector3(12, -20, -4)], [162, Vector3(-4, -18, -6)], [184, Vector3(3, 4, 0)]],
+	"headr": [[0, Vector3(6, 0, 0)], [34, Vector3(-20, 0, 0), true], [104, Vector3(8, -20, 0)], [124, Vector3(14, -30, -8)], [150, Vector3(4, 14, 0)], [184, Vector3(4, 4, 0)]],
+	"hr": [[0, Vector3(-0.50, 0.48, 0.54)], [104, Vector3(-0.50, 0.48, 0.54)], [124, Vector3(-0.38, 0.95, 0.46)], [142, Vector3(-0.52, 1.50, 0.16)], [152, Vector3(-0.26, 1.86, -0.18)], [158, Vector3(-0.28, 1.92, -0.16)], [170, Vector3(-0.52, 1.86, 0.20)], [186, Vector3(-0.50, 1.34, 0.20)]],
+	"way": [[0, Vector3(0.45, 0.80, -0.35)], [156, Vector3(0.45, 0.80, -0.35)], [170, Vector3(-0.30, 0.92, -0.10)], [186, Vector3(-0.10, 1.0, 0.04)]], "flat": [[0, Vector3(0.25, 0, 1)]],
+	"hl": [[0, Vector3(0.44, 0.26, 0.56)], [112, Vector3(0.44, 0.26, 0.56)], [150, Vector3(0.46, 0.80, 0.34)], [182, Vector3(0.45, 1.085, 0.05)]],
+	"er": [[0, Vector3(-0.8, -0.6, -0.5)], [134, Vector3(-0.8, -0.6, -0.5)], [150, Vector3(-0.9, 0.5, 0.2)], [184, Vector3(-0.8, -0.9, -0.5)]],
+	"cr": [[0, 0.0], [146, 0.0], [156, 1.0]], "cl": [[0, 0.1], [104, -0.1], [124, 0.6], [150, 0.25]], "heat": [[0, 1.7]],
+	"fl": [[0, Vector3(0.30, 0, 0.14)], [140, Vector3(0.30, 0, 0.14)], [148, Vector3(0.22, 0.07, 0.12)], [156, Vector3(0.165, 0, 0.10)]], "fr": [[0, Vector3(-0.32, 0, -0.18)], [156, Vector3(-0.32, 0, -0.18)], [164, Vector3(-0.24, 0.07, -0.12)], [172, Vector3(-0.165, 0, -0.06)]]}
+
+const FORK: float = 0.80      # from his right hand to the points
+const END: float = 1.24       # and to the other end
+
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
 
 
@@ -31,9 +59,23 @@ func _measure() -> void:
 		"hr": Vector3(-0.50, 1.34, 0.20), "way": Vector3(-0.10, 1.0, 0.04), "flat": Vector3(0.25, 0, 1), "er": Vector3(-0.8, -0.9, -0.5), "hl": Vector3(0.45, 1.085, 0.05), "el": Vector3(0.9, -0.1, -0.55), "cl": 0.25}
 	guard = {"hip": Vector3(-0.02, 1.185, 0), "hipr": Vector3(3, -4, 0), "chestr": Vector3(4, 2, 0), "headr": Vector3(6, 4, 0), "fl": Vector3(0.40, 0, 0.16), "fr": Vector3(-0.42, 0, 0.02),
 		"hr": Vector3(-0.38, 1.545, 0.30), "hl": Vector3(0.24, 1.10, 0.34), "gl": 1.0, "way": Vector3(-0.72, 0.66, 0.12), "flat": Vector3(0.12, 0.0, 1.0), "er": Vector3(-0.9, -0.9, -0.2), "el": Vector3(1.0, -0.1, -0.5)}
+	moves = {"turn": _lined(NIGHTFALL), "wake": _lined(DAYBREAK)}
+	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
 	if empty:
 		stand.merge({"hipr": Vector3.ZERO, "chestr": Vector3.ZERO, "headr": Vector3.ZERO, "hip": Vector3(0, 1.268, 0), "gr": 0.0, "cr": -0.1, "cl": -0.1, "fl": Vector3(0.165, 0, 0.0), "fr": Vector3(-0.165, 0, 0.0),
 			"hr": Vector3(-0.485, 1.115, 0.05), "hl": Vector3(0.485, 1.115, 0.05), "er": Vector3(-0.15, 0.2, -1.0), "el": Vector3(0.15, 0.2, -1.0)}, true)
+
+	for one: Dictionary in [stand, guard]:
+		one["slip"] = 0.0
+
+
+## `slip`: how far the pole has run out through his hands, in metres. Far out, the fork reaches and drags; the end is all he holds.
+func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
+	var out: float = p.get("slip", 0.0)
+	long = FORK + out
+	held = -minf(0.76, END - out - 0.14)
+	super(p, move, t, floor_y)
+	_parts["sword"].global_transform = sword.translated_local(Vector3(0, -out, 0))
 
 
 func _forge() -> void:
@@ -142,6 +184,20 @@ static func _link(i: int, last: int) -> Mesh:
 		rings.append([0.060 * cos(a), 0.060 * sin(a), 0.060 * sin(a)])
 	Forge.loft(m, rings, 10)
 	return m.mesh()
+
+
+## Walking he has it upright like a staff. Running he lets it run out behind him, and its points drag along the stones.
+func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
+	var upright: Array = [p["hr"], p["way"], p["flat"], p["er"]]
+	super(p, k, run, a)
+	var hip: float = (p["hip"] as Vector3).y
+	var fast := smoothstep(0.05, 0.45, run) * k
+	var plant := cos(a - 0.35)
+	p["hr"] = (upright[0] as Vector3 + Vector3(0, 0.05 * maxf(0.0, plant), 0.14 * plant) * k).lerp(Vector3(-0.44, hip - 0.12 + 0.02 * plant, -0.16 + 0.07 * plant), fast)
+	p["way"] = (upright[1] as Vector3 + Vector3(0, 0, -0.20 * plant) * k).lerp(Vector3(-0.36, -0.62, -0.78), fast)
+	p["flat"] = (upright[2] as Vector3).lerp(Vector3(0.3, 0.9, -0.5), fast)
+	p["er"] = (upright[3] as Vector3).lerp(Vector3(-0.7, -0.2, -0.9), fast)
+	p["slip"] = lerpf(p.get("slip", 0.0), 0.86, fast)
 
 
 # --- shapes --------------------------------------------------------------------------------------------
@@ -319,6 +375,8 @@ func _shape(id: String, m: LowPoly) -> void:
 		"thigh":
 			m.paint = skin
 			Forge.loft(m, [[0.05, 0.080, 0.084], [-0.20, 0.080, 0.084], [-legs.x, 0.052, 0.058]], 8)
+			m.paint = dark * 0.8
+			Forge.loft(m, [[-0.44, 0.070, 0.080, 0, 0.008], [-0.545, 0.076, 0.088, 0, 0.012]], 9)   # so the plates are not hollow from below
 			Forge.plate(m, [[-0.10, 0.082, 0.088, 0, 0, 0.012], [-0.24, 0.084, 0.092, 0, 0, 0.016], [-0.40, 0.076, 0.084, 0, 0, 0.014]], -PI, PI, 9, iron * 0.90, edge * 0.85, 0.006)
 			Forge.plate(m, [[-0.370, 0.080, 0.088, 0, 0.004, 0.016], [-0.480, 0.094, 0.108, 0, 0.012, 0.034]], -PI, PI, 9, iron, edge, 0.009)
 			Forge.plate(m, [[-0.470, 0.076, 0.086, 0, 0.008, 0.016], [-0.560, 0.082, 0.094, 0, 0.012, 0.020]], -PI, PI, 9, iron * 0.86, edge, 0.0)

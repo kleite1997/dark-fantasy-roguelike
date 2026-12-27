@@ -63,7 +63,7 @@ func _cloak() -> void:
 
 
 ## The shell the black fire is drawn on.
-func _light_shroud() -> void:
+static func shell() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings: Array = [[0.0, 0.20], [0.35, 0.34], [0.9, 0.45], [1.4, 0.54], [1.9, 0.50], [2.4, 0.34], [2.9, 0.17], [3.2, 0.03]]
@@ -74,9 +74,13 @@ func _light_shroud() -> void:
 				st.set_normal(Vector3(sin(a), 0.1, cos(a)).normalized())
 				st.set_uv(Vector2(c[1] / 20.0, rings[c[0]][0] / 3.2))
 				st.add_vertex(Vector3(sin(a) * rings[c[0]][1], rings[c[0]][0], cos(a) * rings[c[0]][1]))
+	return st.commit()
+
+
+func _light_shroud() -> void:
 	_shroud_mat = ShaderMaterial.new()
 	_shroud_mat.shader = preload("res://assets/shaders/vale_aura.gdshader")
-	_shroud = _node(st.commit())
+	_shroud = _node(shell())
 	_shroud.material_override = _shroud_mat
 	_shroud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_glare = Strands.new(_mat)

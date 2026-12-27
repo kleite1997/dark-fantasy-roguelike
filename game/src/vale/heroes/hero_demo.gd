@@ -33,6 +33,9 @@ func _open(_from_save: bool) -> void:
 			turn_far = 4.3
 			turn_side = 0.95
 			view = KnightsView.new(who)
+			if who == "reeve":
+				turn_far = 3.3
+				turn_side = 0.62
 		"hound":
 			sim = HoundSim.new(SEED)
 			view = HoundView.new()
