@@ -34,6 +34,9 @@ No Blender, clips or outside animation tools: our bodies are code. What was look
    ```
    `--csv=` writes every tick, to find the moment; `--way=hunter` picks a manner. Its header lists the rest. At one steady
    pace it also prints CHARACTER: stride, width, sway, when the hips are lowest, lean, arm travel.
+   It also holds hands and weapon against trunk, head and legs (each part's own shape, spikes left out; not against cloth), feet
+   and paws against the floor, the weapon's height at a run, and one stride against the next.
+   Then the frame rate, in the real scene: `scripts/frame_rate_check.gd`, once per rate, and compare. Its header has the lines.
 2. **Name the cause** from the table below. Fix one thing, and measure again: a fix in the shared `Gait` moves every body.
 3. **Look at it**: side view and the game's own camera, at game speed and at a quarter of it, with the skeleton's faults in
    mind. Compare against the last version he liked. Never change a motion Keanu approved to satisfy a limit in the probe.
@@ -48,13 +51,15 @@ No Blender, clips or outside animation tools: our bodies are code. What was look
 | Knee or hock folds almost shut | Hips low while the foot lifts high, so the ankle comes up to the hip | Less lift, higher hips, or fold the hock in the air so the shin stays low |
 | Folds the wrong way | Pole vector nearly in line with the limb, or ankle above hip | Build the pole from the body's own axes, never from the world or the travel direction |
 | Snaps once a stride | A curve does not meet itself: swing ends at one angle, stance starts at another | Make both ends equal, then ease over the first fifth of stance |
-| Knee opens until the foot leaves the ground, then turns back in one tick | Nothing bends it before toe-off; the swing starts with a corner | Let the knee give in the last 3 to 5 ticks of stance, while the toe still pushes |
+| Knee opens until the foot leaves the ground, then turns back in one tick | Nothing bends it before toe-off; the swing starts with a corner | Solve it a little short of full length around toe-off: see "Knees" in [architecture.md](references/architecture.md) |
 | Snaps on starting or stopping | A foot in the air is given to another rule with old data | On every change of rule, start from where the foot is now |
 | Foot slides while down | The clamp drags it, or it is placed from the body and not the world | A foot that is down keeps its world position; the body comes to it |
 | Hind and front paws run into each other | Same line, same time | Hind feet wider than the hands, then their beats further apart: [anatomy.md](references/anatomy.md) |
 | Foot slides as the heel comes up | The leg is too short for how far back the foot stays | "Room behind" in [architecture.md](references/architecture.md) |
 | One side is worse than the other | The standing pose, one foot ahead, is carried into the walk | Fade that offset out as he sets off |
-| Foot under the floor | Heel roll turns about the ankle | Turn about the toe that is touching |
+| Foot has a point under the floor | Heel roll turns about the ankle, or about the ball while the toes stay straight | Turn about what is touching; bend the toes at the ball |
+| Right at 60 frames, wrong at 30 | The body is ticked per drawn frame | Tick it once per tick of the simulation |
+| The loop does not close | Something runs on its own clock, or a spring has not settled | Tie it to the phase; if it is breath or a twitch, it is meant |
 
 ## Building a gait
 
