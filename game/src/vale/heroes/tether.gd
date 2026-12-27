@@ -24,7 +24,7 @@ func tick(root: Vector3, cores: Array, floor_y: float, shape: Array = [], hold: 
 			at[i] = shape[i] if not shape.is_empty() else at[i - 1] + Vector3.DOWN * _long[i - 1]
 		_old = at.duplicate()
 	for i: int in range(1, n):
-		var v := (at[i] - _old[i]) * (0.985 if shape.is_empty() else 0.90)
+		var v := ((at[i] - _old[i]) * (0.985 if shape.is_empty() else 0.90)).limit_length(0.6)
 		_old[i] = at[i]
 		at[i] += v + Vector3.DOWN * (14.0 if shape.is_empty() else 5.0) / 3600.0
 		if not shape.is_empty():
@@ -38,19 +38,24 @@ func tick(root: Vector3, cores: Array, floor_y: float, shape: Array = [], hold: 
 			at[i] -= fix * (give if i > 1 else 1.0)
 			if i > 1:
 				at[i - 1] += fix * (1.0 - give)
-		if bends > 0.0:   # a spine: every link may turn only so far out of the line of the one before it, the last ones further
-			var line := from
-			for i: int in range(1, n):
-				var link := at[i] - at[i - 1]
-				var off := line.angle_to(link)
-				var most := bends * (1.0 + 0.6 * i / n)
-				if off > most and off < PI - 0.01:
-					link = line.normalized().slerp(link.normalized(), most / off) * link.length()
-					at[i] = at[i - 1] + link
-				line = link
 		for c: Array in cores:
 			var near := Geometry3D.get_closest_point_to_segment(at[n - 1], c[0], c[1])
 			if at[n - 1].distance_to(near) < c[2]:
 				at[n - 1] = near + (at[n - 1] - near).normalized() * c[2]
 		for i: int in range(1, n):
 			at[i].y = maxf(at[i].y, floor_y + (fat if i == n - 1 else 0.02))
+	if bends > 0.0:   # a spine: every link may turn only so far out of the line of the one before it, the last ones further
+		var line := from.normalized()
+		for i: int in range(1, n):
+			var link := (at[i] - at[i - 1]).normalized()
+			var off := line.angle_to(link)
+			var most := bends * (1.0 + 0.6 * i / n)
+			if off > most and off < PI - 0.01:
+				link = line.slerp(link, most / off)
+			var under := (floor_y + 0.02 - at[i - 1].y) / _long[i - 1]
+			if link.y < under and under < 0.99:   # there it lies along the floor
+				var level := Vector3(link.x, 0, link.z)
+				level = (level if level.length() > 0.01 else Vector3(line.x, 0.0, line.z)).normalized()
+				link = level * sqrt(1.0 - under * under) + Vector3.UP * under
+			at[i] = at[i - 1] + link * _long[i - 1]      # its own length, whatever pulled at it, or it would grow with every turn
+			line = link

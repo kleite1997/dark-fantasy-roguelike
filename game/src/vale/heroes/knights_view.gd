@@ -67,7 +67,7 @@ func _burning() -> float:
 	if s.busy() or s.dark_t > 0:
 		return 0.9
 	if s.beast:
-		return 0.30 * smoothstep(0.7, 1.0, s.heat) + (0.25 if s.action in ["leap", "maul", "wheel"] else 0.0)
+		return 0.30 * smoothstep(0.7, 1.0, s.heat) + (0.25 if s.action in ["leap", "maul", "wheel"] else 0.65 if s.action == "hew" else 0.40 if s.action == "attack" and (s as ReeveSim).forked else 0.0)
 	var much := 0.55 * smoothstep(0.35, 1.0, s.stir)
 	if s.action == "heavy_attack" and s.action_t < s.action_hit + 6 or s.action in ["skewer", "drive"]:
 		much = maxf(much, 0.75)
@@ -106,13 +106,23 @@ func _wear(beast: bool) -> void:
 	super(beast)
 
 
+func _move_now() -> String:
+	var s := sim as ReeveSim
+	if s != null and s.beast and s.forked and s.action == "attack" and s.turn_t == 0:
+		return ["reave_a", "reave_a", "reave_b", "reave_c"][s.combo]
+	return super()
+
+
+func _smearing() -> bool:
+	var move := _move_now()
+	if rig is WolfReeve and WolfReeve.FORKED.has(move):
+		return sim.action_t >= WolfReeve.FORKED[move].x and sim.action_t <= WolfReeve.FORKED[move].y
+	return super()
+
+
 func _dress() -> void:
 	super()
 	rig.set("going", Vector3(sim.vel.x, 0, sim.vel.z))
-	if who == "reeve" and rig == man and sim.action == "" and sim.turn_t == 0 and sim.dash_t == 0 and Vector2(sim.vel.x, sim.vel.z).length() > 4.0:  # the points on the stones
-		var tip := man.sword * Vector3(_rng.randf_range(-0.12, 0.12), -man.long, 0)
-		for i: int in 2:
-			_bit(tip, -sim.vel * _rng.randf_range(0.0, 0.3) + Vector3(_rng.randf_range(-1.2, 1.2), _rng.randf_range(0.8, 3.0), _rng.randf_range(-1.2, 1.2)), _rng.randf_range(0.008, 0.022), Color(1.0, 0.72, 0.40) if i else Color(1.0, 0.93, 0.80))
 	if who == "reeve":
 		var busy := sim.action != "" or (sim as ValeSim).hunted()
 		_ready_t = 90 if busy else maxi(0, _ready_t - 1)
@@ -184,7 +194,7 @@ func _hung(at: Vector3, dir: Vector3, r: float, arc: float, heavy: bool, lean: f
 func tell(events: Array[Dictionary]) -> int:
 	if who != "reeve":
 		return super(events)
-	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed"]):
+	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed", "hewn", "reaved"]):
 		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
 	var hold := super(events)
 	for e: Dictionary in events:
@@ -194,6 +204,29 @@ func tell(events: Array[Dictionary]) -> int:
 			"verdict":
 				for i: int in 2:
 					_hung(e["pos"] + Vector3.UP * (0.45 + 0.35 * i), e["dir"].rotated(Vector3.UP, PI * i), e["r"] + 0.9, 3.4, true, 0.16)
+			"reaved":  # one mark, as wide as the iron reaches
+				var down: bool = e["combo"] == 3
+				_hung(e["pos"] + Vector3.UP * (0.75 if down else 0.45), e["dir"], e["r"] + 0.9, 1.9 if down else 3.3, true, 1.35 if down else -0.30 if e["combo"] == 2 else 0.34)
+				_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP, 6 + 6 * mini(e["n"], 4), 6.0)
+				if e["hit"]:
+					_impact_at(e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9)
+					shake = maxf(shake, 0.45)
+					hold = maxi(hold, 6 if down else 4)
+				if down:
+					_slabs(sim.terrain.grounded(e["pos"] + e["dir"] * 2.2), 8)
+					shake = maxf(shake, 0.4)
+			"hewn":  # the ground goes, all the way along
+				for i: int in 7:
+					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (1.6 + 0.75 * i))
+					_slabs(at, 7)
+					_embers(at, 7, 7.0)
+				for i: int in 2:
+					_hung(e["pos"] + Vector3.UP * 0.8, e["dir"], 4.6 + 0.8 * i, 2.2, true, 1.45 - 0.2 * i)
+				_wall_ring(sim.terrain.grounded(e["pos"] + e["dir"] * 2.0), 4.0, 26, blade[0], blade[1], blade[2], 1.8)
+				_dust(e["pos"] + e["dir"] * 2.0, 18, Color(0.13, 0.115, 0.125), 7.0)
+				_impact_at(e["pos"] + e["dir"] * 2.0 + Vector3.UP * 0.5)
+				shake = 1.0
+				hold = maxi(hold, 9)
 			"clawed":
 				for i: int in 3:  # three claws, three marks
 					_hung(e["pos"] + Vector3.UP * (0.15 + 0.42 * i), e["dir"], 2.9 - 0.25 * absi(i - 1), 1.9, false, 0.55 if sim.combo == 2 else -0.55)

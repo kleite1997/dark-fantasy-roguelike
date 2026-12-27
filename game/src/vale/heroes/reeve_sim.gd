@@ -12,8 +12,17 @@ const WHIRL: Dictionary = {"length": 66, "hit": 32, "next": 48, "reach": 4.8, "a
 const POINTS: float = 1.0          # metres between him and them from which the points reach them
 const SHAFT: Vector3 = Vector3(0.45, 2.2, 1.7)   # what the shaft does of a blow's damage, push and poise
 const HOLDS: float = 0.5           # how far it must have stirred before a big one stays on the fork
+## The wolf up on its hind legs, with the fork in one hand: slower than its claws and much wider. It does not guard and it
+## does not stop: what hits it hurts it, and it finishes the blow.
+const REAVE: Dictionary = {"length": 28, "hit": 10, "next": 16, "reach": 3.5, "arc": 190, "lunge": 8.0, "damage": 24, "stamina": 7, "knock": 5.0, "poise": 20}
+const HEW: Vector2i = Vector2i(62, 30)            # length, when it lands
+const SPLIT: Vector3 = Vector3(6.2, 1.5, 62.0)    # how far on the ground splits, half how wide, what it does
+const GALLOPS: float = 4.6                        # faster than this it is on all fours and has only claws
 const WAITS: int = 200             # ticks before he can throw it again
 const FADES: float = 0.004
+
+
+var forked: bool = false           # this blow of the wolf's is the fork's
 
 
 func become(p_beast: bool) -> void:
@@ -50,7 +59,89 @@ func feeding() -> bool:
 
 
 func _own() -> Array:
-	return super() + ["skewer", "drive", "chain"]
+	return super() + ["skewer", "drive", "chain", "hew"]
+
+
+func _swing_at(heavy: bool, stick: Vector2) -> bool:
+	if not beast:
+		return super(heavy, stick)
+	if busy() or dash_t > 3 or heal_t > 0 or stamina <= 0.0 or action in _own():
+		return false
+	if action != "" and not (_swinging() and action_t >= int(_blow_spec()["next"])):
+		return false
+	var upright := vel.slide(Vector3.UP).length() < GALLOPS or _swinging() and forked
+	if heavy and upright and around(pos, 4.2).any(func(f: Foe) -> bool: return _ahead(f) < 1.8):   # someone in reach: no need to leap
+		forked = true
+		combo = 0
+		action_face = _aim(stick)
+		facing = action_face
+		_start("hew", HEW.x, HEW.y)
+		_spend(24.0)
+		return true
+	forked = upright
+	(rules["player"]["light"] as Dictionary).merge(REAVE if forked else NIGHT, true)
+	return super(heavy, stick)
+
+
+func _reap(heavy: bool) -> void:
+	if not beast or not forked:
+		super(heavy)
+		return
+	var reach: float = REAVE["reach"] * _reach()
+	var last := combo == 3
+	var n := 0
+	for f: Foe in around(pos, reach + 1.7):
+		if _flat(f.pos, pos) > reach + f.radius or absf(f.pos.y - pos.y) > 2.8 or _ahead(f) > deg_to_rad(80.0 if last else float(REAVE["arc"])) * 0.5 and _flat(f.pos, pos) > 1.0:
+			continue
+		n += 1
+		scent[f.id] = mini(MOST, int(scent.get(f.id, 0)) + 1)
+		_strike(f, float(REAVE["damage"]) * (1.0 + 0.5 * heat) * (1.6 if last else 1.0), _dir_to(f) * float(REAVE["knock"]), "light")
+		_shake(f as Dead, float(REAVE["poise"]) * (1.6 if last else 1.0))
+	if n > 0:
+		_warm(0.12)
+	events.append({"e": "reaved", "pos": pos, "dir": action_face, "hit": n > 0, "n": n, "r": reach, "combo": combo})
+
+
+func _act() -> void:
+	super()
+	if action != "hew":
+		return
+	if action_t < HEW.y:
+		_hush()
+	if action_t > HEW.y - 7 and action_t < HEW.y and not around(pos + action_face, 2.0).any(func(f: Foe) -> bool: return _flat(f.pos, pos) - f.radius < 1.4):
+		_carry_him(action_face * 0.16)
+	if action_t != HEW.y:
+		return
+	var n := 0
+	for f: Foe in around(pos, SPLIT.x + 1.7):   # along the crack, and whoever is under the iron itself
+		var to := (f.pos - pos).slide(Vector3.UP)
+		var on := to.dot(action_face)
+		if on < -0.6 or on > SPLIT.x + f.radius or (to - action_face * on).length() > SPLIT.y + f.radius or absf(f.pos.y - pos.y) > 2.8:
+			continue
+		n += 1
+		scent[f.id] = mini(MOST, int(scent.get(f.id, 0)) + 2)
+		_strike(f, SPLIT.z * (1.0 + 0.5 * heat) * (1.0 if on < 3.4 else 0.6), action_face * 5.0 + Vector3.UP * 3.0, "heavy")
+		_shake(f as Dead, 75.0)
+	if n > 0:
+		_warm(0.25)
+	events.append({"e": "hewn", "pos": pos, "dir": action_face, "hit": n > 0, "n": n, "r": SPLIT.x})
+
+
+## With the fork in its hand it does not flinch.
+func _hurt(amount: float, from: Vector3, source: String) -> bool:
+	var doing := action
+	var at := action_t
+	var ends := action_len
+	var lands := action_hit
+	if not super(amount, from, source):
+		return false
+	if beast and forked and (doing == "hew" or doing == "attack") and phase != "dead":
+		action = doing
+		action_t = at
+		action_len = ends
+		action_hit = lands
+		hurt_t = 5
+	return true
 
 
 func _third() -> void:

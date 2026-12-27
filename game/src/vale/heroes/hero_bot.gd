@@ -47,7 +47,7 @@ func think(sim: ValeSim) -> Dictionary:
 				go = Vector3.ZERO if him.held_by_turn() else _hound(him, cmds) if him.beast else _pierced(him, cmds)
 			"reeve":
 				var reeve := sim as ReeveSim
-				go = Vector3.ZERO if reeve.held_by_turn() else _hound(reeve, cmds) if reeve.beast else _reeve(reeve, cmds)
+				go = Vector3.ZERO if reeve.held_by_turn() else (_possessed(reeve, cmds) if not Args.has("hunt") else _hound(reeve, cmds)) if reeve.beast else _reeve(reeve, cmds)
 			"seam":
 				go = _seam(sim as SeamSim, cmds)
 			"hound":
@@ -237,6 +237,21 @@ func _hound(sim: HoundSim, cmds: Array) -> Vector3:
 	elif far < 1.9 and (sim.action == "" or sim.action == "attack" and sim.action_t >= 8):
 		cmds.append({"do": "light"})
 	return to.normalized() if far > 1.0 else to.normalized() * 0.2
+
+
+## On its hind legs, the fork in one hand: walks at them, does not step aside, and finishes every blow.
+func _possessed(sim: ReeveSim, cmds: Array) -> Vector3:
+	var foe := sim.nearest(sim.pos, 26.0)
+	if foe == null or sim.action not in ["", "attack"]:
+		return Vector3.ZERO
+	var to := _to(sim, foe.pos)
+	var d := to.length() - foe.radius
+	var ready := sim.action == "" or sim.action_t >= int(ReeveSim.REAVE["next"])
+	var close := sim.around(sim.pos, 4.4).size()
+	if ready and d < 2.7 and sim.stamina > 8.0:
+		cmds.append({"do": "heavy" if sim.stamina > 40.0 and sim.combo == 3 and (close >= 2 or foe.kind == "bearer") else "light"})
+		return to.normalized() * 0.2
+	return to.normalized() * (0.55 if d < 7.0 else 1.0) if sim.action == "" and d > 1.8 else Vector3.ZERO
 
 
 ## Backs away, sews in whoever has no thread yet, and hauls when enough of them hang together.

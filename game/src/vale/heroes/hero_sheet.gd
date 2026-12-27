@@ -8,6 +8,7 @@ extends Node3D
 ##   --film=/abs/dir     each tick its own picture, --steps of them, from the first of --turns; the floor gets slabs to see feet slide on
 ##   --then=60:1.6,150:8 with --film: the pace from those pictures on
 ##   --near=fist_l --far=1.6   that part of it, close, the camera going along
+##   --play=reave_a:16,reave_b:28   with --film: standing, those moves of its, each for so many ticks
 ##   --whim=3            standing: begins with that gesture
 ##   --move=turn --at=40 a move of his, held at that tick
 
@@ -96,6 +97,10 @@ func _ready() -> void:
 	cam.make_current()
 	var sheet: Image = null
 	var pace := float(Args.get_value("go", "0"))
+	var played: Array = []
+	for one: String in Args.get_value("play", "").split(",", false):
+		for t: int in int(one.get_slice(":", 1)):
+			played.append([one.get_slice(":", 0), t])
 	for who: String in names:
 		var rig := make(who)
 		add_child(rig)
@@ -119,7 +124,12 @@ func _ready() -> void:
 				pace = move_toward(pace, _pace(n, pace), 0.22)
 				rig.global_position += Vector3(0, 0, pace / 60.0)
 				rig.set("going", Vector3(0, 0, pace))
-				rig.tick("", 0.0, pace, 0.0)
+				if n <= played.size():
+					rig.global_basis = Basis.IDENTITY
+					rig.tick(played[n - 1][0], played[n - 1][1], 0.0, 0.0)
+					rig.fade(rig is WolfReeve and WolfReeve.FORKED.has(played[n - 1][0]))
+				else:
+					rig.tick("", 0.0, pace, 0.0)
 			var a := deg_to_rad(float(turns[n] if not Args.has("steps") else turns[0]))
 			var middle := rig.global_position + Vector3(0, float(Args.get_value("high", "1.25")), 0)
 			var far := float(Args.get_value("far", "5.6"))
