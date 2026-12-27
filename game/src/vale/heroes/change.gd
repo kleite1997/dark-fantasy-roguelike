@@ -162,6 +162,8 @@ func _leg(side: String) -> void:
 		rig._parts["thigh" + side].global_transform = HeroRig._hang(from, knee, front, from.distance_to(knee) / rig.legs.x).scaled_local(Vector3(fat, 1, fat))
 		rig._parts["shin" + side].global_transform = HeroRig._hang(knee, ankle, front, knee.distance_to(ankle) / rig.legs.y).scaled_local(Vector3(fat, 1, fat))
 		rig._parts["foot" + side].global_transform = foot
+	if man._parts.has("toes" + side):
+		man._parts["toes" + side].global_transform = foot * Transform3D(Basis.IDENTITY, KnightRig.TOE)
 	wolf._parts["hock" + side].global_transform = HeroRig._hang(ankle, foot.origin, foot.basis.z, ankle.distance_to(foot.origin) / wolf.hock).scaled_local(Vector3(fat, 1, fat))
 
 
@@ -180,6 +182,8 @@ func _show() -> void:
 			man._parts[id + side].visible = not is_wolf("leg" + side)
 			wolf._parts[id + side].visible = is_wolf("leg" + side)
 		wolf._parts["hock" + side].visible = is_wolf("leg" + side)
+		if man._parts.has("toes" + side):
+			man._parts["toes" + side].visible = not is_wolf("leg" + side)
 		for n: Node3D in man._fingers[side][1]:
 			n.visible = not is_wolf("arm" + side)
 	for n: Node3D in man.extras():

@@ -21,6 +21,7 @@ var pastern: float = 0.17           # wrist to the ground
 var hock: float = 0.30              # hock to the ground
 var hock_lean: float = 24.0         # degrees back
 var tone: Dictionary = {}
+var claws_at: float = 0.27             # how far before the middle of the foot its claws end
 var splay: float = 0.12             # how far out the knees point
 var tuck: float = 0.0               # how far the hocks close in the air: 1 on four legs
 var drapes: Array = []
@@ -234,10 +235,20 @@ func _legs(p: Dictionary) -> void:
 		var from := hips * Vector3(s[1] * hip_wide, -0.04, 0.02)
 		var sole := here * (p[s[2]] as Vector3)
 		var turned := here.basis * _turn(Vector3(0, s[1] * 7.0, 0))
+		var foot: Gait.Foot = gait.feet[0 if s[1] > 0.0 else 1]
+		var tilt: float = minf(0.0, p[s[3]]) + maxf(0.0, p[s[3]]) * lerpf(0.10, 0.90, smoothstep(0.0, 0.45, foot.air if not foot.down else 0.0))
+		var tip := Vector3(0, 0, claws_at)   # the points of its toes stay where they are; the rest of the foot turns up over them
+		if tilt > 0.0:
+			sole += (turned * tip - turned * _turn(Vector3(tilt, 0, 0)) * tip) * (1.0 - smoothstep(0.25, 0.60, foot.air))
 		var heel := turned * _turn(Vector3(p[s[3]] * 0.8, 0, 0))   # it already stands on its toes; the hock rolls forward over them
 		var fold := 18.0 * sin(PI * gait.feet[0 if s[1] > 0.0 else 1].air) * tuck   # carried forward, the hock closes and stays under the hip
 		var ankle := sole + heel * _turn(Vector3(-hock_lean - fold, 0, 0)) * Vector3(0, hock, 0)
-		var most := (legs.x + legs.y) * 0.985
+		var gives := smoothstep(0.55, 1.0, foot.spent) if foot.down else 1.0 - smoothstep(0.30, 0.80, foot.air)
+		var most := (legs.x + legs.y) * lerpf(0.985, 0.935, gives)   # pushing off, the knee never locks: it could only snap out of that
+		var least := sqrt(legs.x * legs.x + legs.y * legs.y - 2.0 * legs.x * legs.y * cos(deg_to_rad(42.0)))
+		if from.distance_to(ankle) < least:   # nor does it fold up altogether: the hock opens instead
+			for i: int in 6:
+				ankle = sole + (from + (ankle - from).normalized() * least - sole).normalized() * hock
 		if from.distance_to(ankle) > most:   # the hock gives first; what it cannot give, the foot comes along for
 			for i: int in 6:
 				ankle = sole + (from + (ankle - from).limit_length(most) - sole).normalized() * hock
@@ -247,7 +258,7 @@ func _legs(p: Dictionary) -> void:
 		_parts["thigh" + s[0]].global_transform = _hang(from, knee, turned.z)
 		_parts["shin" + s[0]].global_transform = _hang(knee, ankle, turned.z)
 		_parts["hock" + s[0]].global_transform = _hang(ankle, sole + heel.y * 0.04, turned.z)
-		_parts["foot" + s[0]].global_transform = Transform3D(turned * _turn(Vector3(maxf(0.0, p[s[3]]) * 0.9 + minf(0.0, p[s[3]]), 0, 0)), sole)
+		_parts["foot" + s[0]].global_transform = Transform3D(turned * _turn(Vector3(tilt, 0, 0)), sole)
 
 
 func _put(p: Dictionary, _move: String, _t: float, floor_y: float) -> void:

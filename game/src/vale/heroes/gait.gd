@@ -10,8 +10,11 @@ class Foot:
 	var step: float = 0.0      # 0 to 1 through a step taken on the spot
 	var roll: float = 0.0      # degrees: heel up (+), toes up (-)
 	var air: float = 0.0       # 0 to 1 through the swing, 0 when down
+	var quick: bool = false    # the step on the spot is a hasty one: nothing else holds him up
+	var spent: float = 0.0     # 0 to 1 through its time on the ground
 
 const TURNS: float = 11.0      # degrees a foot may turn in a tick
+const HASTE: float = 1.0 / 9.0 # of its way through the air in a tick, at most
 
 var feet: Array[Foot] = []
 var beats: Array[float]        # per foot, when in the stride it lands
@@ -33,6 +36,10 @@ var strike: Vector2 = Vector2(-16.0, -16.0)   # degrees at landing, walking and 
 var flat_by: Vector2 = Vector2(0.22, 0.22)    # how much of its time on the ground until the whole sole is down
 var push: Vector2 = Vector2(46.0, 46.0)       # how far the heel is up when the toes leave
 var heels: Vector2 = Vector2.ZERO             # `heel` walking and running, when they differ
+var stays: float = 9.0                        # metres behind him a foot may be when it leaves: what his leg can do
+var trail: float = 0.0                        # and how much of that is because he steps further back than ahead
+var toss: float = 30.0                        # degrees more the heel goes up once the foot is in the air
+var swing: float = 27.0                       # ticks a foot is in the air at the longest: braking, he takes shorter steps, not slower ones
 var ground: Callable                          # (Vector3) -> height; without it the floor is flat
 
 
@@ -83,7 +90,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	for i: int in range(active, feet.size()):
 		feet[i].at = _floor(here * (homes[i] as Vector3), flat)
 		feet[i].from = feet[i].at
-		feet[i].down = true
+		feet[i].down = false      # it carries nothing
 		feet[i].air = 0.0
 		feet[i].roll = 0.0
 	if speed < 0.45:
@@ -92,7 +99,17 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 				if not foot.down:
 					foot.from = foot.at
 					foot.step = 0.0
+			var first_down := 0     # and one of them comes down at once
+			for i: int in mini(active, feet.size()):
+				if feet[i].down or feet[i].air > feet[first_down].air:
+					first_down = i
+				if feet[i].down:
+					break
+			if not feet[first_down].down:
+				feet[first_down].quick = true
 		going = false
+		for foot: Foot in feet:
+			foot.spent = 0.0
 		_shuffle(here, homes, flat)
 		return
 	var long := length.x + length.y * speed
@@ -105,7 +122,13 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			if (feet[i].at - here.origin).dot(way) < (feet[back].at - here.origin).dot(way):
 				back = i
 		phase = fposmod(duty - beats[back] + 0.02, 1.0)
-	phase = fposmod(phase + speed / 60.0 / long, 1.0)
+	duty = minf(duty, 2.0 * (stays - trail) / long)
+	var goes := speed / 60.0 / long
+	if goes < (1.0 - duty) / swing:
+		goes = (1.0 - duty) / swing
+		long = speed / 60.0 / goes
+		duty = minf(duty, 2.0 * reach / long)
+	phase = fposmod(phase + goes, 1.0)
 	var hind := duty
 	var run := running(speed)
 	var lands := lerpf(strike.x, strike.y, run)
@@ -115,37 +138,49 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		var foot := feet[i]
 		var ph := fposmod(phase - beats[i], 1.0)
 		duty = hind if i < 2 else minf(hind, 2.0 * near / long)
-		if ph < duty:
-			if not foot.down:
-				foot.down = true
-				foot.at = _floor(foot.at, flat)
-				landed = 1.0
+		var late := (here.origin - foot.at).dot(way) > stays + 0.06      # his pace has changed: this leg can follow no further
+		if foot.down and not late and (ph < duty or ph > 0.9 and foot.spent < 0.3):
 			foot.air = 0.0
-			foot.roll = leaves * smoothstep(up_from, 1.0, ph / duty) + lands * (1.0 - smoothstep(0.0, lerpf(flat_by.x, flat_by.y, run), ph / duty))
+			foot.spent = ph / duty if ph < duty else 0.0
+			foot.roll = leaves * smoothstep(up_from, 1.0, foot.spent) + lands * (1.0 - smoothstep(0.0, lerpf(flat_by.x, flat_by.y, run), foot.spent))
 			continue
 		if foot.down:
 			foot.down = false
 			foot.from = foot.at
-		var u := (ph - duty) / (1.0 - duty)
+			foot.air = maxf(ph - duty - goes, -goes) / (1.0 - duty) if ph >= duty and ph - duty < goes else 0.0
+		# through the air it only goes forward, whatever his pace does meanwhile, and it is down when it has arrived
+		var left := (1.0 - ph) / goes
+		if ph < duty and (duty - ph) / goes > (1.0 - foot.air) / HASTE + 3.0:
+			left = 0.0     # late: it should be standing already. With hardly time to stand, it goes on to its next place
+		var u := maxf(0.0, foot.air + minf(HASTE, (1.0 - foot.air) / (left + 1.0)))
+		left = maxf(left, (1.0 - u) / HASTE)
 		foot.air = u
+		if u > 0.999:
+			foot.down = true
+			foot.air = 0.0
+			foot.spent = 0.0
+			foot.roll = lands
+			foot.at = _floor(foot.at, flat)
+			landed = 1.0
+			continue
 		var home: Vector3 = here.basis * (homes[i] as Vector3)
-		var land := _floor(here.origin + home + vel * ((1.0 - ph) * long / speed) + way * duty * long * 0.5, flat)
+		var land := _floor(here.origin + home + vel * left / 60.0 + way * duty * long * 0.5, flat)
 		var k := u * u * (3.0 - 2.0 * u)
 		k = lerpf(u, k, 0.6)
 		foot.at = foot.from.lerp(land, k)
-		foot.at.y += (lerpf(lift.x, lift.y, running(speed)) + (fold if i > 1 else 0.0)) * sin(PI * pow(u, 0.75))
+		foot.at.y += (lerpf(lift.x, lift.y, running(speed)) + (fold if i > 1 else 0.0)) * sin(PI * pow(u, 0.75)) * smoothstep(-0.05, 0.22, u) * clampf(1.0 - (foot.from.y - land.y) * 2.5, 0.0, 1.0)   # already high, it only comes down
 		if i > 1:
 			var thrown := pow(sin(PI * smoothstep(0.30, 1.0, u)), 1.5)
 			foot.at += way * fling.x * thrown + Vector3.UP * fling.y * thrown
-		foot.roll = lerpf(leaves + 30.0 * sin(PI * minf(1.0, u * 1.6)), lands, smoothstep(0.25, 0.85, u))
+		foot.roll = lerpf(leaves + toss * sin(PI * minf(1.0, u * 1.6)), lands, smoothstep(0.25, 0.85, u))
 	duty = hind
 
 
 ## Standing or turning on the spot: one foot at a time, and only when it has got too far from where it belongs.
 func _shuffle(here: Transform3D, homes: Array, flat: float) -> void:
 	var busy := false
-	for foot: Foot in feet:
-		busy = busy or not foot.down
+	for i: int in mini(active, feet.size()):
+		busy = busy or not feet[i].down
 	for i: int in mini(active, feet.size()):
 		var foot := feet[i]
 		var home := _floor(here * (homes[i] as Vector3), flat)
@@ -157,12 +192,13 @@ func _shuffle(here: Transform3D, homes: Array, flat: float) -> void:
 				foot.step = 0.0
 				busy = true
 			continue
-		foot.step = minf(1.0, foot.step + 1.0 / 13.0)
+		foot.step = minf(1.0, foot.step + (1.0 / 7.0 if foot.quick else 1.0 / 13.0))
 		var k := smoothstep(0.0, 1.0, foot.step)
 		foot.at = foot.from.lerp(home, k) + Vector3.UP * 0.09 * sin(PI * k)
 		foot.roll = lerpf(foot.roll, 22.0 * sin(PI * foot.step), 0.5)
 		foot.air = foot.step
 		if foot.step >= 1.0:
+			foot.quick = false
 			foot.down = true
 			foot.air = 0.0
 			landed = maxf(landed, 0.35)

@@ -56,6 +56,7 @@ const OUT: float = 0.18         # galloping, the knees pass outside the arms by 
 const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05
 const TAIL: Array = [0.13, 0.14, 0.15, 0.15, 0.15, 0.14, 0.13, 0.12, 0.10]
+const LAG: int = 3             # ticks each link of the tail comes after the one before
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
 
@@ -82,6 +83,10 @@ var _ball: Tether = Tether.new([0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.036,
 var _links_at: Array[MeshInstance3D] = []
 var _guard: MeshInstance3D
 var _waist: MeshInstance3D
+var _wake: Array = []            # how the pelvis has been turned, the latest first
+var _level_at: float = 0.0
+var _was_at: Vector3
+var _pace: Vector3
 var _tail: Tether = Tether.new(TAIL, 0.42)
 var _joints: Array[MeshInstance3D] = []
 var _grown: float = 1.0        # the tail comes out of it when the man goes
@@ -105,6 +110,9 @@ var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights an
 var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
 var _jolt_at: int = 60
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
+var _leans: bool = false    # its hands carry it
+var _lets: float = 0.0      # 1 when they have just left the ground, falling to 0
+var _left: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # and from where
 var _spun: float = 0.0
 var wary: int = 0           # ticks it still keeps its hands free: set by whoever has just seen it fight
 var _down: bool = false
@@ -170,7 +178,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_down = false
 	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
 	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
-	var free := busy and not FORKED.has(move) or prone > 0.45 or dashing > 0.0
+	var free := busy and not FORKED.has(move) or _down or prone > 0.45 or dashing > 0.0
 	armed = move_toward(armed, 0.0 if free or bare else 1.0, 1.0 / (4.0 if busy else 10.0))
 	var shut := armed > 0.55
 	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if shut else 0]
@@ -179,7 +187,10 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * (0.0 if busy else 1.0) * (1.0 - whim.busy())
 	fury = move_toward(fury, 1.0 if wary > 0 else 0.0, 1.0 / 40.0)
 	_twitch()
-	gait.active = 4 if prone > 0.35 else 2
+	gait.active = 4 if prone > (0.35 if _down else 0.86) else 2
+	if busy or dashing > 0.0:
+		_lets = 0.0
+		_leans = false
 	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move == "wheel" else wrapf(_spun, -180.0, 180.0) * 0.72
 	if absf(_spun) > 0.1:
 		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(_spun))
@@ -212,10 +223,26 @@ func _walk(p: Dictionary) -> void:
 	var off := smoothstep(0.3, 1.4, speed) * (1.0 - on)
 	tuck = on
 	splay = lerpf(0.12, OUT, on)
+	gait.lift.y = lerpf(gait.lift.y, 0.10, (1.0 - on) * smoothstep(2.5, DROPS, speed))   # about to go down on its hands it does not prance
+	gait.push = Vector2.ONE * lerpf(46.0, 14.0, (1.0 - on) * smoothstep(2.5, DROPS, speed))
+	gait.toss = lerpf(6.0, 30.0, on)
+	gait.swing = lerpf(27.0, 20.0, on)
+	gait.strike = Vector2(-5.0, -8.0).lerp(Vector2(-6.0, -6.0), on)
 	gait.reach = lerpf(0.56, gallop["reach"], on)
 	gait.near = gallop["near"]
 	gait.fold = 0.14 * on
 	gait.fling = gallop["fling"] * on * run
+	if _leans != (gait.active == 4):
+		_leans = not _leans
+		_lets = 1.0
+		for i: int in 2:
+			_left[i] = _last[["hl", "hr"][i]] if not _last.is_empty() else p[["hl", "hr"][i]]
+			var hand := gait.feet[i + 2]     # it goes to the ground from wherever it is
+			hand.at = here * _left[i]
+			hand.from = hand.at
+			hand.down = false
+			hand.air = 0.0
+	_lets = move_toward(_lets, 0.0, 1.0 / 16.0)
 	var beats: Array = gallop["beats"]
 	gait.beats = [beats[0], lerpf(0.5, beats[1], on), beats[2], beats[3]]
 	var near_line := Vector3(lerpf(1.0, prowl.of("wide", run), off), 1, 1)
@@ -239,10 +266,10 @@ func _walk(p: Dictionary) -> void:
 	_lurch(p, bent, run)
 	whim.tick(speed < 0.2 and prone < 0.05 and dashing <= 0.0 and struck <= 0.0, wary == 0)
 	whim.lay_on(p)
-	p["hip"] += Vector3(0, 0.10 * sin(PI * on) * (1.0 if not _down else -0.6), 0)   # it rises off its hands, and dives onto them
+	p["hip"] += Vector3(0, 0.10 * sin(PI * on) * (1.0 if not _down else 0.5), 0)   # it rises off its hands, and dives onto them
 	for i: int in 2:
 		var one: String = ["hl", "hr"][i]
-		p[one] = (p[one] as Vector3).lerp(back * gait.feet[i + 2].at, on)
+		p[one] = back * gait.feet[i + 2].at if _leans else (p[one] as Vector3).lerp(_left[i], smoothstep(0.0, 1.0, _lets))
 		p["rh" + one[1]] = gait.feet[i + 2].roll * on
 
 
@@ -275,7 +302,7 @@ func _lurch(p: Dictionary, k: float, run: float) -> void:
 	p["hipr"] += Vector3(5.0 * fall, 0, -5.0 * fall) * walk
 	p["chestr"] += Vector3(9.0 * pow(maxf(0.0, cos(a - 1.1)), 2.0) - 3.0, 0, 9.0 * cos(a - 1.0)) * walk
 	p["hl"] += Vector3(-0.04 * cos(a - 1.4), 0.0, 0.04 * cos(a - 2.6)) * walk
-	p["hr"] = (p["hr"] as Vector3).lerp(Vector3(-0.54, 0.62 + 0.02 * cos(a), -0.02 + 0.05 * cos(a - 0.6)), _run * k)
+	p["hr"] = (p["hr"] as Vector3).lerp(Vector3(-0.74, 0.66 + 0.02 * cos(a), -0.04 + 0.05 * cos(a - 0.6)), _run * k)
 	var breath := sin(_clock * 0.055)
 	p["chestr"] += Vector3(2.6 * breath, 0, 0) * k * (1.0 - _run)
 	var jolt := _jolt.x * k * fury
@@ -408,23 +435,39 @@ func dress(floor_y: float) -> void:
 		_links_at[i].global_transform = _hang(_ball.at[i], _ball.at[i] - up, hips.basis.z)
 
 
-## Low and hooked while it stands and stalks, straight out behind when it runs, where it whips against the bend of the back
-## and swings out of every turn.
+## The end of its spine. It hangs low and hooked while it stands and stalks, and goes out behind when it runs. Nothing wags it:
+## each link points where the pelvis pointed a moment before the last link did, so a step, a turn or the bend of the back runs
+## down it as a wave and dies away; and it is thrown forward when he brakes, and left behind when he springs off.
 func _wag(floor_y: float) -> void:
 	_waist.global_transform = _hang(hips.origin.lerp(chest.origin, 0.42), hips.origin, chest.basis.z)
 	_grown = move_toward(_grown, 1.0 if _joints[0].visible else 0.0, 1.0 / 45.0)
-	var here := global_transform.basis
-	var root := hips * Vector3(0, -0.045, -0.085)
+	var here := global_transform.basis.orthonormalized()
 	var on := smoothstep(0.0, 1.0, prone)
-	var a := gait.phase * TAU
+	var side := here.inverse() * hips.basis.x.normalized()
+	var up := here.inverse() * hips.basis.y.normalized()
+	var pitch := atan2(up.z, up.y)
+	_level_at = pitch if _wake.is_empty() else lerpf(_level_at, pitch, 0.035)
+	var sway := Vector3(clampf(pitch - _level_at, -0.6, 0.6) * lerpf(0.5, 0.9, on), atan2(-side.z, side.x) * 1.5, asin(clampf(side.y, -1.0, 1.0)))
+	_wake.push_front(here * Basis.from_euler(sway))
+	if _wake.size() > LAG * TAIL.size():
+		_wake.pop_back()
+	var vel := (global_position - _was_at) * 60.0 if _time > 1 else Vector3.ZERO
+	_was_at = global_position
+	if vel.length() > 25.0:
+		vel = Vector3.ZERO
+	_pace = _pace.lerp(vel, 0.10)
+	var thrown := (_pace - vel).limit_length(4.0) * 0.16
+	var root := hips * Vector3(0, -0.045, -0.085)
+	var tense := 0.5 + 0.5 * sin(_clock * 0.013) * sin(_clock * 0.0083 + 1.0)      # at rest: slow, and never twice the same
 	var shape: Array = [root]
 	for i: int in TAIL.size():
 		var k := float(i) / (TAIL.size() - 1)
-		var low := Vector3(0.10 * sin(_clock * 0.035 - k * 2.0) + 0.16 * sin(a - k * 2.2) * _run, lerpf(-0.75, -0.95, sin(k * PI)) + 0.95 * k * k, -0.75)
-		var out := Vector3(0.10 * sin(a - k * 2.6), -0.16 + 0.30 * k + 0.42 * (0.4 + 0.6 * k) * cos(a - 0.6 - k * 2.4), -1.0)
-		var way := low.normalized().lerp(out.normalized(), on).normalized()
-		shape.append(shape[-1] + here * way * TAIL[i])
-	_tail.tick(root, _leg_cores(0.10), floor_y, shape, lerpf(0.10, 0.20, on), 0.05)
+		var low := Vector3(0.10 * sin(_clock * 0.021 - k * 1.7) * tense * (1.0 - _run), lerpf(-0.75, -0.95, sin(k * PI)) + (0.80 + 0.30 * tense) * k * k, -0.75)
+		var out := Vector3(0, -0.20 + 0.34 * k, -1.0)
+		var way := (_wake[mini(i * LAG, _wake.size() - 1)] as Basis) * low.normalized().lerp(out.normalized(), on).normalized()
+		way = (way + thrown * k + Vector3.UP * thrown.length() * 0.35 * k).normalized()
+		shape.append(shape[-1] + way * TAIL[i])
+	_tail.tick(root, _leg_cores(0.10), floor_y, shape, lerpf(0.13, 0.22, on), 0.05, 0.40, shape[1] - root)
 	for i: int in TAIL.size():
 		var k := clampf(_grown * 1.6 - 0.6 * i / TAIL.size(), 0.001, 1.0)
 		_joints[i].global_transform = _hang(root.lerp(_tail.at[i], _grown), root.lerp(_tail.at[i + 1], _grown), here.y).scaled_local(Vector3(k, maxf(0.01, _grown), k))
@@ -473,9 +516,9 @@ func _take(floor_y: float) -> void:
 	var want := Vector3.ZERO
 	var fist: Node3D = _parts["fist_r"]
 	var wrist := fist.global_position
-	var turn := lerpf(-0.42, -2.62, _run)                 # from before it, round its right side, to behind it
+	var turn := lerpf(-0.42, -2.75, _run)                 # from before it, round its right side, to behind it
 	var level := here * Vector3(sin(turn), 0, cos(turn))
-	var down := clampf((wrist.y - floor_y - 0.10) / (POINTS + out), 0.0, 0.95)
+	var down := clampf((wrist.y - floor_y - 0.17) / (POINTS + out), 0.0, 0.95)
 	want = level * sqrt(1.0 - down * down) + Vector3.DOWN * down
 	_way = _way.slerp(want, 0.22).normalized() if _way.dot(want) > -0.98 else want
 	# the hand shuts across the pole, its back turned out
@@ -731,7 +774,7 @@ func _hand(side: String, move: String) -> void:
 		free = 0.0
 	elif prone > 0.5 and not moves.has(move):
 		free = 0.35
-		if foot.down:
+		if foot.down or foot.air < 0.16:
 			want = GRIPS["flat"].duplicate()
 			want[0] += deg_to_rad(foot.roll)      # the heel of the hand comes up; the fingers stay on the ground till the last
 			quick = 0.55

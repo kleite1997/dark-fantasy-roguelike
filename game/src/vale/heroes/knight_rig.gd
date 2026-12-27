@@ -12,6 +12,8 @@ var gait: Gait = Gait.new([0.0, 0.5])
 var bare: bool = false                      # somebody else puts the cloth on him this tick (BodyChange)
 var drapes: Array = []                      # [Drape, pins: Callable, cores: Callable]
 var tone: Dictionary = {}                   # iron, dark, worn, hide, skin, light
+const TOE: Vector3 = Vector3(0, 0.012, 0.140)      # where the toes bend, from the sole under the ankle
+var yields: float = 0.992                   # how much of its length the leg is left with when the toes leave
 var stoop: float = 10.0                     # how far he leans into a run
 var settle: Vector2 = Vector2(0.045, 0.11)  # how much lower his hips are walking, and running
 var gaze: float = 0.0                       # how much lower than level he keeps his eyes when he runs
@@ -163,7 +165,11 @@ func _legs(p: Dictionary) -> void:
 		var rolled := flat_foot * _turn(Vector3(p[s[4]], 0, 0))
 		var toe := here * (p[s[2]] as Vector3) + flat_foot * Vector3(0, 0.02, 0.15)
 		var ankle := toe + rolled * Vector3(0, 0.08, -0.15) if p[s[4]] > 0.0 else here * (p[s[2]] as Vector3) + Vector3.UP * 0.10
-		var most := (legs.x + legs.y) * 0.992
+		var foot: Gait.Foot = gait.feet[0 if s[1] > 0.0 else 1]
+		var gives := smoothstep(0.55, 1.0, foot.spent) if foot.down else 1.0 - smoothstep(0.55, 1.0, foot.air)
+		var most: float = (legs.x + legs.y) * lerpf(0.992, yields, gives)   # the knee gives while the toes still push, and goes on giving in the air
+		if not foot.down:
+			most -= (legs.x + legs.y) * 0.035 * sin(PI * minf(1.0, foot.air * 2.0))
 		if from.distance_to(ankle) > most and p[s[4]] >= 0.0:   # the leg behind him is too short for the step: the heel comes up for the rest
 			var least: float = p[s[4]]
 			var far := 75.0
@@ -181,6 +187,9 @@ func _legs(p: Dictionary) -> void:
 		_parts["thigh" + s[0]].global_transform = _hang(from, knee, flat_foot.z)
 		_parts["shin" + s[0]].global_transform = _hang(knee, ankle, flat_foot.z)
 		_parts["foot" + s[0]].global_transform = Transform3D(rolled, ankle - rolled * Vector3(0, 0.10, 0))
+		if _parts.has("toes" + s[0]):   # they stay flat while the heel comes up, and hang a little in the air
+			var up := maxf(0.0, rad_to_deg(rolled.get_euler().x))
+			_parts["toes" + s[0]].global_transform = _parts["foot" + s[0]].global_transform * Transform3D(_turn(Vector3(-minf(up, 58.0) * (1.0 - smoothstep(0.02, 0.40, foot.air)), 0, 0)), TOE)
 
 
 func _dress_down(floor_y: float) -> void:

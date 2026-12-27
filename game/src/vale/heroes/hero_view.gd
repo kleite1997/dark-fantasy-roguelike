@@ -5,6 +5,7 @@ extends ValeView
 var rig: HeroRig
 var _was: int = -1
 var _yaw: float = 0.0
+var _behind: float = 0.0      # ticks the body is still behind the game while it catches up
 var _flash: ColorRect
 var _flash_t: int = 0
 var _flash_at: Vector3
@@ -57,23 +58,28 @@ func setup(p_sim: HordeSim) -> void:
 func _draw_hero(between: float, cam: Camera3D) -> void:
 	super(between, cam)
 	hero.visible = false
-	rig.global_position = hero_at(between)
-	var look := sim.dash_dir if sim.dash_t > 0 else sim.action_face if sim.action != "" else sim.facing
-	_yaw = lerp_angle(_yaw, atan2(look.x, look.z), 0.5 if sim.dash_t > 0 else 0.25)
-	rig.global_basis = Basis(Vector3.UP, _yaw)
+	var now := hero_at(between)
 	_impact(cam)
-	if sim.t != _was:
+	if sim.t != _was:   # the body lives in ticks, not in drawn frames: one for each the game has gone, however many fit in a frame
+		var ticked := clampi(sim.t - _was, 1, 6) if _was >= 0 else 1
 		_was = sim.t
 		var ticks := float(sim.rules["player"]["dash"]["ticks"])
 		rig.dashing = clampf(1.0 - (sim.dash_t - 1) / ticks, 0.05, 1.0) if sim.dash_t > 0 else 0.0
 		rig.struck = pow(sim.hurt_t / 14.0, 1.5)
-		_dress()
-		_tick_rig(sim.terrain.height(sim.pos.x, sim.pos.z))
+		var look := sim.dash_dir if sim.dash_t > 0 else sim.action_face if sim.action != "" else sim.facing
+		var from := rig.global_position if rig.global_position.distance_to(now) < 3.0 else now
+		for i: int in ticked:
+			_yaw = lerp_angle(_yaw, atan2(look.x, look.z), 0.5 if sim.dash_t > 0 else 0.25)
+			rig.global_position = from.lerp(now, float(i + 1) / ticked)
+			rig.global_basis = Basis(Vector3.UP, _yaw)
+			_behind = float(ticked - 1 - i)
+			_dress()
+			_tick_rig(sim.terrain.height(rig.global_position.x, rig.global_position.z))
 	rig.fade(_smearing())
 
 
 func _tick_rig(floor_y: float) -> void:
-	rig.tick(_move_now(), _move_tick(), Vector2(sim.vel.x, sim.vel.z).length(), floor_y)
+	rig.tick(_move_now(), maxf(0.0, _move_tick() - _behind), Vector2(sim.vel.x, sim.vel.z).length(), floor_y)
 
 
 ## Two drawn frames in two tones where the worst of it lands. `--no-flash` leaves them out.

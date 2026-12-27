@@ -117,7 +117,7 @@ const STROKES: Dictionary = {"cut_down": Vector2(6, 14.5), "cut_back": Vector2(6
 const FORK: float = 0.80      # from his right hand to the points
 const END: float = 1.24       # and to the other end
 
-var _way: String = Args.get_value("way", "pilgrim")
+var _way: String = Args.get_value("way", "hunter")
 var _spun: float = 0.0
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
 
@@ -137,6 +137,7 @@ var _firm: Dictionary = {"_l": 0.0, "_r": 0.0}                       # and how f
 var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(280, 620))
 var stride: Stride
 var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
+var _fore: Vector3                         # the free forearm: how far bent, how fast it goes, where the upper arm was
 var heft: float = 0.0                       # metres his load is above where his hand would have it
 var _load: Vector2                          # what he carries, behind his own movement: up and down, and how fast
 
@@ -148,6 +149,8 @@ func _measure() -> void:
 	legs = Vector2(0.60, 0.505)
 	stoop = 8.0
 	palms = 0.05
+	yields = 0.972
+	gait.stays = 0.63
 	go(_way)
 	arms = Vector2(0.372, 0.350)
 	shoulders = Vector3(0.215, 0.405, 0.0)
@@ -202,6 +205,7 @@ func _walk(p: Dictionary) -> void:
 	var set_off := smoothstep(0.3, 1.8, speed)
 	var shift := Vector3(0, 0, -stride.of("behind", run) * set_off)
 	var close := Vector3(lerpf(1.0, stride.of("wide", run), set_off), 1, 1.0 - set_off)   # going, neither foot is the front one
+	gait.trail = -shift.z
 	gait.tick(here, going, [p["fl"] * close + shift, p["fr"] * close + shift], _time <= 1)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
@@ -234,6 +238,12 @@ func _let_swing(p: Dictionary, s: float, k: float, run: float, _swing: float, _l
 	var from := trunk * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
 	var upper := deg_to_rad(stride.round_trip("arm", gait.phase - 0.03, run))
 	var bend := deg_to_rad(stride.round_trip("elbow", gait.phase - 0.06, run))
+	# the forearm hangs from the elbow on a spring: it comes after the upper arm and goes a little too far
+	if k < 0.05:
+		_fore = Vector3(bend, 0.0, upper)
+	_fore.y += (bend - _fore.x) * 0.16 - _fore.y * 0.34 - (upper - _fore.z) * 0.10
+	_fore = Vector3(_fore.x + _fore.y, _fore.y, upper)
+	bend = maxf(deg_to_rad(9.0), _fore.x)
 	var elbow := from + Vector3(s * stride.of("arm_out", run), -cos(upper), sin(upper)).normalized() * arms.x
 	var hand := elbow + Vector3(-s * stride.of("hand_in", run), -cos(upper + bend), sin(upper + bend)).normalized() * (arms.y - 0.004)
 	p["hl"] = (p["hl"] as Vector3).lerp(hand, k)
@@ -314,6 +324,7 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 
 func _forge() -> void:
 	super()
+	_add_parts(["toes_l", "toes_r"])
 	for one: Array in [["cut_down", REAP], ["cut_back", REAP_BACK], ["cut_fall", FELL], ["verdict", WHIRL], ["chain", THROWN], ["skewer", LIFTED], ["drive", TWISTED]]:
 		moves[one[0]] = _flow(one[1])
 	moves["die_out"] = _lined(HANGS)
@@ -455,6 +466,9 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
 	p["hr"] += Vector3.UP * heft * (1.0 - (1.0 - fast) * float(stride.own["carry"][0] == "staff"))
 	p["way"] = (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).lerp((quick[1] as Vector3).normalized(), fast)
+	var over := 4.0 * fast * (1.0 - fast)      # from before him to behind him it goes round his side, not under his hand
+	p["way"] += Vector3(-0.30, 0.10, 0) * over
+	p["hr"] += Vector3(-0.12, 0.06, 0) * over
 	p["flat"] = (upright[2] as Vector3).lerp(slow[2], k).lerp(quick[2], fast)
 	p["er"] = (upright[3] as Vector3).lerp(slow[3], k).lerp(quick[3], fast)
 	p["slip"] = lerpf(lerpf(p.get("slip", 0.0), slow[4], k), quick[4], fast)
@@ -585,7 +599,7 @@ func _shape(id: String, m: LowPoly) -> void:
 	var edge: Color = tone["worn"]
 	var skin: Color = tone["skin"]
 	var part := id.trim_suffix("_l").trim_suffix("_r")
-	m.lift = {"hips": 1.1, "chest": 1.3, "head": 1.8, "thigh": 0.8, "shin": 0.6, "foot": 0.35}.get(part, 1.3)
+	m.lift = {"hips": 1.1, "chest": 1.3, "head": 1.8, "thigh": 0.8, "shin": 0.6, "foot": 0.35, "toes": 0.35}.get(part, 1.3)
 	match part:
 		"hips":
 			m.paint = SABLE
@@ -650,9 +664,11 @@ func _shape(id: String, m: LowPoly) -> void:
 			m.paint = iron * 0.92  # a ridge down the front of it
 			_bone(m, Vector3(0, -0.09, 0.090), Vector3(0, -legs.y + 0.05, 0.056), 0.009, 0.006, 4)
 			Forge.plate(m, [[-legs.y + 0.075, 0.052, 0.058, 0, 0, 0.010], [-legs.y + 0.005, 0.078, 0.088, 0, 0.008, 0.026]], -PI, PI, 9, iron, edge, 0.009)
-		"foot":  # three plates to a point
+		"foot", "toes":  # three plates to a point, the last of them on a joint
 			var rows: Array = [[-0.078, 0.046, 0.100], [0.0, 0.056, 0.125], [0.070, 0.058, 0.088], [0.135, 0.050, 0.060], [0.200, 0.030, 0.038], [0.262, 0.004, 0.016]]
-			for i: int in rows.size() - 1:
+			if part == "toes":
+				m.at = Transform3D(Basis.IDENTITY, -TOE)
+			for i: int in range(3 if part == "toes" else 0, rows.size() - 1 if part == "toes" else 3):
 				var a: Array = rows[i]
 				var b: Array = rows[i + 1]
 				for x: float in [-1.0, 1.0]:
@@ -660,6 +676,8 @@ func _shape(id: String, m: LowPoly) -> void:
 					m.quad(Vector3(0, a[2], a[0]), Vector3(x * a[1] * 0.72, a[2] * 0.72, a[0]), Vector3(x * b[1] * 0.72, b[2] * 0.72, b[0]), Vector3(0, b[2], b[0]))
 					m.paint = dark * 1.15
 					m.quad(Vector3(x * a[1] * 0.72, a[2] * 0.72, a[0]), Vector3(x * a[1], 0.004, a[0]), Vector3(x * b[1], 0.004, b[0]), Vector3(x * b[1] * 0.72, b[2] * 0.72, b[0]))
+			if part == "toes":
+				return
 			m.paint = dark
 			m.box(Vector3(0, 0.050, -0.078), Vector3(0.078, 0.092, 0.010))
 			m.box(Vector3(0, 0.006, 0.030), Vector3(0.100, 0.012, 0.215))
