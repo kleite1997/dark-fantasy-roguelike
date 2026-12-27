@@ -151,6 +151,8 @@ const DIE_OUT: Dictionary = {
 const SWEEPS: Dictionary = {"draw_long": Vector2(129, 150), "draw": Vector2(16.5, 26), "cut_down": Vector2(4.5, 12), "cut_back": Vector2(4.5, 12), "cut_fall": Vector2(4.5, 11), "verdict": Vector2(27.5, 39), "shut": Vector2(3, 12)}
 const DRAW_RATE: float = 1.35   # the quick pull, faster still when it is a blow
 
+var long: float = LONG          # grip to point, for bodies with another weapon
+var held: float = HELD          # where along it the other hand takes hold
 var pull: Keyed
 var quick: Keyed                # the same, out of a fight: no struggle, the pull is already the first blow
 var sheathed: bool = true       # it is in him
@@ -218,18 +220,8 @@ func _build() -> void:
 		one["pom"] = 0.0
 	moves = {"cut_down": _flow(CUT_DOWN), "cut_back": _flow(CUT_BACK), "cut_fall": _flow(CUT_FALL), "verdict": _flow(VERDICT), "shut": _lined(SHUT), "turn": _lined(TURN), "die_in": _lined(DIE_IN), "die_out": _lined(DIE_OUT), "wake": _lined(WAKE), "draw_long": pull, "draw": quick}
 	arms = Vector2(0.50, 0.49)
-	for side: String in ["_l", "_r"]:
-		var s := 1.0 if side == "_l" else -1.0
-		var nodes: Array = []
-		for i: int in 5:  # four claws and a thumb, two bones each
-			for j: int in 2:
-				var m := LowPoly.new()
-				m.lift = 0.9
-				m.paint = PELT * 1.5 if j == 0 else HORN
-				var long := (0.078 if i < 4 else 0.060) if j == 0 else (0.105 if i < 4 else 0.080)
-				_bone(m, Vector3.ZERO, Vector3(0, -long, 0), 0.021 if j == 0 else 0.018, 0.019 if j == 0 else 0.0, 5)
-				nodes.append(_node(m.mesh()))
-		_fingers[side] = [s, nodes]
+	_grow_fingers("_l", PELT * 1.5, HORN)
+	_grow_fingers("_r", PELT * 1.5, HORN)
 	var spikes := LowPoly.new()  # what comes through his back before the rest
 	spikes.lift = 0.9
 	for i: int in 3:
@@ -244,6 +236,20 @@ func _build() -> void:
 	_glow.top_level = true
 	add_child(_glow)
 	_tones(Color(1.0, 0.86, 0.84), Color(0.72, 0.16, 0.16), Color(0.20, 0.05, 0.08))
+
+
+## Four claws and a thumb, two bones each. `blunt`: 0 ends in a point, 1 as thick as it began.
+func _grow_fingers(side: String, tone: Color, tip: Color, blunt: float = 0.0) -> void:
+	var nodes: Array = []
+	for i: int in 5:
+		for j: int in 2:
+			var m := LowPoly.new()
+			m.lift = 0.9
+			m.paint = tone if j == 0 else tip
+			var far := (0.078 if i < 4 else 0.060) if j == 0 else (0.105 if i < 4 else 0.080) * (1.0 - 0.3 * blunt)
+			_bone(m, Vector3.ZERO, Vector3(0, -far, 0), 0.021 if j == 0 else 0.018, 0.019 if j == 0 else 0.015 * blunt, 5)
+			nodes.append(_node(m.mesh()))
+	_fingers[side] = [1.0 if side == "_l" else -1.0, nodes]
 
 
 func _shape(id: String, m: LowPoly) -> void:
@@ -423,7 +429,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_put(p, move, t, floor_y)
 	if sweeping(move, t):
 		var wide := 0.12 if move == "verdict" else 0.07
-		_stroke(sword * Vector3(0, -LONG, 0), sword.basis.x * wide, sword * Vector3(0, -0.10, 0), 14 if move == "verdict" else 11)
+		_stroke(sword * Vector3(0, -long, 0), sword.basis.x * wide, sword * Vector3(0, -0.10, 0), 14 if move == "verdict" else 11)
 
 
 func sweeping(move: String, t: float) -> bool:
@@ -493,9 +499,9 @@ func _put(p: Dictionary, _move: String, _t: float, floor_y: float) -> void:
 	grip = in_him.lerp(here * (p["hr"] as Vector3), free)
 	# its point does not go into the ground: it runs along it
 	var low := floor_y + 0.03 - grip.y
-	if way.y * LONG < low:
+	if way.y * long < low:
 		var flatly := Vector3(way.x, 0, way.z).normalized()
-		var down := clampf(low / LONG, -1.0, 1.0)
+		var down := clampf(low / long, -1.0, 1.0)
 		way = flatly * sqrt(1.0 - down * down) + Vector3.UP * down
 	var arm: Vector3 = _elbows.get("_r", chest * Vector3(-0.6, 0.5, 0))
 	var got := _reach(-1.0, here * (p["hr"] as Vector3), _hold(grip, -way, arm), p["gr"], p["er"], p["up"])
@@ -507,7 +513,7 @@ func _put(p: Dictionary, _move: String, _t: float, floor_y: float) -> void:
 	# the left hand: on the blade, then on the hole
 	arm = _elbows.get("_l", chest * Vector3(0.6, 0.2, 0.1))
 	var both: float = p["pom"]
-	var on := _hold(grip - way * 0.15, way, arm) if both > p["gl"] else _hold(grip + way * HELD, way, arm)
+	var on := _hold(grip - way * 0.15, way, arm) if both > p["gl"] else _hold(grip + way * held, way, arm)
 	var k: float = maxf(both, p["gl"])
 	if p["gw"] > 0.0:
 		var out := (chest.basis * Vector3(0.75, -0.45, 0.10)).normalized()
@@ -548,7 +554,7 @@ func report(t: int, m: float) -> void:
 	var spots: Array = []
 	for id: String in ["head", "fist_r", "fist_l", "fore_r", "fore_l", "shin_r", "shin_l", "chest", "hips"]:
 		spots.append(_parts[id].global_position)
-	spots += [sword * Vector3(0, -LONG, 0), sword.origin, chest * Vector3(0, 0.42, 0), head * Vector3(0, 0.17, 0), hips.origin]
+	spots += [sword * Vector3(0, -long, 0), sword.origin, chest * Vector3(0, 0.42, 0), head * Vector3(0, 0.17, 0), hips.origin]
 	var turns: Array = []
 	for id: String in ["upper_r", "upper_l", "fore_r", "fore_l", "fist_r", "fist_l", "head", "chest", "sword"]:
 		var q: Quaternion = _parts[id].global_basis.get_rotation_quaternion()

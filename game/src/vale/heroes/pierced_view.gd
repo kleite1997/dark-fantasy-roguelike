@@ -3,11 +3,11 @@ extends HoundView
 ## The man's fight and the Hound's, seen. (The Hound's half is HoundView.) What makes him heavy is what happens before he
 ## strikes: the picture goes dark round him, his hair and coat rise, the dead hesitate. Then one blow.
 
-const BLADE: Array = [Color(1.0, 0.90, 0.88), Color(0.74, 0.10, 0.12), Color(0.18, 0.03, 0.06)]
+var blade: Array = [Color(1.0, 0.90, 0.88), Color(0.74, 0.10, 0.12), Color(0.18, 0.03, 0.06)]   # what comes out of him
 const SOOT: Color = Color(0.055, 0.04, 0.06)
 
 var man: HeroPierced
-var hound: HeroTorn
+var hound: HeroRig
 var _broken: int = 0          # how much of him has given way
 var _down_shown: int = 0
 var _hush: ColorRect
@@ -25,10 +25,14 @@ func _make_rig() -> HeroRig:
 	return man
 
 
+func _make_hound() -> HeroRig:
+	return HeroTorn.new()
+
+
 func setup(p_sim: HordeSim) -> void:
 	super(p_sim)
-	blood = BLADE
-	hound = HeroTorn.new()
+	blood = blade
+	hound = _make_hound()
 	add_child(hound)
 	hound.visible = false
 	_hush = ColorRect.new()
@@ -130,7 +134,7 @@ func _dress() -> void:
 		super()
 		if s.action == "wheel" and s.action_t >= PiercedSim.WHEEL.y and s.action_t <= PiercedSim.WHEEL.z:  # it ploughs
 			for i: int in 3:
-				_bit(s.pos + Vector3(_rng.randf_range(-0.2, 0.2), 0.08, _rng.randf_range(-0.2, 0.2)), -s.action_face * _rng.randf_range(2.0, 6.0) + Vector3.UP * _rng.randf_range(2.0, 5.0), _rng.randf_range(0.015, 0.05), BLADE[i % 2] if i < 2 else SOOT)
+				_bit(s.pos + Vector3(_rng.randf_range(-0.2, 0.2), 0.08, _rng.randf_range(-0.2, 0.2)), -s.action_face * _rng.randf_range(2.0, 6.0) + Vector3.UP * _rng.randf_range(2.0, 5.0), _rng.randf_range(0.015, 0.05), blade[i % 2] if i < 2 else SOOT)
 		return
 	man.sheathed = s.sheathed
 	man.stir = s.stir
@@ -145,7 +149,7 @@ func _dress() -> void:
 	if man.aura > 0.15 and s.t % 2 == 0:  # it comes off him like soot off a wick
 		var a := _rng.randf() * TAU
 		var at := s.pos + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(0.3, 1.1) + Vector3.UP * 0.1
-		_bit(at, Vector3(0, _rng.randf_range(3.5, 7.0) * man.aura + 2.0, 0), _rng.randf_range(0.02, 0.06), BLADE[1] if _rng.randf() < 0.35 else SOOT)
+		_bit(at, Vector3(0, _rng.randf_range(3.5, 7.0) * man.aura + 2.0, 0), _rng.randf_range(0.02, 0.06), blade[1] if _rng.randf() < 0.35 else SOOT)
 
 
 ## Dead, the world stands still but he does not: down on his knees, or the Hound on its belly under the sword.
@@ -176,11 +180,11 @@ func tell(events: Array[Dictionary]) -> int:
 	var hold := super(events.filter(func(e: Dictionary) -> bool: return e not in rite))
 	for e: Dictionary in rite:  # the bells ring for him in red
 		if e["e"] == "cut":
-			_slash({"pos": e["pos"], "dir": Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU), "r": 7.0, "arc": 2.6, "heavy": true, "tones": BLADE})
+			_slash({"pos": e["pos"], "dir": Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU), "r": 7.0, "arc": 2.6, "heavy": true, "tones": blade})
 			shake = maxf(shake, 0.35)
 			hold = maxi(hold, 2)
 		else:
-			_wall_ring(e["pos"], e["r"], 34, BLADE[0], BLADE[1], BLADE[2], 2.8)
+			_wall_ring(e["pos"], e["r"], 34, blade[0], blade[1], blade[2], 2.8)
 			_embers(e["pos"] + Vector3.UP * 1.2, 40, 11.0)
 			_slabs(e["pos"], 22)
 			_impact_at(e["pos"] + Vector3.UP * 1.2)
@@ -197,7 +201,7 @@ func tell(events: Array[Dictionary]) -> int:
 				for i: int in 5 + 3 * e["n"]:  # plate, and what the plate was holding
 					var a := _rng.randf() * TAU
 					_bit(heart, Vector3(cos(a) * 4.5, _rng.randf_range(1.0, 4.5), sin(a) * 4.5), _rng.randf_range(0.03, 0.09), man.STEEL if i % 3 else SOOT)
-				_wall_ring(e["pos"], 1.2 + 0.5 * e["n"], 16, BLADE[0], BLADE[1], BLADE[2], 0.3 + 0.2 * e["n"])
+				_wall_ring(e["pos"], 1.2 + 0.5 * e["n"], 16, blade[0], blade[1], blade[2], 0.3 + 0.2 * e["n"])
 				shake = maxf(shake, 0.25 + 0.14 * e["n"])
 				hold = maxi(hold, 4 + 2 * e["n"])
 			"changed":
@@ -205,11 +209,11 @@ func tell(events: Array[Dictionary]) -> int:
 				for i: int in 46:
 					var a := _rng.randf() * TAU
 					var out := Vector3(cos(a), 0, sin(a))
-					_bit(e["pos"] + out * 0.4 + Vector3.UP * _rng.randf_range(0.1, 1.3), out * _rng.randf_range(1.0, 5.0) + Vector3.UP * _rng.randf_range(0.5, 5.0), _rng.randf_range(0.04, 0.11) if i % 4 else _rng.randf_range(0.015, 0.045), SOOT if i % 4 else BLADE[1])
+					_bit(e["pos"] + out * 0.4 + Vector3.UP * _rng.randf_range(0.1, 1.3), out * _rng.randf_range(1.0, 5.0) + Vector3.UP * _rng.randf_range(0.5, 5.0), _rng.randf_range(0.04, 0.11) if i % 4 else _rng.randf_range(0.015, 0.045), SOOT if i % 4 else blade[1])
 				hold = maxi(hold, 6)
 			"howled":
-				_wall_ring(e["pos"], 7.0, 36, BLADE[0], BLADE[1], BLADE[2], 3.4)
-				_wall_ring(e["pos"], 3.4, 24, BLADE[0], BLADE[1], BLADE[2], 1.6)
+				_wall_ring(e["pos"], 7.0, 36, blade[0], blade[1], blade[2], 3.4)
+				_wall_ring(e["pos"], 3.4, 24, blade[0], blade[1], blade[2], 1.6)
 				_embers(e["pos"] + Vector3.UP * 1.5, 60, 12.0)
 				_dust(e["pos"], 18, Color(0.13, 0.115, 0.125), 10.0)
 				_slabs(e["pos"], 26)
@@ -217,7 +221,7 @@ func tell(events: Array[Dictionary]) -> int:
 				shake = 1.0
 				hold = maxi(hold, 14)
 			"driven":
-				_wall_ring(e["pos"], 3.2, 24, BLADE[0], BLADE[1], BLADE[2], 1.4)
+				_wall_ring(e["pos"], 3.2, 24, blade[0], blade[1], blade[2], 1.4)
 				_embers(e["pos"] + Vector3.UP * 0.9, 26, 7.0)
 				_impact_at(e["pos"] + Vector3.UP * 0.9)
 				shake = maxf(shake, 0.7)
@@ -234,7 +238,7 @@ func tell(events: Array[Dictionary]) -> int:
 				hold = maxi(hold, 6 if e["hit"] else 2)
 			"drew":
 				_embers(e["pos"] + Vector3.UP * 1.4, 16, 6.0)
-				_wall_ring(tip, 2.4, 18, BLADE[0], BLADE[1], BLADE[2], 0.8)
+				_wall_ring(tip, 2.4, 18, blade[0], blade[1], blade[2], 0.8)
 				_slabs(tip, 9)
 				shake = maxf(shake, 0.6)
 				if e["hit"]:
@@ -247,20 +251,20 @@ func tell(events: Array[Dictionary]) -> int:
 			"reeled":
 				_slabs(e["pos"] + e["dir"] * 0.6, 12)
 				_dust(e["pos"], 10, Color(0.13, 0.115, 0.125), 5.0)
-				_wall_ring(e["pos"], 2.6, 20, BLADE[0], BLADE[1], BLADE[2], 0.8)
+				_wall_ring(e["pos"], 2.6, 20, blade[0], blade[1], blade[2], 0.8)
 				shake = maxf(shake, 0.6)
 				hold = maxi(hold, 5 if e["n"] > 0 else 2)
 				if e["n"] > 1:
 					_impact_at(e["pos"] + Vector3.UP)
 			"verdict":
-				_wall_ring(e["pos"], e["r"] + 0.8, 22, BLADE[0], BLADE[1], BLADE[2], 1.5)
+				_wall_ring(e["pos"], e["r"] + 0.8, 22, blade[0], blade[1], blade[2], 1.5)
 				_embers(e["pos"] + e["dir"] * 2.0 + Vector3.UP * 1.2, 26, 9.0)
 				_dust(e["pos"], 14, Color(0.13, 0.115, 0.125), 7.0)
 				_impact_at(e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.2)
 				shake = 0.9
 				hold = maxi(hold, 12 if e["hit"] else 4)
 			"burst":
-				_wall_ring(e["pos"], e["r"], 30, BLADE[0], BLADE[1], BLADE[2], 1.4 + 2.2 * e["k"])
+				_wall_ring(e["pos"], e["r"], 30, blade[0], blade[1], blade[2], 1.4 + 2.2 * e["k"])
 				_embers(e["pos"] + Vector3.UP * 1.3, 14 + int(30 * e["k"]), 5.0 + 6.0 * e["k"])
 				if e["k"] > 0.3:
 					_slabs(e["pos"], 10 + int(14 * e["k"]))
@@ -289,4 +293,4 @@ func _dust(at: Vector3, many: int, tone: Color, speed: float) -> void:
 func _embers(at: Vector3, many: int, speed: float) -> void:
 	for i: int in many:
 		var a := _rng.randf() * TAU
-		_bit(at, Vector3(cos(a), _rng.randf_range(-0.1, 0.9), sin(a)) * speed * _rng.randf_range(0.4, 1.0), _rng.randf_range(0.012, 0.04), BLADE[1] if i % 3 else BLADE[0])
+		_bit(at, Vector3(cos(a), _rng.randf_range(-0.1, 0.9), sin(a)) * speed * _rng.randf_range(0.4, 1.0), _rng.randf_range(0.012, 0.04), blade[1] if i % 3 else blade[0])

@@ -1,0 +1,129 @@
+class_name Gait
+extends RefCounted
+## Where the feet go. A foot on the ground stays on that spot of the world until it is lifted, whatever the body does above
+## it; a foot in the air is on its way to where the body will be when it lands. So nobody slides. Two feet or four.
+
+class Foot:
+	var at: Vector3            # the sole, in the world
+	var from: Vector3          # where it left the ground
+	var down: bool = true
+	var step: float = 0.0      # 0 to 1 through a step taken on the spot
+	var roll: float = 0.0      # degrees: heel up (+), toes up (-)
+	var air: float = 0.0       # 0 to 1 through the swing, 0 when down
+
+var feet: Array[Foot] = []
+var beats: Array[float]        # per foot, when in the stride it lands
+var phase: float = 0.0
+var landed: float = 0.0        # 1 when a foot has just come down, falling to 0
+var duty: float = 0.6          # how much of a stride a foot spends on the ground
+var going: bool = false
+var length: Vector2 = Vector2(1.5, 0.42)      # metres a stride covers: at a creep, and more per metre a second
+var share: Vector2 = Vector2(0.62, 0.30)      # duty walking, and at a full run
+var span: Vector2 = Vector2(1.6, 6.8)         # metres a second: still a walk, already a full run
+var lift: Vector2 = Vector2(0.12, 0.30)
+var reach: float = 0.62                       # furthest a foot may be ahead of or behind its hip
+var ground: Callable                          # (Vector3) -> height; without it the floor is flat
+
+
+func _init(p_beats: Array[float]) -> void:
+	beats = p_beats
+	for b: float in beats:
+		feet.append(Foot.new())
+
+
+## 0 walking, 1 running.
+func running(speed: float) -> float:
+	return smoothstep(span.x, span.y, speed)
+
+
+func _floor(p: Vector3, flat: float) -> Vector3:
+	p.y = ground.call(p) if ground.is_valid() else flat
+	return p
+
+
+## Puts the feet down where they are being shown, after a move that placed them itself.
+func set_down(spots: Array) -> void:
+	for i: int in feet.size():
+		feet[i].at = spots[i]
+		feet[i].from = spots[i]
+		feet[i].down = true
+		feet[i].step = 0.0
+	going = false
+
+
+## `homes`: under its hip or shoulder, where each foot stands when he stands (in his own space).
+func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
+	vel.y = 0.0
+	var speed := vel.length()
+	var flat := here.origin.y
+	landed = maxf(0.0, landed - 0.09)
+	if first or feet[0].at.distance_to(here.origin) > 3.0:
+		for i: int in feet.size():
+			feet[i].at = _floor(here * (homes[i] as Vector3), flat)
+			feet[i].from = feet[i].at
+			feet[i].down = true
+	if speed < 0.45:
+		going = false
+		_shuffle(here, homes, flat)
+		return
+	var long := length.x + length.y * speed
+	duty = minf(lerpf(share.x, share.y, running(speed)), 2.0 * reach / long)
+	var way := vel / speed
+	if not going:  # the foot that is furthest behind goes first
+		going = true
+		var back := 0
+		for i: int in feet.size():
+			if (feet[i].at - here.origin).dot(way) < (feet[back].at - here.origin).dot(way):
+				back = i
+		phase = fposmod(duty - beats[back] + 0.02, 1.0)
+	phase = fposmod(phase + speed / 60.0 / long, 1.0)
+	for i: int in feet.size():
+		var foot := feet[i]
+		var ph := fposmod(phase - beats[i], 1.0)
+		if ph < duty:
+			if not foot.down:
+				foot.down = true
+				foot.at = _floor(foot.at, flat)
+				landed = 1.0
+			foot.air = 0.0
+			foot.roll = 46.0 * smoothstep(0.50, 1.0, ph / duty)
+			continue
+		if foot.down:
+			foot.down = false
+			foot.from = foot.at
+		var u := (ph - duty) / (1.0 - duty)
+		foot.air = u
+		var home: Vector3 = here.basis * (homes[i] as Vector3)
+		var land := _floor(here.origin + home + vel * ((1.0 - ph) * long / speed) + way * duty * long * 0.5, flat)
+		var k := u * u * (3.0 - 2.0 * u)
+		k = lerpf(u, k, 0.6)
+		foot.at = foot.from.lerp(land, k)
+		foot.at.y += lerpf(lift.x, lift.y, running(speed)) * sin(PI * pow(u, 0.75))
+		foot.roll = lerpf(46.0 + 30.0 * sin(PI * minf(1.0, u * 1.6)), -16.0, smoothstep(0.25, 0.85, u))
+
+
+## Standing or turning on the spot: one foot at a time, and only when it has got too far from where it belongs.
+func _shuffle(here: Transform3D, homes: Array, flat: float) -> void:
+	var busy := false
+	for foot: Foot in feet:
+		busy = busy or not foot.down
+	for i: int in feet.size():
+		var foot := feet[i]
+		var home := _floor(here * (homes[i] as Vector3), flat)
+		if foot.down:
+			foot.roll = lerpf(foot.roll, 0.0, 0.3)
+			if not busy and foot.at.distance_to(home) > 0.10:
+				foot.down = false
+				foot.from = foot.at
+				foot.step = 0.0
+				busy = true
+			continue
+		foot.step = minf(1.0, foot.step + 1.0 / 13.0)
+		var k := smoothstep(0.0, 1.0, foot.step)
+		foot.at = foot.from.lerp(home, k) + Vector3.UP * 0.09 * sin(PI * k)
+		foot.roll = lerpf(foot.roll, 22.0 * sin(PI * foot.step), 0.5)
+		foot.air = foot.step
+		if foot.step >= 1.0:
+			foot.down = true
+			foot.air = 0.0
+			landed = maxf(landed, 0.35)

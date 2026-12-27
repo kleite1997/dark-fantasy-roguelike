@@ -2,10 +2,12 @@ extends "res://src/vale/vale_lab.gd"
 ## The three candidate heroes in the Vale. godot --path game res://scenes/hero_demo.tscn -- --hero=grave|traitor|toll|hound|seam|face
 ## Played by a small bot unless --play is given. Same keys as the Vale; F is the Gravedigger's third button.
 ##   --way=80   which way he faces when it starts, and where they come from
+##   --stroll=0:0,40:0.3,200:1   nobody plays: from those ticks on he goes straight ahead that fast (1 is a run)
 ##   --turn=22 --tilt=-17   camera round him   --near=6   closer camera   --stand   nobody else, he only stands
 
 var who: String = "grave"
 var player: HeroBot
+var _way: Vector3
 
 
 func _open(_from_save: bool) -> void:
@@ -26,6 +28,9 @@ func _open(_from_save: bool) -> void:
 		"pierced":
 			sim = PiercedSim.new(SEED)
 			view = PiercedView.new()
+		"vigil", "gleaner":
+			sim = PiercedSim.new(SEED)
+			view = KnightsView.new(who)
 		"hound":
 			sim = HoundSim.new(SEED)
 			view = HoundView.new()
@@ -41,6 +46,7 @@ func _open(_from_save: bool) -> void:
 	sim.prev = sim.pos
 	var way := deg_to_rad(float(Args.get_value("way", "0")))
 	sim.facing = Vector3(0, 0, -1).rotated(Vector3.UP, way)
+	_way = sim.facing
 	sim.yaw = float(Args.get_value("turn", "20"))
 	sim.pitch = float(Args.get_value("tilt", "-17"))
 	_pitch = sim.pitch
@@ -49,11 +55,11 @@ func _open(_from_save: bool) -> void:
 		sim.set_hour(Args.get_value("hour"))
 	if Args.has("before"):  # seconds left before the next nightfall or dawn
 		sim.clock += int((sim.until_turn() - float(Args.get_value("before"))) * 60.0)
-	player = null if Args.has("play") else HeroBot.new(who)
+	player = null if Args.has("play") or Args.has("stroll") else HeroBot.new(who)
 	if not Args.has("play"):
 		sim.foes = sim.foes.filter(func(f: HordeSim.Foe) -> bool: return f.pos.distance_to(sim.pos) > 24.0)
-	if not Args.has("stand") and not Args.has("play"):
-		for one: Array in HeroBot.CAST[Args.get_value("cast", who)]:
+	if not Args.has("stand") and not Args.has("play") and not Args.has("stroll"):
+		for one: Array in HeroBot.CAST.get(Args.get_value("cast", who), []):
 			var f := sim.spawn(one[0], sim.terrain.grounded(sim.pos + (one[1] as Vector3).rotated(Vector3.UP, way))) as ValeSim.Dead
 			f.face = Vector2(-sim.facing.x, -sim.facing.z)
 			f.wait = one[2]
@@ -81,6 +87,13 @@ func _physics_process(delta: float) -> void:
 			print("F%d L%d step=%d act=%s/%d hp=%.0f st=%.0f foes=%s cmds=%s %s" % [Engine.get_process_frames(), sim.t, player.step, sim.action, sim.action_t, sim.hp, sim.stamina, sim.around(sim.pos, 14.0).map(func(f: HordeSim.Foe) -> String: return "%s %.0f d%.1f" % [f.kind, f.hp, f.pos.distance_to(sim.pos)]), b["cmds"], "tolls=%d hang=%d x=%.2f" % [sim.tolls, sim.hang, sim.across()] if sim is TollSim else "back=%d" % sim.on_back() if sim is TraitorSim else "down=%s" % sim.down if sim is GraveSim else ""])
 		var stick: Vector2 = b["stick"]
 		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
+	if Args.has("stroll") and _hold == 0:
+		var pace := 0.0
+		for one: String in Args.get_value("stroll").split(","):
+			if sim.t >= int(one.get_slice(":", 0)):
+				pace = float(one.get_slice(":", 1))
+		var way := (_way * pace).rotated(Vector3.UP, -deg_to_rad(sim.yaw))
+		Replay.inject({"move": [way.x, way.z], "pressed": [], "held": [], "cmds": []})
 	if int(Args.get_value("die", "-1")) == sim.t and sim.phase == "run":  # --die=60: how it ends
 		sim.hp = 1.0
 		sim.iframes = 0

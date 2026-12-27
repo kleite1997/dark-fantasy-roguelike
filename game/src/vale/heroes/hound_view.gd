@@ -31,7 +31,7 @@ func _smearing() -> bool:
 
 func _dress() -> void:
 	var s := sim as HoundSim
-	(rig as HeroHound).heat = s.heat
+	rig.set("heat", s.heat)
 	if s.action in ["leap", "maul"] and s.action_t > HoundSim.AIR.x and s.action_t < HoundSim.AIR.y:
 		_bit(s.pos + Vector3(_rng.randf_range(-0.3, 0.3), 0.6, _rng.randf_range(-0.3, 0.3)), Vector3.UP * 0.6, 0.07, RED[1])
 	elif s.heat > 0.5 and s.t % 5 == 0 and s.vel.length() > 3.0:
