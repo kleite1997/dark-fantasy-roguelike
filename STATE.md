@@ -83,7 +83,8 @@ pulls his own sword out of his chest; F drives it back in. By night the Hound: c
 forced by the hour (confirmed only by silence). Tree, relics, ultimate, death, saves and bells work in both bodies. The other heroes in that
 folder are rejected candidates used only by `scenes/hero_demo.tscn`; strip them before the T2 audit.
 Films must use `forward_plus`: the character was tuned in Compatibility and came out white in the real renderer (fixed in `vale_hero.gdshader`).
-Bot with him, same four seeds: four wins, after 0, 4, 0 and 4 deaths. Known: leaping over and over beats a Warden unhurt by his blows.
+The Hound holds on to a big foe only after three claws in it: leaping over and over no longer beats a Warden (bot, three seeds).
+Bot with him, seeds 1, 2, 3, 5, 23 minutes at most: three wins, after 2, 1 and 1 deaths; seed 3 died four times without winning.
 Missing: FPS on his PC, a fairness verdict, the sound judged by ear, `/code-review` and the T2 audit before any merge.
 
 ## Open decisions (need Keanu)
