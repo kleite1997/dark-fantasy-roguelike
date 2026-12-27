@@ -14,33 +14,46 @@ static func run(host: Node, check: Callable) -> void:
 static func _curves(check: Callable) -> void:
 	var ends := true
 	var soft := true
-	for rows: Array in [HitImpact.INK, HitImpact.LINES, HitImpact.CONTRAST, HitImpact.BEND]:
-		for level: int in [1, 2, 3]:
-			ends = ends and is_zero_approx(HitImpact.curve(rows[level], 1.0))
-	for level: int in [1, 2, 3]:
-		ends = ends and is_zero_approx(HitImpact.curve(HitImpact.INK[level], 0.0))
-		for i: int in 60:   # going away it never drops by a third from one frame to the next
-			var u := i / 60.0
-			var next := u + 1.0 / 60.0 / HitImpact.LONG[level]
-			soft = soft and HitImpact.curve(HitImpact.INK[level], u) - HitImpact.curve(HitImpact.INK[level], minf(1.0, next)) < 0.34
-	check.call("the ink of an impact starts and ends at nothing, and so does the rest by its end", ends)
-	check.call("the ink goes away by degrees", soft)
-	check.call("a light blow never darkens the picture", (HitImpact.INK[1] as Array).all(func(k: Array) -> bool: return k[1] == 0.0))
-	check.call("stronger blows last longer, hold longer and shake more", HitImpact.LONG[1] < HitImpact.LONG[2] and HitImpact.LONG[2] < HitImpact.LONG[3]
-		and HitImpact.HOLD[1] < HitImpact.HOLD[2] and HitImpact.HOLD[2] < HitImpact.HOLD[3] and HitImpact.JOLT[1] < HitImpact.JOLT[2] and HitImpact.JOLT[2] < HitImpact.JOLT[3])
-	check.call("no impact lasts half a second", HitImpact.LONG[3] < 0.5)
+	for how: Vector2 in HitImpact.FADE.values() + [HitImpact.WEARS]:
+		ends = ends and HitImpact.fade(how, 0.0) == 1.0 and is_zero_approx(HitImpact.fade(how, 1.0))
+		for level: int in [2, 3, 4, 5]:
+			var frame := 1.0 / 60.0 / HitImpact.LONG[level]
+			var u := 0.0
+			while u < 1.0:   # nothing to be cut off: the last frame before the end has nearly nothing left
+				soft = soft and HitImpact.fade(how, u) - HitImpact.fade(how, minf(1.0, u + frame)) < 0.27
+				u += frame
+	check.call("every part of an impact is whole on its first frame and gone by its last", ends)
+	check.call("and goes away by degrees", soft)
+	check.call("a light blow never darkens the picture", HitImpact.INK[HitImpact.LIGHT] == 0.0)
+	check.call("not even the last blow leaves the place black", HitImpact.INK[HitImpact.LAST] < 0.90)
+	var climbs := true
+	for of: Array in [HitImpact.LONG, HitImpact.WIDE, HitImpact.REACH, HitImpact.CUT, HitImpact.INK, HitImpact.HOLD, HitImpact.JOLT, HitImpact.REST]:
+		for level: int in range(2, 6):
+			climbs = climbs and of[level] > of[level - 1]
+	check.call("each of the five strengths is more than the one below it in everything", climbs)
 
 
 static func _turns(check: Callable) -> void:
 	var hit := HitImpact.new()
-	check.call("the strongest is given when it is asked for", hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT) == HitImpact.LAST)
-	check.call("a light one does not cut it short", hit.strike(HitImpact.LIGHT, Vector3.ZERO, Vector3.RIGHT) == HitImpact.LAST and hit.level == HitImpact.LAST)
+	var blow := func(want: int, now: int) -> int: return hit.strike(want, Vector3.ZERO, Vector3.RIGHT, now)
+	check.call("the strongest is given when it is asked for", blow.call(HitImpact.LAST, 100) == HitImpact.LAST)
+	check.call("a light one does not cut it short", blow.call(HitImpact.LIGHT, 104) == HitImpact.LAST and hit.level == HitImpact.LAST)
 	hit.level = 0
-	hit._since_last = 0.5
-	check.call("nor does it come twice in a second", hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT) == HitImpact.HEAVY)
+	check.call("nor does it come twice in a second", blow.call(HitImpact.LAST, 150) < HitImpact.LAST)
 	hit.level = 0
-	hit._since_last = HitImpact.REST
-	check.call("and then it may again", hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT) == HitImpact.LAST)
+	check.call("and then it may again", blow.call(HitImpact.LAST, 100 + HitImpact.REST[5]) == HitImpact.LAST)
+	var first := 0.0
+	hit.free()
+	hit = HitImpact.new()
+	for i: int in 12:
+		hit.level = 0
+		hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT, 1000 + i * 14)
+		if i == 0:
+			first = hit.much
+	check.call("many blows together each show less", first == 1.0 and hit.much < 0.6 and hit.much > 0.35)
+	hit.level = 0
+	hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT, 1400)
+	check.call("until it is quiet again", hit.much == 1.0)
 	hit.free()
 
 
@@ -51,7 +64,7 @@ static func _shown(host: Node, check: Callable) -> void:
 	var hit := HitImpact.new()
 	host.add_child(hit)
 	var iron := [Vector3.ZERO, Vector3.UP]
-	hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT)
+	hit.strike(HitImpact.HEAVY, Vector3.ZERO, Vector3.RIGHT, 0)
 	hit.draw(0.05, cam, [[Vector3.ZERO, 0.9, 2.5]], iron)
 	var seen := hit.visible
 	for i: int in 10:
@@ -59,7 +72,7 @@ static func _shown(host: Node, check: Callable) -> void:
 	check.call("an impact is seen, and is over by itself", seen and not hit.visible and hit.level == 0)
 	var was := Comfort.impact
 	Comfort.impact = 0.0
-	hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT)
+	hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT, 0)
 	hit.draw(0.05, cam, [], iron)
 	check.call("whoever turned impacts off sees none", not hit.visible)
 	Comfort.impact = was
@@ -73,6 +86,7 @@ static func _changes(host: Node, check: Callable) -> void:
 	var wolf := WolfReeve.new()
 	host.add_child(man)
 	host.add_child(wolf)
+	BodyChange.refined = true   # the one with more movement in it
 	for night: bool in [true, false]:
 		var change := BodyChange.new(man, wolf)
 		var was: Dictionary = {}
@@ -91,5 +105,6 @@ static func _changes(host: Node, check: Callable) -> void:
 		check.call("nor goes under the floor %s" % ("to wolf" if night else "to man"), low > 0.0)
 		change.finish(night)
 	check.call("the wolf keeps nothing of the pain afterwards", wolf.lash == 0.0 and wolf.pinned == 0.0)
+	BodyChange.refined = false
 	man.free()
 	wolf.free()

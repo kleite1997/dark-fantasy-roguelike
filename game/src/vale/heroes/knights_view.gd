@@ -181,7 +181,7 @@ func _rite() -> Array:
 	var r := super()
 	if who == "reeve" and not r.is_empty() and r[0] == "rise":
 		r[3] = 113
-		r[4] = 154
+		r[4] = 154 if BodyChange.refined else 158
 	return r
 
 
@@ -207,7 +207,7 @@ func tell(events: Array[Dictionary]) -> int:
 			"reaved":  # one mark, as wide as the iron reaches
 				var down: bool = e["combo"] == 3
 				_hung(e["pos"] + Vector3.UP * (0.75 if down else 0.45), e["dir"], e["r"] + 0.9, 1.9 if down else 3.3, true, 1.35 if down else -0.30 if e["combo"] == 2 else 0.34)
-				_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP, 6 + 6 * mini(e["n"], 4), 6.0)
+				_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP, 4 + 3 * mini(e["n"], 4), 6.0)
 				if e["hit"]:
 					hold = maxi(hold, _landed(HitImpact.HEAVY if down else HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9) + 1)
 				if down:
@@ -216,14 +216,12 @@ func tell(events: Array[Dictionary]) -> int:
 			"hewn":  # the ground goes, all the way along
 				for i: int in 7:
 					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (1.6 + 0.75 * i))
-					_slabs(at, 7)
-					_embers(at, 7, 7.0)
-				for i: int in 2:
-					_hung(e["pos"] + Vector3.UP * 0.8, e["dir"], 4.6 + 0.8 * i, 2.2, true, 1.45 - 0.2 * i)
-				_wall_ring(sim.terrain.grounded(e["pos"] + e["dir"] * 2.0), 4.0, 26, blade[0], blade[1], blade[2], 0.9)
-				_dust(e["pos"] + e["dir"] * 2.0, 18, Color(0.13, 0.115, 0.125), 7.0)
+					_slabs(at, 5)
+					_embers(at, 2, 7.0)
+				_hung(e["pos"] + Vector3.UP * 0.8, e["dir"], 5.2, 2.2, true, 1.45)
+				_dust(e["pos"] + e["dir"] * 2.0, 12, Color(0.13, 0.115, 0.125), 7.0)
 				shake = maxf(shake, 0.6)
-				hold = maxi(hold, _landed(HitImpact.LAST if e["n"] > 1 else HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 2.0 + Vector3.UP * 0.7) + 1 if e["hit"] else 3)
+				hold = maxi(hold, _landed(HitImpact.SPECIAL if e["n"] > 1 else HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 2.0 + Vector3.UP * 0.7) + 1 if e["hit"] else 3)
 			"clawed":
 				for i: int in 3:  # three claws, three marks
 					_hung(e["pos"] + Vector3.UP * (0.15 + 0.42 * i), e["dir"], 2.9 - 0.25 * absi(i - 1), 1.9, false, 0.55 if sim.combo == 2 else -0.55)
@@ -232,11 +230,10 @@ func tell(events: Array[Dictionary]) -> int:
 			"fell":  # it splits the ground on in front of him
 				for i: int in 4:
 					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (2.2 + 0.75 * i))
-					_slabs(at, 5)
-					_embers(at, 5, 5.0)
-				_wall_ring(sim.terrain.grounded(e["pos"] + e["dir"] * 2.4), 2.8, 18, blade[0], blade[1], blade[2], 0.5)
+					_slabs(at, 4)
+					_embers(at, 2, 5.0)
 			"pointed":
-				_embers(e["pos"] + Vector3.UP * 1.2, 9, 6.0)
+				_embers(e["pos"] + Vector3.UP * 1.2, 4, 6.0)
 			"shafted":  # wood on bone: dust, no blood
 				_dust(e["pos"] + Vector3.UP, 4, Color(0.42, 0.36, 0.32), 3.0)
 			"snared":
@@ -244,16 +241,15 @@ func tell(events: Array[Dictionary]) -> int:
 				shake = maxf(shake, 0.25)
 				hold = maxi(hold, 4)
 			"gored", "stabbed":
-				_embers(e["pos"] + Vector3.UP * 1.1, 24, 8.0)
+				_embers(e["pos"] + Vector3.UP * 1.1, 10, 8.0)
 				hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + Vector3.UP * 1.1))
 			"wrenched":
-				_embers(e["pos"] - e["dir"] * 0.7 + Vector3.UP * 1.5, 10 + 8 * e["n"], 7.0)
-				hold = maxi(hold, _landed(HitImpact.LAST if e["n"] == 3 else HitImpact.LIGHT, e, events, e["pos"] + Vector3.UP * 1.4) + e["n"] - 1)
+				_embers(e["pos"] - e["dir"] * 0.7 + Vector3.UP * 1.5, 5 + 4 * e["n"], 7.0)
+				hold = maxi(hold, _landed(HitImpact.SPECIAL if e["n"] == 3 else HitImpact.LIGHT, e, events, e["pos"] + Vector3.UP * 1.4) + e["n"] - 1)
 			"slammed":
-				_wall_ring(e["pos"], 3.8, 26, blade[0], blade[1], blade[2], 0.6)
-				_slabs(e["pos"], 22)
-				_dust(e["pos"], 18, Color(0.13, 0.115, 0.125), 7.0)
-				hold = maxi(hold, _landed(HitImpact.LAST, {}, events, e["pos"] + Vector3.UP * 0.8))
+				_slabs(e["pos"], 14)
+				_dust(e["pos"], 12, Color(0.13, 0.115, 0.125), 7.0)
+				hold = maxi(hold, _landed(HitImpact.SPECIAL, {}, events, e["pos"] + Vector3.UP * 0.8))
 	return hold
 
 
@@ -307,3 +303,7 @@ func _iron() -> Array:
 		return super()
 	var y := pole.global_basis.y.normalized()
 	return [pole.global_position + y * 0.5, pole.global_position - y * (HeroReeve.FORK + 0.12)]
+
+
+func _wild() -> bool:
+	return me().beast

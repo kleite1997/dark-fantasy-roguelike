@@ -11,6 +11,7 @@ const CAST: Dictionary = {
 	"pierced": [["husk", Vector3(-0.2, 0, -6.5), 70], ["husk", Vector3(1.7, 0, -8.6), 150], ["husk", Vector3(-2.2, 0, -9.2), 180], ["bearer", Vector3(0.6, 0, -12.5), 260], ["husk", Vector3(-3.6, 0, -13.5), 330], ["husk", Vector3(3.8, 0, -13.0), 350]],
 	"reeve": [["husk", Vector3(-0.2, 0, -6.5), 70], ["husk", Vector3(1.7, 0, -8.2), 130], ["husk", Vector3(-2.0, 0, -9.6), 300], ["bearer", Vector3(0.6, 0, -13.5), 330], ["husk", Vector3(-3.6, 0, -13.5), 330], ["husk", Vector3(3.8, 0, -13.0), 350]],
 	"reeve_night": [["husk", Vector3(-0.3, 0, -5.2), 150], ["husk", Vector3(0.6, 0, -6.8), 170], ["husk", Vector3(-0.2, 0, -8.4), 190], ["bearer", Vector3(0.4, 0, -15.0), 200], ["husk", Vector3(3.5, 0, -17.0), 300], ["husk", Vector3(-3.5, 0, -18.0), 360]],
+	"one": [["husk", Vector3(-0.2, 0, -3.4), 600]], "ring": [["husk", Vector3(-1.9, 0, -2.6), 600], ["husk", Vector3(0.2, 0, -3.3), 600], ["husk", Vector3(2.0, 0, -2.4), 600]],
 	"man_big": [["bearer", Vector3(0.0, 0, -5.6), 40]],
 	"seam": [["husk", Vector3(-3.4, 0, -10.0), 150], ["husk", Vector3(3.2, 0, -10.5), 190], ["bearer", Vector3(0.2, 0, -13.0), 240], ["husk", Vector3(-6.0, 0, -13.5), 260], ["cur", Vector3(5.4, 0, -14.0), 300]],
 	"hound": [["husk", Vector3(-1.4, 0, -13.5), 100], ["husk", Vector3(3.0, 0, -14.5), 170], ["bearer", Vector3(0.4, 0, -17.0), 220], ["cur", Vector3(-5.0, 0, -17.0), 360], ["husk", Vector3(4.5, 0, -18.0), 400]],

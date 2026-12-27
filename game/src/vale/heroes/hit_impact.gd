@@ -1,32 +1,41 @@
 class_name HitImpact
 extends MeshInstance3D
-## What is seen when a blow lands, in three strengths. It is drawn over the picture for a few hundredths of a second, starts
-## where the iron meets them and goes the way it was going; the ones who fight are never hidden by it. It runs in real time,
-## so it goes on while the world holds its breath. A stronger one takes over from a weaker, never the other way, and the
-## strongest cannot come twice in quick succession: a combo is not a strobe.
+## What is seen when a blow lands, in five strengths. It is drawn over the picture for a few hundredths of a second, starts
+## where the iron meets them and goes the way it was going; the ones who fight are never hidden by it. All of it is there on
+## the first frame, and leaves by a curve that is steep at first and never cut off. It runs in real time, so it goes on while
+## the world holds its breath. A stronger one takes over from a weaker, never the other way; the great ones need time before
+## they can come again; and many blows together each show less: a fight with ten is not ten times as loud.
 
-enum { LIGHT = 1, HEAVY = 2, LAST = 3 }
+enum { LIGHT = 1, HEAVY = 2, CRIT = 3, SPECIAL = 4, LAST = 5 }
 
-const LONG: Array[float] = [0.0, 0.13, 0.24, 0.46]         # seconds
-const WIDE: Array[float] = [0.0, 0.17, 0.46, 1.60]         # picture heights
-const CUT: Array[float] = [0.0, 0.085, 0.17, 0.34]
-const REST: float = 1.1                                     # seconds before the strongest may come again
-const HOLD: Array[int] = [0, 3, 6, 9]                      # ticks the world stops
-const JOLT: Array[float] = [0.0, 0.20, 0.48, 0.80]
-
-## Strength of each part through its life: [part of its life, value]. Rows: light, heavy, last.
-const INK: Array = [[], [[0, 0.0], [1, 0.0]], [[0, 0.0], [0.14, 0.62], [0.40, 0.50], [1, 0.0]], [[0, 0.0], [0.10, 0.90], [0.42, 0.82], [0.75, 0.30], [1, 0.0]]]
-const LINES: Array = [[], [[0, 0.7], [0.25, 0.9], [1, 0.0]], [[0, 0.5], [0.12, 1.0], [0.55, 0.65], [1, 0.0]], [[0, 0.4], [0.09, 1.0], [0.40, 0.80], [0.75, 0.20], [1, 0.0]]]
-const CONTRAST: Array = [[], [[0, 0.0], [0.2, 0.35], [1, 0.0]], [[0, 0.0], [0.10, 0.80], [0.5, 0.45], [1, 0.0]], [[0, 0.0], [0.08, 1.0], [0.5, 0.75], [1, 0.0]]]
-const BEND: Array = [[], [[0, 0.0], [1, 0.0]], [[0, 0.012], [0.25, 0.004], [1, 0.0]], [[0, 0.022], [0.18, -0.006], [0.45, 0.0], [1, 0.0]]]
-const GONE: Array = [[], [[0, 0.0], [0.45, 0.0], [1, 0.9]], [[0, 0.0], [0.5, 0.0], [1, 0.85]], [[0, 0.0], [0.55, 0.0], [1, 0.80]]]
+## By strength. Seconds; picture heights; the most of each; ticks the world stops; how hard the camera takes it; ticks of rest.
+## Rest and crowd are counted in ticks of the fight, not in drawn time: how long the world stops hangs on them, and a replay must not change with the frame rate.
+const LONG: Array[float] = [0.0, 0.16, 0.30, 0.36, 0.46, 0.62]
+const WIDE: Array[float] = [0.0, 0.10, 0.50, 0.55, 0.85, 1.30]
+const REACH: Array[float] = [0.0, 0.12, 0.28, 0.32, 0.42, 0.52]
+const CUT: Array[float] = [0.0, 0.070, 0.13, 0.17, 0.20, 0.28]
+const INK: Array[float] = [0.0, 0.0, 0.62, 0.68, 0.80, 0.87]
+const LINES: Array[float] = [0.0, 0.60, 0.95, 1.0, 1.0, 1.0]
+const CONTRAST: Array[float] = [0.0, 0.0, 0.50, 0.75, 0.85, 1.0]
+const BEND: Array[float] = [0.0, 0.0, 0.006, 0.010, 0.013, 0.018]
+const EDGE: Array[float] = [0.0, 0.0, 0.20, 0.35, 0.40, 0.50]
+const HOLD: Array[int] = [0, 2, 5, 7, 8, 11]
+const JOLT: Array[float] = [0.0, 0.15, 0.40, 0.52, 0.66, 0.82]
+const REST: Array[int] = [0, 0, 13, 24, 48, 84]
+## [how much of its life it stays whole, how steeply it goes after]
+const FADE: Dictionary = {"ink": Vector2(0.16, 2.0), "lines": Vector2(0.26, 1.5), "contrast": Vector2(0.14, 2.0), "bend": Vector2(0.02, 4.0), "edge": Vector2(0.06, 3.0)}
+const WEARS: Vector2 = Vector2(0.12, 1.5)      # when the strokes begin to thin, and how
 
 var level: int = 0
 var life: float = 0.0            # seconds since it began
+var crowd: float = 0.0           # how much has been landing lately
+var much: float = 1.0            # what is left of this one for that
 var _mat := ShaderMaterial.new()
-var _since_last: float = 99.0
+var _last: Array[int] = [-9999, -9999, -9999, -9999, -9999, -9999]   # the tick of the last one of this strength or more
+var _crowd_at: int = -9999
 var _at: Vector3
 var _way: Vector3
+var _wild: bool
 var _count: int = 0
 
 
@@ -42,33 +51,50 @@ func _init() -> void:
 	visible = false
 
 
-## Says which strength it was given: the strongest gives way to the next one down while it rests.
-func strike(want: int, at: Vector3, way: Vector3) -> int:
-	if want == LAST and _since_last < REST:
-		want = HEAVY
+## What it may be now: one that still rests gives way to the next below.
+func allowed(want: int, now: int) -> int:
+	while want > LIGHT and absi(now - _last[want]) < REST[want]:
+		want -= 1
+	return want
+
+
+## What is left at this tick of all that has been landing.
+func crowding(now: int) -> float:
+	return maxf(0.0, crowd - absi(now - _crowd_at) * 0.018)
+
+
+## Says which strength it was given. `wild`: the wolf's.
+func strike(want: int, at: Vector3, way: Vector3, now: int, wild: bool = false) -> int:
+	want = allowed(want, now)
+	crowd = crowding(now)
+	_crowd_at = now
+	var left := 1.0 / (1.0 + 0.55 * maxf(0.0, crowd - 0.5)) if want < LAST else 1.0
+	crowd = minf(3.0, crowd + 0.20 + 0.15 * want)
 	if level > want and life < LONG[level] * 0.6:
 		return level
 	level = want
 	life = 0.0
+	much = left
 	_at = at
 	_way = way
+	_wild = wild
 	_count += 1
-	if want == LAST:
-		_since_last = 0.0
+	for i: int in range(1, want + 1):
+		_last[i] = now
 	return want
 
 
 ## `bodies`: [feet, how wide, how tall] of whoever must stay to be seen. `iron`: both ends of what he holds.
 func draw(delta: float, cam: Camera3D, bodies: Array, iron: Array) -> void:
-	_since_last += delta
+	visible = false
 	if level == 0:
-		visible = false
 		return
 	var u := life / LONG[level]
 	life += delta
-	if u >= 1.0 or Comfort.impact <= 0.0 or cam.is_position_behind(_at):
-		level = 0 if u >= 1.0 else level
-		visible = false
+	if u >= 1.0:
+		level = 0
+		return
+	if Comfort.impact <= 0.0 or cam.is_position_behind(_at):
 		return
 	visible = true
 	global_position = cam.global_position
@@ -78,17 +104,14 @@ func draw(delta: float, cam: Camera3D, bodies: Array, iron: Array) -> void:
 	if _way != Vector3.ZERO and not cam.is_position_behind(_at + _way * 0.4):
 		way = cam.unproject_position(_at + _way * 0.4) - spot
 		way = way.normalized() if way.length() > 2.0 else Vector2.ZERO
-	_mat.set_shader_parameter("at", spot / size)
-	_mat.set_shader_parameter("way", way)
-	_mat.set_shader_parameter("wide", WIDE[level])
-	_mat.set_shader_parameter("cut", CUT[level])
-	_mat.set_shader_parameter("age", u)
-	_mat.set_shader_parameter("seed", float(_count % 17))
-	_mat.set_shader_parameter("ink", curve(INK[level], u) * Comfort.impact)
-	_mat.set_shader_parameter("lines", curve(LINES[level], u) * Comfort.impact)
-	_mat.set_shader_parameter("contrast", curve(CONTRAST[level], u) * Comfort.impact)
-	_mat.set_shader_parameter("bend", curve(BEND[level], u) * Comfort.impact)
-	_mat.set_shader_parameter("gone", curve(GONE[level], u))
+	# never larger than the fight looks from here, whatever the distance
+	var near := clampf(6.5 / maxf(1.0, cam.global_position.distance_to(_at)), 0.55, 1.15)
+	var set := {"at": spot / size, "way": way, "wild": 1.0 if _wild else 0.0, "skew": 1.0 if _count % 2 else -1.0, "seed": float(_count % 17), "cross_": 1.0 if level == CRIT else 0.0,
+		"wide": WIDE[level] * near, "reach": REACH[level] * near * (1.25 if _wild else 1.12), "cut": CUT[level] * near * (1.15 if _wild else 0.9) * lerpf(0.6, 1.0, much),
+		"ink": of("ink", INK, u) * (1.0 if _wild else 0.90), "lines": of("lines", LINES, u), "contrast": of("contrast", CONTRAST, u), "bend": of("bend", BEND, u) * (1.4 if _wild else 0.8), "edge": of("edge", EDGE, u) * Comfort.flashes,
+		"thin": 1.0 - fade(WEARS, u) * lerpf(0.7, 1.0, much), "age": 1.0 - pow(1.0 - u, 3.0)}
+	for id: String in set:
+		_mat.set_shader_parameter(id, set[id])
 	var who := PackedVector4Array()
 	var tall := PackedFloat32Array()
 	for one: Array in bodies.slice(0, 7):
@@ -103,9 +126,10 @@ func draw(delta: float, cam: Camera3D, bodies: Array, iron: Array) -> void:
 	_mat.set_shader_parameter("iron_b", iron[1])
 
 
-static func curve(keys: Array, u: float) -> float:
-	for i: int in range(1, keys.size()):
-		if u <= keys[i][0]:
-			var a: Array = keys[i - 1]
-			return lerpf(a[1], keys[i][1], smoothstep(a[0], keys[i][0], u))
-	return keys[-1][1]
+func of(what: String, most: Array[float], u: float) -> float:
+	return most[level] * fade(FADE[what], u) * much * Comfort.impact
+
+
+## Whole at once, held a moment, then away: fast, and slower and slower until there is nothing to cut off.
+static func fade(how: Vector2, u: float) -> float:
+	return 1.0 if u <= how.x else pow(maxf(0.0, 1.0 - (u - how.x) / (1.0 - how.x)), how.y)
