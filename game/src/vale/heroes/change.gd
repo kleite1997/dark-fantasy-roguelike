@@ -40,7 +40,7 @@ func _fat(group: String) -> float:
 	var t := since(group)
 	if t < 0.0:
 		return 1.0 + 0.22 * smoothstep(-14.0, 0.0, t) + 0.06 * sin(t * 2.1) * smoothstep(-14.0, 0.0, t)
-	return 1.0 + (0.75 if _to_wolf else 0.35) * exp(-t / 6.0) * cos(t * 0.42)
+	return 1.0 + (0.38 if _to_wolf else 0.24) * exp(-t / 6.0) * cos(t * 0.42)
 
 
 func step(at: float, to_wolf: bool, floor_y: float) -> void:

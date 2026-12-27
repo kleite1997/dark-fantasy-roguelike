@@ -29,6 +29,7 @@ var _late: Array = []
 var _rush: int = int(Args.get_value("rush", "0"))  # films only: extra ticks of the clock per tick
 var _taught: Dictionary = {}   # which body's buttons have been told
 var turn_far: float = 3.0      # how close the camera comes to see him change
+var turn_side: float = 0.65    # and how far round from his face it stands
 var _keeps: bool = true   # write the world to disk
 
 
@@ -310,7 +311,7 @@ func _look_at_the_change(heart: Vector3) -> void:
 	var k := smoothstep(2.0, 20.0, at) * (1.0 - smoothstep(leave, leave + 22.0, at))
 	var front := atan2(sim.facing.x, sim.facing.z)
 	var light := deg_to_rad(207.0)
-	var side := 0.65 if absf(angle_difference(front + 0.65, light)) < absf(angle_difference(front - 0.65, light)) else -0.65
+	var side := turn_side if absf(angle_difference(front + turn_side, light)) < absf(angle_difference(front - turn_side, light)) else -turn_side
 	if not _open_to(heart, front + side):  # a wall there: the other side, or stay behind him
 		side = -side
 		if not _open_to(heart, front + side):

@@ -28,9 +28,10 @@ func _open(_from_save: bool) -> void:
 		"pierced":
 			sim = PiercedSim.new(SEED)
 			view = PiercedView.new()
-		"vigil", "gleaner":
+		"vigil", "gleaner", "martyr_a", "martyr_b", "martyr_c":
 			sim = KnightsSim.new(SEED)
-			turn_far = 4.6
+			turn_far = 4.3
+			turn_side = 0.95
 			view = KnightsView.new(who)
 		"hound":
 			sim = HoundSim.new(SEED)

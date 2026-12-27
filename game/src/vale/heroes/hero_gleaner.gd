@@ -283,6 +283,10 @@ func extras() -> Array:
 ## Ten links and a weight, from the ring on his belt.
 func _swing_ball(floor_y: float) -> void:
 	_ball.tick(hips * Vector3(0.095, -0.05, 0.165), _leg_cores(0.175), floor_y, [], 0.0, 0.07)
+	_link_up()
+
+
+func _link_up() -> void:
 	for i: int in 11:
 		var up := (_ball.at[maxi(i - 1, 0)] - _ball.at[maxi(i, 1)]).normalized()
 		_links_at[i].global_transform = _hang(_ball.at[i], _ball.at[i] - up, hips.basis.z)

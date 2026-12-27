@@ -12,17 +12,17 @@ func _init(p_who: String) -> void:
 
 
 func _make_rig() -> HeroRig:
-	man = HeroVigil.new() if who == "vigil" else HeroGleaner.new()
+	man = HeroMartyr.new(who.right(1)) if who.begins_with("martyr") else HeroVigil.new() if who == "vigil" else HeroGleaner.new()
 	return man
 
 
 func _make_hound() -> HeroRig:
-	return WolfVigil.new() if who == "vigil" else WolfGleaner.new()
+	return WolfGleaner.new() if who == "gleaner" else WolfVigil.new()
 
 
 func setup(p_sim: HordeSim) -> void:
 	super(p_sim)
-	blade = [Color(0.97, 0.92, 1.0), Color(0.42, 0.16, 0.72), Color(0.12, 0.05, 0.20)] if who == "vigil" else [Color(1.0, 0.95, 0.84), Color(0.80, 0.34, 0.10), Color(0.22, 0.07, 0.05)]
+	blade = [Color(1.0, 0.90, 0.92), Color(0.74, 0.08, 0.22), Color(0.17, 0.04, 0.17)] if who != "gleaner" else [Color(1.0, 0.95, 0.84), Color(0.80, 0.34, 0.10), Color(0.22, 0.07, 0.05)]
 	blood = blade
 	var over := func(p: Vector3) -> float: return sim.terrain.height(p.x, p.z)
 	change = BodyChange.new(man, hound)
@@ -52,7 +52,7 @@ func _dress() -> void:
 	super()
 	rig.set("going", Vector3(sim.vel.x, 0, sim.vel.z))
 	if not me().beast:
-		man.sheathed = not Args.has("ready") and not sim.hunted()
+		man.sheathed = not Args.has("ready")   # he has no way of drawing it yet
 	if sim.turn_t > 0 and _turn_at() < me().howl and sim.t % 2 == 0:  # it comes out of the ground round him
 		var a := _rng.randf() * TAU
 		_bit(sim.pos + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(0.2, 1.3) + Vector3.UP * 0.05, Vector3(0, _rng.randf_range(2.0, 5.0), 0), _rng.randf_range(0.015, 0.05), blade[1] if _rng.randf() < 0.4 else SOOT)

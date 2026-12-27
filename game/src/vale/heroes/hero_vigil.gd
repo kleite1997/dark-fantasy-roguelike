@@ -21,7 +21,7 @@ const DUSK: Dictionary = {
 	"headr": [[0, Vector3(20, -6, -6)], [12, Vector3(-6, 0, 0)], [21, Vector3(26, 0, 0)], [32, Vector3(28, 0, 0)], [35, Vector3(-30, -26, -16), true], [48, Vector3(20, 0, 0)], [59, Vector3(-34, 22, 14), true], [73, Vector3(18, 0, 0)], [80, Vector3(-40, -14, -8), true], [90, Vector3(8, 0, 0)], [96, Vector3(-34, 10, 10), true], [104, Vector3(-16, 0, 0)]],
 	"hr": [[0, Vector3(-0.43, 1.02, 0.08)], [6, Vector3(-0.78, 1.90, 0.16)], [12, Vector3(-0.42, 2.36, -0.16)], [32, Vector3(-0.42, 2.0, -0.20)], [35, Vector3(-0.92, 1.96, 0.05), true], [48, Vector3(-0.56, 1.05, 0.50)], [60, Vector3(-0.50, 0.80, 0.62)], [73, Vector3(-0.32, 0.20, 0.62)], [104, Vector3(-0.30, 0.16, 0.60)]],
 	"hl": [[0, Vector3(0.36, 1.30, 0.50)], [22, Vector3(0.40, 1.20, 0.45)], [54, Vector3(0.30, 1.20, 0.40)], [59, Vector3(0.90, 1.78, 0.08), true], [73, Vector3(0.40, 0.62, 0.62)], [80, Vector3(0.30, 0.18, 0.66)], [104, Vector3(0.30, 0.16, 0.64)]],
-	"heat": [[0, 1.7], [21, 3.2], [35, 7.0, true], [48, 4.0], [59, 8.0, true], [73, 5.0], [80, 10.0, true], [95, 12.0, true], [104, 12.0]],
+	"heat": [[0, 1.7], [21, 2.6], [35, 5.0, true], [48, 2.6], [59, 5.0, true], [73, 2.8], [80, 5.5, true], [90, 3.2], [95, 5.5, true], [104, 4.0]],
 	"er": [[0, Vector3(-0.9, -0.5, -0.45)], [6, Vector3(-1, 0.1, -0.2)], [13, Vector3(-0.75, 0.8, 0.3)], [32, Vector3(-0.75, 0.8, 0.3)], [42, Vector3(-0.9, -0.6, -0.35)]],
 	"fl": [[0, Vector3(0.17, 0, 0.18)], [48, Vector3(0.17, 0, 0.18)], [56, Vector3(0.20, 0.08, 0.14)], [64, Vector3(0.22, 0, 0.10), true]], "fr": [[0, Vector3(-0.17, 0, -0.10)], [58, Vector3(-0.17, 0, -0.10)], [66, Vector3(-0.19, 0.08, -0.35)], [72, Vector3(-0.20, 0, -0.62), true]], "rr": [[0, 0.0], [60, 0.0], [72, 46.0]]}
 ## Daybreak, on his knees, with it half out of him. Once more, to the guard; then up.
@@ -29,7 +29,7 @@ const DAWN: Dictionary = {
 	"s": [[0, 0.96], [104, 0.90], [118, 0.92], [122, 0.44, true], [140, 0.46]],
 	"gr": [[0, 0.0], [104, 0.0], [113, 1.0], [130, 1.0], [140, 0.0]], "gl": [[0, 0.0], [152, 0.0], [172, 1.0]], "gw": [[0, 0.0], [104, 0.0], [112, 1.0], [140, 1.0], [156, 0.0]],
 	"cr": [[0, 0.0], [106, -0.05], [114, 1.0], [130, 1.0], [140, 0.2]], "cl": [[0, 0.0], [112, 0.55], [150, 0.4], [172, 0.7]], "up": [[0, 0.0], [104, 0.0], [113, 0.8], [130, 0.5], [142, 0.0]],
-	"heat": [[0, 9.0], [104, 6.0], [118, 4.0], [122, 10.0, true], [142, 3.0], [180, 1.7]],
+	"heat": [[0, 4.0], [104, 3.5], [118, 2.8], [122, 6.0, true], [142, 3.0], [180, 1.7]],
 	"hip": [[0, Vector3(0, 0.84, -0.26)], [104, Vector3(0, 0.80, -0.22)], [118, Vector3(0, 0.88, -0.16)], [122, Vector3(0, 0.78, -0.10), true], [150, Vector3(0, 1.10, -0.06)], [180, Vector3(0.01, 1.47, 0.02)]],
 	"hipr": [[0, Vector3(50, 0, 0)], [104, Vector3(44, 0, 0)], [118, Vector3(8, 0, 0)], [122, Vector3(22, 0, 0)], [150, Vector3(18, 0, 0)], [180, Vector3(-3, 5, -2)]],
 	"chestr": [[0, Vector3(36, 0, 0)], [94, Vector3(40, 0, 0)], [104, Vector3(30, -10, 0), true], [118, Vector3(-16, -6, 0)], [122, Vector3(34, 0, 0), true], [136, Vector3(-14, 0, 2)], [150, Vector3(18, 0, 0)], [182, Vector3(-9, 4, 4)]],
@@ -109,7 +109,7 @@ func _shape(id: String, m: LowPoly) -> void:
 			m.paint = tone["skin"]
 			Forge.loft(m, [[-0.02, 0.105, 0.092], [0.16, 0.112, 0.095], [0.34, 0.165, 0.115], [0.48, 0.185, 0.110], [0.56, 0.130, 0.085], [0.64, 0.060, 0.060, 0, 0.01]], 10)
 			Forge.plate(m, [[0.17, 0.128, 0.112, 0, 0, 0.02], [0.30, 0.172, 0.132, 0, 0, 0.035], [0.43, 0.196, 0.138, 0, 0, 0.030], [0.53, 0.172, 0.112, 0, 0, 0.0]], -PI, PI, 14, dark, edge, 0.010)
-			_burst(m)
+			_burst(m, tone)
 			for i: int in 5:  # his own ribs, in iron, on the outside; three of them broken where it comes through
 				for x: float in [-1.0, 1.0]:
 					var y := 0.185 + i * 0.062
@@ -212,7 +212,7 @@ func _shape(id: String, m: LowPoly) -> void:
 				_bone(m, Vector3(x * 0.012, -0.34, 0), Vector3(x * 0.100, -0.30, 0), 0.013, 0.004, 4)
 				_bone(m, Vector3(x * 0.100, -0.30, 0), Vector3(x * 0.085, -0.245, 0), 0.009, 0.002, 4)
 			m.paint = Color(0.50, 0.50, 0.55)
-			m.slab(PackedVector2Array([Vector2(-0.044, -0.15), Vector2(0.044, -0.15), Vector2(0.034, -1.36), Vector2(0.0, -long), Vector2(-0.034, -1.36)]), 0.022)
+			m.slab(PackedVector2Array([Vector2(-0.054, -0.15), Vector2(0.054, -0.15), Vector2(0.043, -1.36), Vector2(0.0, -long), Vector2(-0.043, -1.36)]), 0.022)
 			m.paint = WOUND
 			m.slab(PackedVector2Array([Vector2(-0.007, -0.46), Vector2(0.007, -0.46), Vector2(0.003, -1.55), Vector2(-0.003, -1.55)]), 0.030)
 
@@ -226,7 +226,7 @@ static func _cracks(m: LowPoly, lines: Array) -> void:
 
 
 ## The breastplate where the blade comes out, and behind, where it goes in: burst outwards, and red inside.
-func _burst(m: LowPoly) -> void:
+static func _burst(m: LowPoly, iron: Dictionary) -> void:
 	for front: float in [1.0, -1.0]:
 		var c := Vector3(0.045, 0.315, 0.150) if front > 0.0 else Vector3(-0.055, 0.525, -0.105)
 		var size := 1.0 if front > 0.0 else 0.75
@@ -238,7 +238,7 @@ func _burst(m: LowPoly) -> void:
 			var a := TAU * (i + 0.3 * sin(i * 2.7)) / 8.0
 			var o := Vector3(sin(a), cos(a), 0)
 			var far := (0.085 + 0.045 * absf(sin(i * 1.9))) * size
-			m.paint = (tone["worn"] as Color) if i % 3 else (tone["iron"] as Color)
+			m.paint = (iron["worn"] as Color) if i % 3 else (iron["iron"] as Color)
 			_bone(m, c + o * 0.082 * size - Vector3(0, 0, 0.012 * front), c + o * (0.082 * size + far * 0.55) + Vector3(0, 0, far * front), 0.034 * size, 0.0, 3)
 		var lines: Array = []
 		for i: int in 6 if front > 0.0 else 4:
