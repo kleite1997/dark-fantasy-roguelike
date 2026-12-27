@@ -12,7 +12,7 @@ func _init(p_who: String) -> void:
 
 
 func _make_rig() -> HeroRig:
-	man = HeroMartyr.new(who.right(1)) if who.begins_with("martyr") else HeroVigil.new() if who == "vigil" else HeroGleaner.new()
+	man = HeroBare.new(who == "bare_more") if who.begins_with("bare") else HeroMartyr.new(who.right(1)) if who.begins_with("martyr") else HeroVigil.new() if who == "vigil" else HeroGleaner.new()
 	return man
 
 

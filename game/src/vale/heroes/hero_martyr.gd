@@ -100,30 +100,10 @@ func _shape(id: String, m: LowPoly) -> void:
 			_mask(m)
 			if face == "c":
 				_half_helm(m)
-		"upper_r":  # nothing on it but skin and linen
-			m.lift = 1.2
-			m.paint = BARE
-			Forge.loft(m, [[0.095, 0.034, 0.045, 0.040], [0.065, 0.070, 0.074, 0.024], [0.0, 0.080, 0.082, 0.006], [-0.075, 0.068, 0.073], [-0.17, 0.058, 0.070, 0, 0.008], [-0.28, 0.058, 0.068, 0, 0.010], [-0.40, 0.046, 0.050], [-arms.x, 0.042, 0.045]], 9)
-			for i: int in 7:
-				var y := -0.135 - 0.050 * i
-				Forge.band(m, y, 0.066 - 0.0022 * i - (0.003 if i % 2 else 0.0), 0.078 - 0.0035 * i, 0.044 if i != 3 else 0.022, LINEN * (0.86 + 0.18 * absf(sin(i * 2.3))), Vector3(0.20 * sin(i * 1.9), 0, 0.26 * cos(i * 1.4)), 9, 0.006)
-			Forge.band(m, -0.285, 0.064, 0.072, 0.030, Color(0.34, 0.10, 0.09), Vector3(0.1, 0, 0.2), 9, 0.006)  # it has bled through
-			HeroVigil._cracks(m, [[Vector3(-0.012, 0.070, 0.070), Vector3(-0.040, 0.020, 0.078), Vector3(-0.020, -0.040, 0.078), Vector3(-0.045, -0.105, 0.064)], [Vector3(-0.040, 0.020, 0.078), Vector3(-0.078, -0.010, 0.040), Vector3(-0.074, -0.070, 0.020)]])
-			var rope: Array = []  # tied off round the shoulder
-			for i: int in 11:
-				var a := TAU * i / 10.0
-				rope.append(Vector3(0.012 + sin(a) * 0.074, 0.040 - 0.045 * sin(a), cos(a) * 0.084))
-			m.paint = LINEN * 0.75
-			Forge.curl(m, rope, 0.012, 0.012, 4)
+		"upper_r":
+			bare_upper(m, arms.x)
 		"fore_r":
-			m.lift = 0.9
-			m.paint = BARE * 0.96
-			Forge.loft(m, [[0.03, 0.046, 0.050], [-0.08, 0.055, 0.060], [-0.20, 0.048, 0.053], [-0.36, 0.036, 0.039], [-arms.y, 0.032, 0.034]], 8)
-			for i: int in 3:
-				Forge.band(m, 0.005 - 0.052 * i, 0.056 + 0.002 * i, 0.061 + 0.002 * i, 0.038, LINEN * (0.82 + 0.16 * (i % 2)), Vector3(0.16 * (i % 2), 0, 0.22 - 0.2 * i), 8)
-			Forge.plate(m, [[-0.215, 0.060, 0.064], [-0.33, 0.050, 0.053], [-0.46, 0.044, 0.047]], -PI, PI, 9, hide * 0.85, hide * 1.4, 0.014)  # the glove
-			for i: int in 3:
-				Forge.band(m, -0.26 - 0.075 * i, 0.060 - 0.005 * i, 0.063 - 0.005 * i, 0.016, hide * 0.55, Vector3.ZERO, 8)
+			bare_fore(m, arms.y, hide)
 		"sword":
 			m.lift = 1.3
 			var him := HeroVigil.new()
@@ -184,3 +164,32 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 func _swing_ball(floor_y: float) -> void:
 	_ball.tick(hips * Vector3(0.035, -0.02, 0.185), _leg_cores(0.20), floor_y, [], 0.0, 0.07)
 	_link_up()
+
+
+## An arm with nothing on it but skin and linen.
+static func bare_upper(m: LowPoly, reach: float) -> void:
+	m.lift = 1.2
+	m.paint = BARE
+	Forge.loft(m, [[0.095, 0.034, 0.045, 0.040], [0.065, 0.070, 0.074, 0.024], [0.0, 0.080, 0.082, 0.006], [-0.075, 0.068, 0.073], [-0.17, 0.058, 0.070, 0, 0.008], [-0.28, 0.058, 0.068, 0, 0.010], [-0.40, 0.046, 0.050], [-reach, 0.042, 0.045]], 9)
+	for i: int in 7:
+		var y := -0.135 - 0.050 * i
+		Forge.band(m, y, 0.066 - 0.0022 * i - (0.003 if i % 2 else 0.0), 0.078 - 0.0035 * i, 0.044 if i != 3 else 0.022, LINEN * (0.86 + 0.18 * absf(sin(i * 2.3))), Vector3(0.20 * sin(i * 1.9), 0, 0.26 * cos(i * 1.4)), 9, 0.006)
+	Forge.band(m, -0.285, 0.064, 0.072, 0.030, Color(0.34, 0.10, 0.09), Vector3(0.1, 0, 0.2), 9, 0.006)  # it has bled through
+	HeroVigil._cracks(m, [[Vector3(-0.012, 0.070, 0.070), Vector3(-0.040, 0.020, 0.078), Vector3(-0.020, -0.040, 0.078), Vector3(-0.045, -0.105, 0.064)], [Vector3(-0.040, 0.020, 0.078), Vector3(-0.078, -0.010, 0.040), Vector3(-0.074, -0.070, 0.020)]])
+	var rope: Array = []  # tied off round the shoulder
+	for i: int in 11:
+		var a := TAU * i / 10.0
+		rope.append(Vector3(0.012 + sin(a) * 0.074, 0.040 - 0.045 * sin(a), cos(a) * 0.084))
+	m.paint = LINEN * 0.75
+	Forge.curl(m, rope, 0.012, 0.012, 4)
+
+
+static func bare_fore(m: LowPoly, reach: float, hide: Color) -> void:
+	m.lift = 0.9
+	m.paint = BARE * 0.96
+	Forge.loft(m, [[0.03, 0.046, 0.050], [-0.08, 0.055, 0.060], [-0.20, 0.048, 0.053], [-0.36, 0.036, 0.039], [-reach, 0.032, 0.034]], 8)
+	for i: int in 3:
+		Forge.band(m, 0.005 - 0.052 * i, 0.056 + 0.002 * i, 0.061 + 0.002 * i, 0.038, LINEN * (0.82 + 0.16 * (i % 2)), Vector3(0.16 * (i % 2), 0, 0.22 - 0.2 * i), 8)
+	Forge.plate(m, [[-0.215, 0.060, 0.064], [-0.33, 0.050, 0.053], [-0.46, 0.044, 0.047]], -PI, PI, 9, hide * 0.85, hide * 1.4, 0.014)  # the glove
+	for i: int in 3:
+		Forge.band(m, -0.26 - 0.075 * i, 0.060 - 0.005 * i, 0.063 - 0.005 * i, 0.016, hide * 0.55, Vector3.ZERO, 8)

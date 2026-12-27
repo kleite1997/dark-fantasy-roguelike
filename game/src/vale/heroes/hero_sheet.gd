@@ -15,6 +15,7 @@ static func make(who: String) -> HeroRig:
 		"vigil": return HeroVigil.new()
 		"gleaner": return HeroGleaner.new()
 		"martyr_a", "martyr_b", "martyr_c": return HeroMartyr.new(who.right(1))
+		"bare", "bare_more": return HeroBare.new(who == "bare_more")
 		"vigil_wolf": return WolfVigil.new()
 		"gleaner_wolf": return WolfGleaner.new()
 		"pierced":

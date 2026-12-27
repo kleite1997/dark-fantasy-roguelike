@@ -4,6 +4,7 @@ extends HeroPierced
 ## stay where they step (Gait) and a trunk that answers them. A subclass gives measures, shapes, cloth and stances.
 ## `sheathed` here only means at rest: nobody near, the weapon stood down.
 
+var own: String = ""                        # an older body to wear, by its look in HeroOath
 var stand: Dictionary = {}                  # his own values, on top of BASE, at rest
 var guard: Dictionary = {}                  # and with something in front of him
 var going: Vector3                          # metres a second, set by whoever moves him
@@ -31,6 +32,18 @@ func _cloak() -> void:
 
 
 func _build() -> void:
+	if own.is_empty():
+		_forge()
+	else:  # a body made elsewhere that only wants the feet and the cloth
+		look = own
+		super()
+		_measure()
+		for one: Dictionary in [worn, drawn]:
+			one.merge({"rl": 0.0, "rr": 0.0})
+		_cloak()
+
+
+func _forge() -> void:
 	_mat.shader = preload("res://assets/shaders/vale_plate.gdshader")
 	_measure()
 	worn = BASE.merged(stand, true)
@@ -54,7 +67,8 @@ func _drape(sheet: Drape, pins: Callable, cores: Callable) -> void:
 
 
 func _swollen() -> void:
-	pass
+	if not own.is_empty():
+		super()
 
 
 # --- on the move ---------------------------------------------------------------------------------------
@@ -136,6 +150,8 @@ func _legs(p: Dictionary) -> void:
 
 
 func _dress_down(floor_y: float) -> void:
+	if not own.is_empty():
+		super(floor_y)
 	if not bare:
 		dress(floor_y)
 
