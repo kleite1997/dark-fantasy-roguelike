@@ -6,7 +6,7 @@ extends HeroGleaner
 ## `face`: a his white mask and hair, b a beaked helm split over the mask's light, c half a hooked helm, the mask under it.
 
 const MASK: Color = Color(0.66, 0.635, 0.62)
-const ASHEN: Color = Color(0.33, 0.39, 0.44)
+const ASHEN: Color = Color(0.37, 0.40, 0.455)
 const BARE: Color = Color(0.47, 0.415, 0.405)
 const LIGHT_RED: Color = HeroVigil.WOUND
 
@@ -29,7 +29,18 @@ func _measure() -> void:
 		"hr": Vector3(-0.47, 0.80, 0.17), "hl": Vector3(0.52, 0.84, 0.13), "er": Vector3(-0.9, -0.5, -0.45), "el": Vector3(0.9, -0.4, -0.5)}
 	guard = {"s": 1.2, "free": 1.0, "gr": 1.0, "gl": 0.0, "cr": 1.0, "hip": Vector3(0, 1.18, 0), "hipr": Vector3(4, -32, 0), "chestr": Vector3(8, -10, -4), "headr": Vector3(2, 40, 0), "fl": Vector3(0.22, 0, 0.44), "fr": Vector3(-0.27, 0, -0.40),
 		"hr": Vector3(-0.48, 1.42, 0.14), "hl": Vector3(0.42, 1.42, 0.46), "way": Vector3(-0.60, 0.62, -0.36), "flat": Vector3(0.3, 0.2, 1), "er": Vector3(-0.9, -0.7, -0.35), "el": Vector3(0.9, -0.7, -0.35)}
+	moves = {"turn": _lined(_lower(HeroVigil.DUSK)), "wake": _lined(_lower(HeroVigil.DAWN))}
 	_tones(Color(1.0, 0.88, 0.90), Color(0.72, 0.16, 0.20), Color(0.18, 0.05, 0.10))
+
+
+## The Vigil's nightfall and daybreak on shorter legs, and without a hand on the blade first.
+static func _lower(tracks: Dictionary) -> Dictionary:
+	var out := tracks.duplicate(true)
+	for channel: String in ["hip", "hr", "hl"]:
+		for one: Array in out[channel]:
+			one[1] = (one[1] as Vector3) * Vector3(1, 0.867, 1)
+	out["gl"] = [[0, 0.0]]
+	return out
 
 
 func _cloak() -> void:
