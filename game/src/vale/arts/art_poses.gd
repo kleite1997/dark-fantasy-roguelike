@@ -10,17 +10,17 @@ const MAN: Dictionary = {
 	# He sits back on his right leg and turns away from them; the pole runs out behind him. The left foot goes, the hips go after
 	# it, and the iron last: flat, at the height of the ribs, all the way round until his back foot is only on its toes.
 	&"headsmans_reap": [
-		{"t": 9, "hip": Vector3(-0.12, 1.09, -0.06), "hipr": Vector3(6, -28, 0), "chestr": Vector3(6, -28, -4), "headr": Vector3(-4, 50, 0), "hr": Vector3(-0.50, 1.26, -0.06), "way": Vector3(-0.62, 0.10, -0.78), "slip": 0.42, "gap": 0.76, "flat": Vector3(0.1, 1, 0.1), "yr": -34.0},
-		{"t": 17, "hip": Vector3(-0.10, 1.03, -0.04), "hipr": Vector3(10, -40, 0), "chestr": Vector3(9, -38, -6), "headr": Vector3(-4, 72, 0), "hr": Vector3(-0.41, 1.12, -0.28), "way": Vector3(-0.36, -0.05, -0.93), "slip": 0.80, "gap": 0.38, "yr": -40.0, "yl": 12.0, "rr": 0.0, "hl": Vector3(0.05, 1.1, 0.37)},
-		{"t": 20, "hip": Vector3(-0.02, 1.00, 0.12), "hipr": Vector3(11, -8, 0), "chestr": Vector3(11, -38, -3), "headr": Vector3(-6, 42, 0), "hr": Vector3(-0.5, 1.16, 0.02), "way": Vector3(-0.92, -0.05, -0.38), "slip": 0.8, "gap": 0.38},
-		{"t": 25, "hip": Vector3(0.06, 0.97, 0.22), "hipr": Vector3(12, 26, 0), "chestr": Vector3(15, 8, 2), "headr": Vector3(-10, -30, 0), "hr": Vector3(-0.06, 1.13, 0.80), "way": Vector3(-0.02, -0.02, 1.0), "rr": 24.0},
-		{"t": 28, "hipr": Vector3(12, 40, 0), "chestr": Vector3(15, 30, 5), "headr": Vector3(-10, -62, 0), "hr": Vector3(0.38, 1.13, 0.68), "way": Vector3(0.90, 0.0, 0.42)},
+		{"t": 9, "hip": Vector3(-0.12, 1.09, -0.06), "hipr": Vector3(6, -28, 0), "chestr": Vector3(6, -28, -4), "headr": Vector3(-4, 50, 0), "hr": Vector3(-0.49, 1.26, -0.05), "way": Vector3(-0.62, 0.10, -0.78), "slip": 0.43, "gap": 0.75, "flat": Vector3(0.1, 1, 0.1), "yr": -34.0},
+		{"t": 17, "hip": Vector3(-0.10, 1.03, -0.04), "hipr": Vector3(10, -40, 0), "chestr": Vector3(9, -38, -6), "headr": Vector3(-4, 72, 0), "hr": Vector3(-0.4, 1.12, -0.27), "way": Vector3(-0.53, 0.06, -0.85), "slip": 0.92, "gap": 0.37, "yr": -40.0, "yl": 12.0, "rr": 0.0, "hl": Vector3(0.05, 1.1, 0.37)},
+		{"t": 20, "hip": Vector3(-0.02, 1.00, 0.12), "hipr": Vector3(11, -8, 0), "chestr": Vector3(11, -38, -3), "headr": Vector3(-6, 42, 0), "hr": Vector3(-0.5, 1.16, 0.02), "way": Vector3(-0.92, -0.05, -0.38), "slip": 0.8, "gap": 0.36},
+		{"t": 25, "hip": Vector3(0.06, 0.97, 0.22), "hipr": Vector3(12, 26, 0), "chestr": Vector3(15, 8, 2), "headr": Vector3(-10, -30, 0), "hr": Vector3(-0.06, 1.13, 0.8), "way": Vector3(-0.02, -0.02, 1.0), "rr": 24.0, "gap": 0.46, "slip": 0.83},
+		{"t": 28, "hipr": Vector3(12, 40, 0), "chestr": Vector3(15, 30, 5), "headr": Vector3(-10, -62, 0), "hr": Vector3(0.38, 1.13, 0.68), "way": Vector3(0.90, 0.0, 0.42), "gap": 0.69},
 		{"t": 31, "hip": Vector3(0.12, 0.98, 0.27), "hipr": Vector3(11, 47, 0), "chestr": Vector3(14, 42, 6), "headr": Vector3(-8, -78, 0), "hr": Vector3(0.50, 1.16, 0.42), "way": Vector3(0.96, 0.05, -0.28), "rr": 42.0, "yr": -4.0},
 		{"t": 38, "hip": Vector3(0.14, 1.00, 0.28), "hipr": Vector3(9, 50, 0), "chestr": Vector3(12, 50, 6), "headr": Vector3(-6, -84, 0), "hr": Vector3(0.50, 1.24, 0.26), "way": Vector3(0.60, 0.20, -0.77), "slip": 0.80, "gap": 0.38, "rr": 48.0},
 		{"t": 44, "hip": Vector3(0.12, 1.02, 0.22), "hipr": Vector3(8, 44, 0), "chestr": Vector3(12, 42, 5), "headr": Vector3(-6, -72, 0), "hr": Vector3(0.44, 1.23, 0.34), "way": Vector3(0.74, 0.26, -0.62), "slip": 0.83, "gap": 0.35, "rr": 20.0},
-		{"t": 50, "hip": Vector3(0.06, 1.08, 0.12), "hr": Vector3(0.18, 1.28, 0.56), "way": Vector3(0.66, 0.47, 0.59), "slip": 0.74, "gap": 0.27},
-		{"t": 56, "slip": 0.24, "gap": 0.72, "way": Vector3(-0.3, 0.8, 0.5), "hr": Vector3(-0.22, 1.34, 0.52)},
-		{"t": 62, "all": true}],
+		{"t": 50, "hip": Vector3(0.06, 1.08, 0.12), "hr": Vector3(0.21, 1.28, 0.66), "way": Vector3(0.66, 0.47, 0.59), "slip": 0.57, "gap": 0.23, "hl": Vector3(0.19, 1.17, 0.36)},
+		{"t": 56, "slip": 0.24, "gap": 0.29, "way": Vector3(-0.52, 0.74, 0.43), "hr": Vector3(-0.14, 1.45, 0.51), "hl": Vector3(0.21, 1.17, 0.35)},
+		{"t": 62, "all": true, "er": Vector3(-0.89, -0.9, 0.02), "way": Vector3(-0.77, 0.6, 0.24)}],
 	# It has dragged him round; he goes low under it and brings it back the way it came, the right foot through, and up.
 	&"headsmans_return": [
 		{"t": 6, "hip": Vector3(0.12, 0.94, 0.08), "hipr": Vector3(15, 46, 0), "chestr": Vector3(16, 44, 6), "headr": Vector3(-14, -78, 0), "hr": Vector3(0.47, 1, 0.15), "way": Vector3(0.46, -0.16, -0.87), "slip": 0.80, "gap": 0.49, "rr": 30.0},
@@ -46,14 +46,14 @@ const MAN: Dictionary = {
 	# Side on, so that there is little of him to hit. The right hand is only a ring for the pole to run through; the left one, at
 	# the end of it, has the whole of him behind it. He leaves the ground, and the points arrive with his front foot.
 	&"guard_piercer": [
-		{"t": 4, "gap": 0.8, "hr": Vector3(-0.24, 1.37, 0.31), "slip": 0.07, "way": Vector3(-0.36, 0.34, 0.56)},
-		{"t": 8, "hip": Vector3(0.05, 0.96, -0.20), "hipr": Vector3(8, 52, 0), "chestr": Vector3(8, 22, 0), "headr": Vector3(-8, -68, 0), "hr": Vector3(-0.1, 1.19, 0.34), "way": Vector3(0.0, 0.01, 1.0), "slip": 0.14, "gap": 0.9, "flat": Vector3(1, 0, 0), "el": Vector3(0.5, 0.2, -0.9), "yl": 58.0, "yr": 10.0, "hl": Vector3(0.32, 1.13, 0.36)},
-		{"t": 13, "hip": Vector3(0.02, 1.00, 0.02), "hipr": Vector3(15, 48, 0), "chestr": Vector3(10, 24, 0), "headr": Vector3(-14, -68, 0), "hr": Vector3(-0.10, 1.21, 0.52), "way": Vector3(0.0, 0.0, 1.0), "slip": 0.14, "gap": 0.9, "rl": 40.0},
-		{"t": 17, "hard": true, "hip": Vector3(-0.02, 0.88, 0.32), "hipr": Vector3(20, 33, -2), "chestr": Vector3(16, 0, 0), "headr": Vector3(-24, -28, 0), "hr": Vector3(-0.1, 1.14, 1.16), "way": Vector3(0.01, -0.02, 1.0), "slip": 0.66, "gap": 0.36, "yr": 8.0, "er": Vector3(-0.3, -1.33, -0.04)},
+		{"t": 4, "gap": 0.8, "hr": Vector3(-0.25, 1.37, 0.33), "slip": 0.07, "way": Vector3(-0.36, 0.34, 0.56)},
+		{"t": 8, "hip": Vector3(0.05, 0.96, -0.20), "hipr": Vector3(8, 52, 0), "chestr": Vector3(8, 22, 0), "headr": Vector3(-8, -68, 0), "hr": Vector3(-0.1, 1.19, 0.4), "way": Vector3(0.0, 0.01, 1.0), "slip": 0.08, "gap": 0.9, "flat": Vector3(1, 0, 0), "el": Vector3(0.5, 0.2, -0.9), "yl": 58.0, "yr": 10.0, "hl": Vector3(0.32, 1.13, 0.36)},
+		{"t": 13, "hip": Vector3(0.02, 1.00, 0.02), "hipr": Vector3(15, 48, 0), "chestr": Vector3(10, 24, 0), "headr": Vector3(-14, -68, 0), "hr": Vector3(-0.11, 1.21, 0.57), "way": Vector3(0.0, 0.0, 1.0), "slip": 0.14, "gap": 0.9, "rl": 40.0},
+		{"t": 17, "hard": true, "hip": Vector3(-0.02, 0.88, 0.32), "hipr": Vector3(20, 33, -2), "chestr": Vector3(16, 0, 0), "headr": Vector3(-24, -28, 0), "hr": Vector3(-0.1, 1.14, 1.19), "way": Vector3(0.01, -0.02, 1.0), "slip": 0.63, "gap": 0.39, "yr": 8.0, "er": Vector3(-0.3, -1.33, -0.04)},
 		{"t": 23, "hip": Vector3(-0.02, 0.84, 0.37), "chestr": Vector3(18, -3, 0), "hr": Vector3(-0.10, 1.12, 1.21), "way": Vector3(0.01, -0.02, 1.0), "slip": 0.62, "gap": 0.36, "rl": 40.0, "hl": Vector3(0.22, 1.19, 0.34)},
-		{"t": 31, "hip": Vector3(0.0, 0.99, 0.10), "hipr": Vector3(10, 34, 0), "chestr": Vector3(10, 16, 0), "headr": Vector3(-10, -46, 0), "hr": Vector3(-0.18, 1.18, 0.29), "way": Vector3(0.0, 0.10, 1.0), "slip": 0.34, "gap": 0.67, "el": Vector3(1.0, -0.1, -0.5), "yl": 40.0},
-		{"t": 36, "gap": 0.83, "hr": Vector3(-0.27, 1.33, 0.39), "slip": 0.06, "way": Vector3(-0.22, 0.31, 0.73)},
-		{"t": 40, "gap": 0.89, "hr": Vector3(-0.34, 1.45, 0.34), "slip": 0.01, "way": Vector3(-0.71, 0.62, 0.35)},
+		{"t": 31, "hip": Vector3(0.0, 0.99, 0.10), "hipr": Vector3(10, 34, 0), "chestr": Vector3(10, 16, 0), "headr": Vector3(-10, -46, 0), "hr": Vector3(0.06, 1.32, 0.62), "way": Vector3(-0.92, 0.3, 0.25), "slip": 0.34, "gap": 0.67, "el": Vector3(1.0, -0.1, -0.5), "yl": 40.0, "hl": Vector3(0.24, 1.21, 0.35)},
+		{"t": 36, "gap": 0.83, "hr": Vector3(-0.27, 1.33, 0.39), "slip": 0.08, "way": Vector3(-0.58, 0.49, 0.65)},
+		{"t": 40, "gap": 0.89, "hr": Vector3(-0.34, 1.45, 0.34), "slip": 0.01, "way": Vector3(-0.73, 0.53, 0.44), "er": Vector3(-0.82, -0.94, 0.04)},
 		{"t": 44, "all": true, "hl": Vector3(0.28, 1.11, 0.34), "slip": 0.08}],
 	# Straight up and straight down, square to them, the feet under him. He is as tall as he can be, and he waits there; then
 	# there is nothing of him left above the pole.
@@ -109,14 +109,14 @@ const WOLF: Dictionary = {
 		{"t": 52.0, "all": true}],
 	# From where that one ended, over its left side: it lets go of the ground with everything at once, and the iron rips upwards.
 	&"abyssal_rise": [
-		{"t": 5.0, "hip": Vector3(0.14, 0.56, 0.02), "hipr": Vector3(48, 40, 8), "chestr": Vector3(48, 52, 14), "neckr": Vector3(108, -48, 0), "look": Vector3(16, -22, 0), "jaw": 4.0, "hr": Vector3(0.64, 0.58, 0.36), "aim": Vector3(0.34, -0.07, -0.94), "out": 0.71, "hl": Vector3(0.5, 0.4, 0.45)},
-		{"t": 9.0, "hip": Vector3(0.06, 0.84, 0.18), "hipr": Vector3(28, 12, 2), "chestr": Vector3(34, 44, 8), "hr": Vector3(0.34, 0.74, 0.65), "aim": Vector3(0.70, -0.30, 0.62), "jaw": 34.0, "rr": 30.0, "out": 0.64},
-		{"t": 11.0, "hip": Vector3(0.0, 1.06, 0.26), "hipr": Vector3(12, -8, 0), "chestr": Vector3(18, 4, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "hr": Vector3(-0.06, 1.12, 1.02), "aim": Vector3(0.02, 0.10, 1.0), "hl": Vector3(0.78, 0.72, -0.24)},
+		{"t": 5.0, "hip": Vector3(0.14, 0.56, 0.02), "hipr": Vector3(48, 40, 8), "chestr": Vector3(48, 52, 14), "neckr": Vector3(108, -48, 0), "look": Vector3(16, -22, 0), "jaw": 4.0, "hr": Vector3(0.67, 0.58, 0.41), "aim": Vector3(0.34, -0.07, -0.94), "out": 0.73, "hl": Vector3(0.5, 0.4, 0.45)},
+		{"t": 9.0, "hip": Vector3(0.06, 0.84, 0.18), "hipr": Vector3(28, 12, 2), "chestr": Vector3(34, 44, 8), "hr": Vector3(0.34, 0.74, 0.65), "aim": Vector3(0.70, -0.30, 0.62), "jaw": 34.0, "rr": 30.0, "out": 0.64, "el": Vector3(1.44, -0.15, -1.21), "hl": Vector3(0.71, 0.53, 0.04)},
+		{"t": 11.0, "hip": Vector3(0.0, 1.06, 0.26), "hipr": Vector3(12, -8, 0), "chestr": Vector3(18, 4, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "hr": Vector3(-0.06, 1.12, 1.02), "aim": Vector3(0.02, 0.10, 1.0), "hl": Vector3(0.78, 0.72, -0.24), "out": 0.61},
 		{"t": 14.0, "hip": Vector3(-0.06, 1.17, 0.18), "hipr": Vector3(2, -22, -4), "chestr": Vector3(2, -30, -10), "neckr": Vector3(44, 34, 0), "look": Vector3(4, 14, 0), "jaw": 52.0, "hr": Vector3(-0.46, 1.90, 0.52), "aim": Vector3(-0.26, 0.92, 0.28), "hl": Vector3(0.92, 0.94, -0.10), "rr": 20.0, "rl": 30.0},
 		{"t": 19.0, "hip": Vector3(-0.08, 1.13, 0.14), "chestr": Vector3(0, -38, -12), "neckr": Vector3(42, 42, 0), "hr": Vector3(-0.62, 1.90, 0.08), "aim": Vector3(-0.24, 0.62, -0.74), "out": 0.62, "jaw": 38.0, "rr": 0.0, "rl": 14.0},
 		{"t": 27.0, "chestr": Vector3(10, -34, -8), "hip": Vector3(-0.06, 1.02, 0.08), "hr": Vector3(-0.68, 1.76, 0.02)},
-		{"t": 34, "aim": Vector3(-0.31, -0.17, 0.16), "hr": Vector3(-0.68, 1.36, 0.13), "out": 0.49},
-		{"t": 37, "aim": Vector3(-0.55, -0.2, 0.8), "hr": Vector3(-0.78, 0.92, 0.16)},
+		{"t": 34, "aim": Vector3(-0.31, -0.17, 0.16), "hr": Vector3(-1.03, 1.28, 0.32), "out": 0.23, "hl": Vector3(0.71, 0.83, 0.24)},
+		{"t": 37, "aim": Vector3(-0.55, -0.2, 0.8), "hr": Vector3(-0.9, 0.85, 0.22), "out": 0.32},
 		{"t": 46.0, "all": true}],
 	# It is up there already, so it jumps. The points go down first and it lands on top of them, on the other hand, on whoever it is.
 	&"abyssal_fall": [
@@ -130,12 +130,12 @@ const WOLF: Dictionary = {
 	# Down on its hands, lower and further back than it needs to be, and still for a moment. Then the hind legs go off.
 	# On the way its right hand lays the iron across its back, over the shoulder; it is let go when it lies there.
 	&"beast_crouch": [
-		{"t": 4.0, "hr": Vector3(-0.64, 1.14, 0.36), "aim": Vector3(-0.15, 0.20, 0.97), "out": 0.30, "er": Vector3(-1.0, 0.2, -0.5)},
-		{"t": 7.0, "hip": Vector3(0, 0.70, -0.42), "hipr": Vector3(66, 0, 0), "chestr": Vector3(16, 0, 0), "neckr": Vector3(76, 0, 0), "look": Vector3(2, 0, 0), "jaw": 4.0, "hl": Vector3(0.22, 0.24, 0.52), "hr": Vector3(-0.32, 1.26, 0.14), "aim": Vector3(0.34, 0.42, 0.84), "out": 0.14, "er": Vector3(-1.0, 0.5, 0.0)},
-		{"t": 9.5, "hr": Vector3(-0.34, 1.06, 0.52), "aim": Vector3(0, 1, 0.12), "out": 0.01, "hip": Vector3(0, 0.65, -0.45)},
-		{"t": 13.0, "hip": Vector3(0, 0.56, -0.56), "hipr": Vector3(66, 0, 0), "chestr": Vector3(18, 0, 0), "neckr": Vector3(74, 0, 0), "jaw": 18.0, "aim": Vector3(-0.08, 1, -0.03), "el": Vector3(0.19, 0.62, -1.74), "hr": Vector3(-0.4, 0.47, 0.56), "out": 0.17},
-		{"t": 15.0, "hr": Vector3(-0.23, 0.29, 0.47), "er": Vector3(-0.45, 0.05, -1.0), "out": 0.05},
-		{"t": 18.0, "hip": Vector3(0, 0.88, -0.10), "hipr": Vector3(74, 0, 0), "chestr": Vector3(0, 0, 0), "neckr": Vector3(66, 0, 0), "jaw": 30.0, "hl": Vector3(0.20, 0.40, 0.92), "hr": Vector3(-0.20, 0.34, 0.86), "rl": 34.0, "rr": 34.0},
+		{"t": 4.0, "hr": Vector3(-0.64, 1.14, 0.38), "aim": Vector3(-0.15, 0.20, 0.97), "out": 0.28, "er": Vector3(-1.0, 0.2, -0.5)},
+		{"t": 7.0, "hip": Vector3(0, 0.70, -0.42), "hipr": Vector3(66, 0, 0), "chestr": Vector3(16, 0, 0), "neckr": Vector3(76, 0, 0), "look": Vector3(2, 0, 0), "jaw": 4.0, "hl": Vector3(0.22, 0.24, 0.52), "hr": Vector3(-0.33, 1.27, 0.16), "aim": Vector3(0.34, 0.42, 0.84), "out": 0.21, "er": Vector3(-1.0, 0.5, 0.0)},
+		{"t": 9.5, "hr": Vector3(-0.37, 1.05, 0.51), "aim": Vector3(-0.17, 0.96, 0.2), "out": 0.0, "hip": Vector3(0, 0.65, -0.45), "chestr": Vector3(17, 1, -1), "er": Vector3(-0.57, 0.35, 0.02), "hl": Vector3(0.23, 0.29, 0.58)},
+		{"t": 13.0, "hip": Vector3(-0.02, 0.61, -0.51), "hipr": Vector3(66, -1, 1), "chestr": Vector3(20, 3, 1), "neckr": Vector3(74, 0, 0), "jaw": 18.0, "aim": Vector3(-0.1, 0.98, 0.2), "el": Vector3(-0.47, 0.8, -1.76), "hr": Vector3(-0.58, 0.36, 0.66), "out": 0.38, "er": Vector3(-1.02, 0.06, -0.13), "hl": Vector3(0.41, 0.28, 0.79)},
+		{"t": 15.0, "hr": Vector3(-0.44, 0.18, 0.65), "er": Vector3(-0.45, 0.05, -1.0), "out": 0.11, "aim": Vector3(0.07, 0.99, 0.09), "hip": Vector3(-0.01, 0.7, -0.39), "hipr": Vector3(69, 0, 1), "hl": Vector3(0.37, 0.31, 1)},
+		{"t": 18.0, "hip": Vector3(0, 0.88, -0.10), "hipr": Vector3(74, 0, 0), "chestr": Vector3(0, 0, 0), "neckr": Vector3(66, 0, 0), "jaw": 30.0, "hl": Vector3(0.21, 0.4, 0.95), "hr": Vector3(-0.22, 0.32, 0.94), "rl": 34.0, "rr": 34.0, "el": Vector3(-0.25, 0.54, -1.54), "out": 0.33},
 		{"t": 34.0, "all": true}],
 	# It does not stop and strike: it leaves the ground, and what hits them is all of it, the right shoulder first, both hands open.
 	# It comes down on those hands with them under it, and has to brake.
@@ -167,14 +167,14 @@ const WOLF: Dictionary = {
 		{"t": 32.0, "hip": Vector3(0, 0.86, -0.12), "hipr": Vector3(18, -4, 0), "chestr": Vector3(12, -6, 0), "neckr": Vector3(62, 6, 0), "look": Vector3(12, 0, 0), "jaw": 18.0, "hr": Vector3(-0.2, 1.7, 0.57), "aim": Vector3(0.0, 0.96, 0.24), "out": 0.53},
 		{"t": 36, "aim": Vector3(0, 0.82, -0.34), "hr": Vector3(-0.19, 1.9, 0.41), "out": 0.62},
 		{"t": 40.0, "hip": Vector3(0, 1.12, -0.02), "hipr": Vector3(2, -2, 0), "chestr": Vector3(-8, -4, 0), "neckr": Vector3(34, 4, 0), "look": Vector3(4, 0, 0), "jaw": 52.0, "hr": Vector3(-0.18, 2.10, 0.26), "aim": Vector3(0, 0.60, -0.80), "out": 0.60, "rl": 24.0, "rr": 24.0},
-		{"t": 44.0, "hip": Vector3(0, 1.06, 0.0), "chestr": Vector3(-11, -4, 0), "hr": Vector3(-0.19, 2.07, 0.17), "aim": Vector3(0, 0.48, -0.88), "rl": 0.0, "rr": 0.0},
-		{"t": 47.5, "hip": Vector3(0, 1.36, 0.16), "hipr": Vector3(16, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(24, 0, 0), "hr": Vector3(-0.16, 2.20, 0.74), "aim": Vector3(0, 0.80, 0.60), "rl": 40.0, "rr": 40.0},
-		{"t": 50.0, "hard": true, "hip": Vector3(0, 0.66, 0.24), "hipr": Vector3(40, -3, -4), "chestr": Vector3(36, 2, 0), "neckr": Vector3(90, 0, 0), "look": Vector3(40, 0, 0), "jaw": 12.0, "hr": Vector3(-0.12, 0.72, 1.20), "aim": Vector3(0, -0.34, 0.94), "out": 0.66, "rl": 0.0, "rr": 0.0, "el": Vector3(0.83, 0.43, -1.02)},
-		{"t": 54.0, "hip": Vector3(0, 0.46, 0.14), "hipr": Vector3(50, 2, 0), "chestr": Vector3(44, 2, 0), "neckr": Vector3(104, 0, 0), "look": Vector3(56, 0, 0), "hr": Vector3(-0.12, 0.61, 1.17), "out": 0.69},
+		{"t": 44.0, "hip": Vector3(0, 1.06, 0.0), "chestr": Vector3(-11, -4, 0), "hr": Vector3(-0.19, 2.07, 0.17), "aim": Vector3(0, 0.48, -0.88), "both": 1.0, "hl": Vector3(0.45, 1.2, 0.4), "rl": 0.0, "rr": 0.0},
+		{"t": 47.5, "hip": Vector3(0, 1.36, 0.16), "hipr": Vector3(16, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(24, 0, 0), "hr": Vector3(-0.16, 2.20, 0.74), "aim": Vector3(0, 0.80, 0.60), "both": 0.0, "hl": Vector3(0.50, 1.95, 0.86), "rl": 40.0, "rr": 40.0},
+		{"t": 50.0, "hard": true, "hip": Vector3(0, 0.66, 0.24), "hipr": Vector3(40, -3, -4), "chestr": Vector3(36, 2, 0), "neckr": Vector3(90, 0, 0), "look": Vector3(40, 0, 0), "jaw": 12.0, "hr": Vector3(-0.12, 0.72, 1.20), "aim": Vector3(0, -0.34, 0.94), "out": 0.68, "rl": 0.0, "rr": 0.0, "hl": Vector3(0.46, 0.12, 1.10), "el": Vector3(0.9, 0.3, -0.5)},
+		{"t": 54.0, "hip": Vector3(0, 0.46, 0.14), "hipr": Vector3(50, 2, 0), "chestr": Vector3(44, 2, 0), "neckr": Vector3(104, 0, 0), "look": Vector3(56, 0, 0), "hr": Vector3(-0.12, 0.61, 1.17), "out": 0.71, "hl": Vector3(0.48, 0.10, 1.04), "el": Vector3(0.9, 0.3, -0.5)},
 		{"t": 60.0, "hip": Vector3(0, 0.54, 0.16), "chestr": Vector3(38, 2, 0), "hr": Vector3(-0.12, 0.66, 1.14)},
-		{"t": 70.0, "hip": Vector3(0, 0.52, 0.14), "chestr": Vector3(40, 2, 0), "neckr": Vector3(108, 4, 0), "look": Vector3(60, 0, 6), "jaw": 30.0, "hr": Vector3(-0.12, 0.66, 1.12), "aim": Vector3(0, -0.34, 0.94), "both": 1.0},
-		{"t": 74, "aim": Vector3(-0.22, -0.46, 0.86), "el": Vector3(0.76, 1, -1.22), "hr": Vector3(-0.34, 0.69, 1), "out": 0.58},
-		{"t": 79.0, "both": 0.0, "hr": Vector3(-0.65, 0.71, 0.68), "aim": Vector3(-0.52, -0.20, 0.83), "hip": Vector3(-0.06, 0.80, -0.04), "hipr": Vector3(28, -14, -4), "chestr": Vector3(38, -22, -8), "neckr": Vector3(90, 26, 0), "look": Vector3(20, 14, 12), "out": 0.56},
+		{"t": 70.0, "hip": Vector3(0, 0.52, 0.14), "chestr": Vector3(40, 2, 0), "neckr": Vector3(108, 4, 0), "look": Vector3(60, 0, 6), "jaw": 30.0, "hr": Vector3(-0.14, 0.66, 1.18), "aim": Vector3(0, -0.34, 0.94)},
+		{"t": 74, "aim": Vector3(-0.22, -0.46, 0.86), "hr": Vector3(-0.36, 0.69, 1.06), "out": 0.58},
+		{"t": 79.0, "hl": Vector3(0.50, 0.14, 0.92), "hr": Vector3(-0.65, 0.71, 0.68), "aim": Vector3(-0.52, -0.20, 0.83), "hip": Vector3(-0.06, 0.80, -0.04), "hipr": Vector3(28, -14, -4), "chestr": Vector3(38, -22, -8), "neckr": Vector3(90, 26, 0), "look": Vector3(20, 14, 12), "out": 0.56},
 		{"t": 96.0, "all": true}]}
 
 ## Which one it takes up from, and at which tick of that one it is as a rule left.

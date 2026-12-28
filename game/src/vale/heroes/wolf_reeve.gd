@@ -10,6 +10,7 @@ const PRONE: Dictionary = {"hip": Vector3(0, 0.93, -0.42), "hipr": Vector3(80, 0
 ## weight of the iron. It does not hold itself; something holds it up.
 const BOWED: Dictionary = {"hip": Vector3(0.02, 0.985, -0.13), "hipr": Vector3(15, 7, -3), "chestr": Vector3(38, 8, 7), "neckr": Vector3(108, -6, 0), "look": Vector3(46, -8, 9), "jaw": 15.0,
 	"hl": Vector3(0.48, 0.66, 0.34), "hr": Vector3(-0.54, 0.64, 0.16), "fl": Vector3(0.33, 0, 0.16), "fr": Vector3(-0.38, 0, -0.10)}
+const SECOND: Vector3 = Vector3(0, -0.100, -0.068)   # and in the left one, whose fingers are its own, when they are shut
 const GRASP: Vector3 = Vector3(0, -0.108, 0.040)   # where in the shut hand the pole lies
 const POINTS: float = 0.80      # from where the hand is on it to the points, as in the man's
 const END: float = 1.24         # and to the other end
@@ -17,11 +18,13 @@ const RUNS: float = 0.46        # how far the pole has run out through its hand 
 ## The fork in one hand, held by its end. It hangs there, and then all of it goes: the iron comes round and drags the body
 ## after it, further than anyone who meant to stay on his feet would let it.
 const REAVE_A: Array = [
-	{"t": 5.0, "hip": Vector3(-0.06, 0.8, -0.26), "hipr": Vector3(26, -30, -4), "chestr": Vector3(34, -46, -10), "neckr": Vector3(88, 50, 0), "look": Vector3(24, 26, 0), "jaw": 6.0, "hr": Vector3(-0.72, 0.74, -0.52), "aim": Vector3(-0.35, -0.18, -0.92), "out": 0.6, "hl": Vector3(0.3, 0.8, 0.62), "fl": Vector3(0.36, 0, 0.4), "fr": Vector3(-0.42, 0, -0.42)},
-	{"t": 8.0, "hip": Vector3(0, 0.92, 0.02), "hr": Vector3(-0.95, 0.98, 0.1), "aim": Vector3(-1.0, -0.05, -0.1), "jaw": 30.0},
+	{"t": 5.0, "hip": Vector3(-0.06, 0.8, -0.26), "hipr": Vector3(26, -30, -4), "chestr": Vector3(34, -46, -10), "neckr": Vector3(88, 50, 0), "look": Vector3(24, 26, 0), "jaw": 6.0, "hr": Vector3(-0.75, 0.74, -0.55), "aim": Vector3(-0.35, -0.18, -0.92), "out": 0.54, "hl": Vector3(0.3, 0.8, 0.62), "fl": Vector3(0.36, 0, 0.4), "fr": Vector3(-0.42, 0, -0.42)},
+	{"t": 8.0, "hip": Vector3(0, 0.92, 0.02), "hr": Vector3(-0.96, 0.98, 0.12), "aim": Vector3(-1.0, -0.05, -0.1), "jaw": 30.0},
 	{"t": 10.0, "hard": true, "hip": Vector3(0.06, 0.96, 0.3), "hipr": Vector3(18, 26, 4), "chestr": Vector3(24, 38, 8), "neckr": Vector3(72, -34, 0), "look": Vector3(20, -12, 0), "hr": Vector3(-0.1, 1.06, 0.92), "aim": Vector3(0.1, 0.02, 1.0), "hl": Vector3(0.82, 0.9, -0.3), "fr": Vector3(-0.34, 0, 0.62), "fl": Vector3(0.36, 0, -0.3)},
-	{"t": 12.0, "hr": Vector3(0.46, 1.14, 0.62), "aim": Vector3(0.96, 0.14, 0.3), "chestr": Vector3(20, 56, 12)},
-	{"t": 16.0, "hip": Vector3(0.16, 0.9, 0.3), "hipr": Vector3(20, 40, 10), "chestr": Vector3(28, 62, 16), "neckr": Vector3(84, -60, 0), "look": Vector3(24, -30, 10), "hr": Vector3(0.52, 1.22, 0.2), "aim": Vector3(0.55, 0.3, -0.78), "out": 0.6, "hl": Vector3(0.86, 0.8, -0.42), "jaw": 18.0},
+	{"t": 12.0, "hr": Vector3(0.46, 1.14, 0.62), "aim": Vector3(0.96, 0.14, 0.3), "chestr": Vector3(20, 56, 12), "er": Vector3(-0.33, -0.09, -0.54), "out": 0.62},
+	{"t": 16.0, "hip": Vector3(0.16, 0.9, 0.3), "hipr": Vector3(20, 40, 10), "chestr": Vector3(28, 62, 16), "neckr": Vector3(84, -60, 0), "look": Vector3(24, -30, 10), "hr": Vector3(0.52, 1.22, 0.2), "aim": Vector3(0.55, 0.3, -0.78), "out": 0.63, "hl": Vector3(0.86, 0.8, -0.42), "jaw": 18.0, "el": Vector3(0.84, 0.53, -0.93), "er": Vector3(-0.13, -0.03, -0.37)},
+	{"t": 20, "aim": Vector3(0.16, 0.1, -0.37), "hl": Vector3(0.87, 0.79, -0.25), "hr": Vector3(0.27, 1.1, 0.3), "out": 0.58},
+	{"t": 24, "aim": Vector3(-0.2, -0.28, 0.39), "hl": Vector3(0.73, 0.78, 0.08), "hr": Vector3(-0.36, 0.89, 0.32), "out": 0.5},
 	{"t": 28.0, "all": true}]
 ## Back the way it came, from over the other shoulder.
 const REAVE_B: Array = [
@@ -43,13 +46,13 @@ const REAVE_C: Array = [
 const HEW: Array = [
 	{"t": 9.0, "hard": true, "hip": Vector3(0, 0.60, -0.24), "hipr": Vector3(44, -8, 0), "chestr": Vector3(56, -20, -4), "neckr": Vector3(98, 24, 0), "look": Vector3(8, 4, 0), "jaw": 5.0, "hr": Vector3(-0.52, 1.16, -0.2), "aim": Vector3(0.8, 0.14, -0.58), "out": 0.66, "hl": Vector3(0.4, 0.12, 0.46), "fl": Vector3(0.42, 0, 0.22), "fr": Vector3(-0.46, 0, -0.34)},
 	{"t": 14, "aim": Vector3(0.8, 0.13, -0.59), "hip": Vector3(0.02, 0.61, -0.23), "hr": Vector3(-0.49, 1.16, -0.27), "out": 0.95},
-	{"t": 18, "aim": Vector3(0.8, 0.11, -0.6), "hip": Vector3(0.01, 0.56, -0.22), "hipr": Vector3(47, -15, 2), "hl": Vector3(0.43, 0.12, 0.49), "hr": Vector3(-0.65, 1.13, -0.23), "out": 0.6},
+	{"t": 18, "aim": Vector3(0.8, 0.11, -0.6), "hip": Vector3(0.02, 0.56, -0.17), "hipr": Vector3(48, -20, 4), "hl": Vector3(0.43, 0.12, 0.49), "hr": Vector3(-0.78, 1.16, -0.15), "out": 0.54},
 	{"t": 22.0, "hip": Vector3(0, 0.55, -0.28), "hipr": Vector3(46, -10, 0), "chestr": Vector3(59, -24, -5), "look": Vector3(2, 6, 4), "jaw": 9.0, "hr": Vector3(-0.52, 1.12, -0.24), "aim": Vector3(0.8, 0.1, -0.6), "hl": Vector3(0.4, 0.12, 0.42)},
 	{"t": 26.0, "hip": Vector3(0, 1.16, 0.05), "hipr": Vector3(-8, -4, 0), "chestr": Vector3(-16, -14, 0), "neckr": Vector3(30, 14, 0), "look": Vector3(2, 0, 0), "jaw": 44.0, "hr": Vector3(-0.38, 2.02, 0.02), "aim": Vector3(0.05, 0.9, -0.42), "hl": Vector3(0.72, 1.4, 0.36), "fl": Vector3(0.34, 0.32, 0.3), "fr": Vector3(-0.34, 0.14, -0.1)},
 	{"t": 28.0, "hr": Vector3(-0.25, 1.92, 0.6), "aim": Vector3(0, 0.86, 0.52)},
 	{"t": 30.0, "hard": true, "hip": Vector3(0, 0.66, 0.36), "hipr": Vector3(40, 4, 0), "chestr": Vector3(50, 8, 4), "neckr": Vector3(104, -6, 0), "look": Vector3(40, 0, 0), "jaw": 20.0, "hr": Vector3(-0.1, 0.76, 0.98), "aim": Vector3(0, -0.3, 0.95), "out": 0.66, "hl": Vector3(0.74, 0.92, -0.38), "fl": Vector3(0.42, 0, 0.66), "fr": Vector3(-0.42, 0, -0.3)},
 	{"t": 36.0, "chestr": Vector3(46, 6, 4), "hr": Vector3(-0.11, 0.73, 1.12), "out": 0.55},
-	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(-0.05, -0.34, 0.94), "hr": Vector3(-0.11, 0.74, 1.08), "out": 0.48},
+	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(-0.1, -0.38, 0.92), "hr": Vector3(-0.11, 0.74, 1.08), "out": 0.49},
 	{"t": 50.0, "hr": Vector3(-0.52, 0.72, 0.56), "aim": Vector3(-0.34, -0.24, 0.91), "hip": Vector3(0, 0.78, 0.16), "chestr": Vector3(40, -10, 0), "out": 0.6},
 	{"t": 62.0, "all": true}]
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
@@ -779,6 +782,35 @@ func _take(floor_y: float) -> void:
 	_over = over
 	fork = Transform3D(Basis((from * Quaternion.IDENTITY.slerpni(over, k)).normalized()), back.origin.lerp(held.origin, k) + (chest.basis.z * -0.16 - chest.basis.x * 0.20) * sin(PI * k) * minf(1.0, back.origin.distance_to(held.origin) * 1.5)).scaled_local(Vector3.ONE * lerpf(0.80, 1.0, k))
 	_parts["sword"].global_transform = fork
+	_second_hand()
+
+
+## The left hand on the pole: turned across it, shut round it, the wrist as far off it as a palm is deep.
+func _second_hand() -> void:
+	var k := _both()
+	if k <= 0.0:
+		return
+	var from: Vector3 = _parts["upper_l"].global_position
+	var bent: Vector3 = _parts["fore_l"].global_position
+	var fist: Node3D = _parts["fist_l"]
+	var wrist := fist.global_position
+	var arm := (bent - wrist).normalized()
+	var y := arm - _way * arm.dot(_way)
+	y = y.normalized() if y.length() > 0.12 else (Vector3.UP - _way * _way.y).normalized()
+	var hand := Basis(-_way, y, y.cross(_way))
+	var on := fork.origin + _way * maxf((wrist - fork.origin).dot(_way), 0.09 - END)
+	var to := wrist.lerp(on - hand * SECOND, k)
+	to = from + (to - from).limit_length((arms.x + arms.y) * 0.985)
+	var elbow := _elbow(from, to, arms.x, arms.y, bent - from.lerp(wrist, 0.5))
+	var front := (global_basis.z - global_basis.x * 0.45).normalized()
+	_parts["upper_l"].global_transform = _hang(from, elbow, front)
+	_parts["fore_l"].global_transform = _hang(elbow, to, front)
+	fist.global_transform = Transform3D(Basis(fist.global_basis.get_rotation_quaternion().slerp(hand.get_rotation_quaternion(), k)), to)
+
+
+## How much of its left hand is on the pole now.
+func _both() -> float:
+	return smoothstep(0.55, 0.95, float(_grips.get("both", 0.0))) if armed > 0.9 and moves.has(_doing) else 0.0
 
 
 ## The fork, slung: its head up behind the left shoulder, its end by the right hip.
@@ -1051,6 +1083,10 @@ func _hand(side: String, move: String) -> void:
 		else:
 			want = GRIPS["fold"] if foot.air < 0.55 else GRIPS["meet"]
 			quick = 0.24
+	elif side == "_l" and _both() > 0.5:
+		want = GRIPS["shut"]
+		quick = 0.45
+		free = 0.0
 	elif moves.has(move):
 		want = GRIPS["rake"]
 		quick = 0.45

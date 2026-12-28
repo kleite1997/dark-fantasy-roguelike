@@ -55,6 +55,7 @@ func road_near(at: Vector2) -> Vector2:
 const HEEL: float = 0.30      # of a foot, behind the ankle
 const BROAD: float = 0.05     # metres: half its width
 const CLEAR: float = 0.02     # from a step it does not stand on
+const TIP: float = 0.03       # and this much more in front, where the toes go when the heel comes up
 const EDGE: float = 0.06      # metres of it that have to be on a step
 
 
@@ -311,12 +312,13 @@ func footing(p: Vector3, forward: Vector3, reach: float) -> Array:
 	var normal := Vector3(-up.x, 1.0, -up.y).normalized()
 	var moves := Vector3.ZERO
 	var over := h
+	var ahead := forward.normalized()
 	var side := Vector3(forward.z, 0, -forward.x).normalized() * BROAD
 	for b: Dictionary in _near(p, 0):
 		if b["top"] > reach or b["top"] <= h:
 			continue
 		var d := Vector3(p.x - b["pos"].x, 0, p.z - b["pos"].z)
-		var on := -CLEAR       # how far the point of the sole that is deepest in lies from the edge
+		var on := -CLEAR - TIP       # how far the point of the sole that is deepest in lies from the edge
 		var out := Vector3.ZERO
 		for bit: Vector3 in [Vector3.ZERO, forward + side, forward - side, side - forward * HEEL, -side - forward * HEEL]:
 			var q := d + bit
@@ -328,13 +330,14 @@ func footing(p: Vector3, forward: Vector3, reach: float) -> Array:
 			if bit == Vector3.ZERO and minf(in_x, in_z) > 0.0:
 				on = 9.0
 				break
-		if on <= -CLEAR:
+		var clear := CLEAR + TIP * maxf(0.0, -out.dot(ahead))
+		if on <= -clear:
 			continue
 		if on > 0.0:
 			over = maxf(over, b["top"])
 		if on < EDGE:
 			if forward != Vector3.ZERO:
-				moves += out * (on + CLEAR)
+				moves += out * (on + clear)
 			continue
 		moves -= out * maxf(0.0, EDGE * 1.6 - on)
 		h = b["top"]

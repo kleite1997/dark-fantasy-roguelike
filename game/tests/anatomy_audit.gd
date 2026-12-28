@@ -76,6 +76,9 @@ class Seen:
 		if rig is HeroReeve and float(rig._last.get("gl", 0.0)) > 0.99 and float(rig._last.get("gr", 1.0)) > 0.99:
 			var palm: Vector3 = (rig as HeroReeve).sword.affine_inverse() * ((rig._parts["fist_l"] as Node3D).global_transform * HeroPierced.PALM)
 			off = maxf(off, Vector2(palm.x, palm.z).length())
+		elif rig is WolfReeve and (rig as WolfReeve)._both() >= 1.0:
+			var palm: Vector3 = (rig as WolfReeve).fork.affine_inverse() * ((rig._parts["fist_l"] as Node3D).global_transform * WolfReeve.SECOND)
+			off = maxf(off, Vector2(palm.x, palm.z).length())
 
 
 func _ready() -> void:

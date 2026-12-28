@@ -151,3 +151,10 @@ Measured (cloud): `sight_audit` in the yard's gap, pictures with under a third o
 `body_audit --every=3` 6204 runs, 0 faults; 611 tests. Audit: `audits/m1/2026-12-28-camera-light-change-code-qa.md` (its fixes not re-audited).
 Open: limbs through the body (knights' thread, next merge), real frame rate on Keanu's PC, saves surviving the new name on a real Windows,
 `diagnostico.ps1` never run, nobody has played it. Next here: enemies (step 8) with the attack categories of `src/vale/defence`.
+
+After the measurement on Keanu's PC (82fdd9f, RTX 3060 Ti: fights 286 to 339 FPS on average, worst frame 12.2 ms), for step 9 of the
+movement brief: ribbons, warning circles and shock rings are prepared while the place loads (`ValeView._warm`), because the first of
+each compiled five pipelines in the middle of play, at the same three places where the PC stopped for 84 to 103 ms. Seen in the
+engine's own counters with software drawing; not measured on the PC yet. A new effect with its own shader or vertex format needs its
+speck there. The 3.2 s frame while loading remains. A life bar beside the camera no longer gets coordinates in the millions
+("triangulation failed").

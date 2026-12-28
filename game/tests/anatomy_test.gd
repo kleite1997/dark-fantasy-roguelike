@@ -1,11 +1,7 @@
 class_name AnatomyTest
 extends RefCounted
 ## What must stay true of limbs, claws and pole against the body they belong to (Anatomy, Clearance). The whole table is in
-## tests/anatomy_audit.tscn; here is the part that must never break.
-
-## The worst a move may have inside him, in metres, and for how many limb-ticks: what is left after the poses were mended.
-## A new move has no line here: it has to be clear (CLEAN).
-const CLEAN: Vector2 = Vector2(0.045, 12)
+## tests/anatomy_audit.tscn.
 
 
 static func run(host: Node, check: Callable) -> void:
