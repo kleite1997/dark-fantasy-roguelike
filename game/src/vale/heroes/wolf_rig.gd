@@ -5,9 +5,10 @@ extends HeroRig
 ## The trunk's own y runs along the spine towards the head, its -z is the back.
 
 const TRUNK: Array[String] = ["hips", "chest", "neck", "head", "jaw", "thigh_l", "thigh_r", "shin_l", "shin_r", "hock_l", "hock_r", "foot_l", "foot_r", "upper_l", "upper_r", "fore_l", "fore_r", "fist_l", "fist_r"]
+## twist is about the axes of the world, whether it stands or lies along the ground: x tips all of it to its right, y turns the pelvis, z the chest on it.
 ## hipr turns the pelvis, chestr bends the spine on it. neckr and look are measured from the world, not from the back.
 const BASE: Dictionary = {"hip": Vector3(0, 1.2, -0.4), "hipr": Vector3(86, 0, 0), "chestr": Vector3(-4, 0, 0), "neckr": Vector3(48, 0, 0), "look": Vector3(6, 0, 0), "jaw": 6.0,
-	"hl": Vector3(0.17, 0, 0.52), "hr": Vector3(-0.17, 0, 0.44), "fl": Vector3(0.17, 0, -0.62), "fr": Vector3(-0.17, 0, -0.50), "rhl": 0.0, "rhr": 0.0, "rl": 0.0, "rr": 0.0, "heat": 1.7}
+	"hl": Vector3(0.17, 0, 0.52), "hr": Vector3(-0.17, 0, 0.44), "fl": Vector3(0.17, 0, -0.62), "fr": Vector3(-0.17, 0, -0.50), "rhl": 0.0, "rhr": 0.0, "rl": 0.0, "rr": 0.0, "heat": 1.7, "twist": Vector3.ZERO}
 
 var four: bool = true
 var stand: Dictionary = {}
@@ -122,8 +123,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_yield_pole(p, move if playing else "", t)
 	_settle(p)
 	var here := global_transform
-	hips = here * Transform3D(_turn(p["hipr"]), p["hip"])
-	chest = hips * Transform3D(_turn(p["chestr"]), Vector3(0, spine, 0))
+	hips = pelvis(p)
+	chest = breast(p, hips)
 	var roll := asin(clampf((here.basis.inverse() * chest.basis.x).y, -1.0, 1.0))
 	throat = Transform3D(here.basis * _turn(p["neckr"]) * Basis(Vector3.UP, 0.0), chest * neck)
 	var held := here.affine_inverse() * (throat * Vector3(0, neck_long, 0))
@@ -161,11 +162,22 @@ func _flat_out() -> float:
 
 
 func trunk(p: Dictionary) -> Array:
-	var hip := global_transform * Transform3D(_turn(p["hipr"]), p["hip"])
-	var breast := hip * Transform3D(_turn(p["chestr"]), Vector3(0, spine, 0))
-	var nape := breast * neck + global_basis * _turn(p["neckr"]) * Vector3(0, neck_long, 0)
+	var hip := pelvis(p)
+	var ribs := breast(p, hip)
+	var nape := ribs * neck + global_basis * _turn(p["neckr"]) * Vector3(0, neck_long, 0)
 	var snout := nape + global_basis * _turn(p["look"]) * Vector3(0, 0.02, 0.46) * skull
-	return _knees(p, hip, 0.09) + [[hip.origin, 0.20], [breast * Vector3(shoulders.x, shoulders.y, 0), 0.13], [breast * Vector3(-shoulders.x, shoulders.y, 0), 0.13], [nape, 0.15], [snout, 0.10]]
+	return _knees(p, hip, 0.09) + [[hip.origin, 0.20], [ribs * Vector3(shoulders.x, shoulders.y, 0), 0.13], [ribs * Vector3(-shoulders.x, shoulders.y, 0), 0.13], [nape, 0.15], [snout, 0.10]]
+
+
+func pelvis(p: Dictionary) -> Transform3D:
+	var twist: Vector3 = p["twist"]
+	return global_transform * Transform3D(_turn(Vector3(0, twist.y, 0)) * _turn(Vector3(0, 0, twist.x)) * _turn(p["hipr"]), p["hip"])
+
+
+func breast(p: Dictionary, hip: Transform3D) -> Transform3D:
+	var out := hip * Transform3D(_turn(p["chestr"]), Vector3(0, spine, 0))
+	out.basis = Basis(global_basis.y.normalized(), deg_to_rad((p["twist"] as Vector3).z)) * out.basis
+	return out
 
 
 func _walks_on() -> Array:
@@ -283,10 +295,12 @@ func _legs(p: Dictionary) -> void:
 				ankle = sole + (from + (ankle - from).limit_length(most) - sole).normalized() * hock
 			ankle = from + (ankle - from).limit_length(most)
 			sole = ankle + (sole - ankle).normalized() * hock
-		var knee := _elbow(from, ankle, legs.x, legs.y, turned * Vector3(s[1] * splay, 0.25, 1.0))
-		_parts["thigh" + s[0]].global_transform = _hang(from, knee, turned.z)
-		_parts["shin" + s[0]].global_transform = _hang(knee, ankle, turned.z)
-		_parts["hock" + s[0]].global_transform = _hang(ankle, sole + heel.y * 0.04, turned.z)
+		var bends := turned * _turn(Vector3(0, float(p.get("k" + s[0][1], 0.0)), 0)) * Vector3(s[1] * splay, 0.25, 1.0)
+		var knee := _elbow(from, ankle, legs.x, legs.y, bends)
+		var axis := bends.cross(ankle - from).normalized()
+		_parts["thigh" + s[0]].global_transform = _hinged(from, knee, axis)
+		_parts["shin" + s[0]].global_transform = _hinged(knee, ankle, axis)
+		_parts["hock" + s[0]].global_transform = _hinged(ankle, sole + heel.y * 0.04, turned.x)
 		_parts["foot" + s[0]].global_transform = Transform3D(turned * _turn(Vector3(tilt, 0, 0)), sole)
 
 

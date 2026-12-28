@@ -104,6 +104,8 @@ const GIVE: Vector2 = Vector2(5.5, 0.028)   # landing on its hands: degrees the 
 const RESTS: Array[float] = [0.024, 0.021, 0.004]   # how high the end of each joint of a finger lies when the hand stands
 const HIGH: float = 0.10       # how steeply a link of the tail may point up before it is held back
 const LAG: int = 3             # ticks each link of the tail comes after the one before
+const PALM: float = 40.0       # degrees a hand that stands may be turned against the chest
+const LEAN: Vector2 = Vector2(7.0, 13.0)
 const DROPS: float = 4.6        # metres a second at which two legs are no longer enough
 const STANDS: float = 3.0       # and at which it gets up again
 
@@ -181,6 +183,8 @@ var _grips: Dictionary = {}    # the pose as it is drawn now: where the pole is 
 var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights and something else has
 var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
 var _jolt_at: int = 60
+var turning: Turning = Turning.new()
+var _palms: Vector2                  # degrees each hand on the ground still points another way than the wolf
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _sunk: float = 0.0
 var _leans: bool = false    # its hands carry it
@@ -196,6 +200,8 @@ var _him: HeroReeve          # only asked for his shapes
 
 func _measure() -> void:
 	four = false
+	turning.ball = Vector2(claws_at, 7.0)
+	turning.most = LEAN
 	_him = HeroReeve.new()
 	_him._measure()
 	tone = _him.tone.duplicate()
@@ -357,8 +363,12 @@ func _walk(p: Dictionary) -> void:
 	var near_line := Vector3(lerpf(1.0, prowl.of("wide", run), off), 1, 1)
 	var after := Vector3(0, 0, -prowl.of("behind", run) * off)
 	var homes: Array = [p["fl"] * near_line + after, p["fr"] * near_line + after, PRONE["hl"], PRONE["hr"]]
+	var lagged := turning.hips
+	turning.turn(_time, atan2(here.basis.z.x, here.basis.z.z), going)
+	for i: int in 2:      # the hind legs hang from a rump that is still coming round
+		homes[i] = (homes[i] as Vector3).rotated(Vector3.UP, deg_to_rad(turning.hips * on))
+	gait.rump = deg_to_rad(turning.by + (turning.hips - lagged) * on)
 	gait.tick(here, going, homes, _time <= 1)
-	gait.keep_apart(here.basis, homes)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at
@@ -378,6 +388,7 @@ func _walk(p: Dictionary) -> void:
 	_lurch(p, bent, run)
 	whim.tick(speed < 0.2 and prone < 0.05 and dashing <= 0.0 and struck <= 0.0, wary == 0)
 	whim.lay_on(p)
+	_come_round(p, homes, on)
 	p["hip"] += Vector3(0, 0.10 * sin(PI * on) * (1.0 if not _down else 0.5), 0)   # it rises off its hands, and dives onto them
 	for i: int in 2:
 		var one: String = ["hl", "hr"][i]
@@ -387,6 +398,25 @@ func _walk(p: Dictionary) -> void:
 	_sunk = lerpf(_sunk, sinks, 0.45)
 	p["chestr"] += Vector3(GIVE.x * _sunk, 0, 0)
 	p["neckr"] -= Vector3(GIVE.x * 0.8 * _sunk, 0, 0)
+
+
+func wants(yaw: float) -> void:
+	turning.look = yaw
+
+
+## Head, shoulders, rump, and the tail after them (Turning). What it holds comes round with its chest; a hand that stands on the ground stays
+## as it was put down until it is lifted.
+func _come_round(p: Dictionary, homes: Array, on: float) -> void:
+	turning.down = on
+	turning.lay_on(p, global_transform, going, gait, homes, gait.span.y)
+	var by := _turn(Vector3(0, turning.chest * (1.0 - on), 0))
+	for key: String in ["hr", "hl", "aim", "er", "el"]:
+		p[key] = by * (p[key] as Vector3)
+	if passage.busy():
+		passage.turned(_turn(Vector3(0, turning.swung * (1.0 - on), 0)), ["hr", "hl", "aim", "er", "el"])
+	for i: int in 2:
+		var now := _palms[i] - turning.by
+		_palms[i] = clampf(now, turning.chest - PALM, turning.chest + PALM) if _leans and gait.feet[i + 2].down else lerpf(_palms[i], 0.0, Turning.SWINGS)
 
 
 ## How far a hand gives under the weight that has just come onto it: at once, and slowly back. 0 to 1.
@@ -615,12 +645,12 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 ## The trunk of a pose that is not drawn.
 func _moment(q: Dictionary, weight: float) -> Clearance.Moment:
 	var here := global_transform
-	var hip := here * Transform3D(_turn(q["hipr"]), q["hip"])
-	var breast := hip * Transform3D(_turn(q["chestr"]), Vector3(0, spine, 0))
-	var nape := Transform3D(here.basis * _turn(q["neckr"]), breast * neck)
+	var hip := pelvis(q)
+	var ribs := breast(q, hip)
+	var nape := Transform3D(here.basis * _turn(q["neckr"]), ribs * neck)
 	var skull_ := Transform3D(here.basis * _turn(q["look"]), nape * Vector3(0, neck_long, 0))
-	_trunks.append(breast)
-	return Clearance.moment([["chest", breast, Anatomy.WOLF_CHEST], ["hips", hip, Anatomy.HIPS], ["neck", nape, Anatomy.WOLF_NECK], ["head", skull_ * Transform3D(Anatomy.NOSE_UP, Vector3.ZERO), Anatomy.WOLF_HEAD]], [], weight)
+	_trunks.append(ribs)
+	return Clearance.moment([["chest", ribs, Anatomy.WOLF_CHEST], ["hips", hip, Anatomy.HIPS], ["neck", nape, Anatomy.WOLF_NECK], ["head", skull_ * Transform3D(Anatomy.NOSE_UP, Vector3.ZERO), Anatomy.WOLF_HEAD]], [], weight)
 
 
 func _yield_pole(p: Dictionary, move: String, t: float) -> void:
@@ -830,7 +860,7 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var pose := moves.get(_doing) as Pounce
 	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else pose.rests("h" + side[1], _at) if pose != null else 0.0
 	var roll: float = _last.get("rh" + side[1], 0.0)
-	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
+	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, _palms[0 if side == "_l" else 1] * on, 0)) * Vector3(0, -0.34, 0.94)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)
 	var from := chest * (shoulders * Vector3(s, 1, 1) + (clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), wrist, arms.x + arms.y) * (1.0 - on) if clear.on else Vector3.ZERO))
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
@@ -861,7 +891,7 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)
 	_parts["fore" + side].global_transform = _hang(elbow, hand, front)
 	var limp := (hand - elbow).normalized() * (1.0 if STROKES.has(_doing) else 0.45) + Vector3.DOWN * (0.12 if STROKES.has(_doing) else 0.75)   # in a blow the claws lead
-	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z + Vector3.UP * 0.6, on))
+	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z.rotated(Vector3.UP, deg_to_rad(_palms[0 if side == "_l" else 1])) + Vector3.UP * 0.6, on))
 
 
 # --- shapes --------------------------------------------------------------------------------------------

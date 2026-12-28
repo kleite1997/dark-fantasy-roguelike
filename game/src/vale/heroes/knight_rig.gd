@@ -193,7 +193,7 @@ func _legs(p: Dictionary) -> void:
 		var bends := flat_foot * _turn(Vector3(0, float(p.get("k" + s[0][1], 0.0)), 0)) * Vector3.BACK
 		var knee := _elbow(from, ankle, legs.x, legs.y, bends + Vector3.UP * 0.15)
 		_parts["thigh" + s[0]].global_transform = _hang(from, knee, bends)
-		_parts["shin" + s[0]].global_transform = _hang(knee, ankle, bends)
+		_parts["shin" + s[0]].global_transform = _hinged(knee, ankle, _parts["thigh" + s[0]].global_basis.x)
 		_parts["foot" + s[0]].global_transform = Transform3D(rolled, ankle - rolled * Vector3(0, 0.10, 0))
 		if _parts.has("toes" + s[0]):   # they stay flat while the heel comes up, and hang a little in the air
 			var up := maxf(0.0, rad_to_deg((flat_foot.inverse() * rolled).get_euler().x))
