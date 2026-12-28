@@ -110,6 +110,11 @@ static func _bone(m: LowPoly, a: Vector3, b: Vector3, r0: float, r1: float, side
 
 # --- movement ------------------------------------------------------------------------------------------
 
+## Which way (yaw) whoever moves him wants him to face, told before he is turned there.
+func wants(_yaw: float) -> void:
+	pass
+
+
 ## One tick of the world. `t` is the tick of the move being played; `speed` in metres a second.
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_time += 1

@@ -139,6 +139,7 @@ var _firm: Dictionary = {"_l": 0.0, "_r": 0.0}                       # and how f
 var braced: float = 0.0                      # how far he holds the shaft up before him
 var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(280, 620))
 var stride: Stride
+var turning: Turning = Turning.new()
 var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
 var _fore: Vector3                         # the free forearm: how far bent, how fast it goes, where the upper arm was
 var heft: float = 0.0                       # metres his load is above where his hand would have it
@@ -188,6 +189,10 @@ func go(way: String) -> void:
 	gait.push = stride.pair("push")
 
 
+func wants(yaw: float) -> void:
+	turning.look = yaw
+
+
 ## He breathes standing; going, the steps do it.
 func _stand(p: Dictionary) -> void:
 	var held := p.duplicate()
@@ -225,7 +230,6 @@ func _walk(p: Dictionary) -> void:
 	p["hip"] += Vector3(stride.side("x", ph, run), stride.both("y", ph, run), stride.both("z", ph, run)) * 0.01 * k
 	p["hipr"] = (p["hipr"] as Vector3).lerp(Vector3(stride.both("hip_lean", ph, run), stride.side("hip_turn", ph, run), stride.side("hip_tilt", ph, run)), k)
 	p["chestr"] = (p["chestr"] as Vector3).lerp(Vector3(stride.both("back_lean", ph - late, run), stride.side("back_turn", ph - late, run), stride.side("back_tilt", ph - late, run)), k)
-	p["hipr"] += Vector3(clampf(_surge.z * 0.35, -9.0, 9.0), 0, clampf(-_surge.x * 0.5, -8.0, 8.0))
 	var trunk: Vector3 = (p["hipr"] as Vector3) + (p["chestr"] as Vector3)
 	p["headr"] = (p["headr"] as Vector3).lerp(-trunk * Vector3(stride.own["still"], 0.92, stride.own["still"]), k)
 	# what he carries is heavy: it goes on up when he comes down, and sinks a moment after him
@@ -233,6 +237,8 @@ func _walk(p: Dictionary) -> void:
 	_load.y += (fell - _load.x) * 0.10 - _load.y * 0.30
 	_load.x += _load.y
 	heft = (_load.x - fell) * float(stride.own["heft"]) * k
+	turning.lay_on(p, _time, here, going, gait, gait.span.y)
+	_head_at.y += turning.glance
 	_arms_on(p, k, run, ph * TAU)
 	if braced > 0.0:   # the legs go on with what they do; the rest of him is behind the shaft
 		var up := smoothstep(0.0, 1.0, braced)
