@@ -71,25 +71,15 @@ static func moment(trunk: Array, legs: Array, weight: float = 1.0) -> Moment:
 	return out
 
 
-## The pose a body will be in `n` ticks from now, as far as it is known: the move goes on, and what is left of the last one melts
-## over `takes` ticks. Empty when nothing is known to change.
-static func soon(move: Keyed, gap: Dictionary, left: float, takes: float, keys: Array[String], p: Dictionary, t: float, n: int) -> Dictionary:
-	if move == null and left <= 0.0:
-		return {}
-	var u := maxf(0.0, left - n / takes)
-	var k := u * u * (3.0 - 2.0 * u)
-	var out: Dictionary
+## The pose a body will be in `n` ticks from now, as far as it is known: the move goes on, and what is left of the passage into it
+## runs out. Empty when nothing is known to change.
+static func soon(move: Keyed, passage: Passage, keys: Array[String], p: Dictionary, t: float, n: int) -> Dictionary:
 	if move != null:
-		out = move.at(minf(t + n, move.last))
+		var out := move.at(minf(t + n, move.last))
 		out.merge(p)
-	else:
-		out = p.duplicate()
-		k -= left * left * (3.0 - 2.0 * left)
-	if absf(k) > 0.001:
-		for key: String in keys:
-			if gap.has(key) and out.has(key):
-				out[key] = out[key] + gap[key] * k
-	return out
+		passage.lay(out, n, keys)
+		return out
+	return passage.onward(p, n, keys) if passage.busy() else {}
 
 
 func begin(here: Transform3D, moments: Array, p_cuts: bool, move: String = "") -> void:

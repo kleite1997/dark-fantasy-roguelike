@@ -20,6 +20,12 @@ var guard: Guard:                                  # made when first asked for: 
 		if guard == null:
 			guard = Guard.new(rules["player"]["guard"])
 		return guard
+var ways: ComboWays = ComboWays.new()
+var met: bool = false              # what he is doing has struck someone
+var dodged_ago: int = 999          # ticks since a dodge ended, since one was made at the last moment, since he has this body
+var slipped_ago: int = 999
+var changed_ago: int = 999
+var _slips: int = 0
 var blunt: Dictionary[StringName, Vector2i] = {}   # art -> blows still to land, ticks still to wait
 var _slot: int = 0                                 # the button he wants
 var _stick: Vector2
@@ -143,6 +149,8 @@ func _wants(stick: Vector2) -> void:
 
 
 func _swing_at(heavy: bool, stick: Vector2) -> bool:
+	if _by_a_way("heavy" if heavy else "light"):
+		return true
 	if action == ART:
 		if not doing.busy() or not doing.may_strike() or stamina <= 0.0:
 			return false
@@ -187,6 +195,8 @@ func _begin_art() -> bool:
 	var one := kit.at(beast, _slot)
 	if one == null:
 		return true   # nothing there: do not keep asking
+	if _by_a_way("art"):
+		return true
 	if action == ART and doing.busy():
 		var same := kit.book.root(doing.art) == one
 		var l := doing.open_link(self, one.id, ArtLink.By.SAME if same else ArtLink.By.OTHER)
@@ -203,6 +213,30 @@ func _begin_art() -> bool:
 		doing.stop()
 	_enter(one, 0)
 	return true
+
+
+## Takes the way that is open for this button (ComboWays), if it may be taken.
+func _by_a_way(button: String) -> bool:
+	if busy() or dash_t > 3 or heal_t > 0 or phase != "run":
+		return false
+	var way := ways.open(self, button)
+	if way.is_empty() or why_not(kit.book.root(way["to"])) != "" or kit.book.root(way["to"]).id in doing.chain:
+		return false
+	if action != ART:
+		doing.stop()
+	_enter(way["to"], way["enters"])
+	return true
+
+
+func _start(anim: String, length: int, hit_at: int) -> void:
+	met = false
+	super(anim, length, hit_at)
+
+
+func become(p_beast: bool) -> void:
+	if p_beast != beast:
+		changed_ago = 0
+	super(p_beast)
 
 
 func _enter(next: Art, enters: int) -> void:
@@ -242,6 +276,10 @@ func _act() -> void:
 
 func _breathe() -> void:
 	guard.tick(self)
+	dodged_ago = 0 if dash_t > 0 else mini(dodged_ago + 1, 999)
+	slipped_ago = 0 if perfects > _slips else mini(slipped_ago + 1, 999)
+	_slips = perfects
+	changed_ago = 0 if held_by_turn() else mini(changed_ago + 1, 999)
 	var had := stamina
 	super()
 	if guard.covers(self) and stamina > had:   # holding it up is work
@@ -254,6 +292,7 @@ func _breathe() -> void:
 
 ## His own blows sharpen the arts again: one for each blow that lands, however many it hits.
 func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
+	met = met or action != "" and GAUGE.has(source)
 	if action != ART and GAUGE.has(source) and not f.dead and _whet_t != t:
 		_whet_t = t
 		for id: StringName in blunt:

@@ -151,7 +151,7 @@ func _let_swing(p: Dictionary, s: float, k: float, run: float, swing: float, lat
 
 func _dodge(p: Dictionary, k: float) -> void:
 	var tall: float = legs.x + legs.y
-	var deep := sin(minf(1.0, k * 1.5) * PI * 0.5) * (1.0 - smoothstep(0.75, 1.0, k))
+	var deep := sin(minf(1.0, k * 1.5) * PI * 0.5) * (1.0 - 0.45 * smoothstep(0.65, 1.0, k))   # he comes up out of it into what he does next
 	for one: Array in [["hip", Vector3(0, tall * 0.55, 0.16)], ["hipr", Vector3(38, -20, 0)], ["chestr", Vector3(34, -14, -8)], ["headr", Vector3(-50, 20, 0)], ["fl", Vector3(0.22, 0.05, 0.66)], ["fr", Vector3(-0.24, 0.10, -0.70)],
 			["hr", Vector3(-0.62, tall * 0.76, -0.36)], ["way", Vector3(-0.30, 0.06, -0.95)]]:
 		p[one[0]] = (p[one[0]] as Vector3).lerp(one[1], deep)

@@ -33,8 +33,8 @@ var level: Transform3D              # where the head is and how it looks
 var _glow: OmniLight3D
 var _spring: Vector2
 var _last: Dictionary = {}
-var _gap: Dictionary = {}
-var _gap_t: float = 0.0
+var _before: Dictionary = {}
+var passage := Passage.new()
 var _doing: String = ""
 
 
@@ -102,15 +102,10 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else ""
 	if doing != _doing and not _last.is_empty():
-		_gap_t = 1.0
-		for key: String in p:
-			_gap[key] = _last[key] - p[key]
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, 5.0 if playing else 12.0)
 	_doing = doing
-	if _gap_t > 0.0:
-		_gap_t = maxf(0.0, _gap_t - (1.0 / 5.0 if playing else 1.0 / 12.0))
-		var k := smoothstep(0.0, 1.0, _gap_t)
-		for key: String in p:
-			p[key] = p[key] + _gap[key] * k
+	passage.tick(p)
+	_before = _last
 	_last = p.duplicate()
 	going = Vector3.ZERO
 	if struck > 0.0:
