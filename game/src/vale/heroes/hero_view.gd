@@ -81,6 +81,7 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
 	_eased = shake
 	_breath = maxf(0.0, _breath - delta)
+	stage.at_night((sim as ValeSim).night_k())
 	stage.draw(delta, _drawn)
 
 
