@@ -17,39 +17,47 @@ const END: float = 1.24         # and to the other end
 const RUNS: float = 0.46        # how far the pole has run out through its hand while it drags
 ## The fork in one hand, held by its end. It hangs there, and then all of it goes: the iron comes round and drags the body
 ## after it, further than anyone who meant to stay on his feet would let it.
+## The blow starts in the ground: the hips have turned before the breast, the breast before the arm, and the head goes last. Ticks
+## each part is ahead of the key it is drawn in.
+const LEADS: Dictionary = {"hip": -1.4, "hipr": -1.6, "chestr": -0.8, "neckr": 0.7, "look": 1.2, "hl": 0.6}
 const REAVE_A: Array = [
+	{"t": 2.6, "aim": Vector3(-0.93, -0.36, 0.02)},
 	{"t": 5.0, "hip": Vector3(-0.06, 0.8, -0.26), "hipr": Vector3(26, -30, -4), "chestr": Vector3(34, -46, -10), "neckr": Vector3(88, 50, 0), "look": Vector3(24, 26, 0), "jaw": 6.0, "hr": Vector3(-0.75, 0.74, -0.55), "aim": Vector3(-0.35, -0.18, -0.92), "out": 0.54, "hl": Vector3(0.3, 0.8, 0.62), "fl": Vector3(0.36, 0, 0.4), "fr": Vector3(-0.42, 0, -0.42)},
-	{"t": 8.0, "hip": Vector3(0, 0.92, 0.02), "hr": Vector3(-0.96, 0.98, 0.12), "aim": Vector3(-1.0, -0.05, -0.1), "jaw": 30.0},
-	{"t": 10.0, "hard": true, "hip": Vector3(0.06, 0.96, 0.3), "hipr": Vector3(18, 26, 4), "chestr": Vector3(24, 38, 8), "neckr": Vector3(72, -34, 0), "look": Vector3(20, -12, 0), "hr": Vector3(-0.1, 1.06, 0.92), "aim": Vector3(0.1, 0.02, 1.0), "hl": Vector3(0.82, 0.9, -0.3), "fr": Vector3(-0.34, 0, 0.62), "fl": Vector3(0.36, 0, -0.3)},
+	{"t": 8.0, "hip": Vector3(0, 0.92, 0.02), "hr": Vector3(-0.96, 0.98, 0.12), "aim": Vector3(-0.98, -0.05, 0.16), "jaw": 30.0},
+	{"t": 10.0, "hip": Vector3(0.06, 0.96, 0.3), "hipr": Vector3(18, 26, 4), "chestr": Vector3(24, 38, 8), "neckr": Vector3(72, -34, 0), "look": Vector3(20, -12, 0), "hr": Vector3(-0.1, 1.06, 0.92), "aim": Vector3(0.1, 0.02, 1.0), "hl": Vector3(0.82, 0.9, -0.3), "fr": Vector3(-0.34, 0, 0.62), "fl": Vector3(0.36, 0, -0.3)},
 	{"t": 12.0, "hr": Vector3(0.46, 1.14, 0.62), "aim": Vector3(0.96, 0.14, 0.3), "chestr": Vector3(20, 56, 12), "er": Vector3(-0.33, -0.09, -0.54), "out": 0.62},
 	{"t": 16.0, "hip": Vector3(0.16, 0.9, 0.3), "hipr": Vector3(20, 40, 10), "chestr": Vector3(28, 62, 16), "neckr": Vector3(84, -60, 0), "look": Vector3(24, -30, 10), "hr": Vector3(0.52, 1.22, 0.2), "aim": Vector3(0.55, 0.3, -0.78), "out": 0.63, "hl": Vector3(0.86, 0.8, -0.42), "jaw": 18.0, "el": Vector3(0.84, 0.53, -0.93), "er": Vector3(-0.13, -0.03, -0.37)},
-	{"t": 20, "aim": Vector3(0.16, 0.1, -0.37), "hl": Vector3(0.87, 0.79, -0.25), "hr": Vector3(0.27, 1.1, 0.3), "out": 0.58},
-	{"t": 24, "aim": Vector3(-0.2, -0.28, 0.39), "hl": Vector3(0.73, 0.78, 0.08), "hr": Vector3(-0.36, 0.89, 0.32), "out": 0.5},
+	{"t": 20, "aim": Vector3(0.94, -0.06, -0.33), "hl": Vector3(0.87, 0.79, -0.25), "hr": Vector3(0.27, 1.1, 0.3), "out": 0.58},
+	{"t": 24, "aim": Vector3(0.56, -0.42, 0.71), "hl": Vector3(0.73, 0.78, 0.08), "hr": Vector3(-0.36, 0.89, 0.32), "out": 0.5},
 	{"t": 28.0, "all": true}]
 ## Back the way it came, from over the other shoulder.
 const REAVE_B: Array = [
+	{"t": 0.0, "aim": Vector3(0.55, 0.3, -0.78)},
 	{"t": 5.0, "hip": Vector3(0.1, 0.82, 0.02), "hipr": Vector3(24, 34, 6), "chestr": Vector3(34, 60, 12), "neckr": Vector3(88, -58, 0), "look": Vector3(22, -28, 0), "hr": Vector3(0.56, 1.28, 0.11), "aim": Vector3(0.45, 0.35, -0.82), "out": 0.59, "hl": Vector3(0.84, 0.84, -0.36), "fr": Vector3(-0.34, 0, 0.46), "fl": Vector3(0.36, 0, -0.24)},
 	{"t": 8.0, "hip": Vector3(0.04, 0.96, 0.16), "hr": Vector3(0.44, 1.31, 0.67), "aim": Vector3(0.95, 0.22, 0.2), "jaw": 34.0, "el": Vector3(1.67, 0.47, -0.83), "er": Vector3(-0.66, 0.09, -0.37), "out": 0.6},
-	{"t": 10.0, "hard": true, "hip": Vector3(-0.04, 0.94, 0.34), "hipr": Vector3(20, -14, -4), "chestr": Vector3(24, -20, -8), "neckr": Vector3(76, 26, 0), "look": Vector3(24, 10, 0), "hr": Vector3(-0.3, 1.04, 0.96), "aim": Vector3(-0.05, -0.1, 1.0), "hl": Vector3(0.3, 0.96, 0.5), "fl": Vector3(0.36, 0, 0.62), "fr": Vector3(-0.36, 0, -0.3), "out": 0.62},
+	{"t": 10.0, "hip": Vector3(-0.04, 0.94, 0.34), "hipr": Vector3(20, -14, -4), "chestr": Vector3(24, -20, -8), "neckr": Vector3(76, 26, 0), "look": Vector3(24, 10, 0), "hr": Vector3(-0.3, 1.04, 0.96), "aim": Vector3(-0.05, -0.1, 1.0), "hl": Vector3(0.3, 0.96, 0.5), "fl": Vector3(0.36, 0, 0.62), "fr": Vector3(-0.36, 0, -0.3), "out": 0.62},
 	{"t": 12.0, "hr": Vector3(-0.86, 0.9, 0.52), "aim": Vector3(-0.98, -0.16, 0.22), "chestr": Vector3(22, -50, -12)},
 	{"t": 16.0, "hip": Vector3(-0.14, 0.86, 0.28), "hipr": Vector3(22, -36, -8), "chestr": Vector3(30, -58, -14), "neckr": Vector3(88, 60, 0), "look": Vector3(28, 28, -10), "hr": Vector3(-0.88, 0.72, -0.2), "aim": Vector3(-0.55, -0.22, -0.8), "out": 0.6, "jaw": 16.0, "el": Vector3(0.89, 0.27, -0.79)},
 	{"t": 22, "aim": Vector3(-0.82, -0.53, -0.22), "el": Vector3(0.89, 0.27, -0.79), "hl": Vector3(0.52, 0.82, 0.36), "hr": Vector3(-0.84, 0.73, 0.19), "out": 0.46},
 	{"t": 28.0, "all": true}]
 ## And straight down.
 const REAVE_C: Array = [
-	{"t": 5.5, "hip": Vector3(0, 1.02, -0.2), "hipr": Vector3(-6, -14, 0), "chestr": Vector3(-10, -28, -4), "neckr": Vector3(34, 34, 0), "look": Vector3(4, 12, 0), "jaw": 20.0, "hr": Vector3(-0.55, 1.74, -0.25), "aim": Vector3(-0.1, 0.45, -0.89), "out": 0.62, "hl": Vector3(0.5, 1.05, 0.5), "fl": Vector3(0.34, 0.16, 0.3)},
-	{"t": 8.0, "hr": Vector3(-0.4, 1.98, 0.3), "aim": Vector3(-0.1, 1.0, 0.15), "jaw": 40.0, "hip": Vector3(0, 1.08, 0.1)},
+	{"t": 0.0, "aim": Vector3(-0.55, -0.22, -0.8)},
+	{"t": 4.4, "hip": Vector3(0, 1.02, -0.2), "hipr": Vector3(-6, -14, 0), "chestr": Vector3(-10, -28, -4), "neckr": Vector3(34, 34, 0), "look": Vector3(4, 12, 0), "jaw": 20.0, "hr": Vector3(-0.55, 1.74, -0.25), "aim": Vector3(-0.1, 0.45, -0.89), "out": 0.62, "hl": Vector3(0.5, 1.05, 0.5), "fl": Vector3(0.34, 0.16, 0.3)},
+	{"t": 7.0, "hr": Vector3(-0.4, 1.98, 0.3), "aim": Vector3(-0.1, 1.0, 0.15), "jaw": 40.0, "hip": Vector3(0, 1.08, 0.1)},
 	{"t": 10.0, "hard": true, "hip": Vector3(0, 0.72, 0.36), "hipr": Vector3(34, 6, 0), "chestr": Vector3(48, 10, 4), "neckr": Vector3(100, -8, 0), "look": Vector3(38, 0, 0), "hr": Vector3(-0.12, 0.84, 0.98), "aim": Vector3(0, -0.33, 0.94), "hl": Vector3(0.74, 0.86, -0.36), "fl": Vector3(0.38, 0, 0.64), "fr": Vector3(-0.38, 0, -0.34)},
 	{"t": 17.0, "chestr": Vector3(50, 8, 4), "hip": Vector3(0, 0.7, 0.34), "jaw": 18.0, "out": 0.62, "aim": Vector3(0, -0.33, 0.94)},
 	{"t": 28.0, "all": true}]
 ## Down on three limbs with the iron laid across its bowed back, all but still. Then the ground.
 const HEW: Array = [
+	{"t": 3.0, "aim": Vector3(-0.80, 0.02, 0.60)},
+	{"t": 6.0, "aim": Vector3(-0.72, 0.20, -0.66)},
 	{"t": 9.0, "hard": true, "hip": Vector3(0, 0.60, -0.24), "hipr": Vector3(44, -8, 0), "chestr": Vector3(56, -20, -4), "neckr": Vector3(98, 24, 0), "look": Vector3(8, 4, 0), "jaw": 5.0, "hr": Vector3(-0.52, 1.16, -0.2), "aim": Vector3(0.8, 0.14, -0.58), "out": 0.66, "hl": Vector3(0.4, 0.12, 0.46), "fl": Vector3(0.42, 0, 0.22), "fr": Vector3(-0.46, 0, -0.34)},
 	{"t": 14, "aim": Vector3(0.8, 0.13, -0.59), "hip": Vector3(0.02, 0.61, -0.23), "hr": Vector3(-0.49, 1.16, -0.27), "out": 0.95},
 	{"t": 18, "aim": Vector3(0.8, 0.11, -0.6), "hip": Vector3(0.02, 0.56, -0.17), "hipr": Vector3(48, -20, 4), "hl": Vector3(0.43, 0.12, 0.49), "hr": Vector3(-0.78, 1.16, -0.15), "out": 0.54},
 	{"t": 22.0, "hip": Vector3(0, 0.55, -0.28), "hipr": Vector3(46, -10, 0), "chestr": Vector3(59, -24, -5), "look": Vector3(2, 6, 4), "jaw": 9.0, "hr": Vector3(-0.52, 1.12, -0.24), "aim": Vector3(0.8, 0.1, -0.6), "hl": Vector3(0.4, 0.12, 0.42)},
-	{"t": 26.0, "hip": Vector3(0, 1.16, 0.05), "hipr": Vector3(-8, -4, 0), "chestr": Vector3(-16, -14, 0), "neckr": Vector3(30, 14, 0), "look": Vector3(2, 0, 0), "jaw": 44.0, "hr": Vector3(-0.38, 2.02, 0.02), "aim": Vector3(0.05, 0.9, -0.42), "hl": Vector3(0.72, 1.4, 0.36), "fl": Vector3(0.34, 0.32, 0.3), "fr": Vector3(-0.34, 0.14, -0.1)},
-	{"t": 28.0, "hr": Vector3(-0.25, 1.92, 0.6), "aim": Vector3(0, 0.86, 0.52)},
+	{"t": 25.5, "hip": Vector3(0, 1.16, 0.05), "hipr": Vector3(-8, -4, 0), "chestr": Vector3(-16, -14, 0), "neckr": Vector3(30, 14, 0), "look": Vector3(2, 0, 0), "jaw": 44.0, "hr": Vector3(-0.38, 2.02, 0.02), "aim": Vector3(0.05, 0.9, -0.42), "hl": Vector3(0.72, 1.4, 0.36), "fl": Vector3(0.34, 0.32, 0.3), "fr": Vector3(-0.34, 0.14, -0.1)},
+	{"t": 27.2, "hr": Vector3(-0.25, 1.92, 0.6), "aim": Vector3(0, 0.86, 0.52)},
 	{"t": 30.0, "hard": true, "hip": Vector3(0, 0.66, 0.36), "hipr": Vector3(40, 4, 0), "chestr": Vector3(50, 8, 4), "neckr": Vector3(104, -6, 0), "look": Vector3(40, 0, 0), "jaw": 20.0, "hr": Vector3(-0.1, 0.76, 0.98), "aim": Vector3(0, -0.3, 0.95), "out": 0.66, "hl": Vector3(0.74, 0.92, -0.38), "fl": Vector3(0.42, 0, 0.66), "fr": Vector3(-0.42, 0, -0.3)},
 	{"t": 36.0, "chestr": Vector3(46, 6, 4), "hr": Vector3(-0.11, 0.73, 1.12), "out": 0.55},
 	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(-0.1, -0.38, 0.92), "hr": Vector3(-0.11, 0.74, 1.08), "out": 0.49},
@@ -220,8 +228,22 @@ func _measure() -> void:
 
 	rest = BASE.merged(stand, true)
 	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Pounce.of(rest), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL),
-		"reave_a": Keyed.new(rest, REAVE_A), "reave_b": Keyed.new(rest, REAVE_B), "reave_c": Keyed.new(rest, REAVE_C), "hew": Keyed.new(rest, HEW), "die": Keyed.new(rest, SINKS), "rise": HeroPierced._lined(RISE_LATE if BodyChange.refined else RISE), "fold": HeroPierced._lined(FOLD)}
+		"reave_a": _led(rest, REAVE_A), "reave_b": _led(rest, REAVE_B), "reave_c": _led(rest, REAVE_C), "hew": _led(rest, HEW, 27.0), "die": Keyed.new(rest, SINKS), "rise": HeroPierced._lined(RISE_LATE if BodyChange.refined else RISE), "fold": HeroPierced._lined(FOLD)}
 	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
+
+
+## Each part on its own time. Only what comes down on the ground stops dead, and only what leads nothing.
+static func _led(from: Dictionary, keys: Array, since: float = 5.0) -> Keyed:
+	var out: Array = []
+	for k: Dictionary in keys:
+		var together := {"t": k["t"], "hard": k.get("hard", false)}
+		for channel: String in k:
+			if LEADS.has(channel) and float(k["t"]) > since:      # it gathers all at once
+				out.append({"t": maxf(0.5, float(k["t"]) + float(LEADS[channel])), channel: k[channel]})
+			elif channel not in ["t", "hard"]:
+				together[channel] = k[channel]
+		out.append(together)
+	return Keyed.new(from, out)
 
 
 ## On something too big to bring down at once: its feet in it, one hand and then the other.

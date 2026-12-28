@@ -121,6 +121,7 @@ const WOLF: Dictionary = {
 	# It is up there already, so it jumps. The points go down first and it lands on top of them, on the other hand, on whoever it is.
 	&"abyssal_fall": [
 		{"t": 5.0, "hip": Vector3(0, 0.90, 0.02), "hipr": Vector3(16, -14, 0), "chestr": Vector3(12, -24, -4), "neckr": Vector3(56, 26, 0), "look": Vector3(10, 10, 0), "jaw": 30.0, "hr": Vector3(-0.60, 1.62, 0.02), "aim": Vector3(-0.10, 0.50, -0.86), "out": 0.62, "hl": Vector3(0.80, 0.80, 0.10)},
+		{"t": 7.8, "aim": Vector3(-0.08, 0.98, 0.16)},
 		{"t": 10.0, "hip": Vector3(0, 1.42, 0.10), "hipr": Vector3(18, -12, 0), "chestr": Vector3(2, -26, -4), "neckr": Vector3(56, 24, 0), "look": Vector3(28, 6, 0), "jaw": 54.0, "hr": Vector3(-0.44, 2.36, 0.16), "aim": Vector3(-0.06, -0.06, 1.0), "out": 0.50, "hl": Vector3(0.74, 1.94, 0.46)},
 		{"t": 14.0, "hard": true, "hip": Vector3(0, 0.62, 0.26), "hipr": Vector3(48, 8, 0), "chestr": Vector3(34, 14, 4), "neckr": Vector3(90, -14, 0), "look": Vector3(44, -4, 0), "jaw": 14.0, "hr": Vector3(-0.16, 1.02, 1.12), "aim": Vector3(0.0, -0.66, 0.75), "out": 0.50, "hl": Vector3(0.40, 0.40, 0.90)},
 		{"t": 19.0, "hip": Vector3(0, 0.50, 0.22), "hipr": Vector3(52, 8, 0), "chestr": Vector3(38, 14, 4), "hr": Vector3(-0.16, 0.96, 1.10)},
@@ -167,8 +168,8 @@ const WOLF: Dictionary = {
 		{"t": 32.0, "hip": Vector3(0, 0.86, -0.12), "hipr": Vector3(18, -4, 0), "chestr": Vector3(12, -6, 0), "neckr": Vector3(62, 6, 0), "look": Vector3(12, 0, 0), "jaw": 18.0, "hr": Vector3(-0.2, 1.7, 0.57), "aim": Vector3(0.0, 0.96, 0.24), "out": 0.53},
 		{"t": 36, "aim": Vector3(0, 0.82, -0.34), "hr": Vector3(-0.19, 1.9, 0.41), "out": 0.62},
 		{"t": 40.0, "hip": Vector3(0, 1.12, -0.02), "hipr": Vector3(2, -2, 0), "chestr": Vector3(-8, -4, 0), "neckr": Vector3(34, 4, 0), "look": Vector3(4, 0, 0), "jaw": 52.0, "hr": Vector3(-0.18, 2.10, 0.26), "aim": Vector3(0, 0.60, -0.80), "out": 0.60, "rl": 24.0, "rr": 24.0},
-		{"t": 44.0, "hip": Vector3(0, 1.06, 0.0), "chestr": Vector3(-11, -4, 0), "hr": Vector3(-0.19, 2.07, 0.17), "aim": Vector3(0, 0.48, -0.88), "both": 1.0, "hl": Vector3(0.45, 1.2, 0.4), "rl": 0.0, "rr": 0.0},
-		{"t": 47.5, "hip": Vector3(0, 1.36, 0.16), "hipr": Vector3(16, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(24, 0, 0), "hr": Vector3(-0.16, 2.20, 0.74), "aim": Vector3(0, 0.80, 0.60), "both": 0.0, "hl": Vector3(0.50, 1.95, 0.86), "rl": 40.0, "rr": 40.0},
+		{"t": 43.0, "hip": Vector3(0, 1.06, 0.0), "chestr": Vector3(-11, -4, 0), "hr": Vector3(-0.19, 2.07, 0.17), "aim": Vector3(0, 0.48, -0.88), "both": 1.0, "hl": Vector3(0.45, 1.2, 0.4), "rl": 0.0, "rr": 0.0},
+		{"t": 46.4, "hip": Vector3(0, 1.36, 0.16), "hipr": Vector3(16, 0, 0), "chestr": Vector3(6, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(24, 0, 0), "hr": Vector3(-0.16, 2.20, 0.74), "aim": Vector3(0, 0.80, 0.60), "both": 0.0, "hl": Vector3(0.50, 1.95, 0.86), "rl": 40.0, "rr": 40.0},
 		{"t": 50.0, "hard": true, "hip": Vector3(0, 0.66, 0.24), "hipr": Vector3(40, -3, -4), "chestr": Vector3(36, 2, 0), "neckr": Vector3(90, 0, 0), "look": Vector3(40, 0, 0), "jaw": 12.0, "hr": Vector3(-0.12, 0.72, 1.20), "aim": Vector3(0, -0.34, 0.94), "out": 0.68, "rl": 0.0, "rr": 0.0, "hl": Vector3(0.46, 0.12, 1.10), "el": Vector3(0.9, 0.3, -0.5)},
 		{"t": 54.0, "hip": Vector3(0, 0.46, 0.14), "hipr": Vector3(50, 2, 0), "chestr": Vector3(44, 2, 0), "neckr": Vector3(104, 0, 0), "look": Vector3(56, 0, 0), "hr": Vector3(-0.12, 0.61, 1.17), "out": 0.71, "hl": Vector3(0.48, 0.10, 1.04), "el": Vector3(0.9, 0.3, -0.5)},
 		{"t": 60.0, "hip": Vector3(0, 0.54, 0.16), "chestr": Vector3(38, 2, 0), "hr": Vector3(-0.12, 0.66, 1.14)},
