@@ -215,7 +215,12 @@ func _draw_foes() -> void:
 			if f != vale().lock:
 				continue
 		var tall: float = {"husk": 1.9, "cur": 1.5, "bearer": 2.7, "warden": 3.6, "sexton": 5.6}[f.kind]
-		var at := cam.unproject_position(f.pos + Vector3.UP * tall)
+		var top := f.pos + Vector3.UP * tall
+		if cam.is_position_behind(top):   # beside or behind the eye it has no place on the screen, and the sum gives millions
+			continue
+		var at := cam.unproject_position(top)
+		if not get_viewport_rect().grow(200.0).has_point(at):
+			continue
 		if f != sim.boss and (f.hp < f.max_hp or f == vale().lock):
 			var wide := 46.0 if f.mass < 3.0 else 74.0 if f.mass < 8.0 else 130.0
 			_bar(Rect2(at.x - wide * 0.5, at.y - 8, wide, 5), f.hp / f.max_hp, BLOOD if f.state != "broken" else GOLD)
