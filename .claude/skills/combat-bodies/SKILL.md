@@ -40,7 +40,7 @@ are in `game/data/vale/arts/*.tres`. `ArtPose` puts the two together.
 
 - Before the joints are solved: trunk shifts, back bows for the head, hands and feet come to this side. After: the pole runs back through the hands, the
   hands come in, and only then the pole turns.
-- **During a cut the pole may only tilt.** The angle and the tick of the hit stay, so the drawing still meets the foe when the rule says so. The suite
+- **During a cut the pole may only tilt.** The angle and the tick of the hit stay (a sideways turn is taken back three ticks before), so the drawing still meets the foe when the rule says so. The suite
   `--only=room` proves it, also that open ground changes nothing. A new blow goes into its list.
 - Stone up to 0.65 m above the ground is a step, which the feet climb. Higher is a wall, and the limb goes sideways.
 - It changes the drawing only, never where he stands. A rig calls it after `_last` is stored, or it adds up from tick to tick.

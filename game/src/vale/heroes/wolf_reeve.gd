@@ -161,6 +161,7 @@ var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
 var fork: Transform3D       # where it is; its points are at -y
 var _hands: Array[Mesh] = []   # the right one open, and shut round the pole
 var _way: Vector3 = Vector3.DOWN
+var _runs: float = 0.0          # metres a wall has pushed the pole through its hand, still to come back after a blow
 var _grips: Dictionary = {}    # the pose as it is drawn now: where the pole is held and pointed
 var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights and something else has
 var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
@@ -538,12 +539,19 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 
 func _yield_pole(p: Dictionary, move: String, t: float) -> void:
 	if not FORKED.has(move):
+		_runs = room.rest()
 		return
-	room.cuts = t >= FORKED[move].x and t <= FORKED[move].y
+	room.cuts = t + BodyRoom.AHEAD >= FORKED[move].x and t <= FORKED[move].y
 	var next: Dictionary = (moves[move] as Keyed).at(t + BodyRoom.AHEAD) if t < (moves[move] as Keyed).last - BodyRoom.AHEAD else {}
+	var was := _under(p)
 	room.hold(self, p, next, "aim", "out", POINTS, END)
-	var both: float = p.get("both", 0.0)   # the other hand goes where the pole goes
-	p["hl"] = (p["hl"] as Vector3).lerp((p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * ArtPose.LOWER, both)
+	p["hl"] += (_under(p) - was) * float(p.get("both", 0.0))   # the other hand goes where the pole goes
+	_runs = 0.0
+
+
+## Where on the pole its other hand is.
+func _under(p: Dictionary) -> Vector3:
+	return (p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * ArtPose.LOWER
 
 
 func dress(floor_y: float) -> void:
@@ -654,7 +662,7 @@ func _take(floor_y: float) -> void:
 		_parts["sword"].global_transform = back
 		return
 	var here := global_transform.basis.orthonormalized()
-	var out: float = _grips.get("out", RUNS)
+	var out: float = float(_grips.get("out", RUNS)) + _runs
 	var want := Vector3.ZERO
 	var fist: Node3D = _parts["fist_r"]
 	var wrist := fist.global_position
