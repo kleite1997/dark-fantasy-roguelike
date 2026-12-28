@@ -175,7 +175,7 @@ func _legs(p: Dictionary) -> void:
 		var most: float = (legs.x + legs.y) * lerpf(0.992, yields, gives)   # the knee gives while the toes still push, and goes on giving in the air
 		if not foot.down:
 			most -= (legs.x + legs.y) * 0.035 * sin(PI * minf(1.0, foot.air * 2.0))
-		if from.distance_to(ankle) > most and p[s[4]] >= 0.0:   # the leg behind him is too short for the step: the heel comes up for the rest
+		if from.distance_to(ankle) > most and p[s[4]] >= 0.0 and (ankle - from).dot(flat_foot.z) < 0.15:   # the leg behind him is too short for the step: the heel comes up for the rest
 			var least: float = p[s[4]]
 			var far := 75.0
 			for i: int in 8:

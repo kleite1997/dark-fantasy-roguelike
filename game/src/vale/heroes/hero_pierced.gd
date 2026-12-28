@@ -382,6 +382,11 @@ func _close(side: String, k: float) -> void:
 
 # --- standing and pulling --------------------------------------------------------------------------------
 
+## From which tick of a move its blow counts: until then he has time to come into it.
+func strikes(move: String) -> float:
+	return float((ArtPoses.STROKES[StringName(move)] as Vector2i).x) if ArtPoses.STROKES.has(StringName(move)) else 0.0
+
+
 ## The whole of him, one tick. Whatever starts, starts from where he is: the difference is carried over and melts away.
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_time += 1
@@ -401,7 +406,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 			_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else "worn" if sheathed else "drawn"
 	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
-		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, 6.0 if playing else 14.0)
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 6.0, 9.0) if playing else 14.0)
 	_doing = doing
 	passage.tick(p)
 	_before = _last

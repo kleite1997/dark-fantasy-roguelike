@@ -55,7 +55,7 @@ const HEW: Array = [
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
 const RAKE: Array = [
 	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
-	{"t": 5.0, "hard": true, "hip": Vector3(0.04, 0.84, 0.34), "hipr": Vector3(24, 24, 0), "chestr": Vector3(38, 42, 10), "neckr": Vector3(74, -30, 0), "look": Vector3(18, -10, 0), "jaw": 32.0, "hr": Vector3(0.40, 0.74, 1.08), "hl": Vector3(0.66, 0.95, -0.30), "fr": Vector3(-0.32, 0, 0.64), "fl": Vector3(0.38, 0, -0.36)},
+	{"t": 5.0, "hip": Vector3(0.04, 0.84, 0.34), "hipr": Vector3(24, 24, 0), "chestr": Vector3(38, 42, 10), "neckr": Vector3(74, -30, 0), "look": Vector3(18, -10, 0), "jaw": 32.0, "hr": Vector3(0.40, 0.74, 1.08), "hl": Vector3(0.66, 0.95, -0.30), "fr": Vector3(-0.32, 0, 0.64), "fl": Vector3(0.38, 0, -0.36)},
 	{"t": 8.0, "hr": Vector3(0.62, 0.54, 0.74), "chestr": Vector3(40, 50, 10)},
 	{"t": 15.0, "all": true}]
 const POUNCE: Array = [
@@ -95,6 +95,7 @@ static var CARRIES: Dictionary = {}   # moves in which its hand lays the iron on
 const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
 const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05
+const SWIVELS: float = 0.42   # how far an elbow goes round in a tick while one move gives way to another
 const TAIL: Array = [0.13, 0.14, 0.15, 0.15, 0.15, 0.14, 0.13, 0.12, 0.10]
 const GIVE: Vector2 = Vector2(5.5, 0.028)   # landing on its hands: degrees the breast sinks, metres the heel of the hand does
 const RESTS: Array[float] = [0.024, 0.021, 0.004]   # how high the end of each joint of a finger lies when the hand stands
@@ -160,6 +161,7 @@ const WHIMS: Array = [
 
 var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(330, 720))
 var prowl: Stride = Stride.new("_wolf")
+var _elbow_at: Dictionary = {}   # side -> where its elbow points, in its own space
 var _poise: float = 1.0
 var _over: Quaternion = Quaternion.IDENTITY   # from its back into its hand
 var _quick: float = 0.0     # how much of a run it is, for all but the feet
@@ -811,7 +813,16 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 			var q: Dictionary = _poses[n]
 			coming.append([(_trunks[n] as Transform3D) * (shoulders * Vector3(s, 1, 1)), global_transform * (q["h" + side[1]] as Vector3) + global_basis * (clear.moved.get(side[1], Vector3.ZERO) as Vector3), global_basis * (q.get("e" + side[1], bends) as Vector3), (_trunks[n] as Transform3D).basis])
 		way = way.lerp(clear.elbow(side, from, wrist, arms.x, arms.y, (way - x * way.dot(x)).normalized(), chest.basis, coming), 1.0 - smoothstep(0.0, 0.5, on))
-	var elbow := _elbow(from, wrist, arms.x, arms.y, way)
+	var line := (wrist - from).normalized()
+	var points := (way - line * way.dot(line)).normalized()
+	var pointed: Vector3 = global_basis * (_elbow_at.get(side, global_basis.inverse() * points) as Vector3)
+	pointed -= line * pointed.dot(line)
+	if passage.busy() and pointed.length() > 0.2:   # from one move into the next an elbow goes round; it does not turn over
+		pointed = pointed.normalized()
+		var off := pointed.signed_angle_to(points, line)
+		points = pointed.rotated(line, clampf(off, -SWIVELS, SWIVELS))
+	_elbow_at[side] = global_basis.inverse() * points
+	var elbow := _elbow(from, wrist, arms.x, arms.y, points)
 	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)

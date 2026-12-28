@@ -81,6 +81,11 @@ static func _forwards(m: LowPoly, at: Vector3 = Vector3.ZERO, pitch: float = 0.0
 	m.at = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(pitch)) * Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), at)
 
 
+## From which tick of a move its blow counts: until then he has time to come into it.
+func strikes(move: String) -> float:
+	return float((ArtPoses.STROKES[StringName(move)] as Vector2i).x) if ArtPoses.STROKES.has(StringName(move)) else 0.0
+
+
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_time += 1
 	_clock += 1
@@ -102,7 +107,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else ""
 	if doing != _doing and not _last.is_empty():
-		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, 5.0 if playing else 12.0)
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else 12.0)
 	_doing = doing
 	passage.tick(p)
 	_before = _last
