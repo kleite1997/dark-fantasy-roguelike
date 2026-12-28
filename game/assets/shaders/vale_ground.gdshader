@@ -7,6 +7,7 @@ uniform sampler2D cobble : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D rock : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D plan : filter_linear, repeat_disable;
 uniform float half_size = 112.0;
+global uniform vec4 him_at;
 varying vec3 at;
 varying vec3 up;
 
@@ -39,6 +40,8 @@ void fragment() {
 	vec3 paved = texture(cobble, at.xz / 4.0).rgb * mix(0.82, 1.18, noise(px * 0.23 + 40.0));
 	paved = mix(paved, paved * vec3(0.72, 0.86, 0.66), step(0.62, noise(px * 0.8 + 90.0)));  // moss in the joints
 	c = mix(c, paved, stones);
+	float calm = smoothstep(9.0, 40.0, -VERTEX.z);   // as in vale_stone
+	c = mix(c, mix(textureLod(earth, at.xz / 4.0, 5.0).rgb, textureLod(cobble, at.xz / 4.0, 5.0).rgb, clamp(laid * 2.0, 0.0, 1.0)), calm * 0.7);
 	c *= 1.0 - 0.5 * step(0.05, laid) * (1.0 - stones);  // a dark lip where the stones end
 	float steep = step(up.y + fine * 0.06, 0.80);
 	vec2 face = vec2((at.x + at.z) * 0.7, at.y);
@@ -54,7 +57,8 @@ void fragment() {
 	float pool = step(0.42, wet) * (1.0 - steep);
 	c *= mix(1.0, 0.62, smoothstep(0.1, 0.42, wet));
 	c = mix(c, vec3(0.018, 0.022, 0.03), pool * 0.8);
-	ALBEDO = c * 1.25;
+	c *= mix(0.70, 1.0, smoothstep(0.9, 4.2, distance(at.xz, him_at.xz)));
+	ALBEDO = c * 1.04;
 	ROUGHNESS = pool > 0.5 ? 0.06 : mix(1.0, 0.6, smoothstep(0.15, 0.42, wet));
 	NORMAL = normalize((VIEW_MATRIX * vec4(pool > 0.5 ? up : bent, 0.0)).xyz);
 	SPECULAR = pool > 0.5 ? 0.75 : 0.08;

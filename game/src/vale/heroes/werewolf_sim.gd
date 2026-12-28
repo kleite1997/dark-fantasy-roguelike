@@ -29,6 +29,7 @@ var steady: float = 0.0        # 0 on the move, 1 rooted
 var stuck: Dead                # who is on the spear
 var snared: Dead               # who the chain has
 var chain_wait: int = 0
+var cramped: bool = false      # it is night and there is no room here for the Hound: he stays a man until there is
 var _drag: Vector3
 
 
@@ -45,13 +46,19 @@ func wants_beast() -> bool:
 ## Nightfall waits for him to finish what he is doing, but not for long: he does it with his feet on the ground.
 func _pass_time() -> void:
 	super()
+	cramped = cramped and wants_beast()
 	if turn_t == 0 and wants_beast() != beast:
 		if t <= 1:
 			become(wants_beast())
-		elif action == "" and dash_t == 0 and on_ground:
+		elif action == "" and dash_t == 0 and heal_t == 0 and on_ground and _has_room():
 			begin_turn(turn_long)
 	if turn_t > 0:
 		_turning(turn_len - turn_t)
+
+
+## Asked before anything of him changes. Whoever has a body that needs more room than his says no here.
+func _has_room() -> bool:
+	return true
 
 
 func _turning(at: int) -> void:
@@ -81,6 +88,7 @@ func recall(d: Dictionary) -> void:
 
 
 func become(p_beast: bool) -> void:
+	cramped = false
 	beast = p_beast
 	heat = 0.0
 	steady = 0.0

@@ -13,6 +13,7 @@ static func run(check: Callable) -> void:
 	_pulls(check)
 	_climbs(check)
 	_change(check)
+	_cramped(check)
 	_tight(check)
 	_drawn(check)
 
@@ -174,6 +175,54 @@ static func _change(check: Callable) -> void:
 	var nose := sim.pos + sim.facing * ReeveSim.UPRIGHT[0].x
 	check.call("changing in a corner, he makes room for the wolf first", sim.beast and free and sim.vale().fits(nose, 0.3, 0.6))
 	check.call("and nobody sees him jump there", most < 0.05)
+
+
+## Two walls with a man's width between them. Night falls on him there.
+static func _cramped(check: Callable) -> void:
+	var sim := _yard(false, [[-0.75, 0.0, 0.3, 4.0, 4.0], [0.75, 0.0, 0.3, 4.0, 4.0]])
+	sim.clock = sim._ends()[1] - 2
+	sim.gauge = 60.0
+	sim.stir = 0.5
+	var told := 0
+	var turning := false
+	var stood := true
+	var began := sim.pos
+	var stamina := sim.stamina
+	var hour := sim.clock
+	for t: int in 300:
+		sim.events.clear()
+		sim.step(Vector2.ZERO, [])
+		for e: Dictionary in sim.events:
+			told += 1 if e["e"] == "cramped" else 0
+			turning = turning or e["e"] in ["turning", "cracked", "changed"]
+		stood = stood and sim.vale().fits(sim.pos, 0.35, 0.6)
+	check.call("night finds him between two walls: he stays a man, whole, and it is told once", not sim.beast and sim.cramped and not turning and told == 1 and stood)
+	check.call("it costs him nothing and does not move him", sim.pos.distance_to(began) < 0.01 and sim.gauge >= 60.0 and sim.stamina >= stamina and sim.clock == hour + 300)
+	sim.step(Vector2.ZERO, [{"do": "light"}])
+	check.call("his hands are his own there", sim.action == "attack")
+	var most := 0.0
+	var through := false
+	for t: int in 420:
+		sim.step(Vector2(0, 1) if not sim.beast else Vector2.ZERO, [])
+		most = maxf(most, sim.pos.distance_to(sim.prev))
+		through = through or absf(sim.pos.x - YARD.x) > 0.5 and absf(sim.pos.z - YARD.z) < 3.9 or not sim.vale().fits(sim.pos, 0.3, 0.6)
+	check.call("he walks out, and out there it takes him by itself", sim.beast and not sim.cramped and not through and most < 0.3)
+	sim = _yard(false, [[-0.75, 0.0, 0.3, 4.0, 4.0], [0.75, 0.0, 0.3, 4.0, 4.0]])
+	sim.clock = sim._ends()[1] - 2
+	for t: int in 60:
+		sim.step(Vector2.ZERO, [])
+	sim.clock = 0
+	for t: int in 60:
+		sim.step(Vector2.ZERO, [])
+	check.call("if morning comes first, nothing has happened", not sim.beast and not sim.cramped and sim.turn_t == 0)
+	sim = _yard(false, [])
+	sim.hp = 20.0
+	sim.clock = sim._ends()[1] - 12
+	sim.step(Vector2.ZERO, [{"do": "heal"}])
+	var had := sim.flasks
+	for t: int in 200:
+		sim.step(Vector2.ZERO, [])
+	check.call("nightfall waits for the phial at his lips", sim.beast and sim.hp > 20.0 and had - sim.flasks <= 1)
 
 
 ## Where there is hardly room for him: a few throws at the worst places of the yard. All of them: tests/yard_audit.gd.

@@ -299,6 +299,8 @@ func tell(events: Array[Dictionary]) -> void:
 				play("hit_heavy", null, 4.0)
 			"leapt", "mauled":
 				play("hit_heavy", null, 2.0)
+			"cramped":
+				play("sealed", null, -6.0)   # not a growl: that would be a blow coming
 			"cracked":
 				play("hit_heavy", null, 8.0)
 				play("broken", null, 14.0)
