@@ -76,6 +76,8 @@ static func _beside(host: Node, cam: Camera3D, check: Callable) -> void:
 		for where: Array in [[-1.0], [1.0], [-1.0, 1.0]]:
 			var walls: Array = where.map(func(side: float) -> Array: return [side * (0.80 if where.size() == 1 else 1.05), 0.0, 0.3, 5.0, 4.0])
 			var sim := ArtsTest._with(kin, walls)
+			for called: Art in ArtBook.open().learnt().filter(func(a: Art) -> bool: return a.called):   # or a light blow at someone it has just broken would be the Rend
+				sim.kit.known.erase(called.id)
 			var f := ArtsTest._dummy(sim, 2.2)
 			var stands := f.pos
 			var before := [INF, 0.0]

@@ -103,6 +103,8 @@ func _physics_process(_delta: float) -> void:
 	if not now.is_empty():
 		var f := sim.foes[int(now[0])] as ValeSim.Dead
 		sim._begin(f, sim.rules["foes"][f.kind]["blows"][int(now[1])])
+	if t > int(_take.get("opens", 999)) and _take.get("dazed", false) and (sim.foes[0] as ValeSim.Dead).state == "recover":
+		(sim.foes[0] as ValeSim.Dead).state_t = 7
 	if t == int(_take.get("opens", -1)):   # he has just missed
 		var one := sim.foes[0] as ValeSim.Dead
 		one.blow = sim.rules["foes"][one.kind]["blows"][0]
