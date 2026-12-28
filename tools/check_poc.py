@@ -46,7 +46,9 @@ def main() -> int:
         # Godot may complain about what it still holds as it closes, after the result: the result is the last line that counts.
         last = next((x for x in reversed(out.splitlines()) if " passed, " in x), "no result")
         print(f"{suite}: {last}")
-        ok &= code == 0 and " 0 failed" in last
+        if "SCRIPT ERROR" in out:
+            print("  a script error stopped something in it")
+        ok &= code == 0 and " 0 failed" in last and "SCRIPT ERROR" not in out
 
     hashes = []
     for _ in range(2):
