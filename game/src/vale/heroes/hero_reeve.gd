@@ -58,9 +58,9 @@ const REAP_BACK: Array = [
 const FELL: Array = [
 	{"t": 5.0, "hip": Vector3(0, 1.30, -0.06), "hipr": Vector3(-6, -8, 0), "chestr": Vector3(-24, -4, 0), "headr": Vector3(6, 10, 0), "hr": Vector3(-0.17, 2.10, 0.0), "way": Vector3(-0.08, 0.50, -0.86), "slip": 0.45, "flat": Vector3(1, 0, 0), "er": Vector3(-0.8, 0.5, 0.4), "el": Vector3(0.8, 0.5, 0.4), "fl": Vector3(0.24, 0.14, 0.34)},
 	{"t": 7.4, "hip": Vector3(0, 1.22, 0.10), "hr": Vector3(-0.14, 2.12, 0.36), "way": Vector3(-0.02, 0.96, 0.24), "slip": 0.82},
-	{"t": 9.8, "hard": true, "hip": Vector3(0, 0.84, 0.30), "hipr": Vector3(28, 2, 0), "chestr": Vector3(40, 4, 0), "headr": Vector3(-36, 0, 0), "hr": Vector3(-0.15, 0.92, 0.84), "way": Vector3(0.02, -0.44, 0.90), "slip": 0.92, "flat": Vector3(1, 0, 0), "er": Vector3(-0.9, -0.3, -0.3), "el": Vector3(0.9, -0.3, -0.3), "fl": Vector3(0.26, 0, 0.70), "gap": 0.76},
-	{"t": 13, "er": Vector3(-0.75, -0.61, -0.85), "gap": 0.76, "hr": Vector3(-0.15, 0.89, 0.83), "slip": 0.95, "way": Vector3(-0.02, -0.41, 0.91)},
-	{"t": 17, "hip": Vector3(0, 0.82, 0.28), "chestr": Vector3(42, 4, 0), "headr": Vector3(-28, 0, 0), "hr": Vector3(-0.16, 0.9, 0.93), "way": Vector3(0.02, -0.40, 0.90), "slip": 0.92, "hl": Vector3(0.25, 1.14, 0.35)},
+	{"t": 9.8, "hard": true, "hip": Vector3(0, 0.84, 0.30), "hipr": Vector3(28, 2, 0), "chestr": Vector3(28, 4, 0), "headr": Vector3(-26, 0, 0), "hr": Vector3(-0.15, 0.82, 1.05), "way": Vector3(0.02, -0.44, 0.90), "slip": 0.69, "flat": Vector3(1, 0, 0), "er": Vector3(-0.9, -0.3, -0.3), "el": Vector3(0.9, -0.3, -0.3), "fl": Vector3(0.26, 0, 0.70), "gap": 0.32},
+	{"t": 13, "er": Vector3(-0.75, -0.61, -0.85), "gap": 0.32, "hr": Vector3(-0.15, 0.80, 1.05), "slip": 0.71, "way": Vector3(-0.02, -0.41, 0.91)},
+	{"t": 17, "hip": Vector3(0, 0.82, 0.28), "chestr": Vector3(31, 4, 0), "headr": Vector3(-20, 0, 0), "hr": Vector3(-0.16, 0.81, 1.06), "way": Vector3(0.02, -0.40, 0.90), "slip": 0.78, "gap": 0.34, "hl": Vector3(0.25, 1.14, 0.35)},
 	{"t": 23, "way": Vector3(-0.60, -0.10, 0.75), "slip": 0.86, "fl": Vector3(0.28, 0.08, 0.50), "gap": 0.35, "hr": Vector3(0.04, 1.13, 0.28)},
 	{"t": 32, "all": true}]
 ## He coils round it, low, and the whole of him goes round once behind the points. `spin` turns him, in degrees.
@@ -105,8 +105,8 @@ const TWISTED: Array = [
 	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.24), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-18, -20, 0), "hr": Vector3(-0.02, 1.25, 0.6), "way": Vector3(-0.01, -0.09, 1), "slip": 0.71, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.64), "fr": Vector3(-0.34, 0, -0.46), "hl": Vector3(0.21, 1.12, 0.33)},
 	{"t": 8, "hard": true, "hip": Vector3(0.05, 0.92, 0.30), "chestr": Vector3(20, 24, 14), "hr": Vector3(-0.04, 1.18, 0.62), "way": Vector3(-0.04, 0.14, 0.99), "flat": Vector3(0.1, 1, 0), "slip": 0.7},
 	{"t": 13, "chestr": Vector3(12, -4, -4), "hr": Vector3(-0.14, 1.28, 0.50), "slip": 0.58},
-	{"t": 17, "hard": true, "hip": Vector3(-0.05, 0.90, 0.32), "chestr": Vector3(24, -16, -14), "hr": Vector3(-0.22, 1.24, 0.62), "way": Vector3(0.12, 0.26, 1.0), "flat": Vector3(-1, -0.2, 0), "slip": 0.72},
-	{"t": 26, "hip": Vector3(0, 0.86, 0.12), "hipr": Vector3(18, 16, 0), "chestr": Vector3(28, 20, 0), "headr": Vector3(-24, -30, 0), "hr": Vector3(-0.16, 1.04, 0.46), "way": Vector3(0, 0.36, 1.0), "slip": 0.65, "er": Vector3(-0.79, -0.04, 0.12), "hl": Vector3(0.33, 1.07, 0.52)},
+	{"t": 17, "hard": true, "hip": Vector3(-0.05, 0.90, 0.32), "chestr": Vector3(24, -16, -14), "hr": Vector3(-0.22, 1.24, 0.62), "way": Vector3(0.12, 0.26, 1.0), "flat": Vector3(-1, -0.2, 0), "slip": 0.72, "gap": 0.40},
+	{"t": 26, "hip": Vector3(0, 0.86, 0.12), "hipr": Vector3(18, 16, 0), "chestr": Vector3(28, 20, 0), "headr": Vector3(-24, -30, 0), "hr": Vector3(-0.16, 1.10, 0.62), "way": Vector3(0, 0.36, 1.0), "slip": 0.48, "gap": 0.28, "er": Vector3(-0.79, -0.04, 0.12), "hl": Vector3(0.33, 1.07, 0.52)},
 	{"t": 30, "hard": true, "hip": Vector3(-0.02, 1.22, -0.02), "hipr": Vector3(-6, -24, 0), "chestr": Vector3(-18, -26, -8), "headr": Vector3(4, 44, 0), "hr": Vector3(-0.34, 1.86, 0.30), "way": Vector3(-0.30, 0.94, 0.10), "slip": 0.49, "er": Vector3(-0.9, 0.3, 0.2), "hl": Vector3(0.36, 0.98, 0.44)},
 	{"t": 38, "hr": Vector3(-0.36, 1.84, 0.24), "way": Vector3(-0.36, 0.92, -0.10), "slip": 0.4},
 	{"t": 50, "all": true}]

@@ -34,6 +34,7 @@ var collar: Dictionary = {}            # side -> what the shoulder gives, in the
 var _far: float = FAR
 var _was: Dictionary = {}              # hand -> where it was asked to be, in the body's own space
 var _pace: Dictionary = {}             # hand -> metres it went since
+var _place: Dictionary = {}            # side -> where its wrist was from its shoulder, in the body's own space
 var _left: Dictionary = {}             # side -> what the elbow could not do: the hand does it from the next tick on
 var _back: Basis
 var _deep: float
@@ -355,7 +356,10 @@ func elbow(side: String, from: Vector3, wrist: Vector3, l1: float, l2: float, wa
 		if _at_angle(bows[0], half) > _at_angle(bows[0], half + PI) + 0.01:
 			goal -= signf(goal - was) * TAU
 	var hand := side.right(1)
-	var quick: float = 0.20 + 2.2 * float(_pace.get(hand, 0.0))
+	# as quick as the arm itself goes, whoever leads it: a hand on the pole is carried by the other one
+	var place := _back * (wrist - from)
+	var quick: float = 0.20 + 3.0 * place.distance_to(_place.get(side, place))
+	_place[side] = place
 	was += clampf((goal - was) * 0.55, -quick, quick)
 	if goal == 0.0 and absf(was) < 0.002:
 		was = 0.0

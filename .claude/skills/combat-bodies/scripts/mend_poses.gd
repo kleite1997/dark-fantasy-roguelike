@@ -81,7 +81,14 @@ func _sources() -> Dictionary:
 
 func _teach(id: String, keys: Array) -> void:
 	keys.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] < b["t"])
-	var made: Keyed = rig.call("_flow", keys) if who == "man" else Keyed.new(rig.rest, keys)
+	var bare: Array = []      # without our own marks: every name in a key must be a channel of his
+	for key: Dictionary in keys:
+		var one := {}
+		for name: String in key:
+			if name != "new" and not name.begins_with("~"):
+				one[name] = key[name]
+		bare.append(one)
+	var made: Keyed = rig.call("_flow", bare) if who == "man" else Keyed.new(rig.rest, bare)
 	var old: Keyed = rig.moves[id]
 	if old is ArtPose:
 		var from := {}
@@ -141,7 +148,8 @@ func _play(id: String) -> Array:
 		var bad := 0.0
 		for c: Array in Anatomy.among(limbs, Anatomy.trunk(rig), pole, 0.012):
 			var legs: bool = c[0].get_slice("_", 0) in ["thigh", "shin", "hock"] and c[1].get_slice("_", 0) in ["thigh", "shin", "hock"]
-			bad += (float(c[2]) - 0.012) * (0.0 if legs else 1.0)
+			var deep := float(c[2]) - 0.012
+			bad += (deep + 6.0 * deep * deep) * (0.0 if legs else 1.0)      # deep for a tick is seen sooner than a graze for four
 		for one: Array in Anatomy.strained(rig):
 			if not String(one[0]).begins_with("knee"):
 				bad += absf(float(one[1]) - float(one[2])) * (0.0005 if String(one[0]).begins_with("wrist") else 0.0025)
