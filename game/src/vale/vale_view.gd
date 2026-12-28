@@ -22,8 +22,12 @@ var _on_layer: bool = false
 const BODIES: int = 1 << 9      # the layer of whoever is alive or was
 const BACK: float = 0.8
 const FRONT: float = 0.56
+const DOOM: Shader = preload("res://assets/shaders/vale_doom.gdshader")
+const WARM: int = 6             # pictures for which one of each effect that comes later is kept in the world
 const SHADED: int = 12          # how many bodies have ground shadow at once, the nearest first
 
+var _specks: Array[Node] = []
+var _warmed: int = 0
 
 func vale() -> ValeSim:
 	return sim as ValeSim
@@ -75,9 +79,36 @@ func setup(p_sim: HordeSim) -> void:
 		star.at = Transform3D(Basis(Vector3.FORWARD, turn), Vector3.ZERO)
 		star.cone(Vector3.ZERO, 0.12, 0.0, 0.62, 4).cone(Vector3.ZERO, 0.12, 0.0, 0.62, 4, Vector3(PI, 0, 0))
 	_glints = _many(star.mesh(), _flat_colour(), 8)
+	_warm()
+
+
+## The card prepares an effect the first time something with it is put in the world, and that stopped the game for a tenth
+## of a second in the middle of the road. So one speck of each is there while the place loads.
+func _warm() -> void:
+	var band := ImpactRibbons.new()
+	var one := band.add([Color.BLACK, Color.BLACK, Color.BLACK], 1.0)
+	band.lay(one, sim.pos, Vector3.UP * 0.001)
+	band.lay(one, sim.pos + Vector3.FORWARD * 0.001, Vector3.UP * 0.001)
+	add_child(band)
+	band.draw(0.0)
+	var doom := MeshInstance3D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = DOOM
+	doom.mesh = ground.band(sim.pos, 0.0, 0.01)
+	doom.material_override = mat
+	add_child(doom)
+	_wall_ring(sim.pos, 0.001, 1, Color.BLACK, Color.BLACK, Color.BLACK, 0.001)
+	var ring: Dictionary = _fx.pop_back()
+	_specks.assign([band, doom, ring["node"]])
 
 
 func draw(delta: float, between: float, cam: Camera3D) -> void:
+	if not _specks.is_empty():
+		_warmed += 1
+		if _warmed > WARM:
+			for one: Node in _specks:
+				one.queue_free()
+			_specks.clear()
 	super(delta, between, cam)
 	_draw_hour()
 	_edge(cam)
@@ -204,7 +235,7 @@ func _draw_zones() -> void:
 		if not _zone_nodes.has(id):
 			var node := MeshInstance3D.new()
 			var mat := ShaderMaterial.new()
-			mat.shader = preload("res://assets/shaders/vale_doom.gdshader")
+			mat.shader = DOOM
 			mat.set_shader_parameter("middle", z["pos"])
 			mat.set_shader_parameter("reach", z["r"])
 			node.mesh = ground.band(z["pos"], 0.0, z["r"])
