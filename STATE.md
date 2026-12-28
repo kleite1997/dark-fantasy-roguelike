@@ -124,6 +124,13 @@ Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `-
 Film: `res://scenes/arts_show.tscn -- --reel=/abs/reel.json --alone --near` (format in `arts_show.gd`). Tests: `--only=arts`; walls: `body_audit.gd`.
 Next: his verdict on the six, then phase 3 (combos). The old tree stays until the new screen exists (phase 5).
 
+**2026-12-28, step 2 and the corrections he asked for first.** Guard and parry with the pole (Left Ctrl or mouse side button, 10 ticks = 167 ms, ADR 0016,
+`src/vale/defence/`, `data/vale/rules.json player.guard`): built and audited, not shown to him yet; they wait for the anatomy work of the knights thread.
+Corrections: bodies give way beside walls (`src/vale/heroes/body_room.gd`, suite `--only=room`), Charge lays its iron on its back by hand, Verdict stands up
+from two planted feet and breaks posture (88 damage, 120 posture, provisional), Earthbreaker no longer lights the night. How: skill `combat-bodies`.
+Checked, with the feet on terrain merged in: 604 tests, `yard_audit` 4400 runs, `body_audit --every=3` 6204 runs, no fault; audit with answers in `audits/m1/2026-12-28-walls-and-fixes-code-qa.md`. Known: beside a wall the wolf can still show up to 0.3 m of a paw or jaw in stone for some ticks; a wolf that runs against a wall holds one foot up (gait).
+Next: anatomy (other thread), then counters, combos (ADR 0017 to write), tree, new skills, three ultimates, interface.
+
 ## Open decisions (need Keanu)
 - "Perfect defence" in his combo list: use the perfect dodge he has, or add a parry.
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.

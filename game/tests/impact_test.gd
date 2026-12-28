@@ -15,6 +15,18 @@ static func run(host: Node, check: Callable) -> void:
 	_met(host, check)
 	_only_the_two(host, check)
 	_changes(host, check)
+	_at_night(host, check)
+
+
+## What nothing lights must be told that it is night, or it is the brightest thing there.
+static func _at_night(host: Node, check: Callable) -> void:
+	var stage := ImpactStage.new(ArtsTest._with(&"earthbreaker").terrain as ValeTerrain)
+	host.add_child(stage)
+	var dims: Array = [0.0, 0.5, 1.0].map(func(k: float) -> float:
+		stage.at_night(k)
+		return (stage.ribbons.material_override as ShaderMaterial).get_shader_parameter("dim"))
+	check.call("wakes, wounds and cracks keep their colour by day and are much darker at night", dims[0] == 1.0 and dims[1] < 0.7 and dims[2] < 0.3)
+	stage.free()
 
 
 static func _profiles(check: Callable) -> void:

@@ -14,6 +14,8 @@ const EARTH: Array[Color] = [Color(0.27, 0.245, 0.23), Color(0.20, 0.18, 0.175)]
 const STONE: Array[Color] = [Color(0.19, 0.175, 0.185), Color(0.12, 0.112, 0.125)]
 const CRACK: Array[Color] = [Color(0.42, 0.10, 0.05), Color(0.05, 0.02, 0.025), Color(0.018, 0.014, 0.018)]
 
+const NIGHT: float = 0.22       # of its daylight colour a band keeps at night: a red line in the dark, not a lamp
+
 var land: ValeTerrain
 var ribbons: ImpactRibbons = ImpactRibbons.new()
 var spray: ImpactSpray
@@ -38,6 +40,11 @@ func _init(p_land: ValeTerrain) -> void:
 	_lamp.light_volumetric_fog_energy = 0.4
 	_lamp.visible = false
 	add_child(_lamp)
+
+
+## 0 by day, 1 by night.
+func at_night(k: float) -> void:
+	(ribbons.material_override as ShaderMaterial).set_shader_parameter("dim", lerpf(1.0, NIGHT, k))
 
 
 ## One more place the iron has been: its far end, half its breadth, and where it is held. `fresh`: a new stroke begins here.

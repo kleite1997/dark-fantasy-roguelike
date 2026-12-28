@@ -165,6 +165,7 @@ var _hangs: Vector3 = Vector3.DOWN   # the same before it was turned out of its 
 const GAPS: Array[String] = ["hip", "hipr", "chestr", "neckr", "look", "hr", "hl", "aim", "out", "both"]   # what the look ahead minds
 var _poses: Array = []               # the pose now and in a moment (Clearance.LOOKS), and in each
 var _trunks: Array = []              # its chest
+var _runs: float = 0.0          # metres a wall has pushed the pole through its hand, still to come back after a blow
 var _grips: Dictionary = {}    # the pose as it is drawn now: where the pole is held and pointed
 var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights and something else has
 var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
@@ -568,6 +569,7 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 	var bears := _on_hands()
 	var held := armed > 0.5
 	var led: bool = FORKED.has(move) or CARRIES.has(move)
+	var was := _under(p)
 	for side: Array in [["hr", -1.0, "r"], ["hl", 1.0, "l"]]:
 		var id: String = side[0]
 		var free: float = (1.0 - float(bears[id])) * (1.0 - smoothstep(0.35, 1.0, prone) * float(_doing == ""))
@@ -588,9 +590,7 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 				iron.append([at + grip + way * (out + 0.70), at + grip - way * (END - out)])
 		if free > 0.01:
 			p[id] += here.basis.inverse() * clear.out(side[2], p[id], lines, [[lines[0][0][0], chest * (shoulders * Vector3(side[1], 1, 1)), spans.x, spans.y]], iron, grips) * free
-	var both: float = p.get("both", 0.0)
-	if both > 0.0:
-		p["hl"] = (p["hl"] as Vector3).lerp((p["hr"] as Vector3) - clear.turn((p["aim"] as Vector3).normalized()) * ArtPose.LOWER, both)
+	p["hl"] += ((p["hr"] as Vector3) - clear.turn((p["aim"] as Vector3).normalized()) * ArtPose.LOWER - was) * float(p.get("both", 0.0))
 
 
 ## The trunk of a pose that is not drawn.
@@ -606,12 +606,19 @@ func _moment(q: Dictionary, weight: float) -> Clearance.Moment:
 
 func _yield_pole(p: Dictionary, move: String, t: float) -> void:
 	if not FORKED.has(move):
+		_runs = room.rest()
 		return
-	room.cuts = t >= FORKED[move].x and t <= FORKED[move].y
+	room.cuts = t + BodyRoom.AHEAD >= FORKED[move].x and t <= FORKED[move].y
 	var next: Dictionary = (moves[move] as Keyed).at(t + BodyRoom.AHEAD) if t < (moves[move] as Keyed).last - BodyRoom.AHEAD else {}
+	var was := _under(p)
 	room.hold(self, p, next, "aim", "out", POINTS, END)
-	var both: float = p.get("both", 0.0)   # the other hand goes where the pole goes
-	p["hl"] = (p["hl"] as Vector3).lerp((p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * ArtPose.LOWER, both)
+	p["hl"] += (_under(p) - was) * float(p.get("both", 0.0))   # the other hand goes where the pole goes
+	_runs = 0.0
+
+
+## Where on the pole its other hand is.
+func _under(p: Dictionary) -> Vector3:
+	return (p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * ArtPose.LOWER
 
 
 func dress(floor_y: float) -> void:
@@ -723,7 +730,7 @@ func _take(floor_y: float) -> void:
 		_parts["sword"].global_transform = back
 		return
 	var here := global_transform.basis.orthonormalized()
-	var out: float = _grips.get("out", RUNS)
+	var out: float = float(_grips.get("out", RUNS)) + _runs
 	var want := Vector3.ZERO
 	var fist: Node3D = _parts["fist_r"]
 	var wrist := fist.global_position
