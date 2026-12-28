@@ -55,8 +55,10 @@ func settle(here: Transform3D, p: Dictionary, feet: Array, hands: Dictionary, le
 	var stands := 1.0 - smoothstep(0.08, 0.40, gap)      # in a leap the ground lets go of him
 	var fresh := _here.distance_to(here.origin) > 3.0
 	if not fresh and (ways.x != 0.0 or ride != 0.0):      # it follows within a few ticks, and looks that much further ahead
-		var was := _here.y + ride
-		ways.x = lerpf(was, y + ways.x, lerpf(1.0, 0.36, stands)) - y
+		if stands > 0.5:
+			ways.x = lerpf(_here.y + ride, y + ways.x, 0.36) - y
+		else:
+			ways.x = move_toward(ride, 0.0, 0.03)
 		if absf(ways.x) < 0.0003:
 			ways.x = 0.0
 	if fresh:
@@ -183,6 +185,9 @@ func _follow(limb: String, at: Vector3, high: float, forward: Vector3, y: float,
 	var one: Print = prints[limb]
 	var normal: Vector3 = found[1]
 	var under: float = found[0]
+	var over := normal.angle_to(Vector3.UP) - deg_to_rad(bends)
+	if over > 0.0 and forward != Vector3.ZERO:      # steeper than his ankle gives: he stands on the edge of the sole, not in the slope
+		under += tan(minf(over, 0.7)) * long * 0.45
 	if stands < 1.0:
 		under = maxf(under if under < y - 0.001 or stands > 0.5 else -INF, lerpf(y - 0.10, under, stands))
 	if one.fresh:
