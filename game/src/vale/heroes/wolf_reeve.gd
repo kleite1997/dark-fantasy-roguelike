@@ -365,6 +365,7 @@ func _walk(p: Dictionary) -> void:
 	var homes: Array = [p["fl"] * near_line + after, p["fr"] * near_line + after, PRONE["hl"], PRONE["hr"]]
 	var lagged := turning.hips
 	turning.turn(_time, atan2(here.basis.z.x, here.basis.z.z), going)
+	_calm = _calm.rotated(Vector3.UP, deg_to_rad(turning.swung))
 	for i: int in 2:      # the hind legs hang from a rump that is still coming round
 		homes[i] = (homes[i] as Vector3).rotated(Vector3.UP, deg_to_rad(turning.hips * on))
 	gait.rump = deg_to_rad(turning.by + (turning.hips - lagged) * on)
@@ -850,8 +851,14 @@ func seated() -> Transform3D:
 
 
 func _facing_back(y: Vector3) -> Basis:
-	var side := y.cross(global_basis * Vector3(0.55, 0, 0.83)).normalized()   # turned enough that its two points show from the side as well
+	var side := y.cross(global_basis * Vector3(0.55, 0, 0.83).rotated(Vector3.UP, deg_to_rad(turning.chest))).normalized()   # turned enough that its two points show from the side as well
 	return Basis(side, y, side.cross(y))
+
+
+## Held out ahead the front of an arm is on top, and drawn back it is underneath.
+static func _front_of(bone: Vector3, front: Vector3) -> Vector3:
+	var ahead := front.dot(bone.normalized())
+	return front + Vector3.UP * signf(ahead) * smoothstep(0.5, 0.9, absf(ahead))
 
 
 ## Arms that hang, elbows behind; the hands drop from the wrists. On four they stand on the hands, claws spread, and the
@@ -888,8 +895,8 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var elbow := _elbow(from, wrist, arms.x, arms.y, points)
 	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
-	_parts["upper" + side].global_transform = _hang(from, elbow, front)
-	_parts["fore" + side].global_transform = _hang(elbow, hand, front)
+	_parts["upper" + side].global_transform = _hang(from, elbow, _front_of(elbow - from, front))
+	_parts["fore" + side].global_transform = _hang(elbow, hand, _front_of(hand - elbow, front))
 	var limp := (hand - elbow).normalized() * (1.0 if STROKES.has(_doing) else 0.45) + Vector3.DOWN * (0.12 if STROKES.has(_doing) else 0.75)   # in a blow the claws lead
 	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z.rotated(Vector3.UP, deg_to_rad(_palms[0 if side == "_l" else 1])) + Vector3.UP * 0.6, on))
 
