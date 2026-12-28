@@ -11,17 +11,17 @@ description: >
 
 Never hide a crossing with cloth, light, effects or the camera (Keanu's rule). Measure bare, from side, front and back.
 
-There must be **one** system in the game for this, and the knights thread builds it. The scripts below are a laboratory in
-`prototypes/movement_lab/`: use them to measure; do not import them.
+The game has **one** system for this, and only one: `game/src/vale/heroes/anatomy.gd` (the volumes of each body, joint limits, and the
+list `admits` of what the solver may touch) and `clearance.gd` (moves hands and turns elbows, looking a few ticks ahead). Do not write a
+second. Keanu's rule: it is never switched on for everything; a movement is let in alone, when it is better with it than without.
 
 ## Order of work
 
-1. **Measure** (below). Find the worst tick, which limb, and whether it is wind-up, contact or recovery.
-2. **Ask whether the pose is possible.** If the hand is where no elbow can follow without crossing the chest, move the key in
-   `art_poses.gd`. A solver cannot save it. In the trial this was our reading of eight blows.
-3. **Then the solver**, in this order: collar, right hand, weapon, left hand, elbows. An arm corrected *after* it was solved lets go of the pole
-   (12 cm in the trial; 4 cm or less when arm length was asked in the same step).
-4. **Measure again, the whole move**, not only the tick that was mended. Mending one crossing often makes another.
+1. **Measure**: `anatomy_audit.tscn` (below). Find the worst tick, which limb, and whether it is wind-up, contact or recovery.
+2. **Ask whether the pose is possible.** If no elbow can reach that hand without crossing the chest, move the key. A solver cannot save it.
+   How to draw keys: `combat-bodies`.
+3. **Then the solver**: compare `--solver=off`, as it is, and `--solver=all`. Put the movement in `admits` only if the middle one wins.
+4. **Measure again, the whole move**, also cut off by a dash and by standing still. Mending one crossing often makes another.
 
 ## What was learnt
 
@@ -43,18 +43,15 @@ There must be **one** system in the game for this, and the knights thread builds
 | Trunk | forward 90°, back 30°, sideways 30°, turn 30° | bends in the loins |
 | On all fours | does not apply | fore legs carry weight: leave them out of the arm solver |
 
-They are outside edges. A pose rarely touches them. Wrist and forearm turn are **not measured yet**.
+They are outside edges. A pose rarely touches them.
 
 Touching is not a fault: the first 2 cm are ignored (cloth, padding). The approved transformation (`turn`, `wake`, `rise`, `fold`) is not touched.
 
 ## Prove it
 
 ```
-L=prototypes/movement_lab
-$L/run.sh game anatomy_audit.gd --only=riposte             # what is inside, how deep, when
-$L/run.sh game arms_compare.gd --who=man --only=riposte    # today and trial, same ticks
-$L/all.sh game /tmp/arms                                   # everything, about a minute
-$L/film.sh game parry /tmp/films --bare --eyes=side,front,back --far=3.6 --show   # rods: green outside, red inside
+godot --headless --path game res://tests/anatomy_audit.tscn -- --who=man --only=riposte [--solver=off|all]
+xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/body_film.tscn -- --who=wolf --out=/abs/dir --play=leap:31 --anatomy
 ```
 
 A blow passes when **all** hold, each compared with the same blow today:
@@ -65,7 +62,8 @@ A blow passes when **all** hold, each compared with the same blow today:
 - no elbow faster than 1.25 times today's peak;
 - Keanu has seen the film at normal and slow speed.
 
-These limits are ours, not a standard. If a blow fails one, keep today's version of that blow. Reference results at c9aa390: Guard Piercer passes (34 to 6
-limb-ticks); the riposte does **not** (10 cm deep while cutting becomes 20), although its total falls from 63 to 13. A total alone hides that.
+These limits are ours, not a standard. If a blow fails one, keep today's version of that blow. A total alone hides things: in the trial the riposte
+fell from 63 limb-ticks to 13 while its worst crossing, during the cut, went from 10 cm to 20.
 
-Volumes are ovals fitted by eye to the bare bodies (`volumes.gd`): 1 to 2 cm is noise. When a body's shape changes, fit them again.
+Volumes are fitted by eye to the bare bodies: 1 to 2 cm is noise. When a body's shape changes, fit them again. The trials that came before the
+game's system are in `prototypes/movement_lab/`; do not import them.

@@ -43,7 +43,7 @@ The idea is motion warping (Epic's documentation describes theirs): a window ins
 5. Send the scaled step through the function that stops at walls. **Collision has the last word.**
 6. Turn towards the foe before the blow commits, never while it cuts.
 
-A longer lunge is a change of **balance**. Do not merge it without the rules checked and Keanu's yes.
+A longer lunge is a change of **balance**. Keanu refused it for the Guard Piercer on 2026-12-28 (arms yes, reach no): try it only switched off, and ask.
 
 ## Prove it
 
