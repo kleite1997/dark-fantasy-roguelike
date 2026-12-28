@@ -102,6 +102,14 @@ func hold(rig: HeroRig, p: Dictionary, next: Dictionary, aim: String, out: Strin
 		p[aim] = here.basis.inverse() * _leaned(way, _side, _lean)
 
 
+## How much a wall has to say in where his hands are, 0 to 1.
+func presses() -> float:
+	var most := maxf(absf(_runs) * 0.5, maxf(_pulls, _lean.length()))
+	for hand: String in ["hl", "hr"]:
+		most = maxf(most, (_limbs.get(hand, Vector3.ZERO) as Vector3).length())
+	return smoothstep(0.02, 0.10, most)
+
+
 ## A tick in which his hands do not hold the pole where a pose says: what the wall did to it goes, and does not wait for the next blow.
 func rest() -> float:
 	_runs = move_toward(_runs, 0.0, SLOW * 1.8)

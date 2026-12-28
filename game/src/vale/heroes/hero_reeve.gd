@@ -468,7 +468,7 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 			break
 		_poses.append(q)
 		moments.append(_moment(q, Clearance.LIKE[n]))
-	clear.begin(here, moments, sweeping(move, t + 3.0) or sweeping(move, t) or wounds(move, t), move)
+	clear.begin(here, moments, sweeping(move, t + 3.0) or sweeping(move, t) or wounds(move, t), move, room.presses() if room != null else 0.0)
 	var hand: float = Anatomy.FAT["hand"][0]
 	var fore: float = Anatomy.FAT["fore"][1]
 	var right: Array = []

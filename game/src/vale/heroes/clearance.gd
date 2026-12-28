@@ -83,15 +83,15 @@ static func soon(move: Keyed, passage: Passage, keys: Array[String], p: Dictiona
 	return out
 
 
-func begin(here: Transform3D, moments: Array, p_cuts: bool, move: String = "") -> void:
+func begin(here: Transform3D, moments: Array, p_cuts: bool, move: String = "", pressed: float = 0.0) -> void:
 	var may: bool = asked != "off" and (asked == "all" or move == "" or move in (can["admits"] as Array))
 	share = move_toward(share, 1.0 if may else 0.0, 0.2)
 	_back = here.basis.inverse()
 	now = moments[0]
 	later = moments
 	cuts = p_cuts
-	_far = move_toward(_far, CUTTING if cuts else FAR, 0.05 if cuts else 0.02)
-	_turns = move_toward(_turns, 0.10 if cuts else 0.6, 0.12 if cuts else 0.05)
+	_far = move_toward(_far, lerpf(CUTTING, FAR, pressed) if cuts else FAR, 0.05 if cuts else 0.02)
+	_turns = move_toward(_turns, lerpf(0.10, 0.20, pressed) if cuts else 0.6, 0.12 if cuts else 0.05)
 
 
 ## How near and how far a wrist can be from its shoulder.
