@@ -2,7 +2,7 @@ extends Node
 ## How much of him can really be seen, counted in the picture: he is painted one flat colour and drawn twice, once with the
 ## world round him and once alone. What stone, hills or the dead cover, dithered or not, is missing from the first.
 ## Needs a picture, so not --headless:
-##   godot --path game res://tests/sight_audit.tscn --rendering-method forward_plus --resolution 640x360 --fixed-fps 60 -- --clean --part=fights
+##   godot --path game res://tests/sight_audit.tscn --rendering-method forward_plus --resolution 640x360 --fixed-fps 60 -- --clean --capture-frames=99999999 --part=fights   (that number: or the game fights for the mouse, 0.1 s a tick)
 ##   the same with --yard --part=yard, or --yard --part=change; --only=gap,closet; --shots=DIR keeps the pictures where little of him shows
 ## Prints for each case: the share seen (middle, and the worst tenth), how often under a third of him shows, how tall he
 ## is in the picture.
@@ -50,6 +50,7 @@ func _physics_process(_delta: float) -> void:
 func _run() -> void:
 	for i: int in 5:
 		await get_tree().process_frame
+	lab.set_process(false)
 	var part := Args.get_value("part", "")
 	if part == "yard":
 		await _yard()
@@ -75,7 +76,7 @@ func _yard() -> void:
 						var hour := sim.clock
 						if move == "charge" and t in [24, 60]:
 							_asks = [{"do": "third" if night else "heavy"}]
-						await get_tree().physics_frame
+						await _tick(t)
 						sim.clock = hour
 						if t in [35, 65, 95]:
 							_look("%s: %s" % [move, station], "%s_%s_%s_%d_%d" % [move, station, "wolf" if night else "man", roundi(turn * 10), t])
@@ -92,9 +93,17 @@ func _changes() -> void:
 			_way = Vector2.ZERO
 			sim.clock = sim._ends()[1] - 2
 			for t: int in 150:
-				await get_tree().physics_frame
+				await _tick(t)
 				if t % 24 == 23:
 					_look("change: " + station, "change_%s_%d_%d" % [station, roundi(turn * 10), t])
+
+
+## One tick of the rules; the picture's side is moved every third, in one longer step (bodies made anew without being drawn
+## pile up and cost 0.1 s each). Whoever looks does it at t % 3 == 2.
+func _tick(t: int) -> void:
+	await get_tree().physics_frame
+	if t % 3 == 2:
+		lab._process(0.05)
 
 
 func _put(sim: YardSim, station: String, night: bool, turn: float) -> void:
@@ -123,7 +132,7 @@ func _fights() -> void:
 				_bot = ValeBot.new()
 				for t: int in 420:
 					sim.hp = 100.0
-					await get_tree().physics_frame
+					await _tick(t)
 					if t % 21 == 20:
 						_look("fight " + who, "fight_%s_%s_%s_%d" % [spot[0], who.replace(":", ""), hour, t])
 				_bot = null
