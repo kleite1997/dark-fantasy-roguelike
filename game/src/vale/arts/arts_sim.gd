@@ -6,6 +6,7 @@ extends ReeveSim
 ## In one chain each art fits once, so no chain feeds itself. Numbers estimated by hand.
 
 const ART: String = "art"
+const FALLS_ON: Array[Vector2] = [Vector2(1.0, 0.35)]   # the wolf throws all of itself into an art, further than into a blow
 const TURNS: float = 0.075          # radians a tick he can still turn while he winds up
 const FALLS: float = 24.0           # metres a second, each second, on whoever was thrown up
 const LIFTS: float = 1.6            # nobody heavier leaves the ground
@@ -94,7 +95,7 @@ func _length() -> Array[Vector2]:
 	if action == ART and doing.busy():
 		if not beast:
 			return LEANS
-		return ON_FOURS if doing.art.four else LUNGES
+		return ON_FOURS if doing.art.four else FALLS_ON if not doing.art.blows.is_empty() else LUNGES
 	return super()
 
 

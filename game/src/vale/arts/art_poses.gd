@@ -131,8 +131,8 @@ const WOLF: Dictionary = {
 		{"t": 48.0, "all": true}],
 	# Stone. Both hands on it, the arms take what they can, and it throws itself off again.
 	&"beast_halt": [
-		{"t": 4.0, "hard": true, "hip": Vector3(0, 0.92, -0.16), "hipr": Vector3(26, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(12, 0, 0), "jaw": 10.0, "hr": Vector3(-0.36, 1.46, 0.62), "hl": Vector3(0.34, 1.30, 0.64)},
-		{"t": 9.0, "hip": Vector3(0, 0.80, 0.0), "hipr": Vector3(28, 6, 4), "chestr": Vector3(18, 8, 4), "neckr": Vector3(64, 20, 0), "look": Vector3(10, 24, 10), "hr": Vector3(-0.36, 1.42, 0.60), "hl": Vector3(0.34, 1.26, 0.62), "jaw": 30.0},
+		{"t": 4.0, "hard": true, "hip": Vector3(0, 0.92, 0.10), "hipr": Vector3(26, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(12, 0, 0), "jaw": 10.0, "hr": Vector3(-0.36, 1.46, 0.98), "hl": Vector3(0.34, 1.30, 1.00)},
+		{"t": 9.0, "hip": Vector3(0, 0.82, 0.20), "hipr": Vector3(28, 6, 4), "chestr": Vector3(18, 8, 4), "neckr": Vector3(64, 20, 0), "look": Vector3(10, 24, 10), "hr": Vector3(-0.36, 1.42, 0.98), "hl": Vector3(0.34, 1.26, 1.00), "jaw": 30.0},
 		{"t": 17.0, "hip": Vector3(-0.04, 0.74, -0.26), "hipr": Vector3(38, -10, -4), "chestr": Vector3(38, -16, -6), "neckr": Vector3(84, 20, 0), "look": Vector3(10, 10, -16), "hr": Vector3(-0.62, 0.62, 0.34), "hl": Vector3(0.50, 0.40, 0.40), "jaw": 36.0},
 		{"t": 36.0, "all": true}],
 	# It takes hold low down with both hands. The iron comes up slowly, for it is heavy, and the legs do the lifting. For a moment

@@ -1,0 +1,57 @@
+---
+name: combat-bodies
+description: >
+  Makes and repairs attack poses of the Vale's man and wolf: weight, planted feet, grips on the pole, silhouettes that differ,
+  wind-ups, recoveries, the wolf's animal way of fighting. Use when a blow looks stiff, leans back, slides, floats, has hands
+  that run along the weapon, looks like another blow, or when a new art, combo or ultimate needs poses. Measures with
+  pose_audit. Not for walks (`walk-and-skeleton`), hits and effects (`game-feel`) or walls (`walls-and-camera`).
+---
+
+# How a body carries a blow
+
+Poses are keyed in `game/src/vale/arts/art_poses.gd` (`MAN`, `WOLF`), feet in `WALKS`, breath in `HEAVES`. Rules and numbers of the blow
+are in `game/data/vale/arts/*.tres`. `ArtPose` puts the two together.
+
+## Rules
+
+1. **Feet first.** Between steps a foot stays where it is in the world and the body goes over it. A move that carries him needs a
+   step in `WALKS` for each foot. Before this rule feet slid 1.5 to 4.9 m in one attack; that, not the upper body, looked false.
+2. **The weight is over a foot** or is falling towards one that is about to land. Outside for more than about 25 ticks looks like floating.
+3. **Nobody leans back to look strong.** Lift with the legs and raise the iron; the chest stays over the feet. (Keanu's first complaint.)
+4. **Hips, then chest, then hands, then iron**, two or three ticks apart. The wring between hips and chest is the wind-up.
+5. **Hands hold.** `gap` is the metres between them. They run along the pole only when the blow asks for it (Guard Piercer: the
+   front hand guides, the rear drives) or in a recovery. A chest that leans in brings the shoulder about 0.75 m forward: draw the hand
+   near 1.0 m ahead or the elbow folds shut.
+6. **One silhouette each**, recognisable in black. Decide first: which way the hips face, how high they are, which foot is ahead, where the iron
+   is before and after. Two attacks that share three of these are the same attack.
+7. **The blow ends somewhere.** Heavy iron goes on after the hit, is stopped by the ground, or drags him. Then he takes it back; no key
+   returns straight from contact to guard.
+8. **What follows starts where that one ended** (`AFTER`), never from the guard.
+
+## The wolf is not a man in a costume
+
+- Head low and ahead of the shoulders, hips high or behind, chest nearly level. Upright only at the top of a movement, for a moment.
+- It throws the body and the iron comes along. It overbalances, and a hand on the ground catches it (`["hl", down, stands, where, until]`).
+- Uneven rhythm: long, snap, hang, slam. Never three equal swings.
+- On all fours it does not fight with the fork: claws and mass. Stone stops it, both hands on it (`beast_halt`).
+- After something heavy it stands and heaves. The head stays steady (Keanu: no constant shaking).
+
+## Prove it
+
+```
+godot --headless --path game res://tests/pose_audit.tscn [-- --art=iron_verdict --ticks]
+xvfb-run -a godot --path game res://tests/pose_audit.tscn -- --art=iron_verdict --sheet=/abs/a.png --at=8,20,35 --eyes=side,front [--black]
+```
+
+| Column | Ours | Before the rework |
+| --- | --- | --- |
+| feet slide | under 0.4 m | 1.5 to 4.9 m |
+| hands run through the blow | 0, or intended | up to 0.56 m |
+| lean | not under -5 degrees | to -20 |
+| hand off the pole | under 0.02 m | |
+
+These limits are ours, found by looking; they are not a standard. Numbers find faults, they do not make a pose good: look at the sheet, then at a film
+in the game's own camera, with effects off.
+
+**After a pose changes:** the sweep angles in the `.tres` are read off the drawn iron and must be measured again. The test `--only=arts` fails if the iron
+is not in the foe on the tick that counts. Then `body_audit` and `overlap_audit --moves=art1,art2,art3` (see `walls-and-camera`).
