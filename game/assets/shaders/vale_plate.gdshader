@@ -65,6 +65,6 @@ void light() {
 	float graze = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.0);
 	float behind = smoothstep(0.45, -0.6, dot(LIGHT, VIEW));
 	float gleam = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 14.0) * iron;   // plates catch a light, cloth and skin do not
-	SPECULAR_LIGHT += gleam * ATTENUATION * LIGHT_COLOR / PI * 0.55;
+	SPECULAR_LIGHT += gleam * ATTENUATION * LIGHT_COLOR / PI * paint * 1.5;   // in its own colour: dark leather and black iron stay dark
 	SPECULAR_LIGHT += graze * behind * (0.25 + 0.75 * on) * ATTENUATION * LIGHT_COLOR / PI * lit_edge;
 }

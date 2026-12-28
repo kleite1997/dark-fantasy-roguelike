@@ -100,8 +100,10 @@ func room_near() -> Vector3:
 
 
 func _turning(at: int) -> void:
-	if at < swap and wants_beast() and _goal != Vector3.INF:   # slowly: nobody should see him slide
-		pos = vale().travel(pos, (_goal - pos).slide(Vector3.UP).limit_length(0.02), float(rules["player"]["radius"]), float(rules["player"]["step_up"]))
+	if at < swap and wants_beast() and _goal != Vector3.INF:   # slowly: nobody should see him slide, nor stagger off a ledge
+		var to := vale().travel(pos, (_goal - pos).slide(Vector3.UP).limit_length(0.02), float(rules["player"]["radius"]), float(rules["player"]["step_up"]))
+		if vale().floor_at(to, to.y, float(rules["player"]["step_up"])) > pos.y - 0.1:
+			pos = to
 	super(at)
 
 
