@@ -1,7 +1,8 @@
 extends Node
 ## Every way from one thing he does into another, broken off at several moments, as the game draws it. Finds what a body cannot do:
 ## a hand, elbow, head, hip, foot or iron that is somewhere else from one tick to the next.
-##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--tell]
+##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--met] [--tell]
+## --met: his blows count as having met someone, so the ways of ComboWays that ask for it are open.
 ## A jump is a tick in which a part goes much further than in the tick before and in the one after, in his own space (feet: in the
 ## world). A quick blow is quick for several ticks, so it is not one. What the two moves do by themselves is taken off.
 ## Also says how long each command waits: ticks from the press until he does it (a press too early waits for its window, by design).
@@ -117,6 +118,7 @@ func _step(stick: Vector2, asked: Array = []) -> void:
 	sim.hp = 100.0
 	sim.blunt.clear()
 	var hour := sim.clock
+	sim.met = Args.has("met") and sim.action != "" and sim.action_t >= sim.action_hit
 	sim.step(stick, asked)
 	if sim.turn_t == 0 and not _changing:
 		sim.clock = hour

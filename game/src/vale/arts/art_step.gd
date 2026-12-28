@@ -9,6 +9,16 @@ extends Resource
 @export var ease_out: bool = false     ## most of it at the beginning, as after a push
 @export var gathers: int = 0           ## ticks it takes to get up to speed, from standing: nothing this heavy starts at a run
 
+## On trial, off in every art (ones): how much of its metres it may be shortened and lengthened to, so that he ends `aims` metres
+## from the near side of who is ahead when it begins. It never turns him and never goes round the walls.
+@export var fits: Vector2 = Vector2.ONE
+@export var aims: float = 1.5
+
+
+## What its metres are to be multiplied by, with someone `away` metres off (INF: nobody).
+func fitted(away: float) -> float:
+	return clampf((away - aims) / metres, fits.x, fits.y) if is_finite(away) and fits != Vector2.ONE and metres > 0.0 else 1.0
+
 
 ## Metres on this tick.
 func on(tick: int) -> float:
