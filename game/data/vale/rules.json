@@ -13,7 +13,7 @@
       "stamina_per_force": 0.85, "push": 0.0030, "recoil_per_force": 0.55, "recoil": [9, 26],
       "parry": {"stamina": 3, "length": 26, "free": 7, "more": 8, "opening": 44, "opens": 52, "opens_big": 34, "poise": 34, "throws": 5.0, "gauge": 6},
       "broken": {"length": 64, "through": 0.6, "stamina_left": 15},
-      "riposte": {"length": 44, "hit": 11, "next": 30, "damage": 48, "to_parried": 1.35, "poise": 34, "stamina": 12, "reach": 3.5, "arc": 60, "most": 1, "lunge": 0.9, "stops": 1.5, "knock": 5.0},
+      "riposte": {"length": 44, "hit": 11, "next": 30, "damage": 48, "to_parried": 1.35, "poise": 34, "stamina": 12, "reach": 2.85, "arc": 60, "most": 1, "lunge": 0.9, "stops": 1.5, "knock": 5.0},
       "shove": {"from": 6, "length": 36, "hit": 10, "next": 25, "damage": 14, "poise": 20, "stamina": 11, "reach": 2.0, "arc": 120, "most": 3, "lunge": 0.45, "stops": 0.7, "knock": 15.0},
       "categories": {
         "parryable": {"block": true, "opens": true, "weight": 1.0, "through": 0.0},

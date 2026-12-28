@@ -13,6 +13,7 @@ static func run(check: Callable) -> void:
 	_after_dodge(check)
 	_words(check)
 	_limits(check)
+	_iron(check)
 
 
 static func _sim(beast: bool) -> ArtsSim:
@@ -138,3 +139,17 @@ static func _limits(check: Callable) -> void:
 		seen[ComboWays.doing(sim)] = true
 		sim.events.clear()
 	check.call("combos: hammering every button leaves him free in the end (%s)" % ", ".join(seen.keys()), sim.action == "" and not sim.doing.busy() and seen.size() >= 6)
+
+
+## The iron's own reach (IronMap), kept off until Keanu decides.
+static func _iron(check: Callable) -> void:
+	var map := IronMap.new({"swing": range(24).map(func(i: int) -> float: return 2.0 if absi(i - 12) <= 3 else 0.0)})
+	check.call("iron: it reaches where it swings and nowhere else", map.reach("swing", 0.0, 8.0) > 1.99 and map.reach("swing", 180.0, 8.0) < 0.5 and map.reach("swing", -170.0, 8.0) < 0.5)
+	check.call("iron: a blow nobody measured is left alone", is_inf(map.reach("nothing", 0.0, 8.0)))
+	for away: float in [2.4, 4.0]:
+		for honest: bool in [false, true]:
+			var sim := _sim(false)
+			sim.true_iron = honest
+			ArtsTest._dummy(sim, away + 0.45)
+			var hit := not ArtsTest._named(ArtsTest._go(sim, 20, {0: "light"}), "hit").is_empty()
+			check.call("iron: someone %.1f m off is %s when a blow counts %s" % [away, "hit" if hit else "not hit", "only its iron" if honest else "as it always has"], hit == (away < 3.0 or not honest))

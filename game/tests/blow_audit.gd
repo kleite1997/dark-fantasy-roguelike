@@ -4,7 +4,7 @@ extends Node
 ## blows count for all round him on one tick, the arts on the tick the iron gets there), and out to where each direction is really reached.
 ##   godot --headless --path game res://tests/blow_audit.tscn [-- --who=man,wolf --only=art1,light --tell]
 
-const DOES: Array = [["light", 3, 62], ["heavy", 1, 50], ["third", 1, 40], ["art1", 1, 50], ["art2", 1, 60], ["art3", 1, 70]]
+const DOES: Array = [["light", 3, 62], ["heavy", 1, 50], ["third", 1, 40], ["riposte", 1, 30], ["shove", 1, 24], ["art1", 1, 50], ["art2", 1, 60], ["art3", 1, 70]]
 const NEAR: Dictionary = {"light": 5, "heavy": 16, "third": 14}   # ticks before and after the one it counts on; the arts: 2
 const SEEN: float = 0.15     # metres of air between the two that anybody would notice
 
@@ -21,6 +21,8 @@ func _ready() -> void:
 		if not who.is_empty() and ("wolf" if beast else "man") not in who:
 			continue
 		for one: Array in DOES:
+			if beast and one[0] in ["riposte", "shove"]:
+				continue
 			if only.is_empty() or one[0] in only:
 				_try(beast, one[0], one[1], one[2])
 	get_tree().quit()
@@ -86,6 +88,12 @@ func _throw(beast: bool, what: String, times: int, ticks: int, away: float, turn
 		if pressed < times and t % 15 == 0:
 			asked = {0: what}
 			pressed += 1
+		if what in ["riposte", "shove"]:
+			asked = {}
+			if t == 0:
+				sim.guard.face = sim.facing
+				sim.action_face = sim.facing
+				sim._start(what, int(sim.guard.spec[what]["length"]), 0)
 		var said := ArtsTest._go(sim, 1, asked)
 		if not ArtsTest._named(said, "hit").is_empty():
 			struck.append([air.size(), sim.action_t if sim.action != ArtsSim.ART else sim.doing.tick, view._move_now()])
