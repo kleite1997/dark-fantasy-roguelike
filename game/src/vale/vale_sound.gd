@@ -268,6 +268,11 @@ func tell(events: Array[Dictionary]) -> void:
 					play("slam", null, b.weight - 2.0)
 			"guarded":
 				play("guard", at, clampf(float(e["force"]) * 0.12 - 3.0, -2.0, 4.0))
+			"instinct":
+				if e["on"]:
+					play("howl", at, -9.0)
+			"in_time":
+				play("glint", at, -8.0)
 			"parried":
 				play("parry", at, 3.0)
 			"guard_broken":

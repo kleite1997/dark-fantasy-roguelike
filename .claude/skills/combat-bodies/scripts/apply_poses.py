@@ -5,7 +5,7 @@
 """
 import json, re, sys
 
-FILES = ["src/vale/heroes/hero_reeve.gd", "src/vale/heroes/wolf_reeve.gd", "src/vale/arts/art_poses.gd", "src/vale/defence/guard_poses.gd"]
+FILES = ["src/vale/heroes/hero_reeve.gd", "src/vale/heroes/wolf_reeve.gd", "src/vale/arts/art_poses.gd", "src/vale/arts/hunter_poses.gd", "src/vale/arts/wolf_poses.gd", "src/vale/defence/guard_poses.gd"]
 
 
 def written(value):

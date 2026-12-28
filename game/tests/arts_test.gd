@@ -23,14 +23,14 @@ static func run(host: Node, check: Callable) -> void:
 
 
 static func _roots() -> Array[Art]:
-	return ArtBook.open().learnt()
+	return ArtBook.open().learnt().filter(func(one: Art) -> bool: return not one.called and not one.passive)   # those with a button
 
 
 ## He, in one of his bodies, on empty ground, knowing everything, with this art on the first button.
 static func _with(id: StringName, walls: Array = []) -> ArtsSim:
 	var one := ArtBook.open().art(id)
 	var sim := WallTest._yard(one.form == Art.Form.BEAST, walls, [], ArtsSim.new(5)) as ArtsSim
-	for other: Art in _roots():
+	for other: Art in ArtBook.open().learnt():
 		sim.kit.grant(other.id)
 	sim.kit.wear(id, sim.beast, 0)
 	return sim
@@ -63,7 +63,7 @@ static func _began(events: Array[Dictionary]) -> Array:
 
 static func _book(check: Callable) -> void:
 	var book := ArtBook.open()
-	check.call("the arts are read: six to learn, thirteen bodies of them", _roots().size() == 6 and book.arts.size() == 13)
+	check.call("the arts are read: fourteen to learn, nine of them on a button", book.learnt().size() == 14 and _roots().size() == 9)
 	check.call("nothing is wrong with any of them %s" % [book.faults()], book.faults().is_empty())
 	var shown := true
 	var heard := true
@@ -356,7 +356,7 @@ static func _drawn(host: Node, check: Callable) -> void:
 		view.setup(sim)
 		cam.global_position = sim.pos + Vector3(4, 2.5, 4)
 		cam.look_at(sim.pos + Vector3.UP)
-		var f := _dummy(sim, 2.9)
+		var f := _dummy(sim, 1.85 if ArtBook.open().root(one).called or one.steps.any(func(s: ArtStep) -> bool: return s.side != 0.0) else 2.9)
 		var stands := f.pos
 		var gap := INF
 		var before := INF

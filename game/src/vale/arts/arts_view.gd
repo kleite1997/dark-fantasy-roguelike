@@ -5,6 +5,7 @@ extends KnightsView
 
 const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
 
+var _kneels: Dictionary = {}       # foe id -> how far down he is
 var _rings: Array[Dictionary] = []  # shocks on their way out along the ground
 
 
@@ -58,10 +59,11 @@ func _smearing() -> bool:
 
 func _burning() -> float:
 	var one := art()
+	var hunts := 0.45 * minf(1.0, arts().instinct / 30.0) if arts() != null else 0.0
 	if one == null or one.blows.is_empty():
-		return super()
+		return maxf(hunts, super())
 	var b := one.blows[0]
-	return maxf(super(), 0.22 * b.weight * smoothstep(0.0, b.first, sim.action_t) * (1.0 - smoothstep(b.last + 4.0, b.last + 24.0, sim.action_t)))
+	return maxf(maxf(hunts, super()), 0.22 * b.weight * smoothstep(0.0, b.first, sim.action_t) * (1.0 - smoothstep(b.last + 4.0, b.last + 24.0, sim.action_t)))
 
 
 func _dress() -> void:
@@ -99,7 +101,26 @@ func _iron() -> Array:
 	var one := art()
 	if one == null or not rig is WolfReeve or one.blows.is_empty() or WolfReeve.FORKED.has(String(one.pose)):
 		return super()
-	return ["_r", "_l"].map(func(s: String) -> Vector3: return (rig._parts["fist" + s] as Node3D).global_transform * Vector3(0, -0.30, 0.06))
+	if one.pose in WolfPoses.BITES:
+		var head := (rig._parts["head"] as Node3D).global_transform.orthonormalized()
+		return [head * Vector3(-0.05, 0, 0.30), head * Vector3(0.05, 0, 0.30)]
+	if _hands().size() == 1:
+		var hand := (rig._parts["fist" + _hands()[0]] as Node3D).global_transform
+		return [hand.origin, hand * Vector3(0, -0.34, 0.06)]
+	return _hands().map(func(s: String) -> Vector3: return (rig._parts["fist" + s] as Node3D).global_transform * Vector3(0, -0.30, 0.06))
+
+
+## The hands that strike in this move: both, unless it says which.
+func _hands() -> Array:
+	var said: Array = WolfReeve.STROKES.get(_move_now(), [])
+	return ["_r", "_l"] if said.is_empty() or art() == null else said.map(func(s: Array) -> String: return s[0])
+
+
+func _claws() -> Array:
+	var all := super()
+	if all.is_empty() or art() == null:
+		return all
+	return [] if art().pose in WolfPoses.BITES else ["_r", "_l"].filter(func(s: String) -> bool: return s in _hands()).map(func(s: String) -> Array: return all[0 if s == "_r" else 1])
 
 
 func tell(events: Array[Dictionary]) -> int:
@@ -109,6 +130,11 @@ func tell(events: Array[Dictionary]) -> int:
 	for e: Dictionary in events:
 		if e["e"] == "art_blow":
 			hold = maxi(hold, _show_blow(e, events))
+		elif e["e"] == "felled":
+			_kneels[e["id"]] = 0.0
+		elif e["e"] == "in_time":   # the points catch the light as they come round
+			var iron := _iron()
+			stage.glance(iron[1], Vector3.UP, false)
 		elif e["e"] == "broke_off":
 			stage.glance(e["pos"] + Vector3.UP * 1.3, Vector3.UP, false)
 	return hold
@@ -125,6 +151,8 @@ func _draw_foes(between: float) -> void:
 			continue
 		used[f.kind] = i + 1
 		var d := f as ValeSim.Dead
+		if _kneels.has(d.id):
+			_on_his_knees(mm, i, d, between)
 		if d.state != "parried":
 			continue
 		var at := d.state_t + between
@@ -136,6 +164,18 @@ func _draw_foes(between: float) -> void:
 		var less := 1.0 if f.mass < 2.0 else 0.6
 		var sways := 0.05 * sin(at * 0.35)
 		mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.UP, (-0.75 + sways) * open * less) * Basis(Vector3.RIGHT, -0.32 * open * less), was.origin))
+
+
+## Wrenched down: he drops where he stands, holds himself up as long as he is broken, and gets back on his feet.
+func _on_his_knees(mm: MultiMesh, i: int, d: ValeSim.Dead, between: float) -> void:
+	_kneels[d.id] = move_toward(float(_kneels[d.id]), 1.0 if d.state == "broken" else 0.0, 0.12 if d.state == "broken" else 0.04)
+	var k: float = _kneels[d.id]
+	k = k * k * (3.0 - 2.0 * k)
+	if d.state != "broken" and k <= 0.0:
+		_kneels.erase(d.id)
+		return
+	var was := mm.get_instance_transform(i)
+	mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.RIGHT, 0.30 * k + 0.02 * k * sin((d.state_t + between) * 0.14)), was.origin + Vector3.DOWN * 0.52 * k))
 
 
 func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:

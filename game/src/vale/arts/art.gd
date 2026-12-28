@@ -18,6 +18,7 @@ enum Form { MAN, BEAST, EITHER }
 @export var grades: PackedStringArray             ## what each grade lets him do; as many as there are grades
 @export var costs: PackedInt32Array               ## embers for each
 @export var passive: bool = false
+@export var called: bool = false                  ## never on a button: only a way (ComboWays) leads to it, when the fight offers it
 @export var crest: bool = false                   ## a specialisation: only one of these on each path
 
 @export_group("Using it")
@@ -26,10 +27,17 @@ enum Form { MAN, BEAST, EITHER }
 @export var tires: int = 600                      ## or so many ticks
 @export var on_ground: bool = true
 @export var ends_hunt: bool = false
+@export var stages: PackedInt32Array              ## with each grade, how many stages of it one go may have; empty: its own links say
+@export var closes: bool = false                  ## a stage that ends it, and may always be taken
+@export var lingers: int = 0                      ## ticks longer that whoever he parried stands open for it
+@export var linger_grade: int = 2
 
 @export_group("Ticks, 60 a second")
 @export var length: int = 60
 @export var tracks: int = 8                       ## until then he still turns towards who he is after
+@export var turns: float = 0.075                  ## radians a tick he does so
+@export var keeps_face: bool = false              ## his face stays on the one he is busy with, wherever the stick points
+@export var next_prey: bool = false               ## goes for another one than the last, if there is one
 @export var gathers: bool = false                 ## turns towards the middle of all he can reach, and not to one
 @export var feint: int = 6                        ## until then a dodge breaks it off
 @export var dodges: int = 40                      ## and again from here
@@ -70,6 +78,8 @@ func faults(book: ArtBook) -> Array[String]:
 	for n: StringName in needs:
 		if book.art(n) == null:
 			out.append("needs %s, which does not exist" % n)
+	if not stages.is_empty() and stages.size() != grades.size():
+		out.append("stages and grades do not match")
 	if passive:
 		return out
 	if frees > length or dodges > length or feint > dodges:

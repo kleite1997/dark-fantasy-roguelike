@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+
+[resource]
+script = ExtResource("art")
+id = &"carnivores_instinct"
+path = 1
+form = 1
+name = "Carnivore's Instinct"
+passive = true
+needs = Array[StringName]([&"predators_rend"])
+text = "It does not count them any more. There is the one in front of it, and then there is the next one."
+grades = PackedStringArray("Four blows landed in a row wake it. While it lasts, a blow that meets nobody no longer ends what he had begun, and small blows do not turn him. It goes on only as long as blows go on landing, ten seconds at the most, and one hard blow ends it.", "Whoever falls while it lasts gives back the arts he had used.")
+costs = PackedInt32Array(50, 70)

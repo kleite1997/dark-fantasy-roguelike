@@ -38,7 +38,7 @@ func learn(id: StringName, embers: int) -> int:
 		return 0
 	var cost := book.art(id).costs[grade(id)]
 	known[id] = grade(id) + 1
-	if known[id] == 1 and not book.art(id).passive:   # new: worn at once if there is room
+	if known[id] == 1 and not book.art(id).passive and not book.art(id).called:   # new: worn at once if there is room
 		for side: String in _sides(book.art(id)):
 			if id not in worn[side] and &"" in worn[side]:
 				worn[side][worn[side].find(&"")] = id
@@ -52,7 +52,7 @@ func grant(id: StringName) -> void:
 		return
 	known[id] = one.most()
 	for side: String in _sides(one):
-		if not one.passive and id not in worn[side] and &"" in worn[side]:
+		if not one.passive and not one.called and id not in worn[side] and &"" in worn[side]:
 			worn[side][worn[side].find(&"")] = id
 
 
@@ -80,7 +80,7 @@ func _sides(one: Art) -> Array[String]:
 ## Puts it on that button; if it was on another one, they change places.
 func wear(id: StringName, beast: bool, slot: int) -> bool:
 	var one := book.art(id)
-	if slot < 0 or slot >= SLOTS or one == null or grade(id) == 0 or one.passive or not one.fits(beast):
+	if slot < 0 or slot >= SLOTS or one == null or grade(id) == 0 or one.passive or one.called or not one.fits(beast):
 		return false
 	var row: Array = worn["beast" if beast else "man"]
 	var was := row.find(id)

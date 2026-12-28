@@ -70,7 +70,13 @@ func _begin(one: Art) -> void:
 	if GuardPoses.SHOWS.has(String(one.voice)):
 		_defend(one)
 		return
-	if not before.is_empty():
+	if not before.is_empty() and GuardPoses.KEYS.has(before[0]):
+		var led := Art.new()
+		led.voice = StringName(GuardPoses.SHOWS.find_key(String(before[0])))
+		_defend(led)
+		for i: int in int(before[1]):
+			_step()
+	elif not before.is_empty():
 		var lead: Art = null
 		for a: Art in sim.kit.book.arts.values():
 			if a.pose == before[0]:
@@ -108,7 +114,7 @@ func _defend(one: Art) -> void:
 		sim._start(GuardPoses.SHOWS.find_key(String(before[0])), 40, 0)
 		for i: int in int(before[1]):
 			_step()
-	sim._start(String(one.voice), one.length, 0)
+	sim._start(String(one.voice), maxi(one.length, 1), 0)
 
 
 ## The tick of it he is on, or -1 if it is over.

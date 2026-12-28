@@ -103,6 +103,10 @@ func _physics_process(_delta: float) -> void:
 	if not now.is_empty():
 		var f := sim.foes[int(now[0])] as ValeSim.Dead
 		sim._begin(f, sim.rules["foes"][f.kind]["blows"][int(now[1])])
+	if t == int(_take.get("opens", -1)):   # he has just missed
+		var one := sim.foes[0] as ValeSim.Dead
+		one.blow = sim.rules["foes"][one.kind]["blows"][0]
+		sim._to(one, "recover")
 	var ways: Dictionary = _take.get("ways", {})
 	if ways.has(str(t)):
 		_take["go"] = ways[str(t)]

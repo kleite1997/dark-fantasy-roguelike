@@ -6,6 +6,7 @@ extends RefCounted
 var art: Art
 var tick: int = 0
 var chain: Array[StringName] = []        # the arts of this combo, by what he learnt: each only once in it
+var stage: int = 0                       # how many stages of what he learnt have followed each other
 var hits: int = 0                        # how many this art has hit
 var stopped: bool = false                # stone ended a step of it
 var _struck: Array[Dictionary] = []      # for each blow, foe id -> true
@@ -23,7 +24,8 @@ func link() -> int:
 	return chain.size()
 
 
-func begin(next: Art, enters: int = 0) -> void:
+func begin(next: Art, enters: int = 0, goes_on: bool = false) -> void:
+	stage = stage + 1 if goes_on else 1
 	art = next
 	tick = enters
 	hits = 0
@@ -38,6 +40,7 @@ func begin(next: Art, enters: int = 0) -> void:
 
 func stop() -> void:
 	art = null
+	stage = 0
 	chain.clear()
 
 
@@ -59,15 +62,21 @@ func open_link(sim: ArtsSim, next: StringName, by: ArtLink.By) -> ArtLink:
 	for l: ArtLink in art.links:
 		if l.by != by or by == ArtLink.By.OTHER and l.to != next or tick < l.first or tick > l.last or has < l.grade:
 			continue
-		if _met(sim, l):
+		if _met(sim, l) and (sim.kit.book.root(sim.kit.book.art(l.to)) != sim.kit.book.root(art) or has_more(sim, sim.kit.book.art(l.to))):
 			return l
 	return null
+
+
+## Whether there is a stage left of what he learnt.
+func has_more(sim: ArtsSim, next: Art) -> bool:
+	var root := sim.kit.book.root(art)
+	return next.closes or root.stages.is_empty() or stage < root.stages[sim.kit.grade(root.id) - 1]
 
 
 func _met(sim: ArtsSim, l: ArtLink) -> bool:
 	match l.when:
 		ArtLink.When.HIT:
-			return hits > 0
+			return hits > 0 or sim.instinct > 0
 		ArtLink.When.BROKEN:
 			return sim.broken_within(4.6) >= l.many
 		ArtLink.When.NEAR:
@@ -96,25 +105,28 @@ func _walk(sim: ArtsSim, s: ArtStep) -> void:
 	if much <= 0.0 or stopped:
 		return
 	if not _fits.has(s):
-		_fits[s] = s.fitted(sim.gap_ahead(s.aims + s.metres * s.fits.y + 0.6))
+		_fits[s] = s.fitted(sim.gap_ahead(s.aims + s.metres * s.fits.y + 0.6)) if s.side == 0.0 else 1.0
 	much *= _fits[s]
-	if s.gap >= 0.0:
+	if s.gap >= 0.0 and s.side == 0.0:
 		much = minf(much, maxf(0.0, sim.gap_ahead(s.gap + much + 0.6) - s.gap))
 	if much <= 0.001:
 		_stands = Vector3.INF
 		return
-	sim.advance(much)
+	sim.advance(much, s.side)
 	# From tick to tick, not within one: a wall pushes a long body back, and getting that back is no headway.
-	var on := (sim.pos - _stands).dot(sim.action_face) if _stands.is_finite() else much
+	var on := (sim.pos - _stands).dot(sim.action_face.rotated(Vector3.UP, deg_to_rad(s.side))) if _stands.is_finite() else much
 	_stands = sim.pos
 	_held = _held + 1 if on < much * 0.45 else 0
-	stopped = _held >= 3 and sim.stone_ahead() or _held >= 10   # stone beside him holds him for a moment too, and lets him go
+	stopped = _held >= 3 and s.side == 0.0 and sim.stone_ahead() or _held >= 10   # stone beside him holds him for a moment too, and lets him go
 
 
 func _strike(sim: ArtsSim, b: ArtBlow, i: int) -> void:
 	var now := 0
-	for f: ValeSim.Dead in sim.reached(b, tick):
-		if _struck[i].has(f.id):
+	var them := sim.reached(b, tick)
+	if b.most > 0:
+		them.sort_custom(func(one: ValeSim.Dead, other: ValeSim.Dead) -> bool: return sim.comes_first(one, other))
+	for f: ValeSim.Dead in them:
+		if _struck[i].has(f.id) or b.most > 0 and _struck[i].size() >= b.most:
 			continue
 		_struck[i][f.id] = true
 		now += 1

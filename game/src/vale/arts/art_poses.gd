@@ -6,7 +6,14 @@ extends RefCounted
 ## The man, see HeroReeve: hr where his right hand is, `way` where the points go, `slip` how far the pole has run out, + is his left.
 ## The wolf, see WolfReeve: `aim` where the points go, `out` how far the pole has run out, `both` its other hand on the pole.
 
-const MAN: Dictionary = {
+static var WOLF: Dictionary = ON_IT.merged(WolfPoses.WOLF)
+static var HEAVES: Dictionary = PANTS.merged(WolfPoses.HEAVES)
+static var MAN: Dictionary = SIX.merged(HunterPoses.MAN)
+static var WALKS: Dictionary = STEPS.merged(HunterPoses.WALKS).merged(WolfPoses.WALKS)
+static var AFTER: Dictionary = FROM.merged(HunterPoses.AFTER).merged(WolfPoses.AFTER)
+static var STROKES: Dictionary = CUTS.merged(HunterPoses.STROKES).merged(WolfPoses.STROKES)
+
+const SIX: Dictionary = {
 	# He sits back on his right leg and turns away from them; the pole runs out behind him. The left foot goes, the hips go after
 	# it, and the iron last: flat, at the height of the ribs, all the way round until his back foot is only on its toes.
 	&"headsmans_reap": [
@@ -75,7 +82,7 @@ const MAN: Dictionary = {
 ## Where the feet go, and when: [foot, tick it lifts, tick it lands, where in his own space on that tick, how high it goes].
 ## The wolf also stands on its hands: [hand, tick it goes down, tick it is down, where, until when].
 ## Between steps a foot stays where it is in the world and he goes over it, so a stride needs a step for each foot.
-const WALKS: Dictionary = {
+const STEPS: Dictionary = {
 	&"headsmans_reap": [["fr", 2, 8, Vector3(-0.30, 0, 0.02), 0.05], ["fl", 9, 18, Vector3(0.24, 0, 0.37), 0.10], ["fr", 42, 52, Vector3(-0.36, 0, 0.04), 0.07], ["fl", 52, 60, Vector3(0.38, 0, 0.16), 0.05]],
 	&"headsmans_return": [["fr", 4, 13, Vector3(-0.20, 0, 0.50), 0.10], ["fl", 34, 44, Vector3(0.36, 0, 0.12), 0.07]],
 	&"headsmans_sentence": [["fl", 4, 12, Vector3(0.22, 0, 0.10), 0.06], ["fr", 15, 22, Vector3(-0.26, 0, 0.0), 0.05], ["fl", 25, 33, Vector3(0.22, 0, 0.46), 0.14], ["fr", 56, 66, Vector3(-0.38, 0, 0.04), 0.08]],
@@ -89,9 +96,9 @@ const WALKS: Dictionary = {
 	&"beast_halt": [["fl", 1, 6, Vector3(0.34, 0, 0.08), 0.10], ["fr", 2, 9, Vector3(-0.36, 0, -0.40), 0.12], ["hl", 14, 18, Vector3(0.44, 0.15, 0.50), 25], ["fr", 24, 32, Vector3(-0.40, 0, 0.0), 0.06]],
 	&"earthbreaker": [["fl", 2, 8, Vector3(0.46, 0, 0.18), 0.07], ["fr", 6, 12, Vector3(-0.48, 0, -0.06), 0.07], ["fl", 44, 50, Vector3(0.48, 0, 0.44), 0.26], ["fr", 44, 50, Vector3(-0.50, 0, 0.14), 0.24], ["fr", 72, 80, Vector3(-0.42, 0, -0.10), 0.08], ["fl", 82, 91, Vector3(0.40, 0, 0.04), 0.07]]}
 ## From when to when the wolf stands and gets its breath back after a blow.
-const HEAVES: Dictionary = {&"abyssal_fury": Vector2(28, 52), &"abyssal_rise": Vector2(20, 46), &"abyssal_fall": Vector2(20, 60), &"beast_strike": Vector2(20, 48), &"beast_halt": Vector2(16, 36), &"earthbreaker": Vector2(56, 96)}
+const PANTS: Dictionary = {&"abyssal_fury": Vector2(28, 52), &"abyssal_rise": Vector2(20, 46), &"abyssal_fall": Vector2(20, 60), &"beast_strike": Vector2(20, 48), &"beast_halt": Vector2(16, 36), &"earthbreaker": Vector2(56, 96)}
 
-const WOLF: Dictionary = {
+const ON_IT: Dictionary = {
 	# Down on three limbs, all of it wound away from them, the iron lying on the stones behind it. Then it throws itself, and the
 	# iron only comes along; it would go over, if there were no hand to catch it.
 	&"abyssal_fury": [
@@ -179,9 +186,9 @@ const WOLF: Dictionary = {
 		{"t": 96.0, "all": true}]}
 
 ## Which one it takes up from, and at which tick of that one it is as a rule left.
-const AFTER: Dictionary = {&"headsmans_return": [&"headsmans_reap", 40], &"headsmans_sentence": [&"headsmans_return", 30], &"abyssal_rise": [&"abyssal_fury", 28], &"abyssal_fall": [&"abyssal_rise", 20]}
+const FROM: Dictionary = {&"headsmans_return": [&"headsmans_reap", 40], &"headsmans_sentence": [&"headsmans_return", 30], &"abyssal_rise": [&"abyssal_fury", 28], &"abyssal_fall": [&"abyssal_rise", 20]}
 ## From when to when the iron draws a stroke in the air.
-const STROKES: Dictionary = {&"headsmans_reap": Vector2i(21, 32), &"headsmans_return": Vector2i(12, 23), &"headsmans_sentence": Vector2i(30, 39), &"guard_piercer": Vector2i(15, 18), &"iron_verdict": Vector2i(31, 40),
+const CUTS: Dictionary = {&"headsmans_reap": Vector2i(21, 32), &"headsmans_return": Vector2i(12, 23), &"headsmans_sentence": Vector2i(30, 39), &"guard_piercer": Vector2i(15, 18), &"iron_verdict": Vector2i(31, 40),
 	&"abyssal_fury": Vector2i(15, 24), &"abyssal_rise": Vector2i(8, 17), &"abyssal_fall": Vector2i(10, 16), &"earthbreaker": Vector2i(46, 52)}
 
 
@@ -189,13 +196,15 @@ const STROKES: Dictionary = {&"headsmans_reap": Vector2i(21, 32), &"headsmans_re
 static func teach(rig: HeroRig) -> void:
 	if rig is HeroReeve:
 		var man := rig as HeroReeve
+		GuardPoses.teach(man)   # first: some of these begin where a parry ends
 		for id: StringName in MAN:
 			rig.moves[String(id)] = ArtPose.new(man._flow(MAN[id]), _left(rig, id), WALKS.get(id, []))
 			HeroReeve.STROKES[String(id)] = Vector2(STROKES[id])
-		GuardPoses.teach(man)
 	elif rig is WolfReeve:
 		rig.rest.merge({"both": 0.0, "yl": 0.0, "yr": 0.0, "er": Vector3(-0.45, 0.05, -1.0), "el": Vector3(0.45, 0.05, -1.0)})
 		WolfReeve.CARRIES.merge({"beast_crouch": Vector3(8, 11, -1), "beast_strike": Vector3(35, 38, 1), "beast_halt": Vector3(23, 26, 1)})
+		WolfReeve.CARRIES.merge(WolfPoses.CARRIES)
+		WolfReeve.STROKES.merge(WolfPoses.CLAWS)
 		for id: StringName in WOLF:
 			rig.moves[String(id)] = ArtPose.new(Keyed.new(rig.rest, WOLF[id]), _left(rig, id), WALKS.get(id, []))
 			(rig.moves[String(id)] as ArtPose).heaves = HEAVES.get(id, Vector2.ZERO)

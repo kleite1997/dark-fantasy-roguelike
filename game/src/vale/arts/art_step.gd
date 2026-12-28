@@ -6,6 +6,7 @@ extends Resource
 @export var last: int = 10
 @export var metres: float = 1.5
 @export var gap: float = 1.2           ## stops this far from whoever is ahead (from his near side); below 0: goes on through
+@export var side: float = 0.0          ## degrees from straight ahead it goes, to his left above 0; his face stays where it is
 @export var ease_out: bool = false     ## most of it at the beginning, as after a push
 @export var gathers: int = 0           ## ticks it takes to get up to speed, from standing: nothing this heavy starts at a run
 

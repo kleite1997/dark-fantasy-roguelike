@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 20
+last = 21
+reach = 2.1
+half_width = 0.45
+damage = 130.0
+poise = 0.0
+push = 1.0
+most = 1
+weight = 2
+mark = 0
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 5
+last = 20
+metres = 1.0
+gap = 0.95
+fits = Vector2(0.0, 1.3)
+aims = 1.0
+
+[resource]
+script = ExtResource("art")
+id = &"silent_execution"
+path = 0
+form = 0
+voice = &""
+bites = &"swing"
+name = "Silent Execution"
+pose = &"silent_execution"
+called = true
+keeps_face = true
+needs = Array[StringName]([&"judgement"])
+text = "No haste and no cry. He walks up to someone who can no longer stand, sets the points where the ribs end, and leans on them."
+grades = PackedStringArray("Heavy, close to a broken foe: one thrust that finishes the small ones. Only for the one before him; the others are not waiting.", "While he leans on the points, small blows no longer pull him off them.")
+costs = PackedInt32Array(40, 60)
+length = 60
+tracks = 17
+turns = 0.12
+feint = 17
+dodges = 42
+frees = 46
+stamina = 16.0
+whet = 3
+firm = Vector2i(15, 34)
+bears = 18.0
+firm_grade = 2
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

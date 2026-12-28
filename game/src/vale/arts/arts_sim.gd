@@ -7,10 +7,14 @@ extends ReeveSim
 
 const ART: String = "art"
 const FALLS_ON: Array[Vector2] = [Vector2(1.0, 0.35)]   # the wolf throws all of itself into an art, further than into a blow
-const TURNS: float = 0.075          # radians a tick he can still turn while he winds up
 const FALLS: float = 24.0           # metres a second, each second, on whoever was thrown up
 const LIFTS: float = 1.6            # nobody heavier leaves the ground
 const WIDE: float = 1.7             # radians to each side of him that still count as before him
+const PRESSES: Vector2i = Vector2i(4, 90)   # so many blows landed, none later than so long after the last, wake the instinct
+const INSTINCT: Vector2i = Vector2i(120, 600)   # it lasts so long after each blow that lands, and so long at the most
+const CALM: int = 300              # and does not wake again for so long
+const SHAKES_OFF: float = 18.0     # blows weaker than this do not reach him in it; one of `WAKES` ends it
+const WAKES: float = 26.0
 const SHAFT_AT: float = 1.0         # as ReeveSim.POINTS
 
 var kit: ArtKit = ArtKit.new()
@@ -26,9 +30,13 @@ var dodged_ago: int = 999          # ticks since a dodge ended, since one was ma
 var slipped_ago: int = 999
 var changed_ago: int = 999
 var _slips: int = 0
+var instinct: int = 0              # ticks of Carnivore's Instinct left
+var _instinct_t: int = 0           # how long it has lasted; below 0: how long until it can wake
+var _pressed: Vector2i = Vector2i.ZERO   # blows landed one after another, ticks until they are forgotten
 var blunt: Dictionary[StringName, Vector2i] = {}   # art -> blows still to land, ticks still to wait
 var _slot: int = 0                                 # the button he wants
 var _stick: Vector2
+var busy_on: Dead                                     # who he is busy with, for arts that keep their face on one
 var _whet_t: int = -1
 var flung: Dictionary[int, Vector2] = {}   # foe id -> metres off the ground, metres a second
 
@@ -114,6 +122,10 @@ func _fill() -> void:
 		doing.stop()
 		blunt.clear()
 		flung.clear()
+		busy_on = null
+		instinct = 0
+		_instinct_t = 0
+		_pressed = Vector2i.ZERO
 
 
 func _length() -> Array[Vector2]:
@@ -145,6 +157,8 @@ func _wants(stick: Vector2) -> void:
 	if _want == ART:
 		if _begin_art():
 			_want = ""
+	elif _want == "dash" and _by_a_way("dash"):
+		_want = ""
 	elif action == ART and doing.busy() and (_want == "dash" and doing.may_dodge() and dash_wait <= 0 and stamina > 0.0):
 		action = ""
 	elif _want == "dash" and action in Guard.DOES and guard.lets_go(self) and dash_wait <= 0 and stamina > 0.0:
@@ -224,12 +238,51 @@ func _by_a_way(button: String) -> bool:
 	if busy() or dash_t > 3 or heal_t > 0 or phase != "run":
 		return false
 	var way := ways.open(self, button)
-	if way.is_empty() or why_not(kit.book.root(way["to"])) != "" or kit.book.root(way["to"]).id in doing.chain:
+	if way.is_empty():
+		return false
+	var root := kit.book.root(way["to"])
+	if _goes_on(root):   # a further stage of what he is doing: what it asks is breath, and that there are stages left
+		if stamina <= 0.0 or not doing.has_more(self, way["to"]):
+			return false
+	elif why_not(root) != "" or root.id in doing.chain:
 		return false
 	if action != ART:
 		doing.stop()
+	busy_on = way.get("foe", guard.foe if guard.opening > 0 else null)
+	var had := stamina
 	_enter(way["to"], way["enters"])
+	if way["beat"]:   # in time: it costs him nothing
+		stamina = had
+		events.append({"e": "beat", "pos": pos, "stage": doing.stage})
 	return true
+
+
+## The nearest one in reach of a run who is not `last`; him again if there is nobody else.
+func _another(last: Dead) -> Dead:
+	var best: Dead = null
+	for f: Foe in struck(pos, 12.0):
+		if f != last and (f as Dead).state not in ["idle", "home"] and absf(f.pos.y - pos.y) < 2.8 and (best == null or _flat(f.pos, pos) < _flat(best.pos, pos)):
+			best = f as Dead
+	return best if best != null else last
+
+
+func _goes_on(root: Art) -> bool:
+	return action == ART and doing.busy() and not root.stages.is_empty() and kit.book.root(doing.art) == root
+
+
+## The nearest one before him who is so: "broken" or "open" (broken, parried, or getting over a blow of his own).
+func foe_so(how: String, near: float) -> Dead:
+	var is_so: Array = {"broken": ["broken"], "open": ["broken", "parried", "recover"]}[how]
+	var best: Dead = null
+	for f: Foe in struck(pos, near + 1.7):
+		if (f as Dead).state in is_so and _flat(f.pos, pos) - f.radius <= near and absf(f.pos.y - pos.y) < 1.4 and _ahead(f) < 1.3 and (best == null or _flat(f.pos, pos) < _flat(best.pos, pos)):
+			best = f as Dead
+	return best
+
+
+## Where a blow does not take everyone: the one he is busy with, then the nearest.
+func comes_first(one: Dead, other: Dead) -> bool:
+	return one == busy_on if (one == busy_on) != (other == busy_on) else _flat(one.pos, pos) < _flat(other.pos, pos)
 
 
 func _start(anim: String, length: int, hit_at: int) -> void:
@@ -245,18 +298,23 @@ func become(p_beast: bool) -> void:
 
 func _enter(next: Art, enters: int) -> void:
 	var root := kit.book.root(next).id
+	var goes_on := _goes_on(kit.book.root(next))
 	if root not in doing.chain:
 		doing.chain.append(root)
 		blunt[root] = Vector2i(next.whet, next.tires)
+	if next.next_prey:
+		busy_on = _another(busy_on)
 	if doing.art == null or next.form != Art.Form.BEAST or not doing.art.four:   # out of a gallop he goes on the way he was going
 		var middle := _middle(4.6) if next.gathers else Vector3.ZERO
-		action_face = middle if middle != Vector3.ZERO else _aim(_stick)
+		action_face = middle if middle != Vector3.ZERO else _busy_with(next)
 	facing = action_face
 	forked = beast and not next.four
 	combo = 0
 	stuck = null
 	snared = null
-	doing.begin(next, enters)
+	doing.begin(next, enters, goes_on)
+	if next.lingers > 0 and _grade() >= next.linger_grade and guard.opening > 0:
+		guard.linger(next.lingers)
 	_start(ART, next.length, next.blows[0].first if not next.blows.is_empty() else 0)
 	action_t = enters
 	_spend(next.stamina)
@@ -271,6 +329,8 @@ func _act() -> void:
 	doing.run(self)
 	if action != ART:   # someone died of it, or the world ended
 		return
+	if not kit.book.root(doing.art).stages.is_empty() and ways.beat_begins(self):
+		events.append({"e": "in_time", "pos": pos})
 	var l := doing.open_link(self, &"", ArtLink.By.ITSELF)
 	if l != null:
 		if l.when == ArtLink.When.STOPPED:   # whatever of him gets there first strikes sparks from it
@@ -280,6 +340,7 @@ func _act() -> void:
 
 func _breathe() -> void:
 	guard.tick(self)
+	_hunts()
 	dodged_ago = 0 if dash_t > 0 else mini(dodged_ago + 1, 999)
 	slipped_ago = 0 if perfects > _slips else mini(slipped_ago + 1, 999)
 	_slips = perfects
@@ -301,17 +362,63 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 		_whet_t = t
 		for id: StringName in blunt:
 			blunt[id] -= Vector2i(1, 0)
+	var lived := not f.dead
 	super(f, dmg, push, source)
+	if beast and GAUGE.has(source) and lived:
+		_presses(f.dead)
+
+
+## Carnivore's Instinct: who goes on landing blows as the wolf stops thinking. What he misses no longer ends what he began, and
+## small blows do not turn him. It feeds on nothing but the next blow that lands, and one hard blow brings him back.
+func _presses(killed: bool) -> void:
+	if kit.grade(&"carnivores_instinct") < 1:
+		return
+	if instinct > 0:
+		instinct = INSTINCT.x
+		if killed and kit.grade(&"carnivores_instinct") > 1:   # the kill gives him back what he had used
+			for id: StringName in blunt.keys():
+				if id not in doing.chain:
+					blunt.erase(id)
+		return
+	if _pressed.y < PRESSES.y - 2:   # one swing through many of them is one blow
+		_pressed.x += 1
+	_pressed.y = PRESSES.y
+	if _pressed.x >= PRESSES.x and _instinct_t >= 0:
+		instinct = INSTINCT.x
+		_instinct_t = 0
+		events.append({"e": "instinct", "pos": pos, "on": true})
+
+
+func _hunts() -> void:
+	_pressed.y = maxi(0, _pressed.y - 1)
+	if _pressed.y == 0:
+		_pressed.x = 0
+	if instinct <= 0:
+		_instinct_t = mini(_instinct_t + 1, 0)
+		return
+	instinct -= 1
+	_instinct_t += 1
+	if instinct <= 0 or _instinct_t > INSTINCT.y or not beast:
+		_calms()
+
+
+func _calms() -> void:
+	instinct = 0
+	_instinct_t = -CALM
+	_pressed = Vector2i.ZERO
+	events.append({"e": "instinct", "pos": pos, "on": false})
 
 
 ## Some arts are not broken off by a small blow. It still hurts.
 func _hurt(amount: float, from: Vector3, source: String) -> bool:
-	var firm := action == ART and doing.holds(amount) and _grade() >= doing.art.firm_grade
+	var firm := action == ART and doing.busy() and (doing.holds(amount) and _grade() >= doing.art.firm_grade or instinct > 0 and amount < SHAKES_OFF)
 	var at := action_t
 	var ends := action_len
 	var lands := action_hit
 	if not super(amount, from, source):
 		return false
+	if instinct > 0 and (amount >= WAKES or phase != "run"):
+		_calms()
 	if firm and phase == "run":
 		action = ART
 		action_t = at
@@ -331,9 +438,9 @@ func _grade() -> int:
 func turn_to_aim() -> void:
 	var want := _middle(4.6) if doing.art.gathers else Vector3.ZERO
 	if want == Vector3.ZERO:
-		want = _aim(_stick)
+		want = _busy_with(doing.art)
 	var off := action_face.signed_angle_to(want, Vector3.UP)
-	action_face = action_face.rotated(Vector3.UP, clampf(off, -TURNS, TURNS)).normalized()
+	action_face = action_face.rotated(Vector3.UP, clampf(off, -doing.art.turns, doing.art.turns)).normalized()
 	facing = action_face
 
 
@@ -351,10 +458,19 @@ func _middle(far: float) -> Vector3:
 	return action_face.rotated(Vector3.UP, (least + most) * 0.5) if them.size() > 1 else Vector3.ZERO
 
 
-## Moves him on the way he faces; returns how far he got.
-func advance(metres: float) -> float:
+## Which way the art looks: at the one he is busy with if it keeps its face on him, else where the stick and the foes say.
+func _busy_with(one: Art) -> Vector3:
+	if one.keeps_face:
+		if busy_on == null or busy_on.dead or _flat(busy_on.pos, pos) > (13.0 if one.four else 6.0):
+			busy_on = _pick_lock(pos, 12.0 if one.four else 6.0, false)
+		return _dir_to(busy_on) if busy_on != null else action_face if action == ART else facing
+	return _aim(_stick)
+
+
+## Moves him on the way he faces, or `side` degrees to the left of it; returns how far he got.
+func advance(metres: float, side: float = 0.0) -> float:
 	var was := pos
-	_carry_him(action_face * metres)
+	_carry_him(action_face.rotated(Vector3.UP, deg_to_rad(side)) * metres)
 	return _flat(was, pos)
 
 
@@ -428,7 +544,9 @@ func land(b: ArtBlow, f: Dead) -> void:
 	_strike(f, much, dir * b.push * by.y, "heavy" if b.weight > 1 else "light")
 	if b.lift > 0.0 and _grade() >= b.lift_grade and f.mass <= LIFTS and not f.dead:
 		_off_the_ground(f, b.lift / maxf(1.0, f.mass))
-	_shake(f, b.poise * by.z * (b.to_winding if winding else 1.0))
+	if f.mass <= b.fells_mass and not f.dead:
+		events.append({"e": "felled", "pos": f.pos, "id": f.id})
+	_shake(f, maxf(b.poise * by.z * (b.to_winding if winding else 1.0) * (b.to_big if f.mass > 2.0 else 1.0), f.poise + 1.0 if f.mass <= b.fells_mass else 0.0))
 	if beast:
 		_warm(0.10)
 
@@ -479,4 +597,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago]
+	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x]

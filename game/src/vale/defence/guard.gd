@@ -235,6 +235,13 @@ func begin(sim: ArtsSim, what: String) -> void:
 	sim._spend(float(s["stamina"]))
 
 
+## Whoever he parried stands open for longer, and so does the answer to it.
+func linger(ticks: int) -> void:
+	opening += ticks
+	if foe != null and foe.state == "parried":
+		foe.stays += ticks
+
+
 ## Whether what he is doing lets go of him for something else.
 func lets_go(sim: ArtsSim) -> bool:
 	match sim.action:
