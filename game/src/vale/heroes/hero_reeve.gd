@@ -103,7 +103,7 @@ const LIFTED: Array = [
 ## Too big to lift: in, turned one way, turned the other, and out through whatever holds it.
 const TWISTED: Array = [
 	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.24), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-18, -20, 0), "hr": Vector3(-0.03, 1.25, 0.6), "way": Vector3(0.06, -0.03, 1), "slip": 0.54, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.64), "fr": Vector3(-0.34, 0, -0.46), "hl": Vector3(0.25, 1.12, 0.31), "gap": 0.49, "er": Vector3(-0.8, -0.5, -0.3)},
-	{"t": 8, "hard": true, "hip": Vector3(0.05, 0.92, 0.30), "chestr": Vector3(20, 24, 14), "hr": Vector3(-0.14, 1.09, 0.54), "way": Vector3(-0.04, 0.14, 0.99), "flat": Vector3(0.1, 1, 0), "slip": 0.95, "gap": 0.66, "hl": Vector3(0.26, 1.06, 0.36)},
+	{"t": 8, "hard": true, "hip": Vector3(0.05, 0.92, 0.30), "chestr": Vector3(20, 24, 14), "hr": Vector3(-0.14, 1.09, 0.54), "way": Vector3(-0.04, 0.14, 0.99), "flat": Vector3(0.1, 1, 0), "slip": 0.73, "gap": 0.66, "hl": Vector3(0.26, 1.06, 0.36)},
 	{"t": 13, "chestr": Vector3(12, -4, -4), "hr": Vector3(-0.15, 1.28, 0.46), "slip": 0.3, "gap": 0.54},
 	{"t": 17, "hard": true, "hip": Vector3(-0.05, 0.90, 0.32), "chestr": Vector3(24, -16, -14), "hr": Vector3(-0.19, 1.19, 0.64), "way": Vector3(0.1, 0.3, 0.95), "flat": Vector3(-1, -0.2, 0), "slip": 0.72, "gap": 0.33, "er": Vector3(-0.8, -0.5, -0.2), "el": Vector3(0.64, -0.31, -0.29)},
 	{"t": 21, "gap": 0.41, "hr": Vector3(-0.29, 1.34, 0.62), "slip": 0.55, "way": Vector3(0, 0.15, 1)},
@@ -374,6 +374,11 @@ func sweeping(move: String, t: float) -> bool:
 	return STROKES.has(move) and moves.has(move) and t >= STROKES[move].x and t <= STROKES[move].y
 
 
+## Also where a blow wounds before the stroke that leaves a trail: Driving Thrust bites and turns before it rips.
+func wounds(move: String, t: float) -> bool:
+	return move == "drive" and (WerewolfSim.RIP as Array).any(func(at: int) -> bool: return t >= at - 3 and t <= at + 1)
+
+
 func _dodge(p: Dictionary, k: float) -> void:
 	super(p, k)
 	p["gl"] = 0.0                              # the passage lets it go, from wherever it was
@@ -463,7 +468,7 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 			break
 		_poses.append(q)
 		moments.append(_moment(q, Clearance.LIKE[n]))
-	clear.begin(here, moments, sweeping(move, t + 3.0) or sweeping(move, t), move)
+	clear.begin(here, moments, sweeping(move, t + 3.0) or sweeping(move, t) or wounds(move, t), move)
 	var hand: float = Anatomy.FAT["hand"][0]
 	var fore: float = Anatomy.FAT["fore"][1]
 	var right: Array = []
@@ -494,6 +499,8 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 	var free: float = 1.0 - p["gl"]
 	if free > 0.0:
 		p["hl"] += here.basis.inverse() * clear.out("l", p["hl"], left, [[left[0][0][1], from_l, spans.x, spans.y]]) * free
+	else:
+		clear.rest("l")
 
 
 func _gap_of(p: Dictionary) -> float:

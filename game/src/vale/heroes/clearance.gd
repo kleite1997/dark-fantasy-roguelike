@@ -173,7 +173,7 @@ func out(id: String, asked: Vector3, lines: Array, ties: Array, iron: Array = []
 				if _deep > hand + 0.0001:      # the further from his hand it is, the more by turning
 					var arm := _at - grip
 					var share := smoothstep(0.12, 0.45, arm.length())
-					bent = (bent + arm.cross(_way) * (_deep * 1.15 * share / arm.length_squared())).limit_length(_turns)
+					bent = (bent + arm.cross(_way) * (_deep * 1.15 * share / maxf(0.0001, arm.length_squared()))).limit_length(_turns)
 					by += _way * _deep * (1.0 - share * 0.8)
 					continue
 			if _deep <= 0.001:
@@ -241,6 +241,13 @@ func _reaches(at: Moment, hold: Vector3, rise: Vector3, from: Vector3) -> float:
 	_deep = 0.0
 	_line(at, from.lerp(hold + rise, 0.35), hold + rise, -0.045, 0.0, false)
 	return hand + _deep
+
+
+## A hand that is led by something else for now: what was given to it melts, and is not there when it is let go.
+func rest(id: String) -> void:
+	if moved.has(id):
+		var by: Vector3 = moved[id]
+		moved[id] = by * 0.85 if by.length() > 0.002 else Vector3.ZERO
 
 
 ## What the shoulder gives, in the chest's space. `s`: 1 on the left. `rest`: where it is.

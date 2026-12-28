@@ -664,6 +664,8 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 				iron.append([at + grip + way * (out + 0.70), at + grip - way * (END - out)])
 		if free > 0.01:
 			p[id] += here.basis.inverse() * clear.out(side[2], p[id], lines, [[lines[0][0][0], chest * (shoulders * Vector3(side[1], 1, 1)), spans.x, spans.y]], iron, grips) * free
+		else:
+			clear.rest(side[2])
 	p["hl"] += ((p["hr"] as Vector3) - clear.turn((p["aim"] as Vector3).normalized()) * ArtPose.LOWER - was) * float(p.get("both", 0.0))
 
 
