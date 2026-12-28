@@ -13,10 +13,13 @@ class Foot:
 	var air: float = 0.0       # 0 to 1 through the swing, 0 when down
 	var quick: bool = false    # the step on the spot is a hasty one: nothing else holds him up
 	var spent: float = 0.0     # 0 to 1 through its time on the ground
+	var soon: bool = false     # in the air, and it comes down at once: that is not thought over again half-way
+	var goal: Vector3 = Vector3.INF          # where it is to land; none yet on leaving the ground
 	var aside: float = 0.0     # metres it goes further out than its way, round the other leg
 
 const TURNS: float = 11.0      # degrees a foot may turn in a tick
 const BESIDE: float = 0.17     # metres between two feet that pass each other
+const VEERS: float = 0.2      # metres a tick the place a foot is on its way to may move
 const HASTE: float = 1.0 / 9.0 # of its way through the air in a tick, at most
 
 var feet: Array[Foot] = []
@@ -134,6 +137,8 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		going = false
 		for foot: Foot in feet:
 			foot.spent = 0.0
+			foot.soon = false
+			foot.goal = Vector3.INF
 		_shuffle(here, homes, flat)
 		return
 	var long := length.x + length.y * speed
@@ -171,6 +176,8 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			continue
 		if foot.down:
 			foot.down = false
+			foot.soon = false
+			foot.goal = Vector3.INF
 			foot.aside = 0.0
 			foot.from = foot.at
 			foot.air = maxf(ph - duty - goes, -goes) / (1.0 - duty) if ph >= duty and ph - duty < goes else 0.0
@@ -178,7 +185,8 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			foot.from = here.origin + swung * (foot.from - here.origin)
 		# through the air it only goes forward, whatever his pace does meanwhile, and it is down when it has arrived
 		var left := (1.0 - ph) / goes
-		if ph < duty and (duty - ph) / goes > (1.0 - foot.air) / HASTE + 3.0:
+		if foot.soon or ph < duty and (duty - ph) / goes > (1.0 - foot.air) / HASTE + 3.0:
+			foot.soon = true
 			left = 0.0     # late: it should be standing already. With hardly time to stand, it goes on to its next place
 		elif ph < duty and foot.air > 0.8:
 			left = 0.0     # nearly down: its next place is a whole stride away, and it would fly there and back
@@ -195,6 +203,9 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			continue
 		var home: Vector3 = here.basis * (homes[i] as Vector3)
 		var land := _floor(here.origin + home + vel * left / 60.0 + way * duty * long * 0.5, flat)
+		if i < 2 and foot.goal.is_finite():      # he may think better of it half-way, but a leg has to be swung there
+			land = _floor(here.origin + swung * (foot.goal - here.origin), flat).move_toward(land, VEERS)
+		foot.goal = land
 		var k := u * u * (3.0 - 2.0 * u)
 		k = lerpf(u, k, 0.6)
 		foot.at = foot.from.lerp(land, k)

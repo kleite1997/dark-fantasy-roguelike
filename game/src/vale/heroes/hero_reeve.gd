@@ -257,13 +257,25 @@ func _walk(p: Dictionary) -> void:
 	heft = (_load.x - fell) * float(stride.own["heft"]) * k
 	turning.lay_on(p, _time, here, going, gait, gait.span.y)
 	_head_at.y += turning.glance
+	_carry_round(p)
 	_arms_on(p, k, run, ph * TAU)
+	p["hl"] += Vector3(0.006 * absf(turning.lean.x) * k, 0, 0)      # leaning, the empty hand hangs clear of his thigh
 	if braced > 0.0:   # the legs go on with what they do; the rest of him is behind the shaft
 		var up := smoothstep(0.0, 1.0, braced)
 		var bob: Vector3 = (p["hip"] as Vector3) * Vector3(1, 0, 1)
 		for key: String in GuardPoses.HOLD:
 			var to: Variant = GuardPoses.HOLD[key]
 			p[key] = lerp(p[key], to + bob if key == "hip" else to, up)
+
+
+## What he holds comes round with his chest, not with the way he faces: also what is left over from a blow.
+func _carry_round(p: Dictionary) -> void:
+	var by := _turn(Vector3(0, turning.chest, 0))
+	var now := _turn(Vector3(0, turning.swung, 0))
+	for key: String in ["hr", "hl", "way", "flat"]:
+		p[key] = by * (p[key] as Vector3)
+		if _gap_t > 0.0 and _gap.has(key):
+			_gap[key] = now * (_gap[key] as Vector3)
 
 
 ## The free arm by its own curves: shoulder first, elbow after it.
@@ -635,14 +647,19 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 		"shoulder": [trunk * Vector3(-0.245, 0.135, 0.275), trunk.basis * Vector3(-0.10, 0.80, -0.68), Vector3(1, 0, 0.2), Vector3(-0.8, -0.8, -0.1), 0.42],
 		"low": [Vector3(-0.37, hip - 0.14 + 0.012 * cos(2.0 * a), 0.02 + 0.05 * swing), Vector3(0.10, -0.20 + 0.03 * swing, 1.0), Vector3(0.3, 1, 0), Vector3(-0.6, -0.1, -1.0), 0.10],
 		"drag": [Vector3(-0.42, hip - 0.09 + 0.015 * cos(2.0 * a), -0.15 - 0.045 * swing), Vector3(-0.30 - 0.03 * cos(a), -0.46, -0.89), Vector3(0.3, 0.9, -0.5), Vector3(-0.7, -0.2, -0.9), 0.86]}
+	var by := _turn(Vector3(0, turning.chest, 0))
+	for way: String in holds:
+		if way != "shoulder":      # that one is laid on the chest already
+			for i: int in 3:
+				holds[way][i] = by * (holds[way][i] as Vector3)
 	var slow: Array = holds[stride.own["carry"][0]]
 	var quick: Array = holds[stride.own["carry"][1]]
 	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
 	p["hr"] += Vector3.UP * heft * (1.0 - (1.0 - fast) * float(stride.own["carry"][0] == "staff"))
 	p["way"] = (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).lerp((quick[1] as Vector3).normalized(), fast)
 	var over := 4.0 * fast * (1.0 - fast)      # from before him to behind him it goes round his side, not under his hand
-	p["way"] += Vector3(-0.30, 0.10, 0) * over
-	p["hr"] += Vector3(-0.12, 0.06, 0) * over
+	p["way"] += by * Vector3(-0.30, 0.10, 0) * over
+	p["hr"] += by * Vector3(-0.12, 0.06, 0) * over
 	p["flat"] = (upright[2] as Vector3).lerp(slow[2], k).lerp(quick[2], fast)
 	p["er"] = (upright[3] as Vector3).lerp(slow[3], k).lerp(quick[3], fast)
 	p["slip"] = lerpf(lerpf(p.get("slip", 0.0), slow[4], k), quick[4], fast)

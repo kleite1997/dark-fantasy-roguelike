@@ -12,16 +12,17 @@ const HIPS: float = 0.17
 const NECK: float = 72.0             # degrees the head may be ahead of the chest
 const WAIST: float = 34.0            # the chest of the hips
 const BEHIND: float = 62.0           # the hips of where he goes
-const HIP_IN: float = 34.0           # a foot that stands may be turned so far in against the hips
-const HIP_OUT: float = 52.0          # and so far out; further, he goes round on the ball of it
-const WOUND: float = 4.0             # degrees past that in one tick, and he takes a step instead
+const HIP_IN: float = 28.0           # a foot that stands may be turned so far in against the hips
+const HIP_OUT: float = 45.0          # and so far out; further, he goes round on the ball of it
+const WOUND: float = 4.0             # degrees past that in one tick, and standing he takes a step instead
 const HEEL: float = 16.0
-const SWINGS: float = 0.26           # how much of its way a foot in the air turns in a tick
+const SWINGS: float = 0.42           # how much of its way a foot in the air turns in a tick
 const EASES: float = 0.6             # degrees a tick a standing foot comes round by itself when he stands
 const LEAN: Vector2 = Vector2(6.0, 15.5)      # degrees he may lean into a bend, at a walk and at a full run
 const G: float = 9.8
 
 var look: float = NAN                # yaw he wants to face, in the world; whoever moves him sets it each tick, before the body has turned
+var swung: float = 0.0               # degrees the chest came round this tick against the way he faces
 var glance: float = 0.0              # degrees the head turned against the chest this tick: a glance is quick, and does not wait for the weight of the head
 var eyes: float = 0.0                # degrees each part is still short of (or ahead of) the way he faces
 var chest: float = 0.0
@@ -53,6 +54,7 @@ func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: 
 		_vel = vel
 	_at = clock
 	var was := eyes - chest
+	var held := chest
 	var by := rad_to_deg(wrapf(yaw - _root, -PI, PI))
 	_root = yaw
 	var left := 0.0 if is_nan(look) else rad_to_deg(wrapf(look - yaw, -PI, PI))
@@ -67,6 +69,7 @@ func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: 
 	chest = clampf(chest, hips - WAIST, hips + WAIST)
 	eyes = clampf(eyes, chest - NECK, chest + NECK)
 	glance = eyes - chest - was
+	swung = chest - held
 	_turn_feet(by, gait, yaw)
 	for i: int in 2:
 		if gait.feet[i].down:
@@ -109,7 +112,7 @@ func _turn_feet(by: float, gait: Gait, yaw: float) -> void:
 		else:
 			now = lerpf(now, 0.0, SWINGS)
 		feet[i] = now
-	if wound >= 0 and gait.feet[1 - wound].down:      # rather than grind round on it he lifts it and puts it down the new way
+	if wound >= 0 and not gait.going and gait.feet[1 - wound].down:      # rather than grind round on it he lifts it and puts it down the new way
 		var foot: Gait.Foot = gait.feet[wound]
 		foot.down = false
 		foot.from = foot.at
@@ -137,4 +140,4 @@ func _lean_in(p: Dictionary, basis: Basis, vel: Vector3, full: float) -> void:
 	p["hipr"] += Vector3(lean.y * 0.75, 0, -lean.x)
 	p["chestr"] += Vector3(lean.y * 0.25, 0, 0)
 	p["headr"] += Vector3(-lean.y * 0.8, 0, lean.x * 0.75)
-	p["hip"] += Vector3(sin(deg_to_rad(lean.x)) * 0.35, -dip, sin(deg_to_rad(lean.y)) * 0.25)
+	p["hip"] += Vector3(sin(deg_to_rad(lean.x)) * 0.6, -dip, sin(deg_to_rad(lean.y)) * 0.25)
