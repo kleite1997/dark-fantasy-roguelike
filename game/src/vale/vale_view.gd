@@ -131,7 +131,7 @@ func _draw_glints(between: float, cam: Camera3D) -> void:
 		var k := 1.0 - f.windup / 18.0
 		var tall: float = {"husk": 1.75, "cur": 1.35, "bearer": 2.3, "warden": 3.2, "sexton": 5.0}[f.kind]
 		var at := f.prev.lerp(f.pos, between) + Vector3.UP * tall + cam.global_basis.z * 0.6
-		_glints.set_instance_transform(n, Transform3D(cam.global_basis.rotated(cam.global_basis.z, k * 1.6).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12)), at))
+		_glints.set_instance_transform(n, Transform3D(cam.global_basis.rotated(cam.global_basis.z, k * 1.6).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
 		_glints.set_instance_color(n, Color(1.0, 0.92, 0.7) if k < 0.6 else Color(1.0, 0.5, 0.3))
 		n += 1
 	_glints.visible_instance_count = n

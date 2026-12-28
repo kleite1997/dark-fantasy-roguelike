@@ -97,6 +97,14 @@ Audit: `audits/m1/2026-12-27-reeve-code-qa.md`; what was done about each finding
 and the shroud needs `hero_martyr.gd` and `hero_vigil.gd`: those three cannot be stripped yet.
 Missing: FPS on his PC, a fairness verdict, the sound judged by ear, `/code-review` and the T2 audit before any merge.
 
+Technical polish (2026-12-28, Keanu's brief): one rule moves every body (`ValeTerrain.travel`) and one decides who a blow reaches
+(`ValeSim.struck`), so nobody passes stone; the camera (`vale_eye.gd`) steps in before a wall and its shake tires; bodies get a cold
+edge at night (`ValeView.BODIES`); pause menu dials for flashes, impact frames and shake (`comfort.gd`). Audits, all in `game/tests/`:
+`wall_audit`, `body_audit`, `overlap_audit` (what only the picture shows in stone), `eye_audit`, `crowd_audit` (1, 3, 5, 10 foes).
+`--bench=file` measures frames a second (`bench.gd`). Known: the fork's points still sink into a wall for moments when he strikes
+against it; the wolf's hands and head do when it rolls into one. Skill: `.claude/skills/walls-and-camera`.
+Missing: a person playing it, frames a second on his PC, T2 audit and code review before merge.
+
 ## Open decisions (need Keanu)
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).

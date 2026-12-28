@@ -30,7 +30,7 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	var size := get_window().size
 	_out.append("The Vale, how fluid. %s   %s   %d x %d   %s" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), size.x, size.y, Engine.get_version_info()["string"]])
-	_out.append("%-20s %8s %8s %10s %9s %9s %12s" % ["", "average", "1% low", "worst ms", "GPU ms", "over 16.7", "loading ms"])
+	_out.append("%-20s %8s %8s %10s %9s %9s %12s" % ["", "average", "slow 1%", "worst ms", "GPU ms", "over 16.7", "loading ms"])
 	_next()
 
 
@@ -56,8 +56,9 @@ func _process(_delta: float) -> void:
 	_last = now
 	if first:
 		return
+	var loading := _left > _long
 	_left -= ms / 1000.0
-	if _left > _long:
+	if loading:
 		_hitch = maxf(_hitch, ms)
 		return
 	_frames.append(ms)
@@ -83,7 +84,7 @@ func _sum_up() -> void:
 
 
 func _write() -> void:
-	_out.append("average and 1% low are frames a second. loading: the longest frame of the first %d seconds of each case." % int(FIRST))
+	_out.append("average and slow 1%% (the worst hundredth) are frames a second. loading: the longest frame of the first %d seconds of each case." % int(FIRST))
 	var path := Args.get_value("bench")
 	if path.is_empty() or path == "true":
 		path = "user://bench.txt"

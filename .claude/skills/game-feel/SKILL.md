@@ -19,6 +19,8 @@ off collision bodies. Hit-stop changes simulation time, so test input and timers
 - Adding or tuning shake, hit-stop, easing, squash and stretch, flash, knockback, number pops.
 - Deciding how much juice is enough, and adding reduce-shake and reduce-flash options.
 
+**In this repo:** camera shake lives in `ValeEye`, the player's settings in `Comfort`; see `walls-and-camera`.
+
 **Not this skill:** jump controller math (`platformer`), generic input buffering and rebinding
 (`input-systems`), camera follow, deadzones and look-ahead (`camera-systems`, which exposes the
 offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
