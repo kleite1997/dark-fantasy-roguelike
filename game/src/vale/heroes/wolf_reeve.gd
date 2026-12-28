@@ -25,11 +25,12 @@ const REAVE_A: Array = [
 	{"t": 28.0, "all": true}]
 ## Back the way it came, from over the other shoulder.
 const REAVE_B: Array = [
-	{"t": 5.0, "hip": Vector3(0.1, 0.82, 0.02), "hipr": Vector3(24, 34, 6), "chestr": Vector3(34, 60, 12), "neckr": Vector3(88, -58, 0), "look": Vector3(22, -28, 0), "hr": Vector3(0.5, 1.28, 0.1), "aim": Vector3(0.45, 0.35, -0.82), "out": 0.6, "hl": Vector3(0.84, 0.84, -0.36), "fr": Vector3(-0.34, 0, 0.46), "fl": Vector3(0.36, 0, -0.24)},
-	{"t": 8.0, "hip": Vector3(0.04, 0.96, 0.16), "hr": Vector3(0.44, 1.3, 0.66), "aim": Vector3(0.95, 0.22, 0.2), "jaw": 34.0},
-	{"t": 10.0, "hard": true, "hip": Vector3(-0.04, 0.94, 0.34), "hipr": Vector3(20, -14, -4), "chestr": Vector3(24, -20, -8), "neckr": Vector3(76, 26, 0), "look": Vector3(24, 10, 0), "hr": Vector3(-0.3, 1.04, 0.96), "aim": Vector3(-0.05, -0.1, 1.0), "hl": Vector3(0.3, 0.96, 0.5), "fl": Vector3(0.36, 0, 0.62), "fr": Vector3(-0.36, 0, -0.3)},
+	{"t": 5.0, "hip": Vector3(0.1, 0.82, 0.02), "hipr": Vector3(24, 34, 6), "chestr": Vector3(34, 60, 12), "neckr": Vector3(88, -58, 0), "look": Vector3(22, -28, 0), "hr": Vector3(0.56, 1.28, 0.11), "aim": Vector3(0.45, 0.35, -0.82), "out": 0.59, "hl": Vector3(0.84, 0.84, -0.36), "fr": Vector3(-0.34, 0, 0.46), "fl": Vector3(0.36, 0, -0.24)},
+	{"t": 8.0, "hip": Vector3(0.04, 0.96, 0.16), "hr": Vector3(0.44, 1.31, 0.67), "aim": Vector3(0.95, 0.22, 0.2), "jaw": 34.0, "el": Vector3(1.67, 0.47, -0.83), "er": Vector3(-0.66, 0.09, -0.37), "out": 0.6},
+	{"t": 10.0, "hard": true, "hip": Vector3(-0.04, 0.94, 0.34), "hipr": Vector3(20, -14, -4), "chestr": Vector3(24, -20, -8), "neckr": Vector3(76, 26, 0), "look": Vector3(24, 10, 0), "hr": Vector3(-0.3, 1.04, 0.96), "aim": Vector3(-0.05, -0.1, 1.0), "hl": Vector3(0.3, 0.96, 0.5), "fl": Vector3(0.36, 0, 0.62), "fr": Vector3(-0.36, 0, -0.3), "out": 0.62},
 	{"t": 12.0, "hr": Vector3(-0.86, 0.9, 0.52), "aim": Vector3(-0.98, -0.16, 0.22), "chestr": Vector3(22, -50, -12)},
-	{"t": 16.0, "hip": Vector3(-0.14, 0.86, 0.28), "hipr": Vector3(22, -36, -8), "chestr": Vector3(30, -58, -14), "neckr": Vector3(88, 60, 0), "look": Vector3(28, 28, -10), "hr": Vector3(-0.88, 0.72, -0.2), "aim": Vector3(-0.55, -0.22, -0.8), "out": 0.6, "jaw": 16.0},
+	{"t": 16.0, "hip": Vector3(-0.14, 0.86, 0.28), "hipr": Vector3(22, -36, -8), "chestr": Vector3(30, -58, -14), "neckr": Vector3(88, 60, 0), "look": Vector3(28, 28, -10), "hr": Vector3(-0.88, 0.72, -0.2), "aim": Vector3(-0.55, -0.22, -0.8), "out": 0.6, "jaw": 16.0, "el": Vector3(0.89, 0.27, -0.79)},
+	{"t": 22, "aim": Vector3(-0.82, -0.53, -0.22), "el": Vector3(0.89, 0.27, -0.79), "hl": Vector3(0.52, 0.82, 0.36), "hr": Vector3(-0.84, 0.73, 0.19), "out": 0.46},
 	{"t": 28.0, "all": true}]
 ## And straight down.
 const REAVE_C: Array = [
@@ -41,12 +42,14 @@ const REAVE_C: Array = [
 ## Down on three limbs with the iron laid across its bowed back, all but still. Then the ground.
 const HEW: Array = [
 	{"t": 9.0, "hard": true, "hip": Vector3(0, 0.60, -0.24), "hipr": Vector3(44, -8, 0), "chestr": Vector3(56, -20, -4), "neckr": Vector3(98, 24, 0), "look": Vector3(8, 4, 0), "jaw": 5.0, "hr": Vector3(-0.52, 1.16, -0.2), "aim": Vector3(0.8, 0.14, -0.58), "out": 0.66, "hl": Vector3(0.4, 0.12, 0.46), "fl": Vector3(0.42, 0, 0.22), "fr": Vector3(-0.46, 0, -0.34)},
+	{"t": 14, "aim": Vector3(0.8, 0.13, -0.59), "hip": Vector3(0.02, 0.61, -0.23), "hr": Vector3(-0.49, 1.16, -0.27), "out": 0.95},
+	{"t": 18, "aim": Vector3(0.8, 0.11, -0.6), "hip": Vector3(0.01, 0.56, -0.22), "hipr": Vector3(47, -15, 2), "hl": Vector3(0.43, 0.12, 0.49), "hr": Vector3(-0.65, 1.13, -0.23), "out": 0.6},
 	{"t": 22.0, "hip": Vector3(0, 0.55, -0.28), "hipr": Vector3(46, -10, 0), "chestr": Vector3(59, -24, -5), "look": Vector3(2, 6, 4), "jaw": 9.0, "hr": Vector3(-0.52, 1.12, -0.24), "aim": Vector3(0.8, 0.1, -0.6), "hl": Vector3(0.4, 0.12, 0.42)},
 	{"t": 26.0, "hip": Vector3(0, 1.16, 0.05), "hipr": Vector3(-8, -4, 0), "chestr": Vector3(-16, -14, 0), "neckr": Vector3(30, 14, 0), "look": Vector3(2, 0, 0), "jaw": 44.0, "hr": Vector3(-0.38, 2.02, 0.02), "aim": Vector3(0.05, 0.9, -0.42), "hl": Vector3(0.72, 1.4, 0.36), "fl": Vector3(0.34, 0.32, 0.3), "fr": Vector3(-0.34, 0.14, -0.1)},
 	{"t": 28.0, "hr": Vector3(-0.25, 1.92, 0.6), "aim": Vector3(0, 0.86, 0.52)},
 	{"t": 30.0, "hard": true, "hip": Vector3(0, 0.66, 0.36), "hipr": Vector3(40, 4, 0), "chestr": Vector3(50, 8, 4), "neckr": Vector3(104, -6, 0), "look": Vector3(40, 0, 0), "jaw": 20.0, "hr": Vector3(-0.1, 0.76, 0.98), "aim": Vector3(0, -0.3, 0.95), "out": 0.66, "hl": Vector3(0.74, 0.92, -0.38), "fl": Vector3(0.42, 0, 0.66), "fr": Vector3(-0.42, 0, -0.3)},
-	{"t": 36.0, "chestr": Vector3(46, 6, 4)},
-	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(0, -0.3, 0.95), "hr": Vector3(-0.1, 0.76, 0.98)},
+	{"t": 36.0, "chestr": Vector3(46, 6, 4), "hr": Vector3(-0.11, 0.73, 1.12), "out": 0.55},
+	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(-0.05, -0.34, 0.94), "hr": Vector3(-0.11, 0.74, 1.08), "out": 0.48},
 	{"t": 50.0, "hr": Vector3(-0.52, 0.72, 0.56), "aim": Vector3(-0.34, -0.24, 0.91), "hip": Vector3(0, 0.78, 0.16), "chestr": Vector3(40, -10, 0), "out": 0.6},
 	{"t": 62.0, "all": true}]
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
@@ -161,6 +164,10 @@ var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
 var fork: Transform3D       # where it is; its points are at -y
 var _hands: Array[Mesh] = []   # the right one open, and shut round the pole
 var _way: Vector3 = Vector3.DOWN
+var _hangs: Vector3 = Vector3.DOWN   # the same before it was turned out of its own legs
+const GAPS: Array[String] = ["hip", "hipr", "chestr", "neckr", "look", "hr", "hl", "aim", "out", "both"]   # what the look ahead minds
+var _poses: Array = []               # the pose now and in a moment (Clearance.LOOKS), and in each
+var _trunks: Array = []              # its chest
 var _runs: float = 0.0          # metres a wall has pushed the pole through its hand, still to come back after a blow
 var _grips: Dictionary = {}    # the pose as it is drawn now: where the pole is held and pointed
 var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights and something else has
@@ -193,6 +200,7 @@ func _measure() -> void:
 	toes = 0.20
 	gives = 0.45
 	ankles = Vector3(0, 0.40, -0.24)
+	clear = Clearance.new(Anatomy.WOLF)
 	shoulders = Vector3(0.245, 0.350, 0.010)
 	neck = Vector3(0, 0.455, 0.020)
 	neck_long = 0.250
@@ -200,7 +208,7 @@ func _measure() -> void:
 	hip_wide = 0.135
 	stand = {"spin": 0.0, "hip": Vector3(0, 1.045, -0.05), "hipr": Vector3(10, 0, 0), "chestr": Vector3(30, 0, 0), "neckr": Vector3(72, 0, 0), "look": Vector3(31, 0, 0), "jaw": 9.0,
 		"hl": Vector3(0.560, 0.775, 0.30), "hr": Vector3(-0.560, 0.775, 0.30), "fl": Vector3(0.40, 0, 0.02), "fr": Vector3(-0.40, 0, 0.02),
-		"aim": Vector3(-0.36, -0.48, 0.80), "out": RUNS}
+		"aim": Vector3(-0.36, -0.48, 0.80), "out": RUNS, "er": Vector3(-0.45, 0.05, -1.0), "el": Vector3(0.45, 0.05, -1.0)}
 
 	rest = BASE.merged(stand, true)
 	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Keyed.new(rest, POUNCE), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL),
@@ -528,6 +536,8 @@ func _rag(lengths: Array, a0: float, a1: float, dye: Color, out: float) -> void:
 
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	_grips = p
+	if clear.on:
+		_keep_clear(p, move, t)
 	super(p, move, t, floor_y)
 	for side: String in ["_l", "_r"]:
 		_hand(side, move)
@@ -535,6 +545,66 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 		pinned = 1.0 - smoothstep(160.0, 178.0, t)
 	elif not bare:
 		pinned = move_toward(pinned, 0.0, 0.05)
+
+
+## Hands, claws and fork out of its own body, now and in a moment (Clearance). A hand that carries it stays where it stands.
+func _keep_clear(p: Dictionary, move: String, t: float) -> void:
+	var here := global_transform
+	_poses = [p]
+	_trunks = [chest]
+	var legs_: Array = []
+	for s: String in ["_l", "_r"]:
+		var knee: Vector3 = _parts["shin" + s].global_position
+		legs_.append(["thigh", (_parts["thigh" + s] as Node3D).global_position, knee])
+		legs_.append(["shin", knee, (_parts["hock" + s] as Node3D).global_position])
+	var moments: Array = [Clearance.moment(Anatomy.trunk(self), legs_)]
+	for n: int in range(1, Clearance.LOOKS.size()):
+		var q := Clearance.soon(moves.get(move), _gap, _gap_t, 5.0 if moves.has(move) else 12.0, GAPS, p, t, Clearance.LOOKS[n])
+		if q.is_empty():
+			break
+		_poses.append(q)
+		moments.append(_moment(q, Clearance.LIKE[n]))
+	var strikes: Variant = FORKED.get(move)
+	clear.begin(here, moments, strikes != null and t + 3.0 >= strikes.x and t <= strikes.y, move)
+	var hand: float = Anatomy.FAT["hand"][0]
+	var fore: float = Anatomy.FAT["fore"][1]
+	var spans := clear.span(arms.x, arms.y)
+	var bears := _on_hands()
+	var held := armed > 0.5
+	var led: bool = FORKED.has(move) or CARRIES.has(move)
+	var was := _under(p)
+	for side: Array in [["hr", -1.0, "r"], ["hl", 1.0, "l"]]:
+		var id: String = side[0]
+		var free: float = (1.0 - float(bears[id])) * (1.0 - smoothstep(0.35, 1.0, prone) * float(_doing == ""))
+		var lines: Array = []
+		var iron: Array = []
+		var grips: Array = []
+		for n: int in _poses.size():
+			var q: Dictionary = _poses[n]
+			var at: Vector3 = here * (q[id] as Vector3)
+			var from: Vector3 = (_trunks[n] as Transform3D) * (shoulders * Vector3(side[1], 1, 1))
+			var low: Vector3 = (at - from).normalized()
+			lines.append([[at, at + low * 0.17, hand, fore], [from.lerp(at, 0.35), at, -0.045, 0.0]])
+			if held and id == "hr":
+				var way: Vector3 = (here.basis * (q["aim"] as Vector3)).normalized() if led else _hangs
+				var grip := fork.origin - _way * float(p["out"]) - (_parts["fist_r"] as Node3D).global_position   # from the wrist to where the pole lies in the hand
+				var out: float = q["out"]
+				grips.append(at + grip)
+				iron.append([at + grip + way * (out + 0.70), at + grip - way * (END - out)])
+		if free > 0.01:
+			p[id] += here.basis.inverse() * clear.out(side[2], p[id], lines, [[lines[0][0][0], chest * (shoulders * Vector3(side[1], 1, 1)), spans.x, spans.y]], iron, grips) * free
+	p["hl"] += ((p["hr"] as Vector3) - clear.turn((p["aim"] as Vector3).normalized()) * ArtPose.LOWER - was) * float(p.get("both", 0.0))
+
+
+## The trunk of a pose that is not drawn.
+func _moment(q: Dictionary, weight: float) -> Clearance.Moment:
+	var here := global_transform
+	var hip := here * Transform3D(_turn(q["hipr"]), q["hip"])
+	var breast := hip * Transform3D(_turn(q["chestr"]), Vector3(0, spine, 0))
+	var nape := Transform3D(here.basis * _turn(q["neckr"]), breast * neck)
+	var skull_ := Transform3D(here.basis * _turn(q["look"]), nape * Vector3(0, neck_long, 0))
+	_trunks.append(breast)
+	return Clearance.moment([["chest", breast, Anatomy.WOLF_CHEST], ["hips", hip, Anatomy.HIPS], ["neck", nape, Anatomy.WOLF_NECK], ["head", skull_ * Transform3D(Anatomy.NOSE_UP, Vector3.ZERO), Anatomy.WOLF_HEAD]], [], weight)
 
 
 func _yield_pole(p: Dictionary, move: String, t: float) -> void:
@@ -659,6 +729,7 @@ func _take(floor_y: float) -> void:
 	if k <= 0.0:
 		fork = back
 		_way = -back.basis.y.normalized()
+		_hangs = _way
 		_parts["sword"].global_transform = back
 		return
 	var here := global_transform.basis.orthonormalized()
@@ -676,7 +747,8 @@ func _take(floor_y: float) -> void:
 		quick = clampf(_at / 5.0, 0.30, 1.0)
 	elif room != null:   # let down, it is dragged round what stands beside it
 		want = room.turned(wrist, want, POINTS + out, END - out)
-	_way = _way.slerp(want, quick).normalized() if _way.dot(want) > -0.98 else want
+	_hangs = _hangs.slerp(want, quick).normalized() if _hangs.dot(want) > -0.98 else want
+	_way = here * clear.turn(here.inverse() * _hangs) if clear.on else _hangs
 	# the hand shuts across the pole, its back turned out
 	var arm: Vector3 = (_parts["fore_r"].global_position - wrist).normalized()
 	var x := -_way
@@ -708,14 +780,22 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else 0.0
 	var roll: float = _last.get("rh" + side[1], 0.0)
 	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
-	var from := chest * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)
+	var from := chest * (shoulders * Vector3(s, 1, 1) + (clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), wrist, arms.x + arms.y) * (1.0 - on) if clear.on else Vector3.ZERO))
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
 	if on > 0.0 and from.distance_to(wrist) > most:
 		wrist = from + (wrist - from).normalized() * most
 	var bends: Vector3 = _grips.get("e" + side[1], Vector3(s * 0.45, 0.05, -1.0))
 	bends.x = lerpf(bends.x, s * IN, on)
-	var elbow := _elbow(from, wrist, arms.x, arms.y, global_basis * bends)   # galloping the elbows keep in, between the knees
+	var way := global_basis * bends      # galloping the elbows keep in, between the knees
+	if clear.on and on < 0.5 and not _poses.is_empty():
+		var x := (wrist - from).normalized()
+		var coming: Array = []
+		for n: int in range(1, _poses.size()):
+			var q: Dictionary = _poses[n]
+			coming.append([(_trunks[n] as Transform3D) * (shoulders * Vector3(s, 1, 1)), global_transform * (q["h" + side[1]] as Vector3) + global_basis * (clear.moved.get(side[1], Vector3.ZERO) as Vector3), global_basis * (q.get("e" + side[1], bends) as Vector3), (_trunks[n] as Transform3D).basis])
+		way = way.lerp(clear.elbow(side, from, wrist, arms.x, arms.y, (way - x * way.dot(x)).normalized(), chest.basis, coming), 1.0 - smoothstep(0.0, 0.5, on))
+	var elbow := _elbow(from, wrist, arms.x, arms.y, way)
 	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)

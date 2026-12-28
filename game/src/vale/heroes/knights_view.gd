@@ -3,6 +3,7 @@ extends PiercedView
 ## One of the new knights in the Vale, man by day and wolf by night: walking, running, the change (BodyChange). Only the Reeve
 ## (ReeveSim) has blows of his own; the others stand there in a fight.
 
+var _held_up: float = 0.0       # how far something in his way keeps him from going where he wants
 var who: String
 var change: BodyChange
 var _shroud: MeshInstance3D       # black fire round him while he changes, and when he means it
@@ -126,7 +127,11 @@ func _smearing() -> bool:
 
 func _dress() -> void:
 	super()
-	rig.set("going", Vector3(sim.vel.x, 0, sim.vel.z))
+	# his legs go by what he covers, not by what he wants: against a wall they would take a step that never ends
+	var wants := Vector3(sim.vel.x, 0, sim.vel.z)
+	var stopped := _shaken > 0 or sim.action == "" and _covers.length() < wants.length() * 0.8
+	_held_up = move_toward(_held_up, 1.0 if stopped else 0.0, 0.25 if stopped else 0.1)
+	rig.set("going", wants.lerp(_covers.limit_length(wants.length()), _held_up) + rig.global_basis.z * 0.001)   # never quite nothing: then he would take it from the rules
 	if who == "reeve":
 		var busy := sim.action != "" or (sim as ValeSim).hunted()
 		_ready_t = 90 if busy else maxi(0, _ready_t - 1)
@@ -373,15 +378,24 @@ func _carry(at: float, to_wolf: bool) -> void:
 	if who == "reeve":  # it goes on his back before anything breaks, and is the last thing he takes up again
 		var on := smoothstep(12.0, 24.0, at) if to_wolf else 1.0 - smoothstep(156.0, 168.0, at)
 		var back: Transform3D = hound.call("seated")
+		var new := smoothstep(-8.0, 8.0, change.since("trunk")) if _changing() else 1.0
+		back = back.interpolate_with(_on_his_back(), 1.0 - new if to_wolf else new)
 		var hand_: Transform3D = sword.global_transform
+		var over := (man.chest.basis * Vector3(-0.10, 0.10, -0.14)) * sin(PI * on)   # beside the shoulder, not through it
 		sword.visible = true
-		sword.global_transform = Transform3D(Basis(hand_.basis.get_rotation_quaternion().slerp(back.basis.get_rotation_quaternion(), on)), hand_.origin.lerp(back.origin, on)).scaled_local(Vector3.ONE * lerpf(1.0, back.basis.get_scale().x, on))
+		sword.global_transform = Transform3D(Basis(hand_.basis.get_rotation_quaternion().slerp(back.basis.get_rotation_quaternion(), on)), hand_.origin.lerp(back.origin, on) + over).scaled_local(Vector3.ONE * lerpf(1.0, back.basis.get_scale().x, on))
 		return
 	sword.visible = true
 	var k := change._k("trunk", 26.0, 12.0) if to_wolf else change._k("trunk", 14.0, 34.0)
 	var there: Transform3D = hound.call("seated")
 	var here: Transform3D = sword.global_transform
 	sword.global_transform = Transform3D(Basis(here.basis.get_rotation_quaternion().slerp(there.basis.get_rotation_quaternion(), k)), here.origin.lerp(there.origin, k))
+
+
+## The same place on the man, who is flatter and straighter than the wolf: laid as on that one it would go through his hips.
+func _on_his_back() -> Transform3D:
+	var up := (man.chest.basis.orthonormalized() * Vector3(0.52, 0.80, -0.04)).normalized()
+	return Transform3D((hound as WolfReeve)._facing_back(-up), man.chest * Vector3(0.10, 0.29, -0.185)).scaled_local(Vector3.ONE * 0.80)
 
 
 func _iron() -> Array:

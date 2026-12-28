@@ -12,6 +12,7 @@ extends Node3D
 ##   -- --do=60:light,85:third   what he does by himself, and at which tick
 ##   -- --stand=0,-84,0    where he stands and looks        -- --push=0:1                    the stick held that way
 ##   -- --colliders (or F3)   shows what is solid            -- --wall-log                    prints whoever stands in stone
+##   -- --anatomy (or F4)     shows bones, joints, volumes and what is inside what   -- --anatomy-log=/abs/file.txt   writes that down
 ##   -- --crowd=husk:5,cur:2   only these, round him, and awake
 ##   -- --yard=stairs       the test yard: one of every wall, step and gap; names in YardTerrain
 ##   -- --alone             nobody else in the Vale
@@ -31,6 +32,7 @@ var cam: ValeEye
 var sound: ValeSound
 var bot: ValeBot
 var walls: WallSight
+var bones: AnatomySight = AnatomySight.new()
 var _yaw: float = 0.0
 var _pitch: float = -16.0
 var _hold: int = 0
@@ -75,6 +77,7 @@ func _ready() -> void:
 	add_child(sound)
 	walls = WallSight.new()
 	add_child(walls)
+	add_child(bones)
 	walls.visible = Args.has("colliders")
 	walls.fight = Args.get_value("colliders") == "fight"
 	hud.sound = sound
@@ -263,6 +266,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.screen = "play"
 	elif key == KEY_F3:
 		walls.turn_over()
+	elif key == KEY_F4:
+		bones.turn_over()
 	elif key == KEY_M and hud.screen in ["play", "map"]:
 		hud.screen = "map" if hud.screen == "play" else "play"
 	elif key == KEY_E and hud.screen == "rest":
@@ -271,6 +276,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock", KEY_1: "art1", KEY_2: "art2", KEY_3: "art3", KEY_CTRL: "guard"}.get(key, "")
 		if what != "":
 			Replay.push_command({"do": what})
+
+
+## What the anatomy system sees of the body that was just drawn (AnatomySight).
+func _look_inside() -> void:
+	var shown := view as HeroView
+	if shown != null and sim.t != 0:
+		bones.look(shown.rig, shown._move_now(), int(shown._move_tick()), sim.t)
 
 
 # --- the world ------------------------------------------------------------------------------------
@@ -424,6 +436,7 @@ func _picture(delta: float) -> void:
 	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
 	walls.draw(sim)
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
+	_look_inside()
 	if Args.has("mask"):
 		view.only_bodies(cam, Args.get_value("mask") == "him")
 
