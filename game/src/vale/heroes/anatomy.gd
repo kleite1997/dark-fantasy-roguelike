@@ -24,8 +24,10 @@ const FAT: Dictionary = {"upper": [0.062, 0.050], "fore": [0.050, 0.034], "hand"
 ## What each can do. Degrees; an elbow or a knee: how far it is open, 180 is straight. `collar`: metres a shoulder travels up,
 ## forward, back and inwards. The man's are what is published for people (elbow bends 145, shoulder goes back 50, wrist 75);
 ## no such table exists for a wolf that stands up: its own are ours, wide, so that it can be extreme and still be whole.
-const MAN: Dictionary = {"elbow": Vector2(35, 178), "back": 50.0, "wrist": 75.0, "knee": Vector2(35, 179), "collar": Vector4(0.048, 0.045, 0.025, 0.018), "hand": 0.10}
-const WOLF: Dictionary = {"elbow": Vector2(28, 178), "back": 70.0, "wrist": 90.0, "knee": Vector2(35, 179), "collar": Vector4(0.060, 0.070, 0.045, 0.030), "hand": 0.19}
+const MAN: Dictionary = {"elbow": Vector2(35, 178), "back": 50.0, "wrist": 75.0, "knee": Vector2(35, 179), "collar": Vector4(0.048, 0.045, 0.025, 0.018), "hand": 0.10,
+	"admits": ["cut_down", "cut_back", "cut_fall", "verdict", "chain", "skewer", "drive", "die_in", "die_out", "turn", "wake", "headsmans_reap", "headsmans_return", "headsmans_sentence", "guard_piercer", "iron_verdict", "guard_block", "guard_parry", "guard_reel", "riposte", "shove"]}
+const WOLF: Dictionary = {"elbow": Vector2(28, 178), "back": 70.0, "wrist": 90.0, "knee": Vector2(35, 179), "collar": Vector4(0.060, 0.070, 0.045, 0.030), "hand": 0.19,
+	"admits": ["claw_a", "claw_b", "leap", "maul", "wheel", "reave_a", "reave_b", "reave_c", "hew", "die", "rise", "fold", "abyssal_rise", "abyssal_fall", "abyssal_fury", "beast_crouch", "beast_strike", "beast_halt", "earthbreaker"]}
 
 
 static func of(rig: HeroRig) -> Dictionary:

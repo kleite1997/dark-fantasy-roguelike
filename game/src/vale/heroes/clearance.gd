@@ -23,7 +23,12 @@ const FAR: float = 0.20                # metres a hand may be taken off its plac
 const CUTTING: float = 0.055           # and while the iron cuts: there its path is the blow
 const STEP: float = 0.30               # radians between the angles it tries
 
+## Which moves it may act on: a new one is not touched until somebody measured it with and without, looked at it, and wrote its
+## name in Anatomy ("admits"). For the audits: "off", "all", or "" for as it is in the game.
+static var asked: String = Args.get_value("solver")
+
 var can: Dictionary                    # Anatomy.MAN or WOLF
+var share: float = 1.0                 # 0 it keeps out of the move that runs, 1 it acts; comes and goes over a few ticks
 var on: bool = true
 var now: Moment
 var later: Array = []                  # Moments
@@ -87,7 +92,9 @@ static func soon(move: Keyed, gap: Dictionary, left: float, takes: float, keys: 
 	return out
 
 
-func begin(here: Transform3D, moments: Array, p_cuts: bool) -> void:
+func begin(here: Transform3D, moments: Array, p_cuts: bool, move: String = "") -> void:
+	var may: bool = asked != "off" and (asked == "all" or move == "" or move in (can["admits"] as Array))
+	share = move_toward(share, 1.0 if may else 0.0, 0.2)
 	_back = here.basis.inverse()
 	now = moments[0]
 	later = moments
@@ -191,13 +198,13 @@ func out(id: String, asked: Vector3, lines: Array, ties: Array, iron: Array = []
 			want -= d / long * minf(long - float(tie[3]), want.length())
 		elif long < tie[2] and long > 0.01:
 			want += d / long * (float(tie[2]) - long)
-	want = _back * want.limit_length(_far)
+	want = _back * want.limit_length(_far) * share
 	var was: Vector3 = moved.get(id, Vector3.ZERO)
 	var quick: float = (0.030 if want.length() > was.length() else 0.016) + 0.45 * float(_pace[id])
 	was = was.move_toward(want, minf(quick, was.distance_to(want) * 0.6 + 0.001))
 	moved[id] = was if was.length() > 0.0005 or want != Vector3.ZERO else Vector3.ZERO
 	if not iron.is_empty():
-		spin = _back * spin
+		spin = _back * spin * share
 		_spin = _spin.move_toward(spin, minf((0.09 if spin.length() > _spin.length() else 0.05) + 0.8 * float(_pace[id]), _spin.distance_to(spin) * 0.6 + 0.002))
 	return _back.inverse() * (moved[id] as Vector3)
 
@@ -229,6 +236,7 @@ func along_pole(each: Array) -> float:
 				if cost < 0.02:
 					break
 		less = maxf(less, (asked - goal) * (1.0 if n == 0 else 0.9))
+	less *= share
 	var here: Array = each[0]
 	_slid = move_toward(_slid, less, minf(0.035 + 0.6 * float(_pace.get("r", 0.0)), absf(less - _slid) * 0.6 + 0.001))
 	return clampf(clampf(here[0], here[5], here[6]) - _slid, here[5], here[6])
@@ -257,7 +265,7 @@ func gives(side: String, s: float, chest: Transform3D, rest: Vector3, wrist: Vec
 	want.z = play.y * maxf(maxf(way.z, 0.0) * reaches, across) if way.z > -0.2 else play.z * way.z * reaches
 	var was: Vector3 = collar.get(side, want)
 	collar[side] = was + ((want - was) * 0.35).limit_length(0.012)
-	return collar[side]
+	return collar[side] * share
 
 
 func _arm(at: Moment, from: Vector3, elbow: Vector3, wrist: Vector3, chest: Basis) -> float:
@@ -350,7 +358,7 @@ func elbow(side: String, from: Vector3, wrist: Vector3, l1: float, l2: float, wa
 			lead = LIKE[n]
 		else:      # and a little of what comes after
 			goal += wrapf(one - goal, -PI, PI) * 0.35 * LIKE[n]
-	goal = was + wrapf(goal - was, -PI, PI)
+	goal = was + wrapf(goal * share - was, -PI, PI)
 	if absf(goal - was) > 1.0:      # a long way round: by the side where there is room now
 		var half := (goal + was) * 0.5
 		if _at_angle(bows[0], half) > _at_angle(bows[0], half + PI) + 0.01:

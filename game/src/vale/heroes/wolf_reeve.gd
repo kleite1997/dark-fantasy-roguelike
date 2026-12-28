@@ -565,7 +565,7 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 		_poses.append(q)
 		moments.append(_moment(q, Clearance.LIKE[n]))
 	var strikes: Variant = FORKED.get(move)
-	clear.begin(here, moments, strikes != null and t + 3.0 >= strikes.x and t <= strikes.y)
+	clear.begin(here, moments, strikes != null and t + 3.0 >= strikes.x and t <= strikes.y, move)
 	var hand: float = Anatomy.FAT["hand"][0]
 	var fore: float = Anatomy.FAT["fore"][1]
 	var spans := clear.span(arms.x, arms.y)
