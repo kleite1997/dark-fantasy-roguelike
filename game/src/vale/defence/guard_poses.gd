@@ -1,8 +1,8 @@
 class_name GuardPoses
 extends RefCounted
 ## How the man defends himself, as drawn extremes (see ArtPoses for what the channels are). Behind the shaft it lies across him,
-## and he behind it. A block is taken with knees and elbows; a parry stands the pole up and beats the blow out past his left
-## shoulder; the points then fall from there into whoever struck, and after a block it is the other end that goes out.
+## and he behind it. A block is taken with knees and elbows; a parry goes to meet the blow, a step in, and beats it out past his
+## left shoulder with the shaft upright; the points then fall from there into whoever struck, and after a block it is the other end that goes out.
 
 ## Holding it up. Laid over whatever his legs are doing.
 const HOLD: Dictionary = {"hip": Vector3(0.0, 1.10, 0.02), "hipr": Vector3(8, -8, 0), "chestr": Vector3(12, -8, -2), "headr": Vector3(-6, 14, 0), "hr": Vector3(-0.42, 1.63, 0.50),
@@ -15,9 +15,9 @@ const KEYS: Dictionary = {
 		{"t": 17, "hip": Vector3(0.0, 1.07, 0.0), "hipr": Vector3(8, -8, 0), "chestr": Vector3(13, -8, -2), "headr": Vector3(-6, 14, 0), "hr": Vector3(-0.42, 1.60, 0.50), "way": Vector3(-0.90, 0.42, 0.10)},
 		{"t": 28, "hip": Vector3(0.0, 1.10, 0.02), "hr": Vector3(-0.42, 1.63, 0.50)}],
 	&"guard_parry": [
-		{"t": 1, "hip": Vector3(-0.03, 1.09, 0.02), "hipr": Vector3(8, -14, 0), "chestr": Vector3(12, -18, -3), "headr": Vector3(-6, 30, 0), "hr": Vector3(-0.30, 1.52, 0.54), "way": Vector3(-0.62, 0.74, 0.26)},
-		{"t": 4.5, "hard": true, "hip": Vector3(0.05, 1.10, 0.14), "hipr": Vector3(8, 16, 0), "chestr": Vector3(9, 22, 4), "headr": Vector3(-6, -34, 0), "hr": Vector3(0.0, 1.66, 0.66), "way": Vector3(0.12, 0.93, 0.34), "er": Vector3(-0.84, -0.32, -0.28)},
-		{"t": 9, "hip": Vector3(0.06, 1.09, 0.15), "hipr": Vector3(8, 20, 0), "chestr": Vector3(9, 28, 5), "headr": Vector3(-6, -44, 0), "hr": Vector3(0.05, 1.68, 0.73), "way": Vector3(0.24, 0.95, 0.18)},
+		{"t": 1, "hip": Vector3(-0.03, 1.09, 0.02), "hipr": Vector3(8, -16, 0), "chestr": Vector3(12, -20, -3), "headr": Vector3(-6, 32, 0), "hr": Vector3(-0.32, 1.50, 0.56), "way": Vector3(-0.62, 0.74, 0.26)},
+		{"t": 4.5, "hard": true, "hip": Vector3(0.05, 1.08, 0.20), "hipr": Vector3(10, 16, 0), "chestr": Vector3(12, 22, 4), "headr": Vector3(-8, -34, 0), "hr": Vector3(-0.05, 1.59, 0.80), "way": Vector3(0.18, 0.87, 0.46), "gap": 0.60, "er": Vector3(-0.84, -0.32, -0.28)},
+		{"t": 9, "hip": Vector3(0.06, 1.07, 0.21), "hipr": Vector3(10, 20, 0), "chestr": Vector3(12, 28, 5), "headr": Vector3(-8, -44, 0), "hr": Vector3(0.0, 1.62, 0.82), "way": Vector3(0.36, 0.88, 0.30), "gap": 0.62},
 		{"t": 17, "hip": Vector3(0.02, 1.12, 0.08), "hipr": Vector3(6, 6, 0), "chestr": Vector3(8, 8, 0), "headr": Vector3(-4, -10, 0), "hr": Vector3(-0.18, 1.56, 0.50), "way": Vector3(-0.28, 0.90, 0.32), "hl": Vector3(0.33, 1.11, 0.3), "slip": 0.0, "gl": 1.0},
 		{"t": 22, "gap": 0.76, "gl": 0.0, "hl": Vector3(0.38, 1.18, 0.38), "hr": Vector3(-0.39, 1.5, 0.36), "slip": 0.0, "way": Vector3(-0.46, 0.87, 0.18)},
 		{"t": 28, "all": true}],
@@ -49,7 +49,7 @@ const KEYS: Dictionary = {
 		{"t": 36, "all": true}]}
 const WALKS: Dictionary = {
 	&"guard_block": [["fr", 1, 7, Vector3(-0.42, 0, -0.26), 0.04], ["fl", 7, 14, Vector3(0.36, 0, 0.18), 0.04]],
-	&"guard_parry": [["fl", 0, 5, Vector3(0.26, 0, 0.38), 0.05], ["fr", 15, 23, Vector3(-0.38, 0, 0.0), 0.05]],
+	&"guard_parry": [["fl", 0, 5, Vector3(0.26, 0, 0.50), 0.05], ["fr", 15, 23, Vector3(-0.38, 0, 0.0), 0.05]],
 	&"guard_reel": [["fr", 1, 8, Vector3(-0.34, 0, -0.40), 0.07], ["fl", 7, 15, Vector3(0.32, 0, -0.10), 0.07], ["fr", 14, 22, Vector3(-0.28, 0, -0.34), 0.05], ["fl", 44, 53, Vector3(0.38, 0, 0.14), 0.05], ["fr", 53, 61, Vector3(-0.40, 0, 0.0), 0.05]],
 	&"riposte": [["fr", 2, 11, Vector3(-0.18, 0, 0.56), 0.12], ["fl", 11, 19, Vector3(0.24, 0, -0.34), 0.05], ["fr", 27, 37, Vector3(-0.40, 0, 0.02), 0.07]],
 	&"shove": [["fl", 2, 10, Vector3(0.20, 0, 0.52), 0.07], ["fr", 11, 20, Vector3(-0.36, 0, -0.12), 0.06], ["fl", 24, 32, Vector3(0.40, 0, 0.16), 0.04]]}
