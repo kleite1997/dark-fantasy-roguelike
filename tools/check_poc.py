@@ -43,7 +43,8 @@ def main() -> int:
 
     for suite in ["res://tests/run_tests.tscn", "res://tests/audit_m1_combat.tscn"]:
         out, code = run([a.godot, "--headless", "--path", GAME, suite])
-        last = out.strip().splitlines()[-1] if out.strip() else out
+        # Godot may complain about what it still holds as it closes, after the result: the result is the last line that counts.
+        last = next((x for x in reversed(out.splitlines()) if " passed, " in x), "no result")
         print(f"{suite}: {last}")
         ok &= code == 0 and " 0 failed" in last
 
