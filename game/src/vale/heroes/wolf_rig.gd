@@ -275,6 +275,9 @@ func _legs(p: Dictionary) -> void:
 	for s: Array in [["_l", 1.0, "fl", "rl"], ["_r", -1.0, "fr", "rr"]]:
 		var from := hips * Vector3(s[1] * hip_wide, -0.04, 0.02)
 		var sole := here * (p[s[2]] as Vector3)
+		if absf((p["twist"] as Vector3).y) > 2.0:      # turning, a paw may go by right under the hip: it is carried lower there, for folded up altogether the leg could only jump past
+			var under := 1.0 - smoothstep(0.10, 0.45, Vector2(from.x - sole.x, from.z - sole.z).length())
+			sole.y -= clampf(hock + 0.42 - from.y + sole.y, 0.0, maxf(0.0, (p[s[2]] as Vector3).y)) * under * smoothstep(2.0, 8.0, absf((p["twist"] as Vector3).y))
 		var turned := footing.tilt(s[2]) * here.basis * _turn(Vector3(0, s[1] * 7.0 + float(p.get("y" + s[0][1], 0.0)), 0))
 		var foot: Gait.Foot = gait.feet[0 if s[1] > 0.0 else 1]
 		var tilt: float = minf(0.0, p[s[3]]) + maxf(0.0, p[s[3]]) * lerpf(0.10, 0.90, smoothstep(0.0, 0.45, foot.air if not foot.down else 0.0))

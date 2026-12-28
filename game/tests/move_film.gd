@@ -1,7 +1,7 @@
 extends Node3D
 ## One body doing what it is told by the real rules and drawn by the real view, seen at once from the front, the side and behind of where
 ## it set off. The same commands on the same ticks for any version of the game, so two versions can be laid one under the other.
-##   xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/move_film.tscn -- --play=run_180 --out=/abs/dir [--bones] [--fx]
+##   xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/move_film.tscn -- --play=run_180 --out=/abs/dir [--bones] [--fx] [--wolf]
 ##       [--wide=480] [--rows=540] [--from=30]
 ## Without effects unless `--fx`. One picture a tick; `list.txt` says what he was told.
 
@@ -9,6 +9,8 @@ const OF: Dictionary = {      # ticks, how hard the stick is pushed, degrees to 
 	"rest": [[12, 0.0, 0], [3, 0.35, 45], [34, 0.0, 0], [3, 0.35, -45], [36, 0.0, 0], [3, 0.35, 90], [40, 0.0, 0], [3, 0.35, -90], [44, 0.0, 0]],      # a touch of the stick, no more: he turns where he stands
 	"walk": [[40, 0.45, 0], [40, 0.45, 45], [40, 0.45, -45], [45, 0.45, 90], [45, 0.45, -90]],
 	"run": [[34, 1.0, 0], [30, 1.0, 45], [30, 1.0, -45], [34, 1.0, 90], [40, 1.0, -90], [30, 1.0, -90]],
+	"half_run": [[34, 1.0, 0], [31, 1.0, 180], [37, 1.0, 0], [44, 1.0, 180]],
+	"half_walk": [[40, 0.45, 0], [44, 0.45, 180], [57, 0.45, 0]],
 	"start_stop": [[14, 0.0, 0], [44, 1.0, 0], [46, 0.0, 0], [44, 0.45, 0], [36, 0.0, 0]],
 	"walk_c": [[110, 0.45, 0]],
 	"leap": [[20, 0.0, 0], [90, 0.0, 0, "heavy"]],
@@ -52,7 +54,7 @@ func _ready() -> void:
 	var cam := Camera3D.new()
 	add_child(cam)
 	var foe: ValeSim.Dead = null
-	if beast:
+	if name_.begins_with("leap"):
 		foe = ArtsTest._dummy(sim, 5.6 if name_ == "leap" else 11.0)
 	husk = MeshInstance3D.new()
 	var post := CapsuleMesh.new()

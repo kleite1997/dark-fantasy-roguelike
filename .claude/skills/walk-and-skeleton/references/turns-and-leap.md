@@ -14,6 +14,18 @@ most), then the chest (26%), then the hips (17%). `KnightsView` tells him where 
 - **Lean**: 6 degrees sideways walking, 15 running, less for a gentle bend; 13 forwards setting off and back when he stops. Keanu found 21 too much.
 - The approved walk is untouched on a straight line: all offsets are 0 there.
 
+- **Legs pass, they do not cross**: `Gait.keep_apart` leads the foot in the air round the other one, sides taken from the *hips*, not from where he faces.
+  What is left is looked at as it is drawn (`HeroReeve._part_shins`): shins nearer than 11.5 cm push the free foot out. Knees point no more than 4
+  degrees inwards (`kl`, `kr`), wherever the toes do.
+- **A bone rolls by its hinge** (`HeroRig._hinged`), never by the way the body faces: pointing that way it has no front left and spins up to 180 degrees in a tick.
+
+## The wolf turns (`WolfReeve._come_round`, the same `Turning`)
+
+Head, shoulders, rump, then the tail by itself. Its trunk may lie along the ground, so the offsets are not added to `hipr` and `chestr` but to `twist`, about
+the axes of the world. The rump swings about the point it turns on, its hind feet have their homes under the *rump*, and `gait.rump` turns the ones in the air with
+it, or a thigh jumps sideways in the first tick. Hands on the ground keep the way they were put down (`_palms`); up on two legs hands, fork and elbows come with the
+chest. `_calm` (the steady head) and the strap on its back have to come round too. In a turn a paw goes by lower under the hip; straight on nothing changes.
+
 ## A foot in the air (`Gait`)
 
 It has a `goal`. When pace or direction changes, the goal may move 0.2 m a tick and no more, and it turns with the body. Before that a foot could be a metre
@@ -28,13 +40,15 @@ Crouched, the back must stay flat over the knees or the thighs go through the ch
 ## Check
 
 ```
-godot --headless --path game --script res://tests/turn_audit.gd [-- --only=run_180]
+godot --headless --path game --script res://tests/turn_audit.gd [-- --only=run_180] [--who=wolf] [--lead=4]
 godot --headless --path game res://tests/anatomy_audit.tscn -- --who=man --only=turning,stop_and_go
-xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/move_film.tscn -- --play=run --out=/abs/dir [--bones]
+xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/move_film.tscn -- --play=run --out=/abs/dir [--bones] [--wolf]
 ```
 
 Passes when: head half way round before chest, chest before hips; half way within 5, 8 and 12 ticks; lean 15 or less sideways; limbs inside each other no
 worse than the version before; nothing jumps in `transition_audit`; walking straight on, the picture is the same as before.
 
-To beat, or not to lose (2026-12-28): a standing foot is turned 65 to 71 degrees in a half turn at a run (158 before); shins still cross by about 6 cm in a half turn.
+To beat, or not to lose (2026-12-28, 16 moments of the step each): shins never inside each other for the man (least 1.9 cm of room), once by 1.9 cm for the wolf
+(135 degrees at a gallop); limbs inside each other in `turning` 5 limb-ticks man, 6 wolf; a standing foot turned at most 92 degrees in a half turn at a run.
+Four moments of the step are too few: they missed crossings of 9 cm.
 A part measured in the body's own space seems to jump when the root turns first: measure turns in the world.

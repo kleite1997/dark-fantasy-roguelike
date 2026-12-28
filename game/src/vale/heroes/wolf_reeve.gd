@@ -410,6 +410,8 @@ func wants(yaw: float) -> void:
 func _come_round(p: Dictionary, homes: Array, on: float) -> void:
 	turning.down = on
 	turning.lay_on(p, global_transform, going, gait, homes, gait.span.y)
+	if _leans:
+		gait.keep_apart(global_basis * _turn(Vector3(0, turning.chest, 0)), homes, 2)
 	var by := _turn(Vector3(0, turning.chest * (1.0 - on), 0))
 	for key: String in ["hr", "hl", "aim", "er", "el"]:
 		p[key] = by * (p[key] as Vector3)

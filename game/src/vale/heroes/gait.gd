@@ -89,16 +89,16 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 
 
 ## A leg in the air goes round the one he stands on, not through it. Which side is which is up to his hips, and in a turn they are not yet
-## where he faces: so whoever moves him calls this once they are placed. `hips` is their turn in the world.
-func keep_apart(hips: Basis, homes: Array) -> void:
-	for i: int in 2:
+## where he faces: so whoever moves him calls this once they are placed. `hips` is their turn in the world. `first` 2: the same for the hands of four, and then the shoulders say it.
+func keep_apart(hips: Basis, homes: Array, first: int = 0) -> void:
+	for i: int in range(first, first + 2):
 		var foot := feet[i]
 		if foot.down:
 			continue
-		var other := feet[1 - i]
+		var other := feet[2 * first + 1 - i]
 		var off := hips.inverse() * (foot.at - other.at)
-		var out := 1.0 if i == 0 else -1.0
-		var room := minf(BESIDE, 0.8 * absf((homes[0] as Vector3).x - (homes[1] as Vector3).x))
+		var out := 1.0 if i == first else -1.0
+		var room := minf(BESIDE, 0.8 * absf((homes[first] as Vector3).x - (homes[first + 1] as Vector3).x))
 		var by := maxf(0.0, room - off.x * out) * (1.0 - smoothstep(0.25, 0.60, absf(off.z)))
 		foot.aside = move_toward(foot.aside, out * minf(by, 0.40) * (1.0 if other.down else 0.5), ROUND)
 		foot.at += hips.x * foot.aside

@@ -101,7 +101,9 @@ func _walk(p: Dictionary) -> void:
 	var speed := Vector3(going.x, 0, going.z).length()
 	var shift := Vector3(0, 0, -lerpf((pace["behind"] as Vector2).x, (pace["behind"] as Vector2).y, gait.running(speed)) * smoothstep(0.3, 1.8, speed))
 	var close := lerpf(1.0, pace["narrow"], smoothstep(0.3, 1.8, speed))   # going anywhere, the feet come nearly under him
-	gait.tick(here, going, [p["fl"] * Vector3(close, 1, 1) + shift, p["fr"] * Vector3(close, 1, 1) + shift], _time <= 1)
+	var homes := [p["fl"] * Vector3(close, 1, 1) + shift, p["fr"] * Vector3(close, 1, 1) + shift]
+	gait.tick(here, going, homes, _time <= 1)
+	gait.keep_apart(here.basis, homes)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at
