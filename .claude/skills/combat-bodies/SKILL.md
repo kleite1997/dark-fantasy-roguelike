@@ -16,7 +16,8 @@ are in `game/data/vale/arts/*.tres`. `ArtPose` puts the two together.
 
 1. **Feet first.** Between steps a foot stays where it is in the world and the body goes over it. A move that carries him needs a
    step in `WALKS` for each foot. Before this rule feet slid 1.5 to 4.9 m in one attack; that, not the upper body, looked false.
-2. **The weight is over a foot** or is falling towards one that is about to land. Outside for more than about 25 ticks looks like floating.
+2. **The weight is over a foot** or is falling towards one that is about to land. More than 0.25 m outside for more than about 25 ticks looks like floating.
+   With the iron in the ground, the iron carries some of it.
 3. **Nobody leans back to look strong.** Lift with the legs and raise the iron; the chest stays over the feet. (Keanu's first complaint.)
 4. **Hips, then chest, then hands, then iron**, two or three ticks apart. The wring between hips and chest is the wind-up.
 5. **Hands hold.** `gap` is the metres between them. They run along the pole only when the blow asks for it (Guard Piercer: the

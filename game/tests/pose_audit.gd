@@ -168,7 +168,6 @@ func _look(one: Art) -> Dictionary:
 			_was["holds" + s] = holds
 			_was["grip" + s] = along
 		out["tip"] = back * (pole.origin - y * 0.92)
-	out["spot"] = whole
 	return out
 
 
@@ -192,7 +191,7 @@ func _measure(one: Art) -> void:
 		sum["lean_max"] = maxf(sum["lean_max"], m["lean"])
 		sum["slide"] += float(m.get("slides_l", 0.0)) + float(m.get("slides_r", 0.0))
 		sum["slide_max"] = maxf(sum["slide_max"], slid)
-		if m["over"] > 0.10:
+		if m["over"] > 0.25:
 			sum["over_n"] += 1
 		sum["over"] = maxf(sum["over"], m["over"])
 		sum["straight"] = maxf(sum["straight"], maxf(m["knee_l"], m["knee_r"]))

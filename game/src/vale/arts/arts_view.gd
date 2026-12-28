@@ -65,7 +65,8 @@ func _dress() -> void:
 		for i: int in 2:
 			were["fl" if i == 0 else "fr"] = rig.get("gait").feet[i].at
 		pose.stand(rig.global_transform, maxf(0.0, _move_tick() - _behind), were)
-		pose.short = move_toward(pose.short if sim.action_t > 1 else 0.0, _in_the_way(pose), DRAWS)
+		var holds := rig == man or WolfReeve.FORKED.has(String(one.pose))   # an empty hand has no pole to draw in
+		pose.short = move_toward(pose.short if sim.action_t > 1 else 0.0, _in_the_way(pose), DRAWS) if holds else 0.0
 
 
 ## Metres of the pole that would be inside a wall, now or in a moment. He draws it in instead.

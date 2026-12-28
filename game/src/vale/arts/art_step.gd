@@ -16,7 +16,8 @@ func on(tick: int) -> float:
 		return 0.0
 	var n := last - first + 1
 	if gathers > 0:
-		return metres * minf(1.0, float(tick - first + 1) / (gathers + 1)) / (n - gathers * 0.5)
+		var g := mini(gathers, n)
+		return metres * minf(1.0, float(tick - first + 1) / (g + 1)) / (n - g * 0.5)
 	if not ease_out:
 		return metres / n
 	var a := float(tick - first) / n

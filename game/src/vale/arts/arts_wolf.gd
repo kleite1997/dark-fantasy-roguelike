@@ -9,7 +9,7 @@ var charges: bool = false          # the run of an art: at once the gallop, with
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if charges:
 		wary = 0
-		_fast = maxi(_fast, 8)
+		prone = minf(1.0 + 1.0 / 24.0, prone + 0.12)   # down, however slow it still is
 	elif move == "beast_crouch":
 		prone = minf(1.0, prone + 0.18)   # a move stands it up; this one is the way down
 	super(move, t, speed, floor_y)

@@ -152,6 +152,8 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		var left := (1.0 - ph) / goes
 		if ph < duty and (duty - ph) / goes > (1.0 - foot.air) / HASTE + 3.0:
 			left = 0.0     # late: it should be standing already. With hardly time to stand, it goes on to its next place
+		elif ph < duty and foot.air > 0.8:
+			left = 0.0     # nearly down: its next place is a whole stride away, and it would fly there and back
 		var u := maxf(0.0, foot.air + minf(HASTE, (1.0 - foot.air) / (left + 1.0)))
 		left = maxf(left, (1.0 - u) / HASTE)
 		foot.air = u

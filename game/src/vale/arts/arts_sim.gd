@@ -356,6 +356,12 @@ func room(metres: float) -> float:
 	return vale().stopped_at(pos, pos + action_face * metres)
 
 
+## Whether there is stone right before him, for the width of his shoulders.
+func stone_ahead() -> bool:
+	var side := action_face.cross(Vector3.UP) * 0.4
+	return [Vector3.ZERO, side, -side].any(func(by: Vector3) -> bool: return vale().stopped_at(pos + by, pos + by + action_face * 1.7) < 1.0)
+
+
 func tell_blow(b: ArtBlow, which: int, now: int, first: bool) -> void:
 	events.append({"e": "art_blow", "id": doing.art.id, "blow": b, "which": which, "pos": pos, "dir": action_face, "n": now, "hit": now > 0, "first": first and now > 0, "opens": doing.tick == b.first})
 

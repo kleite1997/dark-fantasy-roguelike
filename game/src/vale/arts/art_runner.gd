@@ -9,7 +9,8 @@ var chain: Array[StringName] = []        # the arts of this combo, by what he le
 var hits: int = 0                        # how many this art has hit
 var stopped: bool = false                # stone ended a step of it
 var _struck: Array[Dictionary] = []      # for each blow, foe id -> true
-var _going: float = 0.0
+var _stands: Vector3 = Vector3.INF      # where the last tick of a step left him
+var _held: int = 0                       # ticks in a row that stone kept him from getting anywhere
 
 
 func busy() -> bool:
@@ -26,6 +27,8 @@ func begin(next: Art, enters: int = 0) -> void:
 	tick = enters
 	hits = 0
 	stopped = false
+	_stands = Vector3.INF
+	_held = 0
 	_struck.clear()
 	for b: ArtBlow in next.blows:
 		_struck.append({})
@@ -92,8 +95,15 @@ func _walk(sim: ArtsSim, s: ArtStep) -> void:
 		return
 	if s.gap >= 0.0:
 		much = minf(much, maxf(0.0, sim.gap_ahead(s.gap + much + 0.6) - s.gap))
-	if much > 0.001 and sim.advance(much) < much * 0.25:
-		stopped = true
+	if much <= 0.001:
+		_stands = Vector3.INF
+		return
+	sim.advance(much)
+	# From tick to tick, not within one: a wall pushes a long body back, and getting that back is no headway.
+	var on := (sim.pos - _stands).dot(sim.action_face) if _stands.is_finite() else much
+	_stands = sim.pos
+	_held = _held + 1 if on < much * 0.45 else 0
+	stopped = _held >= 3 and sim.stone_ahead() or _held >= 10   # stone beside him holds him for a moment too, and lets him go
 
 
 func _strike(sim: ArtsSim, b: ArtBlow, i: int) -> void:

@@ -17,7 +17,6 @@ poise = 58.0
 push = 10.0
 lift = 4.0
 weight = 3
-mark = 1
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")

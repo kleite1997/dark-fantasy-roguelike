@@ -18,6 +18,7 @@ static func run(host: Node, check: Callable) -> void:
 	_stopped(check)
 	_kept(check)
 	_twice(check)
+	_halts(check)
 	_drawn(host, check)
 
 
@@ -319,6 +320,27 @@ static func _twice(check: Callable) -> void:
 		_go(sim, 300, {2: "art1", 50: "art2", 90: "light", 120: "art3", 160: "heavy", 220: "art1"})
 		ends.append(sim.state_string())
 	check.call("the same presses end the same way", ends[0] == ends[1])
+
+
+## Stone ends the charge, from however far; stone beside him or behind him does not.
+static func _halts(check: Callable) -> void:
+	for far: float in [3.0, 5.0, 8.0]:
+		for thick: float in [0.1, 0.4]:
+			var ids := _charge([[0.0, -far, 14.0, thick, 5.0]], Vector3.FORWARD)
+			check.call("the charge runs into stone %.0f m on, %d cm thick, and that is the end of it %s" % [far, thick * 200, ids], ids == ["beast_charge", "beast_run", "beast_halt"])
+	var free := _charge([[0.9, 0.0, 0.2, 14.0, 5.0]], Vector3.FORWARD.rotated(Vector3.UP, 0.15))
+	check.call("begun beside a wall it runs on %s" % [free], free == ["beast_charge", "beast_run", "beast_strike"])
+
+
+static func _charge(walls: Array, way: Vector3) -> Array:
+	var sim := _with(&"beast_charge", walls)
+	sim.action_face = way
+	sim.facing = way
+	sim._enter(sim.kit.book.art(&"beast_charge"), 0)
+	sim.action_face = way
+	sim.facing = way
+	sim.yaw = rad_to_deg(atan2(-way.x, -way.z))
+	return _began(_go(sim, 110))
 
 
 ## As SyncTest: the tick it counts is the tick the iron is drawn in whoever it hits, and the impact begins there.
