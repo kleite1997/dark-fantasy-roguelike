@@ -46,7 +46,13 @@ where they are at 60. It now catches up tick by tick, its turning too: at 30 the
 - **The standing pose leaks into the walk.** Feet stand one ahead of the other (`fl`, `fr` in `stand`). If the gait takes
   those as homes, one leg always trails further and limps. That offset must be gone once he moves.
 - **A foot without a toe joint digs its tips in** as the heel comes up: 7 to 13 cm before the toes were made a part of their own.
-- `Gait.ground` gives the floor height under a foot; without it the floor is flat. On slopes hips follow the lower foot.
+- `Gait` plans on a flat floor. `Footing` then puts the real one under each limb: height, tilt of the sole, hips lowered as far as the lower leg needs
+  and never so far that the higher one folds shut. Flat ground changes nothing. Never teach a gait about slopes.
+- **Turning fast**, a leg in the air turns with the pelvis and goes round the one he stands on (`_round_the_other`), and a foot that ends up more than
+  `wide` beside its own line is lifted early. Without this thighs cross at 240 degrees a second and more.
+- He goes by what he is **seen** to cover (`_covers` in `HeroView`): against stone the rules want speed and get none, and a gait fed with that takes a
+  step that never ends.
+- Arms, claws and pole are kept out of the trunk after the gait has posed them (`Clearance`, skill `combat-bodies`). An arm swing that relies on it is drawn wrong.
 
 ## Knees, forearm, fingers, tail
 

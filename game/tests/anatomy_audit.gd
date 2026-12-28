@@ -5,7 +5,8 @@ extends Node
 ##   godot --headless --path game res://tests/anatomy_audit.tscn -- [--who=man|wolf] [--only=iron_verdict,idle] [--part=0/3] [--json=/abs/out.json] [--ticks]
 
 const REST: Dictionary = {"man": ["idle", "ready", "braced", "walk", "run", "stop_and_go", "turning"], "wolf": ["idle", "ready", "walk", "stalk", "gallop", "stop_and_go", "turning"]}
-const DEEP: float = 0.04           # metres: from here on it is seen
+## What a blow follows in the game, and on which tick of that one at the earliest (`next` in ReeveSim).
+const FOLLOWS: Dictionary = {&"cut_back": [&"cut_down", 17], &"cut_fall": [&"cut_back", 17], &"reave_b": [&"reave_a", 16], &"reave_c": [&"reave_b", 16], &"claw_b": [&"claw_a", 8]}
 
 var all: Dictionary = {}
 var cam: Camera3D
@@ -140,7 +141,7 @@ func _alone(who: String, name: String, seen: Seen, lines: Array) -> void:
 	seen.armed = move not in ["turn", "wake", "rise", "fold"]
 	var last := int((rig.moves[move] as Keyed).last) if move != "" else 0
 	var ends := last if how == "" else maxi(4, last / (3 if how == "dash" else 2))
-	var from: Array = ArtPoses.AFTER.get(StringName(move), GuardPoses.AFTER.get(StringName(move), []))      # what it follows in the game
+	var from: Array = FOLLOWS.get(StringName(move), ArtPoses.AFTER.get(StringName(move), GuardPoses.AFTER.get(StringName(move), [])))      # what it follows in the game
 	var guards := GuardPoses.KEYS.has(StringName(move))
 	var ready := move != "" or name in ["ready", "braced", "stalk"]
 	var vel := Vector3.ZERO

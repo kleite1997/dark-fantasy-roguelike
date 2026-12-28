@@ -96,6 +96,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 	if sim.t != _was:   # the body lives in ticks, not in drawn frames: one for each the game has gone, however many fit in a frame
 		var ticked := clampi(sim.t - _was, 1, 6) if _was >= 0 else 1
 		_was = sim.t
+		now += _calmed(now)
 		var ticks := float(sim.rules["player"]["dash"]["ticks"])
 		rig.dashing = clampf(1.0 - (sim.dash_t - 1) / ticks, 0.05, 1.0) if sim.dash_t > 0 else 0.0
 		rig.struck = pow(sim.hurt_t / 14.0, 1.5)
@@ -104,6 +105,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		for i: int in ticked:
 			_yaw = lerp_angle(_yaw, atan2(look.x, look.z), 0.5 if sim.dash_t > 0 else 0.25)
 			rig.global_position = from.lerp(now, float(i + 1) / ticked)
+			_covers = _covers.lerp((now - from).slide(Vector3.UP) * 60.0 / ticked, 0.25 if _shaken > 0 else 1.0)
 			rig.global_basis = Basis(Vector3.UP, _yaw)
 			_behind = float(ticked - 1 - i)
 			rig.hangs = _behind < 2.0   # down to 30 frames a second the cloth misses nothing
@@ -113,6 +115,30 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 			_leave_wake()
 	rig.fade(_smearing())
 	_show_impact(cam)
+
+
+var _asked: Vector3                 # where the rules had him a tick ago, and how he got there
+var _went: Vector3
+var _shaken: int = 0                # ticks since they last threw him back and forth
+var _covers: Vector3                # metres a second he is really seen to go
+var _off: Vector3                   # how far from there he is drawn
+
+
+## Running into stone the rules push him out and he goes in again, a few centimetres to and fro every tick. His place in them is
+## that; what is seen stands still.
+func _calmed(now: Vector3) -> Vector3:
+	var went := (now - _asked).slide(Vector3.UP)
+	_asked = now
+	_shaken -= 1
+	if went.dot(_went) < 0.0 and minf(went.length(), _went.length()) > 0.02 and went.length() < 0.25:
+		_shaken = 14
+	if went.length() > 0.004:
+		_went = went
+	if _shaken > 0:
+		_off = ((rig.global_position - now).slide(Vector3.UP) * 0.85).limit_length(0.12)
+	else:
+		_off = _off.move_toward(Vector3.ZERO, 0.015)
+	return _off
 
 
 func _tick_rig(floor_y: float) -> void:

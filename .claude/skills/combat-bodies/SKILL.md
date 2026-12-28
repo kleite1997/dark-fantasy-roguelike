@@ -3,8 +3,9 @@ name: combat-bodies
 description: >
   Makes and repairs attack poses of the Vale's man and wolf: weight, planted feet, grips on the pole, silhouettes that differ,
   wind-ups, recoveries, the wolf's animal way of fighting. Use when a blow looks stiff, leans back, slides, floats, has hands
-  that run along the weapon, looks like another blow, or when a new art, combo or ultimate needs poses. Measures with
-  pose_audit. Not for walks (`walk-and-skeleton`), hits and effects (`game-feel`) or walls (`walls-and-camera`).
+  that run along the weapon, looks like another blow, when an arm, claw or the
+  weapon goes through the body, or when a new art, combo or ultimate needs poses. Measures with
+  pose_audit and anatomy_audit. Not for walks (`walk-and-skeleton`), hits and effects (`game-feel`) or walls (`walls-and-camera`).
 ---
 
 # How a body carries a blow
@@ -44,6 +45,48 @@ are in `game/data/vale/arts/*.tres`. `ArtPose` puts the two together.
   `--only=room` proves it, also that open ground changes nothing. A new blow goes into its list.
 - Stone up to 0.65 m above the ground is a step, which the feet climb. Higher is a wall, and the limb goes sideways.
 - It changes the drawing only, never where he stands. A rig calls it after `_last` is stored, or it adds up from tick to tick.
+
+## Contacts with the ground
+
+`Footing` (`src/vale/heroes/footing.gd`) puts every pose on the ground that is there: height, slope, how far an ankle gives, how far the hips come
+down, for feet and for the wolf's hands. Poses, steps in `WALKS` and the gait are drawn for a flat floor and stay so.
+
+- Never write a height of the ground into a pose. Never raise a foot in a key to climb something.
+- A foot that stands keeps its place; only its height and tilt are found. A foot in the air is carried over the edges ahead of it.
+- On flat ground Footing changes nothing at all; `--only=ground` proves it. Numbers on ramps and stairs: `tests/ground_audit.tscn`.
+
+## Limbs out of the body
+
+Three things keep arms, claws and pole out of him, in this order. The first is the only one that makes a pose good.
+
+1. **The pose.** Hands and pole have to go round the body, not only be outside it on the keys. The usual faults, all in the blends between keys:
+   the pole goes from behind him to before him through his hips (bring it upright beside him, or lift it over); the chest spins while both hands
+   stay on the far side (hands further out, or one lets go); both hands swap sides at the height of the chest without a key in the middle.
+2. **`Clearance`** (`src/vale/heroes/clearance.gd`), on every tick, for every pose, both bodies: hands out by the shortest way, pole turned in them, second
+   hand along the pole, shoulder, elbow. It looks 3 and 6 ticks ahead and moves by a limited pace, so nothing jumps. While the iron cuts a hand moves
+   5.5 cm at most. It works after `BodyRoom` (walls) and `Footing` (ground). There is one such system: do not add a second, or a fix inside one move.
+3. **`Anatomy`** (`src/vale/heroes/anatomy.gd`): the volumes of trunk, neck and head, how thick limbs are, what each joint can do. The man's joints are
+   a person's. The wolf's are wider and its own: never give one body the other's table. A new part that is drawn thick needs its volume here.
+
+No rigid colliders, no springs that push: a limb pushed out of one place must not go into another, and that needs all of them weighed together.
+
+**Meant contacts are not faults:** hands on the pole and 15 cm beside them, the arm on the ribs above the middle of the upper arm, the thigh on the belly, up to 2 cm
+of cloth and flesh anywhere.
+
+### Finding and mending
+
+```
+godot --headless --path game res://tests/anatomy_audit.tscn -- --who=man --only=riposte --ticks     what, where, how deep, on which ticks
+godot --path game -- --anatomy        or F4 in the game: bones, joints, volumes, contacts, what is inside; --anatomy-log=/abs/file.txt writes it down
+godot --headless --path game --script "$PWD/.claude/skills/combat-bodies/scripts/mend_poses.gd" -- --who=man --only=riposte --out=/tmp/m.json
+python3 .claude/skills/combat-bodies/scripts/apply_poses.py game /tmp/m.json
+```
+
+`mend_poses` searches the keys themselves, playing the move on the real rig, and holds the path of the iron during the cut. It does not know what looks good:
+look at the sheet and the film of every move it changed, and take back what lost its silhouette. Then measure `pose_audit` again.
+
+**A blow is judged after the one it follows** (`FOLLOWS`, `AFTER`), and also cut short by a dodge and by letting go: the blends count as much as the keys.
+Judge without effects, from the front, the side and the back, at normal and slow speed. Never hide a crossing behind cloth, dust, light or a camera move.
 
 ## The wolf is not a man in a costume
 

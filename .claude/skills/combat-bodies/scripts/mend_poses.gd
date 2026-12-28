@@ -95,7 +95,7 @@ func _teach(id: String, keys: Array) -> void:
 
 
 func _before(id: String) -> Array:
-	for table: Dictionary in [arts.get_script_constant_map()["AFTER"], guards.get_script_constant_map()["AFTER"]]:
+	for table: Dictionary in [load("res://tests/anatomy_audit.gd").get_script_constant_map()["FOLLOWS"], arts.get_script_constant_map()["AFTER"], guards.get_script_constant_map()["AFTER"]]:
 		if table.has(StringName(id)):
 			return table[StringName(id)]
 	return []
@@ -216,7 +216,7 @@ func _mend(id: String, source: Array) -> Dictionary:
 	_teach(id, keys)
 	var run := _play(id)
 	var best := _cost(run, was)
-	for go: int in 3:      # whole ways round first
+	for go: int in 2:      # whole ways round first
 		var spot := 0.0
 		var deep := 0.0
 		for i: int in mini(run.size(), int(last) - 2):
@@ -230,7 +230,7 @@ func _mend(id: String, source: Array) -> Dictionary:
 			break
 		var kept := keys
 		var found: Array = []
-		for shift: float in [-4.0, 0.0, 4.0]:
+		for shift: float in [-1.0, 4.0]:
 			var t := clampf(spot + shift, 2.0, last - 3.0)
 			if _cuts(id, t):
 				continue
