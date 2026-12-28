@@ -185,6 +185,8 @@ func _act() -> void:
 		return
 	var l := doing.open_link(self, &"", ArtLink.By.ITSELF)
 	if l != null:
+		if l.when == ArtLink.When.STOPPED:   # whatever of him gets there first strikes sparks from it
+			_scrape(1.6, 0.0)
 		_enter(kit.book.art(l.to), l.enters)
 
 

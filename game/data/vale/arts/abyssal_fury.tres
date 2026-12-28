@@ -18,7 +18,7 @@ poise = 28.0
 push = 5.0
 weight = 2
 mark = 1
-angles = PackedFloat32Array(-90, -53, -10, 13, 39, 85)
+angles = PackedFloat32Array(-90, -52, -10, 14, 39, 85)
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
@@ -43,7 +43,7 @@ text = "Three blows, each thrown from where the last one left the iron. It does 
 path = 1
 form = 1
 pose = &"abyssal_fury"
-length = 50
+length = 52
 tracks = 12
 feint = 8
 dodges = 30

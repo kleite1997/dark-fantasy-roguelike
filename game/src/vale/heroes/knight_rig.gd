@@ -161,7 +161,7 @@ func _legs(p: Dictionary) -> void:
 	var here := global_transform
 	for s: Array in [["_l", hip_wide, "fl", 10.0, "rl"], ["_r", -hip_wide, "fr", -12.0, "rr"]]:
 		var from := hips * Vector3(s[1], -0.08, 0)
-		var flat_foot := here.basis * _turn(Vector3(0, s[3], 0))
+		var flat_foot := here.basis * _turn(Vector3(0, float(s[3]) + float(p.get("y" + s[0][1], 0.0)), 0))
 		var rolled := flat_foot * _turn(Vector3(p[s[4]], 0, 0))
 		var toe := here * (p[s[2]] as Vector3) + flat_foot * Vector3(0, 0.02, 0.15)
 		var ankle := toe + rolled * Vector3(0, 0.08, -0.15) if p[s[4]] > 0.0 else here * (p[s[2]] as Vector3) + Vector3.UP * 0.10

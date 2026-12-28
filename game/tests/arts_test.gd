@@ -62,7 +62,7 @@ static func _began(events: Array[Dictionary]) -> Array:
 
 static func _book(check: Callable) -> void:
 	var book := ArtBook.open()
-	check.call("the arts are read: six to learn, twelve bodies of them", _roots().size() == 6 and book.arts.size() == 12)
+	check.call("the arts are read: six to learn, thirteen bodies of them", _roots().size() == 6 and book.arts.size() == 13)
 	check.call("nothing is wrong with any of them %s" % [book.faults()], book.faults().is_empty())
 	var shown := true
 	var heard := true
