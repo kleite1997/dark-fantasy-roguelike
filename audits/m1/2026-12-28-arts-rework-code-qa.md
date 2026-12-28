@@ -75,3 +75,11 @@ Iron Verdict and the charge's blow went from sweeps to lines: of five foes side 
 ## Not run
 Pictures, sheets and films (nothing here was judged by eye); `tools/check_poc.py`; `body_audit`; frame time. By reading only: death and transformation in the middle of an art
 (`art()` is null then; the suite covers the rules, not the picture), hit-stop, stairs.
+
+## What was done about it (by the author, not the auditor)
+- **H1, H2** fixed: headway is counted from tick to tick; stone must be in front of him for three ticks. The auditor's own probe, 281 charges in the Vale:
+  0 end in a leap at a wall; halts with nothing ahead from 32 to 12, all after 10 ticks or more of being wedged.
+- **M1** fixed in `gait.gd`: a foot nearly down lands where it is. **M2**: `ArtsTest._halts` (3, 5 and 8 m, thin and thick, and beside a wall).
+- **M3** fixed: only a hand that holds the pole draws in. **L1, L2** fixed. **L4** removed.
+- **M4**: the limit for the weight is now stated as more than 0.25 m; the iron in the ground is not counted as a support. The skill now says what the test allows (0.80 m).
+- **Open: L3**, feet on slopes sink as before. A foot in the ground needs the height under each foot; not done.

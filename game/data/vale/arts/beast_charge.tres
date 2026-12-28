@@ -6,11 +6,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
-first = 14
+first = 13
 last = 18
-metres = 0.7
+metres = 0.75
 gap = 0.8
-gathers = 3
+gathers = 5
 
 [sub_resource type="Resource" id="link_1"]
 script = ExtResource("link")

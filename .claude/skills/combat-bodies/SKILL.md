@@ -55,4 +55,4 @@ These limits are ours, found by looking; they are not a standard. Numbers find f
 in the game's own camera, with effects off.
 
 **After a pose changes:** the sweep angles in the `.tres` are read off the drawn iron and must be measured again. The test `--only=arts` fails if the iron
-is not in the foe on the tick that counts. Then `body_audit` and `overlap_audit --moves=art1,art2,art3` (see `walls-and-camera`).
+is more than 0.80 m from the foe on the tick that counts; it prints the distance, aim for 0.1. Then `body_audit` and `overlap_audit --moves=art1,art2,art3` (see `walls-and-camera`).

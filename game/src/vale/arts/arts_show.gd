@@ -119,6 +119,8 @@ func _process(delta: float) -> void:
 		(view as KnightsView)._shroud.visible = false
 		view._bits.visible_instance_count = 0
 		(view as HeroView).impact.visible = false
+		(view as HeroView).stage.visible = false
 		(view as HeroView).rig._smear_mesh.clear_surfaces()
 	else:
+		(view as HeroView).stage.visible = true
 		(view as HeroView).impact.visible = true

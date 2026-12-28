@@ -10,7 +10,6 @@ first = 1
 last = 48
 metres = 10.0
 gap = 1.0
-gathers = 12
 
 [sub_resource type="Resource" id="link_1"]
 script = ExtResource("link")

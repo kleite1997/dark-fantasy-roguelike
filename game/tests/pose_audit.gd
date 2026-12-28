@@ -1,6 +1,7 @@
 extends Node
 ## Measures how the body carries each art, tick by tick, as the game shows it (it really walks its steps), and draws sheets of it.
 ##   godot --headless --path game res://tests/pose_audit.tscn -- [--art=iron_verdict] [--ticks]
+##   xvfb-run ... godot --path game --write-movie /abs/x.avi --fixed-fps 60 res://tests/pose_audit.tscn -- --film=side --art=iron_verdict   (a tick a picture)
 ##   xvfb-run ... godot --path game res://tests/pose_audit.tscn -- --art=iron_verdict --sheet=/abs/out.png [--at=4,12,20] [--black] [--eyes=side,front,game]
 ## What the columns mean and which limits are ours: .claude/skills/combat-bodies.
 
@@ -25,8 +26,13 @@ func _ready() -> void:
 	view.setup(sim)
 	var only := Args.get_value("art").split(",", false)
 	var sheet := Args.get_value("sheet")
-	if sheet != "":
+	if sheet != "" or Args.get_value("film") != "":
 		_stage()
+	if Args.get_value("film") != "":
+		for id: String in only:
+			await _film(StringName(id), Args.get_value("film"))
+		get_tree().quit()
+		return
 	for one: Art in ArtBook.open().arts.values():
 		if one.pose == &"" or not only.is_empty() and String(one.id) not in only:
 			continue
@@ -296,6 +302,51 @@ func _draw(one: Art, to: String) -> void:
 	out.save_png(to)
 	floor_.queue_free()
 	print("%s: ticks %s -> %s" % [one.id, ticks, to])
+
+
+## The whole of an art as it is played, every link of it, alone on the lines and with nothing but the body and the iron.
+const PRESSES: Dictionary = {&"headsmans_reap": [6, 45, 79], &"abyssal_fury": [6, 32, 54]}
+const LASTS: Dictionary = {&"headsmans_reap": 108, &"guard_piercer": 72, &"iron_verdict": 100, &"abyssal_fury": 124, &"beast_charge": 142, &"earthbreaker": 112}
+
+
+func _film(id: StringName, from: String) -> void:
+	var one := sim.kit.book.art(id)
+	for a: Art in sim.kit.book.learnt():
+		sim.kit.grant(a.id)
+	_begin(one)
+	sim.doing.stop()
+	sim._start("", 0, 0)
+	sim.doing.chain.clear()
+	sim.kit.wear(id, sim.beast, 0)
+	for m: Node in view.get_children():
+		if m is Node3D and m != view.man and m != view.hound:
+			(m as Node3D).visible = false
+	var ground := _lines()
+	var grey := StandardMaterial3D.new()
+	grey.albedo_color = Color(0.50, 0.49, 0.47)
+	(ground.get_child(-1) as MeshInstance3D).material_override = grey
+	var at := sim.pos
+	var eye: Array = EYES[from]
+	var way := Basis.from_euler(Vector3(deg_to_rad(eye[1]), atan2(sim.facing.x, sim.facing.z) + deg_to_rad(eye[0]), 0))
+	for n: int in int(LASTS[id]):
+		sim.blunt.clear()
+		if n in PRESSES.get(id, [6]):
+			sim.step(Vector2.ZERO, [{"do": "art1"}])
+			sim.foes.clear()
+			sim.events.clear()
+			sim.stamina = 100.0
+			view.draw(1.0 / 60.0, 1.0, cam)
+		else:
+			_step()
+		view.rig._smear_mesh.clear_surfaces()
+		view._shroud.visible = false
+		view.rig.find_children("*", "GPUParticles3D", true, false).map(func(p: Node) -> void: (p as Node3D).visible = false)
+		at = at.lerp(sim.pos + sim.facing * 0.3, 0.5)
+		ground.global_position = Vector3(snappedf(sim.pos.x, 0.5), sim.pos.y, snappedf(sim.pos.z, 0.5))
+		cam.global_transform = Transform3D(way, at + Vector3.UP * 1.2 + way.z * float(eye[2]) * 1.7)
+		cam.make_current()
+		await get_tree().process_frame
+	ground.queue_free()
 
 
 func _ink() -> StandardMaterial3D:
