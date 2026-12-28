@@ -215,6 +215,14 @@ static func _cramped(check: Callable) -> void:
 	for t: int in 60:
 		sim.step(Vector2.ZERO, [])
 	check.call("if morning comes first, nothing has happened", not sim.beast and not sim.cramped and sim.turn_t == 0)
+	sim = _yard(false, [])
+	sim.hp = 20.0
+	sim.clock = sim._ends()[1] - 12
+	sim.step(Vector2.ZERO, [{"do": "heal"}])
+	var had := sim.flasks
+	for t: int in 200:
+		sim.step(Vector2.ZERO, [])
+	check.call("nightfall waits for the phial at his lips", sim.beast and sim.hp > 20.0 and had - sim.flasks <= 1)
 
 
 ## Where there is hardly room for him: a few throws at the worst places of the yard. All of them: tests/yard_audit.gd.

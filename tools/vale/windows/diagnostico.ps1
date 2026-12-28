@@ -5,6 +5,8 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $out = Join-Path $here "fluidez.txt"
 $log = Join-Path $here "fluidez_maquina.csv"
 Remove-Item $out, $log -ErrorAction SilentlyContinue
+"" | Out-File $log -Encoding utf8 -ErrorAction SilentlyContinue
+if (-not (Test-Path $log)) { Write-Host "Nao consigo escrever nesta pasta. Extrai o zip para outra (por exemplo, Documentos) e tenta outra vez."; Read-Host "Enter para fechar"; exit 1 }
 $smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue).Source
 $cores = [Environment]::ProcessorCount
 "second,game processor % of all threads,game processor in threads,game memory MB,card %,card memory MB,card C,card MHz" | Out-File $log -Encoding utf8

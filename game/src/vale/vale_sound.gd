@@ -300,7 +300,7 @@ func tell(events: Array[Dictionary]) -> void:
 			"leapt", "mauled":
 				play("hit_heavy", null, 2.0)
 			"cramped":
-				play("warn_cur", null, -5.0)
+				play("sealed", null, -6.0)   # not a growl: that would be a blow coming
 			"cracked":
 				play("hit_heavy", null, 8.0)
 				play("broken", null, 14.0)

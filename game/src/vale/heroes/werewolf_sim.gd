@@ -50,7 +50,7 @@ func _pass_time() -> void:
 	if turn_t == 0 and wants_beast() != beast:
 		if t <= 1:
 			become(wants_beast())
-		elif action == "" and dash_t == 0 and on_ground and _has_room():
+		elif action == "" and dash_t == 0 and heal_t == 0 and on_ground and _has_room():
 			begin_turn(turn_long)
 	if turn_t > 0:
 		_turning(turn_len - turn_t)

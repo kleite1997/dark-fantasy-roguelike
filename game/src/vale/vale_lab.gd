@@ -45,6 +45,7 @@ var _room: float = 0.0         # and how far off
 var _after: Array[Callable] = []   # what is said once the change is over
 var _rounds: String = ""    # ValeBench: who comes again when they are down
 var ruled: int = 0          # ValeBench: microseconds the rules have taken
+var worked: int = 0         # and all of this node's work: rules, camera, bodies, effects, sound
 var _keeps: bool = true   # write the world to disk
 
 
@@ -192,6 +193,18 @@ func bench_case(hour: String, who: String) -> void:
 		sim.foes.clear()
 
 
+## Whoever has fallen is replaced at once, so a fight against ten is one all the way.
+func _refill() -> void:
+	var missing: Array[String] = []
+	for one: String in _rounds.split(",", false):
+		var kind := one.get_slice(":", 0)
+		var up := sim.foes.filter(func(f: HordeSim.Foe) -> bool: return f.kind == kind and not f.dead).size()
+		if up < int(one.get_slice(":", 1)):
+			missing.append("%s:%d" % [kind, int(one.get_slice(":", 1)) - up])
+	if not missing.is_empty():
+		_crowd(",".join(missing))
+
+
 ## Only these stand round him, and they have seen him.
 func _crowd(who: String) -> void:
 	var kinds: Array[String] = []
@@ -290,13 +303,13 @@ func _physics_process(_delta: float) -> void:
 		return
 	if Args.has("bench"):
 		sim.hp = 100.0
-		if _rounds != "" and sim.foes.size() <= 1:
-			_crowd(_rounds)
+		_refill()
 	for i: int in _rush:
 		sim._pass_time()
 	var from := Time.get_ticks_usec()
 	sim.step(Replay.move_vector(), _late + cmds)
 	ruled += Time.get_ticks_usec() - from
+	worked += Time.get_ticks_usec() - from
 	_late = []
 	if Args.has("wall-log"):
 		walls.watch(sim)
@@ -359,7 +372,7 @@ func _say(e: Dictionary) -> void:
 				hud.note("The dead see further in the dark", "Their embers burn brighter"))
 			_save()
 		"cramped":
-			hud.note("No room for the wolf here", "It waits for open ground", 4.0)
+			_after.append(func() -> void: hud.note("No room for the wolf here", "It waits for open ground", 4.0))   # after what nightfall says, or it is never read
 		"dawn":
 			_after.append(func() -> void: hud.say("A grey morning"))
 			_save()
@@ -384,6 +397,12 @@ func _say(e: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	var from := Time.get_ticks_usec()
+	_picture(delta)
+	worked += Time.get_ticks_usec() - from
+
+
+func _picture(delta: float) -> void:
 	var playing := hud.screen == "play"
 	var want := Input.MOUSE_MODE_CAPTURED if playing and bot == null and Replay.mode != Replay.Mode.PLAY and not Args.has("capture-frames") else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != want and DisplayServer.get_name() != "headless":

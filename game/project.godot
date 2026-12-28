@@ -1,5 +1,5 @@
 ; Engine configuration file.
-; The game was renamed: custom_user_dir_name is the folder its old name gave it, so saves stay where they are.
+; The game was renamed: custom_user_dir_name is the folder its old name gave it, so on Windows saves stay where they are.
 ; Cloud capture overrides the renderer with --rendering-method gl_compatibility (software GL).
 
 config_version=5

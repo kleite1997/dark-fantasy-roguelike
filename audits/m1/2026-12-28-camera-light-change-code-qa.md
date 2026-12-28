@@ -100,3 +100,7 @@ the repository cannot prove it. Before shipping, look on the owner's PC for
 - Any picture: the look of the opening, lights, decals, shaders on a real card, camera distance. No rendering was run here
   (two picture audits were already using the machine). `sight_audit.gd` was read, not run; nor was the full `yard_audit`.
 - Windows: the .exe, `diagnostico.ps1`, the .bat files, where the save lands. No PowerShell here. GPU ms reads 0 headless.
+
+## Answers (author, not re-audited)
+Fixed: H1 (scripts are timed by the lab itself, the engine's hand-over and the card apart), M1 (told after nightfall's own words), M2 (nightfall waits for the phial; test in wall_test), M3 (road cases first and named so, whoever falls is replaced at once, what the columns hold is written under the table), L3 (a dull knock, not a hound's warning), L4 (removed), L5 (comment), L7 (says so).
+Left: L1, L2 (all seven waking places have room), L6 (rocks, trees and hills do not open), L8. The older builds were called "Dark Fantasy The Vale": read in the project file they were exported from.

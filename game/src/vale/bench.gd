@@ -9,18 +9,18 @@ extends Node
 
 const TEN: String = "husk:5,cur:3,bearer:2"
 const CASES: Array = [   # name, hour, who stands round him, effects
-	["night, nobody", "night", "", true],
+	["night, on the road", "night", "", true],
+	["day, on the road", "day", "", true],
 	["night, against 1", "night", "warden:1", true],
 	["night, against 3", "night", "husk:2,cur:1", true],
 	["night, against 5", "night", "husk:3,cur:1,bearer:1", true],
 	["night, against 10", "night", TEN, true],
 	["the same, no effects", "night", TEN, false],
-	["day, nobody", "day", "", true],
 	["day, against 5", "day", "husk:3,cur:1,bearer:1", true],
 	["day, against 10", "day", TEN, true],
 	["the same, no effects", "day", TEN, false]]
 const FIRST: float = 2.0   # seconds of each case that are kept apart: things are being loaded
-const HEAD: Array[String] = ["average", "slow 1%", "middle ms", "99% ms", "worst ms", "over 16.7", "CPU ms", "GPU ms", "him ms", "dead ms", "effects ms", "rules ms", "loading ms"]
+const HEAD: Array[String] = ["average", "slow 1%", "middle ms", "99% ms", "worst ms", "over 16.7", "scripts ms", "hand over", "GPU ms", "him ms", "dead ms", "effects ms", "rules ms", "loading ms"]
 
 var lab: Node3D
 var _case: int = -1
@@ -91,12 +91,13 @@ func _process(_delta: float) -> void:
 		_hitch = maxf(_hitch, ms)
 		(lab.get("view") as BenchView).forget()
 		lab.set("ruled", 0)
+		lab.set("worked", 0)
 		return
 	_frames.append(ms)
 	_each.append("%d %s,%.3f,%.3f" % [_case + 1, CASES[_case][0], (Time.get_ticks_msec() - _began) / 1000.0, ms])
 	var port := get_viewport().get_viewport_rid()
 	_gpu += RenderingServer.viewport_get_measured_render_time_gpu(port)
-	_cpu += RenderingServer.viewport_get_measured_render_time_cpu(port) + RenderingServer.get_frame_setup_time_cpu() + (Performance.get_monitor(Performance.TIME_PROCESS)) * 1000.0
+	_cpu += RenderingServer.viewport_get_measured_render_time_cpu(port) + RenderingServer.get_frame_setup_time_cpu()
 	if _left <= 0.0:
 		_sum_up()
 		_next()
@@ -116,7 +117,7 @@ func _sum_up() -> void:
 		sum += ms
 	var view := lab.get("view") as BenchView
 	var each := func(us: int) -> float: return us / 1000.0 / n
-	var got: Array[float] = [1000.0 * n / total, 1000.0 * tail.size() / sum, _frames[n / 2], _frames[mini(n - 1, n * 99 / 100)], _frames[-1], 100.0 * slow / n, _cpu / n, _gpu / n,
+	var got: Array[float] = [1000.0 * n / total, 1000.0 * tail.size() / sum, _frames[n / 2], _frames[mini(n - 1, n * 99 / 100)], _frames[-1], 100.0 * slow / n, each.call(lab.get("worked")), _cpu / n, _gpu / n,
 		each.call(view.him), each.call(view.dead), each.call(view.effects()), each.call(lab.get("ruled")), _hitch]
 	var line := "%-22s" % CASES[_case][0]
 	for i: int in got.size():
@@ -128,8 +129,9 @@ func _sum_up() -> void:
 func _write() -> void:
 	_out.append("")
 	_out.append("average and slow 1% (the worst hundredth) are frames a second; all other columns are for one frame.")
-	_out.append("CPU ms: scripts and handing the picture over, on the main thread. GPU ms: the card drawing it. him, dead: moving their bodies (made by code, no clips).")
-	_out.append("effects: sparks, blood, dust and wakes on the processor; what they cost the card is the difference between a case and the same with no effects. rules: the fight itself.")
+	_out.append("scripts: everything the game itself works out, but for the lettering on the screen; him, dead, effects and rules are parts of it. hand over: the engine preparing the picture for the card. GPU: the card drawing it.")
+	_out.append("him, dead: moving their bodies (made by code, no clips), feet on the ground and limbs off the walls included. on the road: the Vale as it is, its own dead in it, none near at first.")
+	_out.append("effects: moving sparks, blood, dust and wakes on the processor; what they cost the card is the difference between a case and the same with no effects. rules: the fight itself.")
 	_out.append("loading: the longest frame of the first %d seconds of each case, kept out of the rest." % int(FIRST))
 	var path := Args.get_value("bench")
 	if path.is_empty() or path == "true":
