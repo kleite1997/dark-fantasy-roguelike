@@ -113,6 +113,11 @@ func high(limb: String) -> float:
 	return (prints[limb] as Print).high if prints.has(limb) else 0.0
 
 
+## How much higher than on a flat floor at `y` its ground was a tick ago.
+func rises(limb: String, y: float) -> float:
+	return (prints[limb] as Print).base - y if prints.has(limb) else 0.0
+
+
 ## Where the sole goes, near where the pose has it: over a drop it comes back under him until it finds something to stand on,
 ## and at the edge of a step it is either on it or off it. Says what it stands on there.
 func _place(limb: String, p: Dictionary, here: Transform3D, forward: Vector3, stands: float) -> Array:

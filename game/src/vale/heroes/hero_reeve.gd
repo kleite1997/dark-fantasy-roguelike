@@ -275,6 +275,14 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	super(move, t, speed, floor_y)
 
 
+func _yield_pole(p: Dictionary, move: String, t: float) -> void:
+	if float(p.get("gr", 1.0)) < 0.5:
+		return
+	room.cuts = sweeping(move, t)
+	var next: Dictionary = (moves[move] as Keyed).at(t + BodyRoom.AHEAD) if move != "" and t < (moves[move] as Keyed).last - BodyRoom.AHEAD else {}
+	room.hold(self, p, next, "way", "slip", FORK, END)
+
+
 func sweeping(move: String, t: float) -> bool:
 	return STROKES.has(move) and moves.has(move) and t >= STROKES[move].x and t <= STROKES[move].y
 

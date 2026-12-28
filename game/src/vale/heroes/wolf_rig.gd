@@ -117,6 +117,9 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		p["hip"] += Vector3(0, -0.12, -0.14) * struck
 		p["chestr"] += Vector3(-14, 18, 10) * struck
 		p["look"] += Vector3(-24, -26, 14) * struck
+	if room != null:
+		room.fit(self, p)
+		_yield_pole(p, move if playing else "", t)
 	_settle(p)
 	var here := global_transform
 	hips = here * Transform3D(_turn(p["hipr"]), p["hip"])
@@ -155,6 +158,14 @@ func _on_hands() -> Dictionary:
 ## 1 when it goes on all four.
 func _flat_out() -> float:
 	return 1.0 if four else 0.0
+
+
+func trunk(p: Dictionary) -> Array:
+	var hip := global_transform * Transform3D(_turn(p["hipr"]), p["hip"])
+	var breast := hip * Transform3D(_turn(p["chestr"]), Vector3(0, spine, 0))
+	var nape := breast * neck + global_basis * _turn(p["neckr"]) * Vector3(0, neck_long, 0)
+	var snout := nape + global_basis * _turn(p["look"]) * Vector3(0, 0.02, 0.46) * skull
+	return _knees(p, hip, 0.09) + [[hip.origin, 0.20], [breast * Vector3(shoulders.x, shoulders.y, 0), 0.13], [breast * Vector3(-shoulders.x, shoulders.y, 0), 0.13], [nape, 0.15], [snout, 0.10]]
 
 
 func _walks_on() -> Array:

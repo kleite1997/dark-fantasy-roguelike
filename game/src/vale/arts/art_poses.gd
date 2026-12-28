@@ -60,8 +60,10 @@ const MAN: Dictionary = {
 		{"t": 35, "hard": true, "hip": Vector3(0, 0.80, 0.22), "hipr": Vector3(28, 0, 0), "chestr": Vector3(28, 0, 0), "headr": Vector3(-58, 0, 0), "hr": Vector3(-0.08, 0.86, 1.16), "way": Vector3(0, -0.44, 0.90), "slip": 0.72, "gap": 0.38, "er": Vector3(-0.9, -0.2, 0.0), "el": Vector3(0.9, -0.2, 0.0), "rr": 40.0},
 		{"t": 41, "hip": Vector3(0, 0.68, 0.18), "hipr": Vector3(30, 0, 0), "chestr": Vector3(33, 0, 0), "headr": Vector3(-48, 0, 0), "hr": Vector3(-0.08, 0.74, 1.10), "way": Vector3(0, -0.36, 0.93), "rr": 48.0},
 		{"t": 52, "hip": Vector3(0, 0.70, 0.18), "chestr": Vector3(30, 0, 0), "headr": Vector3(-44, 0, 0), "hr": Vector3(-0.08, 0.76, 1.08), "way": Vector3(0, -0.36, 0.93), "slip": 0.72, "gap": 0.38, "rr": 46.0},
-		{"t": 64, "hip": Vector3(0, 0.98, 0.08), "hipr": Vector3(16, 0, 0), "chestr": Vector3(18, 0, 0), "headr": Vector3(-20, 0, 0), "hr": Vector3(-0.12, 1.00, 0.72), "way": Vector3(-0.04, 0.02, 1.0), "slip": 0.72, "gap": 0.38, "rr": 10.0},
-		{"t": 73, "slip": 0.24, "gap": 0.66, "hr": Vector3(-0.24, 1.32, 0.52), "way": Vector3(-0.34, 0.52, 0.78)},
+		# Out of it: he goes over the front foot, still low, and draws the other one under him; only when that stands do the legs lift him.
+		{"t": 58, "hip": Vector3(0.05, 0.72, 0.25), "hipr": Vector3(27, 4, 0), "chestr": Vector3(27, 0, 0), "headr": Vector3(-38, 0, 0), "hr": Vector3(-0.09, 0.80, 1.05), "way": Vector3(-0.01, -0.28, 0.96), "slip": 0.68, "gap": 0.40, "rr": 30.0},
+		{"t": 65, "hip": Vector3(0.02, 0.80, 0.17), "hipr": Vector3(24, 2, 0), "chestr": Vector3(23, 0, 0), "headr": Vector3(-30, 0, 0), "hr": Vector3(-0.11, 0.94, 0.88), "way": Vector3(-0.05, -0.02, 1.0), "slip": 0.56, "gap": 0.46, "rr": 0.0},
+		{"t": 74, "hip": Vector3(0, 1.02, 0.08), "hipr": Vector3(13, -2, 0), "chestr": Vector3(13, 0, 0), "headr": Vector3(-14, 0, 0), "slip": 0.24, "gap": 0.66, "hr": Vector3(-0.24, 1.32, 0.52), "way": Vector3(-0.34, 0.52, 0.78)},
 		{"t": 84, "all": true}]}
 
 ## Where the feet go, and when: [foot, tick it lifts, tick it lands, where in his own space on that tick, how high it goes].
@@ -72,12 +74,12 @@ const WALKS: Dictionary = {
 	&"headsmans_return": [["fr", 4, 13, Vector3(-0.20, 0, 0.50), 0.10], ["fl", 34, 44, Vector3(0.36, 0, 0.12), 0.07]],
 	&"headsmans_sentence": [["fl", 4, 12, Vector3(0.22, 0, 0.10), 0.06], ["fr", 15, 22, Vector3(-0.26, 0, 0.0), 0.05], ["fl", 25, 33, Vector3(0.22, 0, 0.46), 0.14], ["fr", 56, 66, Vector3(-0.38, 0, 0.04), 0.08]],
 	&"guard_piercer": [["fl", 1, 7, Vector3(0.16, 0, -0.34), 0.05], ["fr", 7, 16, Vector3(-0.10, 0, 0.56), 0.16], ["fl", 10, 19, Vector3(0.16, 0, -0.42), 0.10], ["fr", 25, 34, Vector3(-0.36, 0, 0.10), 0.07], ["fl", 34, 42, Vector3(0.36, 0, 0.12), 0.05]],
-	&"iron_verdict": [["fr", 2, 9, Vector3(-0.24, 0, 0.16), 0.05], ["fl", 7, 14, Vector3(0.24, 0, 0.04), 0.05], ["fl", 24, 33, Vector3(0.24, 0, 0.42), 0.16], ["fr", 58, 68, Vector3(-0.38, 0, 0.04), 0.07]],
+	&"iron_verdict": [["fr", 2, 9, Vector3(-0.24, 0, 0.16), 0.05], ["fl", 7, 14, Vector3(0.24, 0, 0.04), 0.05], ["fl", 24, 33, Vector3(0.24, 0, 0.42), 0.16], ["fr", 55, 64, Vector3(-0.34, 0, 0.0), 0.04]],
 	&"abyssal_fury": [["fl", 1, 7, Vector3(0.42, 0, 0.32), 0.08], ["fr", 3, 9, Vector3(-0.44, 0, -0.34), 0.06], ["hl", 5, 9, Vector3(0.26, 0.16, 0.66), 14], ["fr", 13, 19, Vector3(-0.32, 0, 0.42), 0.16], ["fl", 15, 21, Vector3(0.42, 0, -0.16), 0.12], ["hl", 22, 26, Vector3(0.62, 0.16, 0.52), 38], ["fr", 40, 49, Vector3(-0.40, 0, 0.0), 0.06]],
 	&"abyssal_rise": [["hl", 1, 4, Vector3(0.52, 0.16, 0.46), 7], ["fr", 6, 12, Vector3(-0.34, 0, 0.30), 0.14], ["fl", 7, 14, Vector3(0.38, 0, -0.10), 0.12], ["fr", 30, 38, Vector3(-0.40, 0, 0.0), 0.06]],
 	&"abyssal_fall": [["fl", 5, 14, Vector3(0.42, 0, 0.36), 0.42], ["fr", 6, 14, Vector3(-0.44, 0, -0.10), 0.46], ["hl", 11, 14, Vector3(0.44, 0.16, 0.92), 33], ["fl", 36, 44, Vector3(0.40, 0, 0.06), 0.08], ["fr", 44, 52, Vector3(-0.40, 0, 0.0), 0.06]],
-	&"beast_crouch": [["fr", 1, 6, Vector3(-0.30, 0, -0.46), 0.05], ["hr", 2, 7, Vector3(-0.22, 0.15, 0.40), 14], ["fl", 4, 9, Vector3(0.30, 0, -0.34), 0.05], ["hl", 4, 9, Vector3(0.22, 0.15, 0.48), 15], ["fr", 15, 22, Vector3(-0.28, 0, -0.30), 0.14], ["fl", 16, 23, Vector3(0.28, 0, -0.24), 0.14]],
-	&"beast_strike": [["fl", 1, 16, Vector3(0.36, 0, 0.18), 0.30], ["fr", 2, 18, Vector3(-0.38, 0, 0.0), 0.34], ["hr", 13, 17, Vector3(-0.26, 0.15, 1.04), 31], ["hl", 13, 18, Vector3(0.44, 0.15, 0.96), 33], ["fr", 32, 40, Vector3(-0.40, 0, 0.0), 0.06], ["fl", 38, 46, Vector3(0.40, 0, 0.02), 0.05]],
+	&"beast_crouch": [["fr", 1, 6, Vector3(-0.30, 0, -0.46), 0.05], ["hr", 11, 15, Vector3(-0.22, 0.15, 0.44), 16], ["fl", 4, 9, Vector3(0.30, 0, -0.34), 0.05], ["hl", 4, 9, Vector3(0.22, 0.15, 0.48), 15], ["fr", 15, 22, Vector3(-0.28, 0, -0.30), 0.14], ["fl", 16, 23, Vector3(0.28, 0, -0.24), 0.14]],
+	&"beast_strike": [["fl", 1, 16, Vector3(0.36, 0, 0.18), 0.30], ["fr", 2, 18, Vector3(-0.38, 0, 0.0), 0.34], ["hr", 13, 17, Vector3(-0.26, 0.15, 1.04), 28], ["hl", 13, 18, Vector3(0.44, 0.15, 0.96), 33], ["fr", 32, 40, Vector3(-0.40, 0, 0.0), 0.06], ["fl", 38, 46, Vector3(0.40, 0, 0.02), 0.05]],
 	&"beast_halt": [["fl", 1, 6, Vector3(0.34, 0, 0.08), 0.10], ["fr", 2, 9, Vector3(-0.36, 0, -0.40), 0.12], ["hl", 14, 18, Vector3(0.44, 0.15, 0.50), 25], ["fr", 24, 32, Vector3(-0.40, 0, 0.0), 0.06]],
 	&"earthbreaker": [["fl", 2, 8, Vector3(0.46, 0, 0.18), 0.07], ["fr", 6, 12, Vector3(-0.48, 0, -0.06), 0.07], ["fl", 44, 50, Vector3(0.48, 0, 0.44), 0.26], ["fr", 44, 50, Vector3(-0.50, 0, 0.14), 0.24], ["fr", 72, 80, Vector3(-0.42, 0, -0.10), 0.08], ["fl", 82, 91, Vector3(0.40, 0, 0.04), 0.07]]}
 ## From when to when the wolf stands and gets its breath back after a blow.
@@ -114,9 +116,13 @@ const WOLF: Dictionary = {
 		{"t": 37.0, "hip": Vector3(-0.08, 0.80, 0.04), "hipr": Vector3(28, -20, -4), "chestr": Vector3(30, -34, -10), "neckr": Vector3(84, 38, 0), "look": Vector3(16, 18, 14), "hr": Vector3(-0.72, 0.92, 0.42), "aim": Vector3(-0.72, -0.18, 0.67), "jaw": 40.0},
 		{"t": 60.0, "all": true}],
 	# Down on its hands, lower and further back than it needs to be, and still for a moment. Then the hind legs go off.
+	# On the way its right hand lays the iron across its back, over the shoulder; it is let go when it lies there.
 	&"beast_crouch": [
-		{"t": 7.0, "hip": Vector3(0, 0.70, -0.42), "hipr": Vector3(66, 0, 0), "chestr": Vector3(16, 0, 0), "neckr": Vector3(76, 0, 0), "look": Vector3(2, 0, 0), "jaw": 4.0, "hl": Vector3(0.22, 0.24, 0.52), "hr": Vector3(-0.22, 0.24, 0.46)},
+		{"t": 4.0, "hr": Vector3(-0.64, 1.14, 0.36), "aim": Vector3(-0.15, 0.20, 0.97), "out": 0.30, "er": Vector3(-1.0, 0.2, -0.5)},
+		{"t": 7.0, "hip": Vector3(0, 0.70, -0.42), "hipr": Vector3(66, 0, 0), "chestr": Vector3(16, 0, 0), "neckr": Vector3(76, 0, 0), "look": Vector3(2, 0, 0), "jaw": 4.0, "hl": Vector3(0.22, 0.24, 0.52), "hr": Vector3(-0.32, 1.26, 0.14), "aim": Vector3(0.34, 0.42, 0.84), "out": 0.14, "er": Vector3(-1.0, 0.5, 0.0)},
+		{"t": 9.5, "hr": Vector3(-0.06, 1.03, 0.0), "aim": Vector3(0.52, 0.40, 0.76), "out": 0.05},
 		{"t": 13.0, "hip": Vector3(0, 0.56, -0.56), "hipr": Vector3(66, 0, 0), "chestr": Vector3(18, 0, 0), "neckr": Vector3(74, 0, 0), "jaw": 18.0},
+		{"t": 15.0, "hr": Vector3(-0.22, 0.24, 0.46), "er": Vector3(-0.45, 0.05, -1.0)},
 		{"t": 18.0, "hip": Vector3(0, 0.88, -0.10), "hipr": Vector3(74, 0, 0), "chestr": Vector3(0, 0, 0), "neckr": Vector3(66, 0, 0), "jaw": 30.0, "hl": Vector3(0.20, 0.40, 0.92), "hr": Vector3(-0.20, 0.34, 0.86), "rl": 34.0, "rr": 34.0},
 		{"t": 34.0, "all": true}],
 	# It does not stop and strike: it leaves the ground, and what hits them is all of it, the right shoulder first, both hands open.
@@ -127,13 +133,17 @@ const WOLF: Dictionary = {
 		{"t": 10.0, "hard": true, "hip": Vector3(0.02, 1.02, 0.34), "hipr": Vector3(48, 14, 2), "chestr": Vector3(18, 22, 6), "neckr": Vector3(74, -20, 0), "look": Vector3(18, -8, 0), "jaw": 40.0, "hr": Vector3(-0.12, 1.14, 1.34), "hl": Vector3(0.40, 1.10, 1.14)},
 		{"t": 14.0, "hip": Vector3(0.04, 0.84, 0.30), "hipr": Vector3(58, 16, 4), "chestr": Vector3(28, 20, 6), "hr": Vector3(-0.10, 0.50, 1.24), "hl": Vector3(0.44, 0.40, 1.06), "jaw": 8.0},
 		{"t": 20.0, "hip": Vector3(0.04, 0.60, -0.12), "hipr": Vector3(52, 10, 6), "chestr": Vector3(30, 8, 4), "neckr": Vector3(80, -10, 0), "look": Vector3(2, -6, 0), "jaw": 22.0, "hr": Vector3(-0.30, 0.30, 0.86), "hl": Vector3(0.40, 0.30, 0.78), "rl": -6.0, "rr": -6.0},
-		{"t": 29.0, "hip": Vector3(0.0, 0.66, -0.18), "hipr": Vector3(46, -6, -4), "chestr": Vector3(36, -10, -4), "neckr": Vector3(84, 12, 0), "look": Vector3(8, 10, -14), "rl": 0.0, "rr": 0.0},
+		{"t": 29.0, "hip": Vector3(0.0, 0.66, -0.18), "hipr": Vector3(46, -6, -4), "chestr": Vector3(36, -10, -4), "neckr": Vector3(84, 12, 0), "look": Vector3(8, 10, -14), "rl": 0.0, "rr": 0.0, "aim": Vector3(0.50, 0.33, 0.80), "out": 0.05, "er": Vector3(-1.0, 0.3, -0.2)},
+		{"t": 36.0, "hr": Vector3(-0.04, 1.30, 0.21), "aim": Vector3(0.53, 0.46, 0.71), "out": 0.05, "er": Vector3(-1.0, 0.5, 0.0)},
+		{"t": 41.0, "hr": Vector3(-0.62, 1.30, 0.44), "aim": Vector3(-0.10, 0.25, 0.96), "out": 0.28, "er": Vector3(-1.0, 0.2, -0.5)},
 		{"t": 48.0, "all": true}],
 	# Stone. Both hands on it, the arms take what they can, and it throws itself off again.
 	&"beast_halt": [
 		{"t": 4.0, "hard": true, "hip": Vector3(0, 0.92, 0.10), "hipr": Vector3(26, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(56, 0, 0), "look": Vector3(12, 0, 0), "jaw": 10.0, "hr": Vector3(-0.36, 1.46, 0.98), "hl": Vector3(0.34, 1.30, 1.00)},
 		{"t": 9.0, "hip": Vector3(0, 0.82, 0.20), "hipr": Vector3(28, 6, 4), "chestr": Vector3(18, 8, 4), "neckr": Vector3(64, 20, 0), "look": Vector3(10, 24, 10), "hr": Vector3(-0.36, 1.42, 0.98), "hl": Vector3(0.34, 1.26, 1.00), "jaw": 30.0},
-		{"t": 17.0, "hip": Vector3(-0.04, 0.74, -0.26), "hipr": Vector3(38, -10, -4), "chestr": Vector3(38, -16, -6), "neckr": Vector3(84, 20, 0), "look": Vector3(10, 10, -16), "hr": Vector3(-0.62, 0.62, 0.34), "hl": Vector3(0.50, 0.40, 0.40), "jaw": 36.0},
+		{"t": 17.0, "hip": Vector3(-0.04, 0.74, -0.26), "hipr": Vector3(38, -10, -4), "chestr": Vector3(38, -16, -6), "neckr": Vector3(84, 20, 0), "look": Vector3(10, 10, -16), "hr": Vector3(-0.62, 0.62, 0.34), "hl": Vector3(0.50, 0.40, 0.40), "jaw": 36.0, "aim": Vector3(0.45, 0.41, 0.79), "out": 0.05, "er": Vector3(-1.0, 0.3, -0.2)},
+		{"t": 24.0, "hr": Vector3(-0.06, 1.42, 0.08), "aim": Vector3(0.48, 0.56, 0.67), "out": 0.05, "er": Vector3(-1.0, 0.5, 0.0)},
+		{"t": 29.0, "hr": Vector3(-0.62, 1.28, 0.42), "aim": Vector3(-0.10, 0.25, 0.96), "out": 0.28, "er": Vector3(-1.0, 0.2, -0.5)},
 		{"t": 36.0, "all": true}],
 	# It takes hold low down with both hands. The iron comes up slowly, for it is heavy, and the legs do the lifting. For a moment
 	# neither foot is on the ground. Then everything goes through the iron into the stone, and it stays folded over it.
@@ -167,7 +177,8 @@ static func teach(rig: HeroRig) -> void:
 			HeroReeve.STROKES[String(id)] = Vector2(STROKES[id])
 		GuardPoses.teach(man)
 	elif rig is WolfReeve:
-		rig.rest.merge({"both": 0.0, "yl": 0.0, "yr": 0.0})
+		rig.rest.merge({"both": 0.0, "yl": 0.0, "yr": 0.0, "er": Vector3(-0.45, 0.05, -1.0), "el": Vector3(0.45, 0.05, -1.0)})
+		WolfReeve.CARRIES.merge({"beast_crouch": Vector3(8, 11, -1), "beast_strike": Vector3(35, 38, 1), "beast_halt": Vector3(23, 26, 1)})
 		for id: StringName in WOLF:
 			rig.moves[String(id)] = ArtPose.new(Keyed.new(rig.rest, WOLF[id]), _left(rig, id), WALKS.get(id, []))
 			(rig.moves[String(id)] as ArtPose).heaves = HEAVES.get(id, Vector2.ZERO)

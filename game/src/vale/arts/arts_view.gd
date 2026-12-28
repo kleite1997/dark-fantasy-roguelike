@@ -3,9 +3,7 @@ extends KnightsView
 ## Shows the arts: which pose the body is in, what each stroke leaves behind it, and how strong the impact is. It reads all of
 ## it from the art (Art, ArtBlow); there is nothing here about any one of them.
 
-const LOOKS_ON: int = 4            # ticks ahead that he sees the wall his pole is about to meet
 const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
-const DRAWS: float = 0.16          # metres a tick the pole runs back through his hands
 
 var _rings: Array[Dictionary] = []  # shocks on their way out along the ground
 
@@ -29,6 +27,8 @@ func setup(p_sim: HordeSim) -> void:
 	if who == "reeve":
 		ArtPoses.teach(man)
 		ArtPoses.teach(hound)
+		man.room = BodyRoom.new((sim as ValeSim).vale())
+		hound.room = BodyRoom.new((sim as ValeSim).vale())
 
 
 func _move_now() -> String:
@@ -85,23 +85,6 @@ func _dress() -> void:
 		for i: int in 2:
 			were["fl" if i == 0 else "fr"] = rig.get("gait").feet[i].at
 		pose.stand(rig.global_transform, maxf(0.0, _move_tick() - _behind), were)
-		var holds := rig == man or WolfReeve.FORKED.has(_move_now())   # an empty hand has no pole to draw in
-		pose.short = move_toward(pose.short if sim.action_t > 1 else 0.0, _in_the_way(pose), DRAWS) if holds else 0.0
-
-
-## Metres of the pole that would be inside a wall, now or in a moment. He draws it in instead.
-func _in_the_way(pose: ArtPose) -> float:
-	var held := pose.short
-	pose.short = 0.0
-	var most := 0.0
-	for ahead: int in LOOKS_ON:
-		var p := pose.at(float(sim.action_t + ahead))
-		var way := (rig.global_basis * (p["way" if p.has("way") else "aim"] as Vector3)).slide(Vector3.UP)
-		var hand := sim.pos + (rig.global_basis * (p["hr"] as Vector3)).slide(Vector3.UP)
-		var tip: float = (HeroReeve.FORK if rig == man else WolfReeve.POINTS) + float(p["slip" if p.has("slip") else "out"]) + 0.1
-		most = maxf(most, way.length() * tip * (1.0 - (sim as ValeSim).vale().stopped_at(hand, hand + way * tip)))
-	pose.short = held
-	return most
 
 
 func _tears() -> bool:

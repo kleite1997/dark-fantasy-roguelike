@@ -110,10 +110,10 @@ func _throw(sim: YardSim, station: String, night: bool, turn: float, move: Strin
 		sim.step(way, asked)
 		if move != "change":
 			sim.clock = hour
-		began = began or sim.action != "" or sim.dash_t > 0 or sim.dark_t > 0 or sim.busy()
 		for e: Dictionary in sim.events:
 			if e["e"] in ["guarded", "parried", "guard_broken", "riposte", "shove"]:
 				met[e["e"]] = int(met.get(e["e"], 0)) + 1
+		began = began or sim.action != "" or sim.dash_t > 0 or sim.dark_t > 0 or sim.busy() or move in GUARDS and sim.guard.held
 		sim.events.clear()
 		var before: Dictionary = out.duplicate()
 		var gone := Vector2(sim.pos.x - sim.prev.x, sim.pos.z - sim.prev.z).length()
