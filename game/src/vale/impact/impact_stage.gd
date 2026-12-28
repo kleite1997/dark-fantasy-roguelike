@@ -3,7 +3,7 @@ extends Node3D
 ## The part of an impact that is in the world: the wake of the iron, the wound, what flies out of it, the light it throws and
 ## what happens to the ground. How much of each comes from an ImpactProfile. The picture itself is HitImpact's.
 
-const HUNTER: Array[Color] = [Color(0.86, 0.80, 0.70), Color(0.62, 0.52, 0.46), Color(0.16, 0.11, 0.12)]
+const HUNTER: Array[Color] = [Color(0.95, 0.44, 0.34), Color(0.66, 0.05, 0.06), Color(0.16, 0.11, 0.12)]
 const WOLF: Array[Color] = [Color(0.70, 0.20, 0.16, 0.45), Color(0.40, 0.025, 0.04, 0.40), Color(0.08, 0.015, 0.03, 0.35)]   # alpha: how whole the band is to begin with
 const OPEN: Array[Color] = [Color(1.0, 0.92, 0.80), Color(0.72, 0.07, 0.06), Color(0.14, 0.01, 0.02)]
 const SPARKS: Array[Color] = [Color(1.0, 0.93, 0.78), Color(1.0, 0.76, 0.42)]
