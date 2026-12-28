@@ -13,8 +13,8 @@ const LATER: Dictionary = {"chestr": 1.15, "headr": 1.35, "neckr": 1.2, "look": 
 var left: float = 0.0                                  # ticks until the last channel is there
 var takes: float = 1.0
 var past: float = 0.0
+var base: Dictionary = {}                              # the new move by itself, this tick
 var _gap: Dictionary = {}
-var _bare: Dictionary = {}                             # the new move on this tick, before anything was laid over it
 var _speed: Dictionary = {}                            # of the feet none: they stand on the ground, not on him
 
 
@@ -47,7 +47,7 @@ func tick(p: Dictionary) -> void:
 		return
 	left = maxf(0.0, left - 1.0)
 	past += 1.0
-	_bare = p.duplicate()
+	base = p.duplicate()
 	lay(p, 0.0)
 
 
@@ -70,27 +70,16 @@ func lay(p: Dictionary, ahead: float, only: Array[String] = []) -> void:
 			p[key] = clampf(p[key], 0.0, 1.0)
 
 
-## The same when no move is known to come: the pose of now, less what the passage has added to it, plus what it will add then.
-func onward(p: Dictionary, ahead: float, only: Array[String]) -> Dictionary:
-	var still := {}
-	for key: String in only:
-		if _gap.has(key) and p.has(key):
-			still[key] = _bare.get(key, p[key])
-	lay(still, ahead, only)
-	still.merge(p)
-	return still
-
-
-## He turns, and what he holds comes round with him: also what is left of the last move in his hands.
-func come_round(key: String, by: Basis) -> void:
-	if left <= 0.0 or not _gap.has(key):
-		return
-	_speed[key] = by * (_speed[key] as Vector3)
-	if key in POINTS:
-		var turned := by.get_rotation_quaternion()
-		_gap[key] = turned * (_gap[key] as Quaternion) * turned.inverse()
-	else:
-		_gap[key] = by * (_gap[key] as Vector3)
+## He has turned under it: what is left over is his, and turns with him.
+func turned(by: Basis, keys: Array) -> void:
+	for key: String in keys:
+		if _gap.has(key):
+			if _gap[key] is Quaternion:
+				var q := by.get_rotation_quaternion()
+				_gap[key] = q * (_gap[key] as Quaternion) * q.inverse()
+			else:
+				_gap[key] = by * (_gap[key] as Vector3)
+			_speed[key] = by * (_speed[key] as Vector3)
 
 
 func busy() -> bool:

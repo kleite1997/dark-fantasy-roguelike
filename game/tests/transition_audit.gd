@@ -209,7 +209,7 @@ func _pass(beast: bool, a: String, b: String, at: int, own: Dictionary) -> Dicti
 		if Args.has("trace") and t < 26:
 			var q: Dictionary = view.rig._last
 			var l: Dictionary = seen[-1]
-			print("%2d %s | head %.2v fist_l %.2v fore_r %.2v tip %.2v hr %.2v hl %.2v gl %.2f chest %.0v hip %.2v foot %.2v" % [t, view.rig._doing, l["head"], l["fist_l"], l["fore_r"], l["tip"], q["hr"], q["hl"], q.get("gl", 0.0), q["chestr"], q["hip"], l["foot_l"]])
+			print("%2d %s | head %.2v fist_l %.2v fore_r %.2v tip %.2v hr %.2v hl %.2v gl %.2f chest %.0v hip %.2v foot %.2v fl %.2v fore_l %.2v" % [t, view.rig._doing, l["head"], l["fist_l"], l["fore_r"], l["tip"], q["hr"], q["hl"], q.get("gl", 0.0), q["chestr"], q["hip"], l["foot_l"], q["fl"], l["fore_l"]])
 		if out["waits"] < 0 and _what() != was:
 			out["waits"] = t
 	for part: String in LIMITS:

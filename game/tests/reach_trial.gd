@@ -1,9 +1,10 @@
 extends Node
 ## Guard Piercer against someone at every distance, through the game's own rules, with its step as it is and fitted to the
-## distance (ArtStep.fits). Not a test: it prints what a decision about balance needs. Nothing it tries is on in the game.
-##   godot --headless --path game res://tests/reach_trial.tscn [-- "--try=as it is"]
+## distance (ArtStep.fits). Not a test: it prints what a decision about balance needs. Keanu
+## chose the step fitted by up to 15 % with the reach the iron has (2026-12-28): "in the game" is what the data says now.
+##   godot --headless --path game res://tests/reach_trial.tscn [-- "--try=in the game"]
 
-const TRIES: Dictionary = {"as it is": Vector2.ONE, "shorter only": Vector2(0.45, 1.0), "to 115 %": Vector2(0.45, 1.15), "to 135 %": Vector2(0.45, 1.35), "115, true iron": Vector2(0.45, 1.15), "as is, true iron": Vector2.ONE}
+const TRIES: Dictionary = {"in the game": Vector2.ZERO, "as it was": Vector2.ONE, "shorter only": Vector2(0.45, 1.0), "to 115 %": Vector2(0.45, 1.15), "to 135 %": Vector2(0.45, 1.35), "115, true iron": Vector2(0.45, 1.15), "as is, true iron": Vector2.ONE}
 const TRUE: float = 2.65   # the reach the rules would count if they counted no more than the iron has
 const INTO: float = 0.25   # metres the points are to be in him
 
@@ -40,12 +41,12 @@ func _ready() -> void:
 func _throw(away: float, goes: float, aside: float, fits: Vector2, aims: float, honest: bool = false) -> Dictionary:
 	var sim := ArtsTest._with(&"guard_piercer")
 	var step: ArtStep = sim.kit.book.art(&"guard_piercer").steps[0]
-	step.fits = fits
-	step.aims = aims
 	var blow: ArtBlow = sim.kit.book.art(&"guard_piercer").blows[0]
-	var counted := blow.reach
-	if honest:
-		blow.reach = TRUE
+	var was: Array = [blow.reach, step.fits, step.aims]
+	if fits != Vector2.ZERO:
+		step.fits = fits
+		step.aims = aims
+		blow.reach = TRUE if honest else 3.0
 	var view := ArtsView.new("reeve")
 	add_child(view)
 	view.setup(sim)
@@ -72,9 +73,9 @@ func _throw(away: float, goes: float, aside: float, fits: Vector2, aims: float, 
 		elif not out["hit"] and sim.doing.busy():
 			out["points"] = maxf(out["points"], _past(view, sim, f))
 	out["walked"] = from.distance_to(sim.pos)
-	step.fits = Vector2.ONE
-	step.aims = 1.5
-	blow.reach = counted
+	blow.reach = was[0]
+	step.fits = was[1]
+	step.aims = was[2]
 	view.free()
 	return out
 

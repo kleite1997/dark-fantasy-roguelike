@@ -276,10 +276,10 @@ func _walk(p: Dictionary) -> void:
 ## What he holds comes round with his chest, not with the way he faces: also what is left over from a blow.
 func _carry_round(p: Dictionary) -> void:
 	var by := _turn(Vector3(0, turning.chest, 0))
-	var now := _turn(Vector3(0, turning.swung, 0))
 	for key: String in ["hr", "hl", "way", "flat"]:
 		p[key] = by * (p[key] as Vector3)
-		passage.come_round(key, now)
+	if passage.busy():
+		passage.turned(_turn(Vector3(0, turning.swung, 0)), ["hr", "hl", "way", "flat"])
 
 
 ## The free arm by its own curves: shoulder first, elbow after it.
@@ -663,7 +663,7 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
 	p["hr"] += Vector3.UP * heft * (1.0 - (1.0 - fast) * float(stride.own["carry"][0] == "staff"))
 	var carried := (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).normalized()
-	var beside := (by * Vector3(-0.80, 0.55, -0.25)).normalized()   # from before him to behind him it goes round his side, at an even pace
+	var beside := by * Vector3(-0.80, 0.55, -0.25).normalized()   # from before him to behind him it goes round his side, at an even pace
 	p["way"] = carried.slerp(beside, minf(1.0, fast * 2.0)) if fast < 0.5 else beside.slerp((quick[1] as Vector3).normalized(), fast * 2.0 - 1.0)
 	var over := 4.0 * fast * (1.0 - fast)
 	p["hr"] += by * Vector3(-0.12, 0.06, 0) * over
