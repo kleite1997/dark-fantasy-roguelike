@@ -25,11 +25,12 @@ const REAVE_A: Array = [
 	{"t": 28.0, "all": true}]
 ## Back the way it came, from over the other shoulder.
 const REAVE_B: Array = [
-	{"t": 5.0, "hip": Vector3(0.1, 0.82, 0.02), "hipr": Vector3(24, 34, 6), "chestr": Vector3(34, 60, 12), "neckr": Vector3(88, -58, 0), "look": Vector3(22, -28, 0), "hr": Vector3(0.5, 1.28, 0.1), "aim": Vector3(0.45, 0.35, -0.82), "out": 0.6, "hl": Vector3(0.84, 0.84, -0.36), "fr": Vector3(-0.34, 0, 0.46), "fl": Vector3(0.36, 0, -0.24)},
-	{"t": 8.0, "hip": Vector3(0.04, 0.96, 0.16), "hr": Vector3(0.44, 1.3, 0.66), "aim": Vector3(0.95, 0.22, 0.2), "jaw": 34.0},
-	{"t": 10.0, "hard": true, "hip": Vector3(-0.04, 0.94, 0.34), "hipr": Vector3(20, -14, -4), "chestr": Vector3(24, -20, -8), "neckr": Vector3(76, 26, 0), "look": Vector3(24, 10, 0), "hr": Vector3(-0.3, 1.04, 0.96), "aim": Vector3(-0.05, -0.1, 1.0), "hl": Vector3(0.3, 0.96, 0.5), "fl": Vector3(0.36, 0, 0.62), "fr": Vector3(-0.36, 0, -0.3)},
+	{"t": 5.0, "hip": Vector3(0.1, 0.82, 0.02), "hipr": Vector3(24, 34, 6), "chestr": Vector3(34, 60, 12), "neckr": Vector3(88, -58, 0), "look": Vector3(22, -28, 0), "hr": Vector3(0.56, 1.28, 0.11), "aim": Vector3(0.45, 0.35, -0.82), "out": 0.59, "hl": Vector3(0.84, 0.84, -0.36), "fr": Vector3(-0.34, 0, 0.46), "fl": Vector3(0.36, 0, -0.24)},
+	{"t": 8.0, "hip": Vector3(0.04, 0.96, 0.16), "hr": Vector3(0.44, 1.31, 0.67), "aim": Vector3(0.95, 0.22, 0.2), "jaw": 34.0, "el": Vector3(1.67, 0.47, -0.83), "er": Vector3(-0.66, 0.09, -0.37), "out": 0.6},
+	{"t": 10.0, "hard": true, "hip": Vector3(-0.04, 0.94, 0.34), "hipr": Vector3(20, -14, -4), "chestr": Vector3(24, -20, -8), "neckr": Vector3(76, 26, 0), "look": Vector3(24, 10, 0), "hr": Vector3(-0.3, 1.04, 0.96), "aim": Vector3(-0.05, -0.1, 1.0), "hl": Vector3(0.3, 0.96, 0.5), "fl": Vector3(0.36, 0, 0.62), "fr": Vector3(-0.36, 0, -0.3), "out": 0.62},
 	{"t": 12.0, "hr": Vector3(-0.86, 0.9, 0.52), "aim": Vector3(-0.98, -0.16, 0.22), "chestr": Vector3(22, -50, -12)},
-	{"t": 16.0, "hip": Vector3(-0.14, 0.86, 0.28), "hipr": Vector3(22, -36, -8), "chestr": Vector3(30, -58, -14), "neckr": Vector3(88, 60, 0), "look": Vector3(28, 28, -10), "hr": Vector3(-0.88, 0.72, -0.2), "aim": Vector3(-0.55, -0.22, -0.8), "out": 0.6, "jaw": 16.0},
+	{"t": 16.0, "hip": Vector3(-0.14, 0.86, 0.28), "hipr": Vector3(22, -36, -8), "chestr": Vector3(30, -58, -14), "neckr": Vector3(88, 60, 0), "look": Vector3(28, 28, -10), "hr": Vector3(-0.88, 0.72, -0.2), "aim": Vector3(-0.55, -0.22, -0.8), "out": 0.6, "jaw": 16.0, "el": Vector3(0.89, 0.27, -0.79)},
+	{"t": 22, "aim": Vector3(-0.82, -0.53, -0.22), "el": Vector3(0.89, 0.27, -0.79), "hl": Vector3(0.52, 0.82, 0.36), "hr": Vector3(-0.84, 0.73, 0.19), "out": 0.46},
 	{"t": 28.0, "all": true}]
 ## And straight down.
 const REAVE_C: Array = [
@@ -41,12 +42,14 @@ const REAVE_C: Array = [
 ## Down on three limbs with the iron laid across its bowed back, all but still. Then the ground.
 const HEW: Array = [
 	{"t": 9.0, "hard": true, "hip": Vector3(0, 0.60, -0.24), "hipr": Vector3(44, -8, 0), "chestr": Vector3(56, -20, -4), "neckr": Vector3(98, 24, 0), "look": Vector3(8, 4, 0), "jaw": 5.0, "hr": Vector3(-0.52, 1.16, -0.2), "aim": Vector3(0.8, 0.14, -0.58), "out": 0.66, "hl": Vector3(0.4, 0.12, 0.46), "fl": Vector3(0.42, 0, 0.22), "fr": Vector3(-0.46, 0, -0.34)},
+	{"t": 14, "aim": Vector3(0.8, 0.13, -0.59), "hip": Vector3(0.02, 0.61, -0.23), "hr": Vector3(-0.49, 1.16, -0.27), "out": 0.95},
+	{"t": 18, "aim": Vector3(0.8, 0.11, -0.6), "hip": Vector3(0.01, 0.56, -0.22), "hipr": Vector3(47, -15, 2), "hl": Vector3(0.43, 0.12, 0.49), "hr": Vector3(-0.65, 1.13, -0.23), "out": 0.6},
 	{"t": 22.0, "hip": Vector3(0, 0.55, -0.28), "hipr": Vector3(46, -10, 0), "chestr": Vector3(59, -24, -5), "look": Vector3(2, 6, 4), "jaw": 9.0, "hr": Vector3(-0.52, 1.12, -0.24), "aim": Vector3(0.8, 0.1, -0.6), "hl": Vector3(0.4, 0.12, 0.42)},
 	{"t": 26.0, "hip": Vector3(0, 1.16, 0.05), "hipr": Vector3(-8, -4, 0), "chestr": Vector3(-16, -14, 0), "neckr": Vector3(30, 14, 0), "look": Vector3(2, 0, 0), "jaw": 44.0, "hr": Vector3(-0.38, 2.02, 0.02), "aim": Vector3(0.05, 0.9, -0.42), "hl": Vector3(0.72, 1.4, 0.36), "fl": Vector3(0.34, 0.32, 0.3), "fr": Vector3(-0.34, 0.14, -0.1)},
 	{"t": 28.0, "hr": Vector3(-0.25, 1.92, 0.6), "aim": Vector3(0, 0.86, 0.52)},
 	{"t": 30.0, "hard": true, "hip": Vector3(0, 0.66, 0.36), "hipr": Vector3(40, 4, 0), "chestr": Vector3(50, 8, 4), "neckr": Vector3(104, -6, 0), "look": Vector3(40, 0, 0), "jaw": 20.0, "hr": Vector3(-0.1, 0.76, 0.98), "aim": Vector3(0, -0.3, 0.95), "out": 0.66, "hl": Vector3(0.74, 0.92, -0.38), "fl": Vector3(0.42, 0, 0.66), "fr": Vector3(-0.42, 0, -0.3)},
-	{"t": 36.0, "chestr": Vector3(46, 6, 4)},
-	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(0, -0.3, 0.95), "hr": Vector3(-0.1, 0.76, 0.98)},
+	{"t": 36.0, "chestr": Vector3(46, 6, 4), "hr": Vector3(-0.11, 0.73, 1.12), "out": 0.55},
+	{"t": 43.0, "chestr": Vector3(52, 8, 4), "jaw": 30.0, "hip": Vector3(0, 0.64, 0.34), "aim": Vector3(-0.05, -0.34, 0.94), "hr": Vector3(-0.11, 0.74, 1.08), "out": 0.48},
 	{"t": 50.0, "hr": Vector3(-0.52, 0.72, 0.56), "aim": Vector3(-0.34, -0.24, 0.91), "hip": Vector3(0, 0.78, 0.16), "chestr": Vector3(40, -10, 0), "out": 0.6},
 	{"t": 62.0, "all": true}]
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
@@ -205,7 +208,7 @@ func _measure() -> void:
 	hip_wide = 0.135
 	stand = {"spin": 0.0, "hip": Vector3(0, 1.045, -0.05), "hipr": Vector3(10, 0, 0), "chestr": Vector3(30, 0, 0), "neckr": Vector3(72, 0, 0), "look": Vector3(31, 0, 0), "jaw": 9.0,
 		"hl": Vector3(0.560, 0.775, 0.30), "hr": Vector3(-0.560, 0.775, 0.30), "fl": Vector3(0.40, 0, 0.02), "fr": Vector3(-0.40, 0, 0.02),
-		"aim": Vector3(-0.36, -0.48, 0.80), "out": RUNS}
+		"aim": Vector3(-0.36, -0.48, 0.80), "out": RUNS, "er": Vector3(-0.45, 0.05, -1.0), "el": Vector3(0.45, 0.05, -1.0)}
 
 	rest = BASE.merged(stand, true)
 	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Keyed.new(rest, POUNCE), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL),
