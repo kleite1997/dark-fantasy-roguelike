@@ -165,6 +165,7 @@ var drawn: Dictionary           # and with it in his hand
 var _last: Dictionary = {}      # what was shown a tick ago
 var _gap: Dictionary = {}       # and how far the new move starts from it
 var _gap_t: float = 0.0
+const GAPS: Array[String] = ["hip", "hipr", "chestr", "headr", "hr", "hl", "way", "slip", "gl", "gr", "gap"]   # what the look ahead minds of it
 var _doing: String = ""
 var grip: Vector3               # where the sword is held
 var heat: float = 1.7
@@ -435,6 +436,10 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if sweeping(move, t):
 		var wide := 0.12 if move == "verdict" else 0.07
 		_stroke(sword * Vector3(0, -long, 0), sword.basis.x * wide, sword * Vector3(0, -0.10, 0), 14 if move == "verdict" else 11)
+
+
+func _soon(p: Dictionary, move: String, t: float, n: int) -> Dictionary:
+	return Clearance.soon(moves.get(move), _gap, _gap_t, 6.0 if moves.has(move) else 14.0, GAPS, p, t, n)
 
 
 ## Onto the ground that is there. Whoever moves him has put him at the height of the rules before each tick.

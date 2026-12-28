@@ -118,6 +118,13 @@ const FORK: float = 0.80      # from his right hand to the points
 const END: float = 1.24       # and to the other end
 
 var _way: String = Args.get_value("way", "hunter")
+var _wrist: Vector3                         # of the arm that is being solved, and its shoulder
+var _joint: Vector3
+var _poses: Array = []                      # where he is and where he will be in a moment (Clearance.LOOKS), and in each
+var _chests: Array = []                     # his chest
+var _slides: float = 0.76                   # how far down the pole his left hand was
+var _wrists: Array = []                     # and his wrists, [left, right]
+var _off_palm: Dictionary = {"_l": Vector3(0, 0.07, 0), "_r": Vector3(0, 0.07, 0)}   # from the grip in his hand to its wrist, in his own space
 var _spun: float = 0.0
 const SUPPLE: float = 0.9     # how much more his empty hand gives at a run than walking
 var _hurry: float = 0.0
@@ -147,6 +154,7 @@ var _load: Vector2                          # what he carries, behind his own mo
 
 func _measure() -> void:
 	super()
+	clear = Clearance.new(Anatomy.MAN)
 	tone = {"iron": Color(0.330, 0.302, 0.304), "dark": Color(0.246, 0.224, 0.228), "worn": Color(0.415, 0.376, 0.362), "hide": UMBER, "skin": Color(0.170, 0.152, 0.162), "light": Color(1.0, 0.5, 0.12, 0.0),
 		"glove": Color(0.215, 0.192, 0.202), "blunt": 0.8, "tip": Color(0.205, 0.182, 0.192), "claw": Color(0.215, 0.192, 0.202), "nail": Color(0.205, 0.182, 0.192)}
 	legs = Vector2(0.60, 0.505)
@@ -294,11 +302,20 @@ func _dodge(p: Dictionary, k: float) -> void:
 
 
 func _reach(s: float, to: Vector3, on: Transform3D, k: float, pole: Vector3, lift: float) -> Vector3:
-	var grip := super(s, to, on, k, pole, lift)
 	var side := "_l" if s > 0.0 else "_r"
+	var rest := shoulders
+	if clear != null and clear.on:
+		_wrist = to.lerp(on.origin, k)
+		shoulders += clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), _wrist, arms.x + arms.y) * Vector3(s, 1, 1) * (1.0 - clampf(lift, 0.0, 1.0))   # a move that lifts it has said where it is
+		_joint = chest * (shoulders * Vector3(s, 1, 1) + Vector3(s * 0.03, 0.10, -0.08) * lift)
+	var grip := super(s, to, on, k, pole, lift)
+	shoulders = rest
 	_firm[side] = clampf(k, 0.0, 1.0)
 	var hand: Digits = loose[side]
 	var fist: Node3D = _parts["fist" + side]
+	if clear != null and clear.on and s < 0.0:      # the left arm is solved after it, and keeps off it
+		clear.now.beside.append([_joint, _elbows[side], 0.055, 0, true])
+		clear.now.beside.append([_elbows[side], fist.global_position, 0.042, 0, true])
 	hand.tick(fist.global_transform, global_position, 0.30 * (1.0 - _gone))
 	if k >= 1.0:
 		return grip
@@ -332,12 +349,134 @@ func _close(side: String, k: float) -> void:
 		(nodes[i * 2 + 1] as Node3D).global_transform = hand * Transform3D(b * Basis(Vector3.RIGHT, -bend - more), joint)
 
 
+func _bend(side: String, along: Vector3, pole: Vector3) -> Vector3:
+	var way := super(side, along, pole)
+	if clear == null or not clear.on:
+		return way
+	var coming: Array = []
+	for n: int in range(1, _poses.size()):
+		var q: Dictionary = _poses[n]
+		var left := side == "_l"
+		var trunk: Transform3D = _chests[n]
+		var hand: Vector3 = _wrists[n][0 if left else 1]
+		coming.append([trunk * (shoulders * Vector3(1 if left else -1, 1, 1)), hand, trunk.basis * (q["el" if left else "er"] as Vector3), trunk.basis])
+	return clear.elbow(side, _joint, _wrist, arms.x, arms.y, way, chest.basis, coming)
+
+
+## Hands and pole out of his own body, now and in a moment (Clearance).
+func _keep_clear(p: Dictionary, move: String, t: float) -> void:
+	var here := global_transform
+	_poses = [p]
+	_chests = [chest]
+	_wrists = [[]]
+	var moments: Array = [Clearance.moment(Anatomy.trunk(self), _leg_lines())]
+	for n: int in range(1, Clearance.LOOKS.size()):
+		var q := _soon(p, move, t, Clearance.LOOKS[n])
+		if q.is_empty():
+			break
+		_poses.append(q)
+		moments.append(_moment(q, Clearance.LIKE[n]))
+	clear.begin(here, moments, sweeping(move, t + 3.0) or sweeping(move, t))
+	var hand: float = Anatomy.FAT["hand"][0]
+	var fore: float = Anatomy.FAT["fore"][1]
+	var right: Array = []
+	var left: Array = []
+	var iron: Array = []
+	var grips: Array = []
+	var back: Vector3 = here.basis * _off_palm["_r"]
+	var back_l: Vector3 = here.basis * _off_palm["_l"]
+	var from := chest * (shoulders * Vector3(-1, 1, 1))
+	var from_l := chest * shoulders
+	for q: Dictionary in _poses:
+		var at: Vector3 = here * (q["hr"] as Vector3)
+		right.append([[at, at + back, hand, fore], [from.lerp(at + back, 0.35), at + back, -0.045, 0.0]])
+		grips.append(at)
+		var way := (here.basis * (q["way"] as Vector3)).normalized()
+		var slips: float = q["slip"]
+		iron.append([at + way * (FORK + slips - 0.10), at - way * (END - slips)])
+		if float(q["gl"]) > 0.5:
+			var on := at - way * minf(_gap_of(q), _slides) + back_l
+			right[-1].append([on - back_l, on, hand, fore])
+			right[-1].append([from_l.lerp(on, 0.35), on, -0.045, 0.0])
+		var at_l: Vector3 = here * (q["hl"] as Vector3)
+		left.append([[at_l, at_l + back_l, hand, fore], [from_l.lerp(at_l + back_l, 0.35), at_l + back_l, -0.045, 0.0]])
+	var spans := clear.span(arms.x, arms.y)
+	p["hr"] += here.basis.inverse() * clear.out("r", p["hr"], right, [[right[0][0][1], from, spans.x, spans.y]], iron if float(p["gr"]) > 0.5 else [], grips)
+	if float(p["gr"]) > 0.5:
+		p["way"] = clear.turn(p["way"])
+	var free: float = 1.0 - p["gl"]
+	if free > 0.0:
+		p["hl"] += here.basis.inverse() * clear.out("l", p["hl"], left, [[left[0][0][1], from_l, spans.x, spans.y]]) * free
+
+
+func _gap_of(p: Dictionary) -> float:
+	return minf(p["gap"], END - float(p["slip"]) - (0.14 if p["gap"] == 0.76 else 0.05))   # a move that says where the other hand goes may use all of it
+
+
+func _leg_lines() -> Array:
+	var out: Array = []
+	for s: String in ["_l", "_r"]:
+		var knee: Vector3 = _parts["shin" + s].global_position
+		out.append(["thigh", (_parts["thigh" + s] as Node3D).global_position, knee])
+		out.append(["shin", knee, _parts["foot" + s].global_transform * Vector3(0, 0.1, 0)])
+	return out
+
+
+## The trunk and the thighs of a pose that is not drawn.
+func _moment(q: Dictionary, weight: float) -> Clearance.Moment:
+	var here := global_transform
+	var hip := here * Transform3D(_turn(q["hipr"]), q["hip"])
+	var breast := hip * Transform3D(_turn(q["chestr"]), Vector3(0, 0.09, 0))
+	_chests.append(breast)
+	return Clearance.moment([["chest", breast, Anatomy.MAN_CHEST], ["hips", hip, Anatomy.HIPS], ["head", breast * Transform3D(_turn(q["headr"]), neck), Anatomy.MAN_HEAD]], [], weight)
+
+
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
+	if clear != null and clear.on:
+		_keep_clear(p, move, t)
 	var out: float = p.get("slip", 0.0)
 	long = FORK + out
-	held = -minf(p.get("gap", 0.76), END - out - (0.14 if p.get("gap", 0.76) == 0.76 else 0.05))   # a move that says where the other hand goes may use all of it
+	held = -_gap_of(p)
+	if clear != null and clear.on:
+		held = -_within(p)
 	super(p, move, t, floor_y)
+	for side: String in ["_l", "_r"]:
+		var fist: Transform3D = _parts["fist" + side].global_transform
+		_off_palm[side] = global_basis.inverse() * (fist.origin - fist * PALM)
 	_parts["sword"].global_transform = sword.translated_local(Vector3(0, -out, 0))
+
+
+## How far down the pole his left hand is: where the pose has it, or as near to that as his arm gets. The same for the next
+## moments, and with it where both his wrists will be.
+func _within(p: Dictionary) -> float:
+	var here := global_transform
+	var rise: Vector3 = here.basis * _off_palm["_l"]
+	var most := arms.x + arms.y - 0.004
+	var shifted: Vector3 = here.basis * (clear.moved.get("r", Vector3.ZERO) as Vector3)
+	var each: Array = []
+	for n: int in _poses.size():
+		var q: Dictionary = _poses[n]
+		var way: Vector3 = (here.basis * (q["way"] if n == 0 else clear.turn(q["way"])) as Vector3).normalized()
+		var grip: Vector3 = here * (q["hr"] as Vector3) + (Vector3.ZERO if n == 0 else shifted)
+		var from: Vector3 = (_chests[n] as Transform3D) * shoulders
+		var along := -(from - rise - grip).dot(way)
+		var aside := (from - rise - grip + way * along).length()
+		var spare := sqrt(maxf(0.0, most * most - aside * aside))
+		var high := maxf(0.18, minf(END - float(q["slip"]) - 0.05, along + spare))
+		each.append([_gap_of(q), grip, way, rise, from, clampf(along - spare, 0.18, high), high])
+	var gap := clear.along_pole(each) if float(p["gl"]) > 0.0 else _gap_of(p)
+	_wrists.clear()
+	for n: int in _poses.size():
+		var one: Array = each[n]
+		var on: Vector3 = (one[1] as Vector3) - (one[2] as Vector3) * clampf(minf(one[0], gap + 0.1 * n), one[5], one[6])
+		_wrists.append([(here * (_poses[n]["hl"] as Vector3)).lerp(on, clampf(_poses[n]["gl"], 0.0, 1.0)) + rise, (one[1] as Vector3) + here.basis * (_off_palm["_r"] as Vector3)])
+	_slides = gap
+	if float(p["gr"]) > 0.5:
+		for n: int in _poses.size():
+			var one: Array = each[n]
+			var slips: float = _poses[n]["slip"]
+			clear.later[n].beside = [[one[1] + one[2] * (FORK + slips - 0.10), one[1] - one[2] * (END - slips), Anatomy.FAT["pole"][0], 0, false]]
+	return gap
 
 
 func _forge() -> void:

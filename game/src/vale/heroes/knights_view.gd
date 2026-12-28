@@ -3,6 +3,7 @@ extends PiercedView
 ## One of the new knights in the Vale, man by day and wolf by night: walking, running, the change (BodyChange). Only the Reeve
 ## (ReeveSim) has blows of his own; the others stand there in a fight.
 
+var _held_up: float = 0.0       # how far something in his way keeps him from going where he wants
 var who: String
 var change: BodyChange
 var _shroud: MeshInstance3D       # black fire round him while he changes, and when he means it
@@ -126,7 +127,11 @@ func _smearing() -> bool:
 
 func _dress() -> void:
 	super()
-	rig.set("going", Vector3(sim.vel.x, 0, sim.vel.z))
+	# his legs go by what he covers, not by what he wants: against a wall they would take a step that never ends
+	var wants := Vector3(sim.vel.x, 0, sim.vel.z)
+	var went := (sim.pos - sim.prev).slide(Vector3.UP) * 60.0
+	_held_up = move_toward(_held_up, 1.0 if went.length() < wants.length() * 0.8 and sim.action == "" else 0.0, 0.2)
+	rig.set("going", wants.lerp(went.limit_length(wants.length()), _held_up))
 	if who == "reeve":
 		var busy := sim.action != "" or (sim as ValeSim).hunted()
 		_ready_t = 90 if busy else maxi(0, _ready_t - 1)
