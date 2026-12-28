@@ -234,7 +234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw = wrapf(_yaw - event.relative.x * 0.16, -180.0, 180.0)
 		_pitch = clampf(_pitch - event.relative.y * 0.10, -52.0, 4.0)
 	if hud.screen == "play" and event is InputEventMouseButton and event.pressed:
-		var what: String = {MOUSE_BUTTON_LEFT: "light", MOUSE_BUTTON_RIGHT: "heavy", MOUSE_BUTTON_MIDDLE: "lock"}.get((event as InputEventMouseButton).button_index, "")
+		var what: String = {MOUSE_BUTTON_LEFT: "light", MOUSE_BUTTON_RIGHT: "heavy", MOUSE_BUTTON_MIDDLE: "lock", MOUSE_BUTTON_XBUTTON1: "guard", MOUSE_BUTTON_XBUTTON2: "guard"}.get((event as InputEventMouseButton).button_index, "")
 		if what != "":
 			Replay.push_command({"do": what})
 	if not (event is InputEventKey and event.pressed and not event.echo):
@@ -255,7 +255,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key == KEY_E and hud.screen == "rest":
 		Replay.push_command({"do": "leave"})
 	elif hud.screen == "play":
-		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock", KEY_1: "art1", KEY_2: "art2", KEY_3: "art3"}.get(key, "")
+		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock", KEY_1: "art1", KEY_2: "art2", KEY_3: "art3", KEY_CTRL: "guard"}.get(key, "")
 		if what != "":
 			Replay.push_command({"do": what})
 
@@ -269,6 +269,8 @@ func _physics_process(_delta: float) -> void:
 		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
 	elif bot == null and Replay.mode != Replay.Mode.PLAY and hud.screen in ["play", "rest"]:
 		_follow_lock()
+		if sim is ArtsSim and not Args.has("do") and (sim as ArtsSim).guard.held != _guards():
+			Replay.push_command({"do": "unguard"} if not _guards() else {"do": "guard", "late": true})
 		if _yaw != sim.yaw or _pitch != sim.pitch:
 			Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
 	if (Args.has("do") or Args.has("push")) and _hold == 0:  # --do=60:light,85:light,120:heavy   what he does by himself, and when
@@ -307,6 +309,11 @@ func _physics_process(_delta: float) -> void:
 	if hud.screen == "rest" and sim.phase != "rest":
 		hud.screen = "play"
 		_save()
+
+
+## Whether a guard button is down now. Asked every tick, so that letting go while the game is paused is not missed.
+func _guards() -> bool:
+	return Input.is_physical_key_pressed(KEY_CTRL) or Input.is_mouse_button_pressed(MOUSE_BUTTON_XBUTTON1) or Input.is_mouse_button_pressed(MOUSE_BUTTON_XBUTTON2)
 
 
 func _follow_lock() -> void:

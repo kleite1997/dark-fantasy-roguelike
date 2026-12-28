@@ -2,12 +2,11 @@ class_name ArtPose
 extends Keyed
 ## The body of one art: drawn extremes, as in Keyed, and what a body needs besides them to have weight. A foot that stands,
 ## stands: it keeps its place in the world while he goes over it, and only leaves it in a step (`walks`). It may take up where
-## another one was left; the pole is drawn in when there is no room for it; the wolf's free hand can be laid on the pole.
+## another one was left; the wolf's free hand can be laid on the pole.
 
 const LOWER: float = 0.46           # metres down the pole from the wolf's right hand to its left
 const LETS: float = 0.86            # metres from under his hip at which a standing foot is dragged along
 
-var short: float = 0.0              # metres of the pole there is no room for
 var walks: Array = []               # [foot, tick it lifts, tick it lands, where in his own space, how high]
 var leans: Array = []               # the wolf's hands on the ground: [hand, tick it goes, tick it is down, where, until when]
 var heaves: Vector2 = Vector2.ZERO  # from when to when it stands there and gets its breath back
@@ -16,6 +15,7 @@ var _stood: Dictionary = {}         # foot -> where it is in the world
 var _from: Dictionary = {}          # and where it left the ground
 var _shown: Dictionary = {}         # the same in his own space, on tick `_now`
 var _now: float = -1.0
+var _high: float = 0.0              # how high he stood then
 
 
 ## `from`: the pose it begins in, else the one it rests in.
@@ -34,6 +34,13 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 	if t <= 1.0 or _stood.is_empty() or t < _now:
 		_stood = were.duplicate()
 		_from = were.duplicate()
+	else:   # the floor goes up and down with him; what is really under each foot is put there later (Footing)
+		for limb: String in _stood:
+			_stood[limb] += Vector3.UP * (here.origin.y - _high)
+			_from[limb] += Vector3.UP * (here.origin.y - _high)
+		for id: String in _down:
+			_down[id] += Vector3.UP * (here.origin.y - _high)
+	_high = here.origin.y
 	_now = t
 	_shown.clear()
 	var back := here.affine_inverse()
@@ -70,6 +77,15 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 		_shown[w[0]] = (keyed[w[0]] as Vector3).lerp(back * (_down.get(id, there) as Vector3), k)
 
 
+## How firmly a hand is on the ground on tick `t`, 0 to 1.
+func rests(hand: String, t: float) -> float:
+	var out := 0.0
+	for w: Array in leans:
+		if w[0] == hand and t > w[1] and t <= float(w[4]) + 6.0:
+			out = maxf(out, smoothstep(float(w[1]), float(w[2]), t) * (1.0 - smoothstep(float(w[4]), float(w[4]) + 6.0, t)))
+	return out
+
+
 func at(t: float) -> Dictionary:
 	var p := super(t)
 	if t == _now:
@@ -81,11 +97,6 @@ func at(t: float) -> Dictionary:
 		p["hip"] += Vector3(0, 0.016 * b, 0) * much
 		p["neckr"] += Vector3(4.0 * b, 0, 0) * much
 		p["jaw"] += (7.0 + 7.0 * b) * much
-	var out := "slip" if p.has("slip") else "out" if p.has("out") else ""
-	if short > 0.0 and out != "":
-		var gives := minf(short, maxf(0.0, p[out]))   # first it runs back through his hands, then the hands come back
-		p[out] -= gives
-		p["hr"] += Vector3(0, 0, -minf(0.45, short - gives))
 	var both: float = p.get("both", 0.0)
 	if both > 0.0:
 		p["hl"] = (p["hl"] as Vector3).lerp((p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * LOWER, both)

@@ -15,6 +15,11 @@ const SHAFT_AT: float = 1.0         # as ReeveSim.POINTS
 
 var kit: ArtKit = ArtKit.new()
 var doing: ArtRunner = ArtRunner.new()
+var guard: Guard:                                  # made when first asked for: the world is filled before his own parts are there
+	get:
+		if guard == null:
+			guard = Guard.new(rules["player"]["guard"])
+		return guard
 var blunt: Dictionary[StringName, Vector2i] = {}   # art -> blows still to land, ticks still to wait
 var _slot: int = 0                                 # the button he wants
 var _stick: Vector2
@@ -62,7 +67,16 @@ func _command(c: Dictionary) -> void:
 				_want = ART
 				_want_t = 14
 				_slot = slot
+		"guard":
+			guard.press(bool(c.get("late", false)))
+		"unguard":
+			guard.release()
+		"ultimate":
+			if action not in Guard.DOES or guard.lets_go(self):
+				super(c)
 		"jump":
+			if action in Guard.DOES:
+				return
 			if action != ART or not doing.busy() or not doing.art.on_ground or doing.may_strike():
 				super(c)
 		"learn":
@@ -80,11 +94,12 @@ func _command(c: Dictionary) -> void:
 
 
 func _own() -> Array:
-	return super() + [ART]
+	return super() + [ART] + Guard.DOES
 
 
 func _fill() -> void:
 	super()
+	guard.forget()
 	if doing != null:
 		doing.stop()
 		blunt.clear()
@@ -122,6 +137,8 @@ func _wants(stick: Vector2) -> void:
 			_want = ""
 	elif action == ART and doing.busy() and (_want == "dash" and doing.may_dodge() and dash_wait <= 0 and stamina > 0.0):
 		action = ""
+	elif _want == "dash" and action in Guard.DOES and guard.lets_go(self) and dash_wait <= 0 and stamina > 0.0:
+		action = ""
 	super(stick)
 
 
@@ -130,7 +147,38 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 		if not doing.busy() or not doing.may_strike() or stamina <= 0.0:
 			return false
 		action = ""
+	var what := guard.answer(self, heavy)
+	if what != "":
+		guard.begin(self, what)
+		return true
+	if action in Guard.DOES:
+		if not guard.lets_go(self) or stamina <= 0.0:
+			return false
+		action = ""
 	return super(heavy, stick)
+
+
+## Behind the shaft he goes slowly, and always with his face to them.
+func _move(stick: Vector2) -> void:
+	if not guard.covers(self):
+		super(stick)
+		return
+	super(stick * guard.n("walk"))
+	facing = guard.face
+
+
+func _meets(f: Dead) -> bool:
+	return guard.meets(self, f)
+
+
+## Hurt behind his guard: it costs him life, but he does not let go for it.
+func _bleed(amount: float, from: Vector3, source: String) -> void:
+	var safe := iframes
+	var goes := vel
+	if _hurt(amount, from, source) and phase == "run":
+		iframes = maxi(safe, iframes if iframes > int(rules["player"]["hurt_iframes"]) else 0)   # Last Breath gives more than a wound does
+		vel = goes
+		hurt_t = 0
 
 
 func _begin_art() -> bool:
@@ -147,7 +195,7 @@ func _begin_art() -> bool:
 			return true
 		if same or not doing.may_strike() or one.id in doing.chain:
 			return false
-	elif action != "" and not (_swinging() and action_t >= int(_blow_spec()["next"])):
+	elif action != "" and not (_swinging() and action_t >= int(_blow_spec()["next"])) and not guard.lets_go(self):
 		return false
 	if why_not(one) != "":
 		return false
@@ -179,6 +227,7 @@ func _enter(next: Art, enters: int) -> void:
 
 func _act() -> void:
 	super()
+	guard.act(self)
 	if action != ART or not doing.busy():
 		return
 	doing.run(self)
@@ -192,7 +241,11 @@ func _act() -> void:
 
 
 func _breathe() -> void:
+	guard.tick(self)
+	var had := stamina
 	super()
+	if guard.covers(self) and stamina > had:   # holding it up is work
+		stamina = had + (stamina - had) * guard.n("regen")
 	for id: StringName in blunt.keys():
 		blunt[id] -= Vector2i(0, 1)
 		if blunt[id].y <= 0 or blunt[id].x <= 0:
@@ -381,4 +434,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d" % [doing.art.id if doing.busy() else &"-", doing.tick]
+	return super() + " art=%s:%d guard=%s:%d:%d" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries]

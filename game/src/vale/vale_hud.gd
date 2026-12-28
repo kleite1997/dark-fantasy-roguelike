@@ -8,6 +8,7 @@ signal leave_wanted
 signal restart_wanted
 
 const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night",
+	"Left Ctrl or side button  hold to block, press just before a blow lands to parry",
 	"F  the chain, or a roll by night     Q  ultimate",
 	"R  drink a phial     Tab  lock on     E  use     M  map     Esc  pause"]
 

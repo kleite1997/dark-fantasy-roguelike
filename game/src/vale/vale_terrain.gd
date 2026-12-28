@@ -52,6 +52,12 @@ func road_near(at: Vector2) -> Vector2:
 	return best
 
 
+const HEEL: float = 0.30      # of a foot, behind the ankle
+const BROAD: float = 0.05     # metres: half its width
+const CLEAR: float = 0.02     # from a step it does not stand on
+const EDGE: float = 0.06      # metres of it that have to be on a step
+
+
 func _rise(at: Vector2, noise: FastNoiseLite) -> float:
 	var h := 3.5 + noise.get_noise_2d(at.x * 0.55, at.y * 0.55) * 15.0 + noise.get_noise_2d(at.x * 2.0 + 300.0, at.y * 2.0) * 2.5
 	var road := road_near(at)
@@ -295,6 +301,47 @@ func on_top(p: Vector3, step: float = 1.0) -> Vector3:
 	return Vector3(p.x, floor_at(p, p.y, step), p.z)
 
 
+## What a sole finds here: [how high, which way is up, how far it has to move to stand well,
+## how high it has to be to touch nothing]. `forward` goes from the ankle to the
+## tip of the foot. Blocks count at their real size. A foot that has only its edge over a step is moved off it, one with
+## more is moved on, so that none stands on nothing. Tops above `reach` are walls.
+func footing(p: Vector3, forward: Vector3, reach: float) -> Array:
+	var h := height(p.x, p.z)
+	var up := slope(p.x, p.z)
+	var normal := Vector3(-up.x, 1.0, -up.y).normalized()
+	var moves := Vector3.ZERO
+	var over := h
+	var side := Vector3(forward.z, 0, -forward.x).normalized() * BROAD
+	for b: Dictionary in _near(p, 0):
+		if b["top"] > reach or b["top"] <= h:
+			continue
+		var d := Vector3(p.x - b["pos"].x, 0, p.z - b["pos"].z)
+		var on := -CLEAR       # how far the point of the sole that is deepest in lies from the edge
+		var out := Vector3.ZERO
+		for bit: Vector3 in [Vector3.ZERO, forward + side, forward - side, side - forward * HEEL, -side - forward * HEEL]:
+			var q := d + bit
+			var in_x: float = b["half"].x - absf(q.x)
+			var in_z: float = b["half"].y - absf(q.z)
+			if minf(in_x, in_z) > on:
+				on = minf(in_x, in_z)
+				out = Vector3(signf(q.x), 0, 0) if in_x < in_z else Vector3(0, 0, signf(q.z))
+			if bit == Vector3.ZERO and minf(in_x, in_z) > 0.0:
+				on = 9.0
+				break
+		if on <= -CLEAR:
+			continue
+		if on > 0.0:
+			over = maxf(over, b["top"])
+		if on < EDGE:
+			if forward != Vector3.ZERO:
+				moves += out * (on + CLEAR)
+			continue
+		moves -= out * maxf(0.0, EDGE * 1.6 - on)
+		h = b["top"]
+		normal = Vector3.UP
+	return [h, normal, moves, maxf(h, over)]
+
+
 ## Whether this very point is inside stone, or closer to it than `skin`.
 func inside(p: Vector3, skin: float = 0.0) -> bool:
 	for b: Dictionary in _near(p, 0):
@@ -304,6 +351,37 @@ func inside(p: Vector3, skin: float = 0.0) -> bool:
 		if o["kind"] in ["pillar", "post"] and p.y < o["pos"].y + float(o.get("tall", 2.4)) + skin and Vector2(p.x - o["pos"].x, p.z - o["pos"].z).length() < o["r"] + skin:
 			return true
 	return false
+
+
+## The way out of the stone that a ball at `p` is in, sideways, to the side `mid` is on; the deepest of them if there are more.
+## What is no higher than `step` above the feet of `mid` does not count.
+func off_stone(p: Vector3, r: float, mid: Vector3, step: float = 0.0) -> Vector3:
+	var out := Vector3.ZERO
+	var deep := 0.0
+	for b: Dictionary in _near(p, 0):
+		if p.y > b["top"] or p.y < b["base"] or b["top"] <= mid.y + step:
+			continue
+		var h: Vector2 = b["half"]
+		var d := Vector2(p.x - b["pos"].x, p.z - b["pos"].z)
+		if absf(d.x) >= h.x + r or absf(d.y) >= h.y + r:
+			continue
+		var m := Vector2(mid.x - b["pos"].x, mid.z - b["pos"].z)
+		var x := h.x + r - d.x * signf(m.x) if absf(m.x) > h.x else INF   # only faces his middle is in front of
+		var y := h.y + r - d.y * signf(m.y) if absf(m.y) > h.y else INF
+		var least := minf(x, y)
+		if least < INF and least > deep:
+			deep = least
+			out = Vector3(signf(m.x) * x, 0, 0) if x <= y else Vector3(0, 0, signf(m.y) * y)
+	for o: Dictionary in _near(p, 1):
+		if o["kind"] not in ["pillar", "post"] or p.y > o["pos"].y + float(o.get("tall", 2.4)):
+			continue
+		var d := Vector2(p.x - o["pos"].x, p.z - o["pos"].z)
+		var much: float = o["r"] + r - d.length()
+		if much > deep:
+			var way := d.normalized() if d.length() > 0.02 else Vector2(mid.x - o["pos"].x, mid.z - o["pos"].z).normalized()
+			deep = much
+			out = Vector3(way.x, 0, way.y) * much
+	return out
 
 
 func _chest(at: Vector3) -> void:

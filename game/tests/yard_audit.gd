@@ -9,12 +9,14 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/yard_audit.gd -- [--only=closet] [--tell]
 ## Fails (exit 1) if any is not zero.
 
-const MOVES: Array[String] = ["run", "jump", "dash", "light", "heavy", "third", "art1", "art2", "art3", "ultimate", "change"]
+const MOVES: Array[String] = ["run", "jump", "dash", "light", "heavy", "third", "art1", "art2", "art3", "ultimate", "change", "block", "parry", "reel"]
+const GUARDS: Array[String] = ["block", "parry", "reel"]   # struck from behind the way he goes, so that what is there is at his back
 const WHAT: Array[String] = ["stone", "beyond", "jumps", "sunk", "stuck", "ends", "idle"]
 const FASTEST: float = 1.3          # metres in one tick: the chain pulls him at 0.9
 const CROSSED: Array[String] = ["passage", "door", "ramp", "stairs", "terraces", "gap", "pillar"]   # he must be able to run past these
 
 var tells: bool = false
+var met: Dictionary = {}            # what his guard really did meanwhile: with nothing in it, nothing was tried
 
 
 func _initialize() -> void:
@@ -39,6 +41,8 @@ func _initialize() -> void:
 		for night: bool in [false, true]:
 			for turn: float in [0.0, 0.45, -0.45, PI * 0.5]:
 				for move: String in MOVES:
+					if night and move in GUARDS:   # the wolf has none
+						continue
 					for near: bool in [false, true]:
 						runs += 1
 						var got: Dictionary = _throw(sim, station, night, turn, move, near)
@@ -56,8 +60,32 @@ func _initialize() -> void:
 		var past := "" if station not in CROSSED else "  passed by both" if _crosses(sim, station, false) and _crosses(sim, station, true) else "  NOT PASSED"
 		bad += 1 if past.contains("NOT") else 0
 		print("%-18s %s   the dead in stone %d%s" % [station, "  ".join(WHAT.map(func(w: String) -> String: return "%s %d" % [w, sum[w]])), dead, past + ("" if waits == 0 else "  no room for the change %d times" % waits)])
-	print("%d runs, %d faults" % [runs, bad])
+	print("%d runs, %d faults, his guard: %s" % [runs, bad, met])
 	quit(1 if bad > 0 or runs == 0 else 0)
+
+
+## The Sexton's scoop, the hardest blow a guard can take, from the other side of him than the stone; and what he does about it.
+func _struck(sim: YardSim, move: String, beat: int) -> Array:
+	var ahead := sim.stick_to_world(Vector2(0, 1)).normalized()
+	if beat == 2:
+		sim.foes.clear()
+		var f := sim.spawn("sexton" if move != "parry" else "warden", sim.terrain.grounded(sim.pos - ahead * 2.6)) as ValeSim.Dead
+		f.rise = 0
+		f.hp = 90000.0
+		f.max_hp = f.hp
+		f.face = Vector2(ahead.x, ahead.z)
+		f.blow = sim.rules["foes"][f.kind]["blows"][0]
+		sim._to(f, "windup")
+		f.windup = 14
+		f.windup_len = 14
+		sim.lock = f
+	if move == "reel" and beat > 2 and beat < 20:
+		sim.stamina = 1.0
+	if beat == (2 if move != "parry" else 10):
+		return [{"do": "guard"}]
+	if beat in [28, 30]:
+		return [{"do": "unguard"} if beat == 28 else {"do": "light"}]
+	return []
 
 
 func _throw(sim: YardSim, station: String, night: bool, turn: float, move: String, near: bool) -> Dictionary:
@@ -77,12 +105,18 @@ func _throw(sim: YardSim, station: String, night: bool, turn: float, move: Strin
 		sim.hp = 100.0
 		sim.stamina = 100.0
 		sim.blunt.clear()
-		var asked: Array = [{"do": move}] if t % 40 == 2 and move not in ["run", "change"] and (move != "ultimate" or t < 10) else []
+		var asked: Array = [{"do": move}] if t % 40 == 2 and move not in ["run", "change"] + GUARDS and (move != "ultimate" or t < 10) else []
 		var hour := sim.clock
+		if move in GUARDS:
+			asked = _struck(sim, move, t % 40)
+			way = Vector2(0, 1) if t % 40 < 2 else Vector2.ZERO
 		sim.step(way, asked)
 		if move != "change":
 			sim.clock = hour
-		began = began or sim.action != "" or sim.dash_t > 0 or sim.dark_t > 0 or sim.busy()
+		for e: Dictionary in sim.events:
+			if e["e"] in ["guarded", "parried", "guard_broken", "riposte", "shove"]:
+				met[e["e"]] = int(met.get(e["e"], 0)) + 1
+		began = began or sim.action != "" or sim.dash_t > 0 or sim.dark_t > 0 or sim.busy() or move in GUARDS and sim.guard.held
 		sim.events.clear()
 		var before: Dictionary = out.duplicate()
 		var gone := Vector2(sim.pos.x - sim.prev.x, sim.pos.z - sim.prev.z).length()
