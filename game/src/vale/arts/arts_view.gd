@@ -94,6 +94,13 @@ func _in_the_way(pose: ArtPose) -> float:
 	return most
 
 
+func _tears() -> bool:
+	var one := art()
+	if one == null:
+		return super()
+	return one.blows.any(func(b: ArtBlow) -> bool: return sim.action_t >= b.first - 6 and sim.action_t <= b.last + 3)
+
+
 ## What strikes. If it is not the fork, it is all that is between its two hands.
 func _iron() -> Array:
 	var one := art()
@@ -122,9 +129,7 @@ func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:
 		_rings.append({"at": at + dir * maxf(0.0, b.ahead * (sim as ValeSim).vale().stopped_at(at, at + dir * b.ahead) - 0.1), "blow": b, "art": e["id"], "t": 0})
 	var struck := at + dir * minf(2.0, b.reach * 0.6) + Vector3.UP
 	if e["opens"] and b.mark in [ArtBlow.Mark.CRACK, ArtBlow.Mark.DOWN]:   # it goes into the ground, hit or not
-		var down := at + dir * b.reach * 0.62
-		if (sim as ValeSim).vale().stopped_at(at, down) >= 1.0:
-			stage.ground(ImpactProfile.of(b.weight, _wild(), String(e["id"])), down, dir, 1.6 + 0.5 * b.weight)
+		stage.ground(ImpactProfile.of(b.weight, _wild(), String(e["id"])), at, dir, b.reach * 0.62, 1.6 + 0.5 * b.weight)
 		shake = maxf(shake, 0.12 * b.weight)
 	if not e["hit"]:
 		return 0
@@ -162,7 +167,7 @@ func _ripple() -> void:
 			var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + 0.5 * (int(r["t"]) % 4)) / 9.0)
 			var to: Vector3 = r["at"] + way * far
 			if (sim as ValeSim).vale().stopped_at(r["at"], to) >= 1.0:
-				_slabs(sim.terrain.grounded(to), 2)
+				_slabs((sim as ValeSim).vale().on_top(to), 2)
 
 
 var _rings_t: int = 0

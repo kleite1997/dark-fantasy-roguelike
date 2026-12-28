@@ -290,6 +290,11 @@ func stopped_at(a: Vector3, b: Vector3, over: float = CHEST, wide: float = 0.0) 
 	return least
 
 
+## The same spot on whatever carries someone who stands at that height: a step, a terrace, or the bare ground.
+func on_top(p: Vector3, step: float = 1.0) -> Vector3:
+	return Vector3(p.x, floor_at(p, p.y, step), p.z)
+
+
 ## Whether this very point is inside stone, or closer to it than `skin`.
 func inside(p: Vector3, skin: float = 0.0) -> bool:
 	for b: Dictionary in _near(p, 0):

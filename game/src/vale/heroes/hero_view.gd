@@ -13,13 +13,18 @@ var _jerks: Dictionary = {}   # foe id -> Jerk: how the struck take it
 var _drawn: Dictionary = {}   # foe id -> where he was last drawn
 var _strokes: int = 0         # places of the stroke already in the wake
 var _stroke_t: int = -9
+var _claw_t: int = -9         # the same for his bare hands
 var _settle: float = 0.0      # what the last blow takes off the shake, a second, beyond what it loses anyway
 var _ahead: float = 0.0       # seconds those who were not struck are drawn ahead of the game: only the two of a blow stop dead
+var _leads: Dictionary = {}   # foe id -> [metres he is drawn ahead, how far his walk is]
+var _breath: float = 0.0      # seconds the stop of the last blow still lasts; a pause is no blow
+var _eased: float = 0.0       # the shake `_settle` was meant for: a stronger one from elsewhere goes at its own pace
 var _walks: Dictionary = {}   # foe id -> [his walk at the last tick, what a tick adds to it]
 var _delta: float = 0.0
 var _still: float = 0.0       # seconds the world has been holding its breath
 
 const AHEAD: float = 0.15     # the most of it
+const EASES: float = 5.0      # metres a second between where the game has someone and where he is drawn
 
 
 class Jerk:
@@ -70,13 +75,13 @@ func setup(p_sim: HordeSim) -> void:
 
 func draw(delta: float, between: float, cam: Camera3D) -> void:
 	_delta = delta
+	if shake > _eased + 0.001:
+		_settle = 0.0
 	shake = maxf(0.0, shake - delta * _settle)
 	super(delta, between, cam)
-	var carried := {}
-	for id: int in _jerks:
-		if _drawn.has(id):
-			carried[id] = _drawn[id] - (_jerks[id] as Jerk).from
-	stage.draw(delta, carried)
+	_eased = shake
+	_breath = maxf(0.0, _breath - delta)
+	stage.draw(delta, _drawn)
 
 
 func _draw_hero(between: float, cam: Camera3D) -> void:
@@ -116,13 +121,25 @@ func _weighs() -> int:
 
 ## Where the iron, or the claws, really went this tick.
 func _leave_wake() -> void:
-	if rig.smears or rig.strokes == _strokes or rig._trail.is_empty():
+	if rig.smears:
+		return
+	var hands := _claws()
+	for i: int in hands.size():
+		stage.trail(ImpactProfile.of(_weighs(), true), hands[i][0], hands[i][1], hands[i][2], true, sim.t - _claw_t > 2, i + 1)
+	if not hands.is_empty():
+		_claw_t = sim.t
+	if rig.strokes == _strokes or rig._trail.is_empty():
 		return
 	var one: Array = rig._trail[0]
 	var fresh := sim.t - _stroke_t > 2 or rig._trail.size() < 2 or (rig._trail[1][0] as Vector3).distance_to(one[0]) > 2.4
 	stage.trail(ImpactProfile.of(_weighs(), _wild()), one[0], one[1], one[2], _wild(), fresh)
 	_strokes = rig.strokes
 	_stroke_t = sim.t
+
+
+## Each hand that is tearing through someone right now: [the points of its claws, half how wide they stand, its wrist].
+func _claws() -> Array:
+	return []
 
 
 ## Both ends of what he strikes with, or twice the same place if it is his hands.
@@ -172,10 +189,10 @@ func _open_wounds(struck: Array, iron: Array, at: Vector3, vel: Vector3, p: Impa
 			var beside := (two[1] - two[0]).slide(Vector3.UP)
 			if beside.length() > 0.05:
 				out = (out + beside.normalized()).normalized()
-		places.append([gap, where + out * (0.30 if foe == null else clampf(foe.radius * 0.75, 0.24, 0.7)), out, int(hit[1]) if foe != null else -2])
+		places.append([gap, where + out * (0.30 if foe == null else clampf(foe.radius * 0.75, 0.24, 0.7)), out, int(hit[1]) if foe != null else -2, foot])
 	places.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for i: int in mini(places.size(), 4):
-		stage.wound(p, places[i][1], vel, places[i][2], _wild(), places[i][3], impact.due * (1.0 if i == 0 else 0.45), i == 0)
+		stage.wound(p, places[i][1], vel, places[i][2], _wild(), places[i][3], impact.due * (1.0 if i == 0 else 0.45), i == 0, places[i][4])
 	return places[0][1] if not places.is_empty() else at
 
 
@@ -213,6 +230,8 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	shake = maxf(shake, p.n("jolt"))
 	shake_way = way
 	_settle = p.n("settle") - 2.2
+	_eased = shake
+	_breath = (impact.stop + 3) / 60.0
 	for hit: Array in struck:
 		_take_it(hit[1], p)
 	return impact.stop
@@ -235,10 +254,11 @@ func _take_it(id: int, p: ImpactProfile) -> void:
 
 
 ## Only the two of a blow stop dead. The rest of the fight goes on through it, drawn a little ahead, and lets the game catch
-## up; but never someone who is winding up: when he will strike must be true.
+## up; but never someone who is winding up or striking: when he strikes, and where, must be true.
 func _draw_foes(between: float) -> void:
 	super(between)
-	_ahead = minf(AHEAD, _still) if _still > 0.02 else maxf(0.0, _ahead - _delta * 0.7)
+	_ahead = minf(AHEAD, _ahead + _delta) if _still > 0.02 and _breath > 0.0 else maxf(0.0, _ahead - _delta * 0.7)
+	var leads := {}
 	for id: int in _jerks.keys():
 		var j: Jerk = _jerks[id]
 		j.t += _delta if _still < 0.02 else 0.0
@@ -257,24 +277,35 @@ func _draw_foes(between: float) -> void:
 		var was := mm.get_instance_transform(i)
 		was.origin = f.prev.lerp(f.pos, between)
 		if _jerks.has(f.id):
-			was = _jerked(_jerks[f.id], was)
-		elif _ahead > 0.0 and f.windup == 0 and f.flash == 0:
-			was.origin += ((f.pos - f.prev) * 60.0 * _ahead).limit_length(0.5)
-			c.r += float(_walks[f.id][1]) * 60.0 * _ahead if _walks.has(f.id) else 0.0
+			was = _jerked(_jerks[f.id], was, f.windup > 0)
+		else:
+			var to := Vector3.ZERO
+			var step := 0.0
+			if _ahead > 0.0 and f.windup == 0 and f.flash == 0 and (not f is ValeSim.Dead or (f as ValeSim.Dead).state != "strike"):
+				to = ((f.pos - f.prev) * 60.0 * _ahead).limit_length(0.5)
+				step = float(_walks[f.id][1]) * 60.0 * _ahead if _walks.has(f.id) else 0.0
+			var lead: Array = _leads.get(f.id, [Vector3.ZERO, 0.0])
+			lead = [(lead[0] as Vector3).move_toward(to, _delta * EASES), move_toward(lead[1], step, _delta * 12.0)]
+			if lead[0] != Vector3.ZERO or lead[1] != 0.0:
+				leads[f.id] = lead
+				was.origin += lead[0]
+				c.r += lead[1]
 		mm.set_instance_custom_data(i, c)
 		mm.set_instance_transform(i, was)
 		_drawn[f.id] = was.origin
+	_leads = leads
 
 
-func _jerked(j: Jerk, was: Transform3D) -> Transform3D:
+## `winds`: he is about to strike all the same. He bends, but stands where he is.
+func _jerked(j: Jerk, was: Transform3D, winds: bool = false) -> Transform3D:
 	var t := maxf(0.0, j.t - j.hang)
 	var give := 1.0 - pow(1.0 - minf(1.0, (j.t + _still * 0.6) / 0.05), 2.0)      # he folds round it at once
 	var bent := j.lean * give * exp(-t * 6.0) * cos(t * 13.0)
 	var turned := j.twist * give * exp(-t * 5.0) * cos(t * 9.0)
 	var at := was.origin
-	if j.from.distance_to(at) < 3.0:
+	if not winds and j.from.distance_to(at) < 3.0:
 		at = j.from.lerp(at, smoothstep(0.0, 0.09, t))
-	if _still > 0.02:
+	if not winds and _still > 0.02:
 		at += j.way * 0.03 * sin(_still * 190.0) * exp(-_still * 9.0)
 	return Transform3D(Basis(Vector3.UP.cross(j.way).normalized(), bent) * Basis(Vector3.UP, turned) * was.basis, at)
 

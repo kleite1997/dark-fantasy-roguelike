@@ -10,6 +10,8 @@ static func run(host: Node, check: Callable) -> void:
 	_turns(check)
 	_shown(host, check)
 	_in_the_world(host, check)
+	_where_it_met(host, check)
+	_claws(host, check)
 	_only_the_two(host, check)
 	_changes(host, check)
 
@@ -20,10 +22,14 @@ static func _profiles(check: Callable) -> void:
 	check.call("every number has one value for each of the five strengths", levels.values().all(func(row: Array) -> bool: return row.size() == ImpactProfile.STRENGTHS))
 	var known := true
 	for change: Dictionary in (table["forms"] as Dictionary).values() + (table["blows"] as Dictionary).values():
+		if change.has("like"):
+			known = known and (table["blows"] as Dictionary).has(change["like"])
+			continue
 		for what: String in (change["times"] as Dictionary).keys() + (change["set"] as Dictionary).keys():
 			known = known and levels.has(what)
 	check.call("no form and no blow changes a number that does not exist", known)
 	var names: Array = ArtBook.open().arts.keys().map(func(id: StringName) -> String: return String(id))
+	check.call("every art that strikes has a profile", ArtBook.open().arts.values().all(func(a: Art) -> bool: return a.blows.is_empty() or (table["blows"] as Dictionary).has(String(a.id))))
 	check.call("each of the six arts has a profile of its own", ["guard_piercer", "headsmans_reap", "iron_verdict", "abyssal_fury", "beast_charge", "earthbreaker"].all(func(id: String) -> bool: return id in names and (table["blows"] as Dictionary).has(id)))
 	var climbs := true
 	for what: String in ["screen.long", "stop", "rest", "jolt", "sparks.many", "drops.many", "wound.long", "light.energy", "recoil.lean", "wake.wide"]:
@@ -137,7 +143,7 @@ static func _in_the_world(host: Node, check: Callable) -> void:
 	at = land.grounded(at) + Vector3.UP * 1.1
 	var p := ImpactProfile.of(HitImpact.LAST, true)
 	stage.wound(p, at, into * 12.0, -into, true, 1, 1.0)
-	stage.ground(p, at, into)
+	stage.ground(p, at - Vector3.UP * 1.1, into, 2.0)
 	var shown: bool = stage._lamp_much > 0.0 and not stage.ribbons.bands.is_empty()
 	var through := false
 	var under := false
@@ -145,12 +151,15 @@ static func _in_the_world(host: Node, check: Callable) -> void:
 	for i: int in 260:
 		stage.draw(1.0 / 60.0, {})
 		var n := 0
-		for kind: int in [ImpactSpray.SPARK, ImpactSpray.DROP, ImpactSpray.CHIP]:
+		for kind: int in [ImpactSpray.SPARK, ImpactSpray.DROP, ImpactSpray.CHIP, ImpactSpray.DUST]:
 			for one: ImpactSpray.Bit in stage.spray.bits[kind]:
 				n += 1
 				through = through or (one.p - at).dot(into) > 0.5 + 0.12
 				under = under or one.p.y < land.height(one.p.x, one.p.z) - 0.001
 		most = maxi(most, n)
+	for b: ImpactRibbons.Band in stage.ribbons.bands:
+		for one: Vector3 in b.at:
+			through = through or b.bound < 0 and (one - at).dot(into) > 0.6
 	check.call("a great blow throws something, lights it and marks it", most > 20 and shown)
 	check.call("nothing it throws goes through the wall behind them", not through)
 	check.call("or under the ground", not under)
@@ -172,6 +181,90 @@ static func _in_the_world(host: Node, check: Callable) -> void:
 	check.call("without flashes no light is thrown", stage._lamp_much == 0.0)
 	Comfort.flashes = was
 	stage.free()
+
+
+## The wake is where his iron was, the wound is on the one he struck and goes with him, and what falls stays on a terrace.
+static func _where_it_met(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	for beast: bool in [false, true]:
+		var sim := ReeveSim.new(5)
+		sim.clock = sim._ends()[1] + 60 if beast else 60
+		sim.become(beast)
+		sim._fill()
+		sim.foes.clear()
+		var struck := ReeveTest._foe(sim, 1.9)
+		struck.hp = 9999.0
+		struck.max_hp = 9999.0
+		var view := KnightsView.new("reeve")
+		host.add_child(view)
+		view.setup(sim)
+		var off := 0.0
+		var laid := 0
+		var wounds := 0
+		var astray := 0.0
+		var gone := 0.0
+		for i: int in 60:
+			sim.step(Vector2.ZERO, [{"do": "light"}] if i == 5 else [])
+			var said := sim.events.duplicate()
+			sim.events.clear()
+			view.tell(said)
+			view.draw(1.0 / 60.0, 1.0, cam)
+			for b: ImpactRibbons.Band in view.stage.ribbons.bands:
+				if b.bound == struck.id:
+					wounds += 1
+					gone = maxf(gone, b.carried.length())
+					var middle := b.at[b.at.size() / 2] + b.carried - view._drawn[struck.id] as Vector3
+					astray = maxf(astray, middle.slide(Vector3.UP).length())
+			if view._stroke_t == sim.t and not view.stage._wakes[0].is_empty():
+				laid += 1
+				var tip: Vector3 = view.rig._trail[0][0]
+				off = maxf(off, view.stage._wakes[0][view.stage._wakes[0].size() / 2].at[-1].distance_to(tip))
+		var whom := "wolf" if beast else "man"
+		check.call("the %s's iron leaves a wake where it was" % whom, laid >= 3 and off < 0.35)
+		check.call("the %s's wound is on the one he struck, and goes with him" % whom, wounds >= 3 and gone > 0.05 and astray < struck.radius + 0.35)
+		sim.foes.clear()
+		view.free()
+	var land := ReeveSim.new(5).vale()
+	var stage := ImpactStage.new(land)
+	host.add_child(stage)
+	var top: Dictionary = land.blocks.filter(func(b: Dictionary) -> bool: return b["kind"] == "terrace" and b["top"] > land.height(b["pos"].x, b["pos"].z) + 0.8 and maxf(b["half"].x, b["half"].y) > 1.8)[0]
+	var on := Vector3(top["pos"].x, top["top"], top["pos"].z)
+	stage.wound(ImpactProfile.of(HitImpact.LAST, true), on + Vector3.UP, Vector3.RIGHT * 4.0, Vector3.LEFT, true, -2, 1.0)
+	stage.ground(ImpactProfile.of(HitImpact.LAST, true), on, Vector3.ZERO)
+	var sunk := false
+	for i: int in 90:
+		stage.draw(1.0 / 60.0, {})
+		for those: Array in stage.spray.bits:
+			for one: ImpactSpray.Bit in those:
+				sunk = sunk or absf(one.p.x - on.x) < top["half"].x and absf(one.p.z - on.z) < top["half"].y and one.p.y < on.y - 0.01
+	for b: ImpactRibbons.Band in stage.ribbons.bands:
+		for one: Vector3 in b.at:
+			sunk = sunk or one.y < on.y - 0.4
+	check.call("what falls on a terrace stays on it", not sunk)
+	stage.free()
+	cam.free()
+
+
+## A blow of his bare hands leaves the marks of both of them.
+static func _claws(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	var sim := ArtsTest._with(&"beast_charge")
+	var view := ArtsView.new("reeve")
+	host.add_child(view)
+	view.setup(sim)
+	sim._enter(ArtBook.open().arts[&"beast_strike"], 0)
+	var laid := [0, 0]
+	for i: int in 20:
+		sim.step(Vector2.ZERO, [])
+		sim.events.clear()
+		view.draw(1.0 / 60.0, 1.0, cam)
+		for hand: int in 2:
+			laid[hand] += 0 if view._claw_t != sim.t or view.stage._wakes[hand + 1].is_empty() else 1
+	check.call("claws leave a wake behind each hand", laid[0] >= 5 and laid[1] >= 5)
+	view.free()
+	cam.free()
 
 
 ## While the world is held only the two of a blow stop: another one goes on, comes back to where the game has him, and one who
@@ -204,6 +297,13 @@ static func _only_the_two(host: Node, check: Callable) -> void:
 		view.draw(1.0 / 60.0, 1.0, cam)
 	check.call("the struck stays on the iron while it holds", hangs > 0.2)
 	check.call("who is not in it goes on", view._drawn[walks.id].distance_to(walks.pos) > 0.1)
+	var before: Vector3 = view._drawn[walks.id]
+	walks.prev = walks.pos      # he stops short, in the game
+	view.draw(1.0 / 60.0, 1.0, cam)
+	check.call("and does not leap when he stops", view._drawn[walks.id].distance_to(before) < 0.1)
+	for i: int in 60:           # a pause: the same tick, for a second
+		view.draw(1.0 / 60.0, 1.0, cam)
+	check.call("nor is he left ahead by a pause", view._ahead == 0.0 and view._drawn[walks.id].distance_to(walks.pos) < 0.001)
 	check.call("who is winding up is drawn where he is", view._drawn[winds.id].distance_to(winds.pos) < 0.001)
 	for i: int in 40:
 		sim.t += 1

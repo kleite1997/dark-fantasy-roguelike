@@ -2,6 +2,7 @@ class_name ImpactProfile
 extends RefCounted
 ## Everything that can be tuned about one impact, by name. data/vale/impacts.json holds it: a table by strength, then what the
 ## man or the wolf makes of it, then what a single blow does. `times` multiplies, `set` replaces; whatever is not said stays.
+## `like`: the same as another blow.
 
 const FILE: String = "res://data/vale/impacts.json"
 const STRENGTHS: int = 5
@@ -29,7 +30,8 @@ static func _make(strength: int, wild: bool, blow: String) -> ImpactProfile:
 		one._n[what] = float(_table["levels"][what][strength - 1])
 	var changes: Array = [_table["forms"]["wolf" if wild else "man"]]
 	if blow != "":
-		changes.append(_table["blows"][blow])
+		var own: Dictionary = _table["blows"][blow]
+		changes.append(_table["blows"][own["like"]] if own.has("like") else own)
 	for change: Dictionary in changes:
 		for what: String in change["times"]:
 			one._n[what] *= float(change["times"][what])

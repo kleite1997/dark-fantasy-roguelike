@@ -187,10 +187,14 @@ func _rite() -> Array:
 	return r
 
 
-## With the Reeve everything that flies is thrown by the stage, from a place and a way; only the change keeps what it had.
+## With the Reeve everything that flies is thrown by the stage, from a place and a way. The change keeps what it had, and so
+## does the cold light of bells, embers and rest, which is no impact.
 func _dust(at: Vector3, many: int, tone: Color, speed: float) -> void:
-	if who != "reeve" or sim.turn_t > 0:
+	if who != "reeve" or sim.turn_t > 0 or tone.b > tone.r * 1.2 and tone.b > 0.3:
 		super(at, many, tone, speed)
+		return
+	if tone.r > tone.g * 2.5:      # blood
+		stage.spray.throw(ImpactSpray.DROP, many, at, Vector3.UP, 1.2, speed * 0.8, 0.032, 1.6, ImpactStage.BLOOD, 0.1)
 		return
 	for i: int in ceili(many / 3.0):
 		var out := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
@@ -255,15 +259,13 @@ func tell(events: Array[Dictionary]) -> int:
 				if e["hit"]:
 					hold = maxi(hold, _landed(HitImpact.HEAVY if down else HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9) + 1)
 				if down:
-					stage.ground(ImpactProfile.of(HitImpact.HEAVY, true, "reaved"), e["pos"] + e["dir"] * 2.2, e["dir"])
+					stage.ground(ImpactProfile.of(HitImpact.HEAVY, true, "reaved"), e["pos"], e["dir"], 2.2)
 					shake = maxf(shake, 0.4)
 			"hewn":  # the ground goes, all the way along
-				for i: int in 7:
-					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (1.6 + 0.75 * i))
-					_slabs(at, 3)
-				stage.ground(ImpactProfile.of(HitImpact.SPECIAL, true, "hewn"), e["pos"] + e["dir"] * 1.8, e["dir"], 5.0)
+				_furrow(e["pos"], e["dir"], 1.6, 7, 3)
+				stage.ground(ImpactProfile.of(HitImpact.SPECIAL, true, "hewn"), e["pos"], e["dir"], 1.8, 5.0)
 				_hung(e["pos"] + Vector3.UP * 0.8, e["dir"], 5.2, 2.2, true, 1.45)
-				_dust(e["pos"] + e["dir"] * 2.0, 12, Color(0.13, 0.115, 0.125), 7.0)
+				_dust(e["pos"] + e["dir"] * 2.0 * stage.land.stopped_at(e["pos"], e["pos"] + e["dir"] * 2.5), 12, Color(0.13, 0.115, 0.125), 7.0)
 				shake = maxf(shake, 0.6)
 				hold = maxi(hold, _landed(HitImpact.SPECIAL if e["n"] > 1 else HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 2.0 + Vector3.UP * 0.7) + 1 if e["hit"] else 3)
 			"clawed":
@@ -272,10 +274,8 @@ func tell(events: Array[Dictionary]) -> int:
 			"sawn":
 				_hung(sim.pos + Vector3.UP * 0.55, sim.action_face.rotated(Vector3.UP, sim.action_t * 0.41), 2.8, 3.6, true, 0.2)
 			"fell":  # it splits the ground on in front of him
-				for i: int in 4:
-					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (2.2 + 0.75 * i))
-					_slabs(at, 2)
-				stage.ground(ImpactProfile.of(HitImpact.HEAVY, false, "fell"), e["pos"] + e["dir"] * 2.2, e["dir"], 2.8)
+				_furrow(e["pos"], e["dir"], 2.2, 4, 2)
+				stage.ground(ImpactProfile.of(HitImpact.HEAVY, false, "fell"), e["pos"], e["dir"], 2.2, 2.8)
 			"shafted":  # wood on bone: dust, no blood
 				_dust(e["pos"] + Vector3.UP, 4, Color(0.42, 0.36, 0.32), 3.0)
 			"snared":
@@ -290,6 +290,15 @@ func tell(events: Array[Dictionary]) -> int:
 				stage.ground(ImpactProfile.of(HitImpact.SPECIAL, _wild(), "slammed"), e["pos"], Vector3.ZERO)
 				hold = maxi(hold, _landed(HitImpact.SPECIAL, {}, events, e["pos"] + Vector3.UP * 0.8))
 	return hold
+
+
+## The ground goes in `many` places on from him, up to the first stone.
+func _furrow(from: Vector3, dir: Vector3, first: float, many: int, each: int) -> void:
+	for i: int in many:
+		var to := from + dir * (first + 0.75 * i)
+		if stage.land.stopped_at(from, to + dir * 0.3) < 1.0:
+			return
+		_slabs(stage.land.on_top(to), each)
 
 
 func _tick_rig(floor_y: float) -> void:
@@ -342,6 +351,19 @@ func _iron() -> Array:
 		return super()
 	var y := pole.global_basis.y.normalized()
 	return [pole.global_position + y * 0.5, pole.global_position - y * (HeroReeve.FORK + 0.12)]
+
+
+func _claws() -> Array:
+	if not rig is WolfReeve or sim.turn_t > 0 or WolfReeve.FORKED.has(_move_now()) or not _tears():
+		return []
+	return ["_r", "_l"].map(func(s: String) -> Array:
+		var hand := (rig._parts["fist" + s] as Node3D).global_transform
+		return [hand * Vector3(0, -0.34, 0.06), hand.basis.x.normalized() * 0.09, hand.origin])
+
+
+## Whether bare hands are in the middle of a blow.
+func _tears() -> bool:
+	return sim.action == "attack" and sim.action_t >= me().action_hit - 5 and sim.action_t <= me().action_hit + 3
 
 
 func _wild() -> bool:
