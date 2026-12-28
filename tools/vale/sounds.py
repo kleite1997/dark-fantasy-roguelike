@@ -368,8 +368,25 @@ def night():
     save("loop_night", 0.7 * unit(low) + unit(ring_mix(s, cries)) * 0.55 + 0.22 * ring_noise(s, 200, 700) * slow(s, 9, 0.0, 1.0, 22), 0.6, True)
 
 
+# --- the pole in the way ------------------------------------------------------------------------------
+
+def defence():
+    for i in range(2):  # held: old wood takes it, the iron on it only rattles
+        x = mix((thump(210 - i * 24, 74, 0.24, 0.05), 0, 1.0), (modes([286 + i * 22, 517, 903], [0.07, 0.05, 0.03], [0.8, 0.5, 0.3], 0.3), 0, 0.7),
+                (click(1500 + i * 300, 0.06, 0.008), 0, 0.8), (modes([2140, 3380], [0.05, 0.03], [0.4, 0.2], 0.2), 0.006, 0.25), (debris(0.12, 5, 600, 1800, 0.05), 0.02, 0.3))
+        save(f"guard_{i + 1}", push(x, 2.0), 0.7)
+    # turned aside: short, dry, high, and nothing after it
+    x = mix((click(4300, 0.04, 0.003), 0, 1.0), (modes([1870, 2960, 4410, 6230], [0.11, 0.08, 0.05, 0.03], [0.7, 0.6, 0.4, 0.25], 0.42), 0, 0.8),
+            (thump(180, 70, 0.14, 0.03), 0, 0.6), (swept(0.22, [5200, 2600, 1100], 0.4) * env(0.22, 0.02, 0.05), 0.012, 0.35))
+    save("parry", push(x, 1.8), 0.85)
+    # beaten down: the wood gives, and he with it
+    x = mix((thump(130, 36, 0.6, 0.15), 0, 1.3), (band(white(0.25), 200, 1300) * env(0.25, 0.001, 0.04), 0, 0.9), (debris(0.30, 14, 500, 2600, 0.07), 0.005, 0.9),
+            (modes([233, 411, 742], [0.10, 0.07, 0.04], [0.8, 0.5, 0.3], 0.4), 0, 0.6))
+    save("guard_break", push(x, 2.8), 0.9)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for part in (her, warnings, dead, fate, loops, night):
+    for part in (her, warnings, dead, fate, loops, night, defence):
         if len(sys.argv) < 2 or part.__name__ in sys.argv[1:]:
             part()

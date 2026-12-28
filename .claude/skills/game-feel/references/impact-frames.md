@@ -25,6 +25,9 @@ particles. Keanu's brief of 2026-12-28: nothing may look laid over the game. Thi
    gouges. A strength is told by hold, hang, shake, length of the wound and what the ground does, not by more light.
 5. Real time for the look; fight ticks for rest, crowd and hold. A hold that depends on drawn time breaks replays.
 6. Shake decays by its own rate per strength (`settle`). A stronger shake from elsewhere takes its own pace back.
+7. Defence (`KnightsView._met`, `ImpactStage.clash`): events `guarded`, `parried`, `guard_broken` with `pos`, `dir`, `id`, `force`. No blood, no wound,
+   no dark. Held: sparks up and off, chips of wood, dust from under his feet, felt by `force` (13 light, 28 heavy, 50 special). Parry: one dry fan to the
+   side, longest stop, the enemy turned away. Broken: everything goes the way of the blow. Sounds: `tools/vale/sounds.py defence`.
 
 ## What failed
 - Whole-screen filters, pale outlines, radial strokes, crescents hung in the air at a fixed angle: all read as graphics on glass.

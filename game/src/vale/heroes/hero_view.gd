@@ -325,11 +325,15 @@ func _feel(events: Array[Dictionary]) -> void:
 		way = way.normalized() if way.length() > 0.3 else (f.pos - sim.pos).slide(Vector3.UP).normalized()
 		if way == Vector3.ZERO:
 			continue
-		var j := Jerk.new()
-		j.way = way
-		j.from = _drawn.get(f.id, f.pos)
-		j.lean = clampf(0.10 + float(e["n"]) * 0.004, 0.12, 0.35) / maxf(1.0, f.mass * 0.45)
-		_jerks[f.id] = j
+		_begin_jerk(f, way, clampf(0.10 + float(e["n"]) * 0.004, 0.12, 0.35) / maxf(1.0, f.mass * 0.45))
+
+
+func _begin_jerk(f: HordeSim.Foe, way: Vector3, lean: float) -> void:
+	var j := Jerk.new()
+	j.way = way
+	j.from = _drawn.get(f.id, f.pos)
+	j.lean = lean
+	_jerks[f.id] = j
 
 
 func _slabs(at: Vector3, many: int = 16) -> void:

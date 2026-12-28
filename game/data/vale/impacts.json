@@ -64,6 +64,11 @@
 		"beast_strike": {"like": "beast_charge"},
 		"gored": {"times": {"wound.long": 0.5, "sparks.cone": 0.5, "drops.cone": 0.6}, "set": {}},
 		"stabbed": {"times": {"wound.long": 0.5, "sparks.cone": 0.5}, "set": {}},
+		"guarded": {"times": {"sparks.many": 0.6, "sparks.cone": 2.6, "sparks.speed": 1.1, "sparks.life": 0.8, "jolt": 0.8, "light.energy": 0.5, "recoil.lean": 0.4, "recoil.twist": 0.4, "chips.many": 0.5}, "set": {"drops.many": 0, "wound.marks": 0, "wound.cross": 0, "screen.ink": 0, "screen.bend": 0, "screen.contrast": 0}},
+		"parried": {"times": {"sparks.many": 1.7, "sparks.cone": 0.7, "sparks.speed": 1.4, "jolt": 0.7, "dust.many": 0.4, "recoil.lean": 1.3, "recoil.twist": 2.2}, "set": {"stop": 6, "hang": 2, "settle": 4.5, "chips.many": 0, "drops.many": 0, "wound.marks": 0, "wound.cross": 0, "screen.ink": 0, "screen.bend": 0, "screen.contrast": 0}},
+		"guard_broken": {"times": {"sparks.many": 0.4, "chips.many": 1.5, "dust.many": 1.4, "jolt": 1.1, "light.energy": 0.4, "recoil.lean": 0, "recoil.twist": 0}, "set": {"stop": 5, "drops.many": 0, "wound.marks": 0, "wound.cross": 0, "screen.ink": 0, "screen.bend": 0, "screen.contrast": 0}},
+		"riposte": {"times": {"wound.long": 0.5, "wound.wide": 1.4, "sparks.cone": 0.5, "sparks.speed": 1.3, "drops.cone": 0.5, "drops.speed": 1.2, "recoil.lean": 1.3, "recoil.twist": 0.4}, "set": {}},
+		"shove": {"times": {"sparks.many": 0.3, "dust.many": 2.0, "recoil.lean": 1.6, "light.energy": 0.3}, "set": {"drops.many": 0, "wound.marks": 0, "wound.cross": 0}},
 		"howled": {"times": {}, "set": {"screen.long": 0.62, "screen.wide": 1.30, "screen.reach": 0.65, "screen.ink": 0.87, "screen.contrast": 1.0, "screen.bend": 0.025, "screen.edge": 0.5, "screen.lines": 1.0}},
 		"driven": {"times": {}, "set": {"screen.long": 0.30, "screen.wide": 0.50, "screen.reach": 0.31, "screen.ink": 0.56, "screen.contrast": 0.5, "screen.bend": 0.005, "screen.edge": 0.2, "screen.lines": 0.95}}
 	}

@@ -238,7 +238,7 @@ func _hung(at: Vector3, dir: Vector3, r: float, arc: float, heavy: bool, lean: f
 func tell(events: Array[Dictionary]) -> int:
 	if who != "reeve":
 		return super(events)
-	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed", "hewn", "reaved"]):
+	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed", "hewn", "reaved", "riposte"]):
 		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
 	var broken := events.filter(func(e: Dictionary) -> bool: return e["e"] == "broken")
 	var hold := super(events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken"))
@@ -268,6 +268,16 @@ func tell(events: Array[Dictionary]) -> int:
 				_dust(e["pos"] + e["dir"] * 2.0 * stage.land.stopped_at(e["pos"], e["pos"] + e["dir"] * 2.5), 12, Color(0.13, 0.115, 0.125), 7.0)
 				shake = maxf(shake, 0.6)
 				hold = maxi(hold, _landed(HitImpact.SPECIAL if e["n"] > 1 else HitImpact.HEAVY, e, events, e["pos"] + e["dir"] * 2.0 + Vector3.UP * 0.7) + 1 if e["hit"] else 3)
+			"guarded":   # heavier blows are felt more, up to what a great one of his own would be
+				var force := float(e["force"])
+				hold = maxi(hold, _met(e, HitImpact.LIGHT if force < 20.0 else HitImpact.HEAVY if force < 42.0 else HitImpact.SPECIAL))
+			"parried":
+				hold = maxi(hold, _met(e, HitImpact.CRIT))
+			"guard_broken":
+				hold = maxi(hold, _met(e, HitImpact.SPECIAL))
+			"riposte", "shove":
+				if e["hit"]:
+					hold = maxi(hold, _landed(HitImpact.CRIT if e["e"] == "riposte" else HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.1) + 1)
 			"clawed":
 				for i: int in 3:  # three claws, three marks
 					_hung(e["pos"] + Vector3.UP * (0.15 + 0.42 * i), e["dir"], 2.9 - 0.25 * absi(i - 1), 1.9, false, 0.55 if sim.combo == 2 else -0.55)
@@ -290,6 +300,32 @@ func tell(events: Array[Dictionary]) -> int:
 				stage.ground(ImpactProfile.of(HitImpact.SPECIAL, _wild(), "slammed"), e["pos"], Vector3.ZERO)
 				hold = maxi(hold, _landed(HitImpact.SPECIAL, {}, events, e["pos"] + Vector3.UP * 0.8))
 	return hold
+
+
+## An enemy's blow has met his pole. Held, it slides up and off; parried, it goes past him to the side and takes its owner with
+## it; if the guard breaks, everything goes the way of the blow.
+func _met(e: Dictionary, want: int) -> int:
+	var what: String = e["e"]
+	impact.book(want, sim.t, false, what)
+	var p := impact.profile
+	var blow: Vector3 = e["dir"]
+	var side := blow.cross(Vector3.UP)
+	var iron := _iron()      # his pole pushes it out on the side it stands on
+	if side.dot((iron[1] as Vector3) - (iron[0] as Vector3)) < 0.0:
+		side = -side
+	var off := {"guarded": Vector3.UP * 0.8 - blow * 0.7 + side * 0.4, "parried": side + Vector3.UP * 0.35 + blow * 0.25, "guard_broken": blow + Vector3.DOWN * 0.3}[what] as Vector3
+	stage.clash(p, e["pos"], off.normalized(), blow, sim.pos)
+	shake = maxf(shake, p.n("jolt"))
+	shake_way = side if what == "parried" else blow
+	_settle = p.n("settle") - 2.2
+	_eased = shake
+	_breath = (impact.stop + 3) / 60.0
+	if what != "guard_broken":
+		var f := _foe(e["id"])
+		if f != null:
+			_begin_jerk(f, (side * 0.8 - blow * 0.6).normalized() if what == "parried" else -blow, 0.0)
+			_take_it(f.id, p)
+	return impact.stop
 
 
 ## The ground goes in `many` places on from him, up to the first stone.
