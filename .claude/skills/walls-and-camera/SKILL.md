@@ -26,19 +26,27 @@ because something moved, struck or drew without asking.
    thinner than 2.6 m is looked past; nearer than 2.2 m it goes over the shoulder. A cinematic chooses its side once and keeps it.
 8. **Shake** has a direction and tires: a combo must not add up. Multiply by `Comfort.shake`; flashes by theirs.
 9. **Night legibility** is a second light on layer `ValeView.BODIES` only. Do not raise the ambient light: Keanu wants it dark.
+   Edges come from lights behind the body (`light()` in the body shaders), in that light's colour. Never from a hard `step()` emissive
+   rim: it paints whole flat panels white, the outlines he asked to be rid of.
+10. **A crack too narrow for a body** cannot be solved by pushing it out: he goes back to the last place he stood free (`_step_clear`),
+   and an end of him that does not fit backs up along his facing (`_make_room`).
 
 ## Prove it
 
-Look with F3 (or `--colliders`); `--wall-log` prints whoever stands in stone. From `game/`, with `godot --headless --path .`:
+Look with F3 (or `--colliders`), F3 again (or `--colliders=fight`) for blows (yellow coming, red counting), path and states; `--wall-log` prints whoever stands in stone. From `game/`, with `godot --headless --path .`:
 
 | Question | Run |
 | --- | --- |
 | Is all drawn stone solid? | `--script res://tests/wall_audit.gd -- --list` |
 | Does he pass or stand in a wall? | `--script res://tests/body_audit.gd -- --every=3` (must be 0, exit 1 if not) |
+| Does he stay sound at every kind of obstacle, changing body included? | `--script res://tests/yard_audit.gd -- [--only=closet] [--tell]` (must be 0) |
 | Which parts only look inside? | `res://tests/overlap_audit.tscn -- --every=24` |
 | Does the camera clip or jump? | `--script res://tests/eye_audit.gd` |
 | Do 1, 3, 5, 10 foes overlap, or delay a command? | `--script res://tests/crowd_audit.gd` |
+| Can he and the foes be told from what is behind them? | same still with `--mask=him` or `--mask=foes`, then `python3 tools/vale/contrast.py STILL MASK` |
 | How fluid is it on a real card? | game with `-- --bench=C:/path/file.txt` |
+
+The yard is a playable place: `res://scenes/vale.tscn -- --yard=stairs`. A new kind of obstacle is a new line in `YardTerrain.STATIONS`.
 
 Keep the two apart when reporting: `body_audit` is passing through, `overlap_audit` is only the picture.
 Add a case to `wall_test.gd` for each new kind of solid or move, then film it: `--stand=x,z,yaw --push=0:1 --do=60:light --colliders`.

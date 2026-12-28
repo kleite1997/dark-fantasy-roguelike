@@ -13,6 +13,7 @@ static func run(check: Callable) -> void:
 	_pulls(check)
 	_climbs(check)
 	_change(check)
+	_tight(check)
 	_drawn(check)
 
 
@@ -173,6 +174,20 @@ static func _change(check: Callable) -> void:
 	var nose := sim.pos + sim.facing * ReeveSim.UPRIGHT[0].x
 	check.call("changing in a corner, he makes room for the wolf first", sim.beast and free and sim.vale().fits(nose, 0.3, 0.6))
 	check.call("and nobody sees him jump there", most < 0.05)
+
+
+## Where there is hardly room for him: a few throws at the worst places of the yard. All of them: tests/yard_audit.gd.
+static func _tight(check: Callable) -> void:
+	var sim := YardSim.new(5)
+	for one: Art in sim.kit.book.learnt():
+		sim.kit.grant(one.id)
+	for station: String in ["inner corner", "closet", "gap", "slot", "wedge"]:
+		var free := true
+		for night: bool in [false, true]:
+			for move: String in ["run", "jump", "heavy", "art1", "art2", "art3"]:
+				sim.stand(station, night)
+				free = free and _push(sim, move, Vector2(0, 1), 90) != Vector3.INF
+		check.call("%s: nothing he does puts him in stone" % station, free)
 
 
 ## The gate, the chapel front and the bells are drawn by hand: they must have bodies too.

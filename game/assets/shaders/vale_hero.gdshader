@@ -7,6 +7,7 @@ uniform float heat = 1.7;
 uniform float flash = 0.0;
 uniform float own = 0.34;    // how much of his colour he keeps where no light reaches
 uniform float edge = 2.5;    // lower: more of his outline catches the sky
+uniform float lit_edge = 0.22;  // how much of a light behind him catches his outline
 varying vec3 paint;
 varying float hot;
 varying vec3 part;
@@ -41,6 +42,15 @@ void fragment() {
 	ALBEDO = mix(skin, vec3(1.0, 0.95, 0.88), flash);
 	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * flash * 0.6 + skin * own * soft;
 	float rim = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), edge) * (1.0 - hot);
-	EMISSION += vec3(0.17, 0.22, 0.32) * step(0.25, rim) * (0.3 + rim) * soft * (OUTPUT_IS_SRGB ? 1.0 : 0.5);
+	EMISSION += vec3(0.17, 0.22, 0.32) * smoothstep(0.12, 0.9, rim) * 0.45 * soft;
 	ROUGHNESS = 1.0;
+}
+
+// Every light he stands in front of draws its own edge on him, in its own colour, and none where it does not reach.
+void light() {
+	float on = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += on * ATTENUATION * LIGHT_COLOR / PI;
+	float graze = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.0);
+	float behind = smoothstep(0.45, -0.6, dot(LIGHT, VIEW));
+	SPECULAR_LIGHT += graze * behind * (0.25 + 0.75 * on) * ATTENUATION * LIGHT_COLOR / PI * lit_edge;
 }

@@ -478,10 +478,19 @@ func _go(by: Vector3, r: float, step: float) -> void:
 		vel = Vector3(speed.x, vel.y, speed.y)
 
 
+var _sound: Vector3 = Vector3.INF   # the last place he stood free
+
+
 ## A step down can bring the side of something within reach that was underfoot a moment ago.
 func _step_clear() -> void:
 	if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
 		pos = vale().push_out(pos, float(rules["player"]["radius"]), float(rules["player"]["step_up"]), false)
+		if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5:   # fallen into a crack too narrow for him: he stays on its lip
+			pos = _sound
+			vel.y = 0.0
+			on_ground = true
+			return
+	_sound = pos
 
 
 ## His ends out of the walls, taking the rest of him along. His middle has the last word.
@@ -489,6 +498,8 @@ func _make_room(step: float) -> void:
 	for part: Vector2 in _length():
 		var end := pos + facing * part.x
 		var free := vale().push_out(end, part.y, step, false)
+		if not vale().fits(free, part.y - 0.02, step):   # a crack too narrow for that end: back the way it came
+			free = end - facing * signf(part.x) * 0.25
 		if not free.is_equal_approx(end):
 			var by := (free - end).limit_length(0.03 if turn_t > 0 else 0.09 if action != "" else 0.25)   # while his body changes, nobody should see him slide
 			pos = vale().travel(pos, by, float(rules["player"]["radius"]), step, false)
