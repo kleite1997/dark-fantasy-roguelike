@@ -20,8 +20,8 @@ var _back: DirectionalLight3D   # on bodies only, from behind them: a cold edge 
 var _on_layer: bool = false
 
 const BODIES: int = 1 << 9      # the layer of whoever is alive or was
-const BACK: float = 0.6
-const FRONT: float = 0.34
+const BACK: float = 0.8
+const FRONT: float = 0.56
 const SHADED: int = 12          # how many bodies have ground shadow at once, the nearest first
 
 
@@ -188,7 +188,7 @@ func _draw_hour() -> void:
 	var look := ValeHours.at(vale().clock, sim.rules["hours"])
 	(ground as ValeSet).light_as(look)
 	_back.light_energy = BACK * float(look["rim"])
-	_front.light_energy = FRONT * lerpf(1.0, 0.5, float(look["stars"]))
+	_front.light_energy = FRONT * lerpf(1.0, 0.42, float(look["stars"]))
 	_front.light_color = (look["mist_tone"] as Color).lerp(Color(1.0, 0.93, 0.84), lerpf(0.45, 0.1, float(look["stars"])))
 	for m: ShaderMaterial in _foe_mats:
 		m.set_shader_parameter("heat", look["eyes"])
