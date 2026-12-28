@@ -23,12 +23,12 @@ const KEYS: Dictionary = {
 		{"t": 28, "all": true}],
 	# Both arms are beaten off it. Two steps back, and he only stays up because the pole is still in one hand to hang on.
 	&"guard_reel": [
-		{"t": 3, "hard": true, "hip": Vector3(-0.02, 1.02, -0.14), "hipr": Vector3(6, 16, 0), "chestr": Vector3(8, 20, -10), "headr": Vector3(-6, -24, 8), "gl": 0.0, "cl": 0.0, "hl": Vector3(0.66, 1.40, 0.12), "hr": Vector3(-0.66, 1.26, 0.10), "way": Vector3(-0.80, -0.20, 0.50)},
-		{"t": 11, "hip": Vector3(-0.06, 0.94, -0.16), "hipr": Vector3(14, 8, 0), "chestr": Vector3(28, 14, -8), "headr": Vector3(6, -20, 0), "hl": Vector3(0.52, 0.98, 0.40), "hr": Vector3(-0.58, 1.04, 0.24), "way": Vector3(-0.60, 0.30, 0.62)},
-		{"t": 21, "hard": true, "hip": Vector3(-0.04, 0.80, -0.08), "hipr": Vector3(20, 0, 0), "chestr": Vector3(36, 4, -4), "headr": Vector3(4, -8, 0), "gl": 0.0, "cl": 0.5, "hl": Vector3(0.26, 0.80, 0.42), "hr": Vector3(-0.32, 1.22, 0.46), "way": Vector3(-0.08, 0.98, 0.10)},
+		{"t": 3, "hard": true, "hip": Vector3(-0.02, 1.02, -0.14), "hipr": Vector3(6, 16, 0), "chestr": Vector3(8, 20, -10), "headr": Vector3(-6, -24, 8), "gl": 0.0, "cl": 0.0, "hl": Vector3(0.66, 1.40, 0.12), "hr": Vector3(-0.68, 1.26, 0.06), "way": Vector3(-0.80, -0.20, 0.50), "gap": 0.66},
+		{"t": 11, "hip": Vector3(-0.06, 0.94, -0.16), "hipr": Vector3(14, 8, 0), "chestr": Vector3(28, 14, -8), "headr": Vector3(6, -20, 0), "hl": Vector3(0.52, 0.98, 0.40), "hr": Vector3(-0.6, 1.04, 0.2), "way": Vector3(-0.60, 0.30, 0.62), "gap": 0.66},
+		{"t": 21, "hard": true, "hip": Vector3(-0.04, 0.80, -0.08), "hipr": Vector3(20, 0, 0), "chestr": Vector3(36, 4, -4), "headr": Vector3(4, -8, 0), "gl": 0.0, "cl": 0.5, "hl": Vector3(0.3, 0.81, 0.41), "hr": Vector3(-0.32, 1.22, 0.46), "way": Vector3(-0.08, 0.98, 0.10), "gap": 0.71},
 		{"t": 34, "hip": Vector3(-0.04, 0.82, -0.08), "chestr": Vector3(32, 2, -3), "headr": Vector3(-24, -4, 0), "gl": 0.0, "hl": Vector3(0.26, 0.82, 0.42), "hr": Vector3(-0.32, 1.24, 0.46), "way": Vector3(-0.08, 0.98, 0.10)},
-		{"t": 46, "hip": Vector3(-0.02, 1.0, 0.0), "chestr": Vector3(18, 0, 0), "headr": Vector3(-14, 6, 0), "gl": 0.6, "hr": Vector3(-0.36, 1.38, 0.40), "way": Vector3(-0.40, 0.88, 0.16)},
-		{"t": 55, "gap": 0.76, "hr": Vector3(-0.37, 1.48, 0.34), "slip": 0.0, "way": Vector3(-0.6, 0.75, 0.14)},
+		{"t": 46, "hip": Vector3(-0.02, 1.0, 0.0), "chestr": Vector3(18, 0, 0), "headr": Vector3(-14, 6, 0), "gl": 0.6, "hr": Vector3(-0.34, 1.34, 0.39), "way": Vector3(-0.40, 0.88, 0.16), "gap": 0.72, "slip": 0.04},
+		{"t": 55, "gap": 0.76, "hr": Vector3(-0.4, 1.48, 0.37), "slip": 0.0, "way": Vector3(-0.62, 0.78, 0.11)},
 		{"t": 64, "all": true}],
 	# From where the parry left it: the points fall over his shoulder and go in high, the right foot with them. He stays tall.
 	&"riposte": [
