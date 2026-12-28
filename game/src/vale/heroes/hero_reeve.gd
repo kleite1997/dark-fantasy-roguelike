@@ -137,6 +137,7 @@ var _slides: float = 0.76                   # how far down the pole his left han
 var _wrists: Array = []                     # and his wrists, [left, right]
 var _off_palm: Dictionary = {"_l": Vector3(0, 0.07, 0), "_r": Vector3(0, 0.07, 0)}   # from the grip in his hand to its wrist, in his own space
 var _spun: float = 0.0
+const SHINS: float = 0.115      # metres between the middles of his shins at the least: 9 cm is touching
 const SUPPLE: float = 0.9     # how much more his empty hand gives at a run than walking
 var _hurry: float = 0.0
 var empty: bool = false       # as on the sheet: arms away from him and nothing in his hands
@@ -157,6 +158,7 @@ var _firm: Dictionary = {"_l": 0.0, "_r": 0.0}                       # and how f
 var braced: float = 0.0                      # how far he holds the shaft up before him
 var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(280, 620))
 var stride: Stride
+var _treads: bool = false      # his feet are where Gait has them this tick
 var turning: Turning = Turning.new()
 var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
 var _fore: Vector3                         # the free forearm: how far bent, how fast it goes, where the upper arm was
@@ -236,7 +238,10 @@ func _walk(p: Dictionary) -> void:
 	var shift := Vector3(0, 0, -stride.of("behind", run) * set_off)
 	var close := Vector3(lerpf(1.0, stride.of("wide", run), set_off), 1, 1.0 - set_off)   # going, neither foot is the front one
 	gait.trail = -shift.z
-	gait.tick(here, going, [p["fl"] * close + shift, p["fr"] * close + shift], _time <= 1)
+	var homes := [p["fl"] * close + shift, p["fr"] * close + shift]
+	gait.tick(here, going, homes, _time <= 1)
+	turning.turn(_time, atan2(here.basis.z.x, here.basis.z.z), going)
+	_treads = true
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at
@@ -260,7 +265,7 @@ func _walk(p: Dictionary) -> void:
 	_load.y += (fell - _load.x) * 0.10 - _load.y * 0.30
 	_load.x += _load.y
 	heft = (_load.x - fell) * float(stride.own["heft"]) * k
-	turning.lay_on(p, _time, here, going, gait, gait.span.y)
+	turning.lay_on(p, here, going, gait, homes, gait.span.y)
 	_head_at.y += turning.glance
 	_carry_round(p)
 	_arms_on(p, k, run, ph * TAU)
@@ -313,6 +318,45 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if absf(turned) > 0.1:
 		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(turned))
 	super(move, t, speed, floor_y)
+
+
+## Where the feet go says little about the shins above them when his hips are still on their way round. So they are looked at as they are
+## drawn, and a leg in the air that would touch the other goes further out.
+func _legs(p: Dictionary) -> void:
+	super(p)
+	if not _treads:
+		return
+	_treads = false
+	for i: int in 3:
+		if not _part_shins(p):
+			return
+		super._legs(p)
+
+
+func _part_shins(p: Dictionary) -> bool:
+	var l: Gait.Foot = gait.feet[0]
+	var r: Gait.Foot = gait.feet[1]
+	if l.down and r.down:
+		return false
+	var knees: Array[Vector3] = [_parts["shin_l"].global_position, _parts["shin_r"].global_position]
+	var heels: Array[Vector3] = [_parts["foot_l"].global_transform * Vector3(0, 0.10, 0), _parts["foot_r"].global_transform * Vector3(0, 0.10, 0)]
+	var near := Geometry3D.get_closest_points_between_segments(knees[0], heels[0], knees[1], heels[1])
+	var aside := hips.basis.x.normalized()
+	var off := near[0] - near[1]
+	var room := off.length() * (1.0 if off.dot(aside) > 0.0 else -1.0)
+	if room > SHINS:
+		return false
+	var by := minf(SHINS - room, 0.12) * (1.0 if l.down or r.down else 0.5)
+	for i: int in 2:
+		var foot: Gait.Foot = gait.feet[i]
+		if foot.down:
+			continue
+		var low := clampf(knees[i].distance_to(near[i]) / knees[i].distance_to(heels[i]), 0.5, 1.0)      # up at the knee a push at the foot does half
+		var push := by / low * (1.0 if i == 0 else -1.0)
+		foot.aside += push
+		foot.at += aside * push
+		p["fl" if i == 0 else "fr"] += global_basis.inverse() * aside * push
+	return true
 
 
 func _yield_pole(p: Dictionary, move: String, t: float) -> void:

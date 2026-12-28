@@ -14,6 +14,7 @@ const WAIST: float = 34.0            # the chest of the hips
 const BEHIND: float = 62.0           # the hips of where he goes
 const HIP_IN: float = 28.0           # a foot that stands may be turned so far in against the hips
 const HIP_OUT: float = 45.0          # and so far out; further, he goes round on the ball of it
+const KNOCK: float = 4.0              # how far in a knee may point against the hips, wherever the foot does
 const WOUND: float = 4.0             # degrees past that in one tick, and standing he takes a step instead
 const HEEL: float = 16.0
 const SWINGS: float = 0.42           # how much of its way a foot in the air turns in a tick
@@ -22,6 +23,10 @@ const LEAN: Vector2 = Vector2(6.0, 15.0)      # degrees he may lean into a bend,
 const HAULS: float = 13.0             # and forwards setting off, or back when he stops
 const G: float = 9.8
 
+var ball: Vector2 = Vector2(0.15, 11.0)      # where in a foot it goes round when it stands: metres ahead of the ankle, and degrees out
+var down: float = 0.0                # 1 when the trunk lies along the ground, on four legs
+var most: Vector2 = LEAN
+var by: float = 0.0                  # degrees he turned this tick
 var look: float = NAN                # yaw he wants to face, in the world; whoever moves him sets it each tick, before the body has turned
 var swung: float = 0.0               # degrees the chest came round this tick against the way he faces
 var glance: float = 0.0              # degrees the head turned against the chest this tick: a glance is quick, and does not wait for the weight of the head
@@ -41,10 +46,8 @@ var _pull: Vector3
 var _at: float = -9.0
 
 
-## `clock` counts ticks; `yaw` is how the rules have him face, `vel` how he goes. Changes the pose `p`.
-func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: Gait, full: float) -> void:
-	var basis := here.basis
-	var yaw := atan2(basis.z.x, basis.z.z)
+## How far each part is behind, this tick. `clock` counts ticks; `yaw` is how the rules have him face, `vel` how he goes.
+func turn(clock: float, yaw: float, vel: Vector3) -> void:
 	if clock - _at > 1.5 or is_nan(_root):      # he comes out of a blow: all of him faces the same way
 		_root = yaw
 		eyes = 0.0
@@ -56,7 +59,7 @@ func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: 
 	_at = clock
 	var was := eyes - chest
 	var held := chest
-	var by := rad_to_deg(wrapf(yaw - _root, -PI, PI))
+	by = rad_to_deg(wrapf(yaw - _root, -PI, PI))
 	_root = yaw
 	var left := 0.0 if is_nan(look) else rad_to_deg(wrapf(look - yaw, -PI, PI))
 	if absf(left) > 150.0 and by != 0.0 and signf(left) != signf(by):
@@ -71,23 +74,37 @@ func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: 
 	eyes = clampf(eyes, chest - NECK, chest + NECK)
 	glance = eyes - chest - was
 	swung = chest - held
-	_turn_feet(by, gait, yaw)
+
+
+## And that laid over the pose `p`, once Gait has said where the feet are.
+func lay_on(p: Dictionary, here: Transform3D, vel: Vector3, gait: Gait, homes: Array, full: float) -> void:
+	var basis := here.basis
+	var yaw := atan2(basis.z.x, basis.z.z)
+	_turn_feet(gait, yaw)
+	gait.keep_apart(basis * Basis(Vector3.UP, deg_to_rad(hips)), homes)
 	for i: int in 2:
-		if gait.feet[i].down:
-			p["fl" if i == 0 else "fr"] = here.affine_inverse() * gait.feet[i].at
+		p["fl" if i == 0 else "fr"] = here.affine_inverse() * gait.feet[i].at
 		_heels[i] = lerpf(_heels[i], minf(HEEL, _grinds[i] * 1.2) if gait.feet[i].down else 0.0, 0.35)
 		var roll := "rl" if i == 0 else "rr"
 		p[roll] = maxf(float(p[roll]), _heels[i]) if _heels[i] > 0.5 else p[roll]
-	p["hipr"] += Vector3(0, hips, 0)
-	p["chestr"] += Vector3(0, chest - hips, 0)
-	p["headr"] += Vector3(0, eyes - chest, 0)
+	if p.has("twist"):
+		p["twist"] += Vector3(0, hips, chest - hips)
+		p["neckr"] += Vector3(0, lerpf(chest, eyes, 0.6), 0)
+		p["look"] += Vector3(0, eyes, 0)
+		p["hip"] = (p["hip"] as Vector3).lerp((p["hip"] as Vector3).rotated(Vector3.UP, deg_to_rad(hips)), down)      # lying along the ground its rump is a good way behind the point it turns about
+	else:
+		p["hipr"] += Vector3(0, hips, 0)
+		p["chestr"] += Vector3(0, chest - hips, 0)
+		p["headr"] += Vector3(0, eyes - chest, 0)
 	p["yl"] = float(p.get("yl", 0.0)) + feet.x
 	p["yr"] = float(p.get("yr", 0.0)) + feet.y
+	p["kl"] = maxf(0.0, hips - KNOCK - feet.x)      # his toes may still point in at the other foot; his knees do not knock together
+	p["kr"] = minf(0.0, hips + KNOCK - feet.y)
 	_lean_in(p, basis, vel, full)
 
 
 ## Going round on a foot that stands he goes round on the ball of it, with the heel a little up: the ball is what stays.
-func _turn_feet(by: float, gait: Gait, yaw: float) -> void:
+func _turn_feet(gait: Gait, yaw: float) -> void:
 	ground = 0.0
 	var wound := -1      # the foot that is furthest from where it may be
 	var worst := WOUND
@@ -99,8 +116,8 @@ func _turn_feet(by: float, gait: Gait, yaw: float) -> void:
 		_grinds[i] = 0.0
 		if foot.down:
 			var least := hips - (HIP_IN if out > 0.0 else HIP_OUT)
-			var most := hips + (HIP_OUT if out > 0.0 else HIP_IN)
-			var held := clampf(now, least, most)
+			var last := hips + (HIP_OUT if out > 0.0 else HIP_IN)
+			var held := clampf(now, least, last)
 			if not gait.going:
 				held = move_toward(held, 0.0, EASES)
 			ground = maxf(ground, absf(held - now))
@@ -117,13 +134,14 @@ func _turn_feet(by: float, gait: Gait, yaw: float) -> void:
 		var foot: Gait.Foot = gait.feet[wound]
 		foot.down = false
 		foot.from = foot.at
+		foot.aside = 0.0
 		foot.air = 0.0
 		foot.step = 0.0
 		foot.quick = true
 
 
-static func _ball(yaw: float, by: float, out: float) -> Vector3:
-	return Vector3.BACK.rotated(Vector3.UP, yaw + deg_to_rad(by + 11.0 * out)) * 0.15
+func _ball(yaw: float, turned: float, out: float) -> Vector3:
+	return Vector3.BACK.rotated(Vector3.UP, yaw + deg_to_rad(turned + ball.y * out)) * ball.x
 
 
 ## Into the bend, and against what he gains or loses. The game asks for about ten times what legs can give, so the lean is squeezed: it
@@ -132,14 +150,18 @@ func _lean_in(p: Dictionary, basis: Basis, vel: Vector3, full: float) -> void:
 	_pull = _pull.lerp((vel - _vel) * 60.0, 0.5)
 	_vel = vel
 	var pull := basis.inverse() * _pull / G
-	var most := lerpf(LEAN.x, LEAN.y, clampf(vel.length() / full, 0.0, 1.0))
+	var side := lerpf(most.x, most.y, clampf(vel.length() / full, 0.0, 1.0))
 	var want := Vector2(pull.x, pull.z)
 	var much := 1.0 - exp(-want.length() * 1.1)
-	want = want.normalized() * Vector2(most, HAULS) * much if want.length() > 0.02 else Vector2.ZERO
-	want = want.limit_length(LEAN.y)
+	want = want.normalized() * Vector2(side, HAULS * (1.0 - 0.6 * down)) * much if want.length() > 0.02 else Vector2.ZERO
+	want = want.limit_length(most.y)
 	lean = lean.lerp(want, 0.46 if want.length() > lean.length() else 0.10)
 	dip = lerpf(dip, 0.0035 * want.length(), 0.18)
-	p["hipr"] += Vector3(lean.y * 0.75, 0, -lean.x)
+	if p.has("twist"):
+		p["twist"] += Vector3(-lean.x, 0, 0)
+		p["hipr"] += Vector3(lean.y * 0.75, 0, 0)
+	else:
+		p["hipr"] += Vector3(lean.y * 0.75, 0, -lean.x)
+		p["headr"] += Vector3(-lean.y * 0.8, 0, lean.x * 0.75)
 	p["chestr"] += Vector3(lean.y * 0.25, 0, 0)
-	p["headr"] += Vector3(-lean.y * 0.8, 0, lean.x * 0.75)
 	p["hip"] += Vector3(sin(deg_to_rad(lean.x)) * 0.6, -dip, sin(deg_to_rad(lean.y)) * 0.25)

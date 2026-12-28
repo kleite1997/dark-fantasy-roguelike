@@ -101,7 +101,9 @@ func _walk(p: Dictionary) -> void:
 	var speed := Vector3(going.x, 0, going.z).length()
 	var shift := Vector3(0, 0, -lerpf((pace["behind"] as Vector2).x, (pace["behind"] as Vector2).y, gait.running(speed)) * smoothstep(0.3, 1.8, speed))
 	var close := lerpf(1.0, pace["narrow"], smoothstep(0.3, 1.8, speed))   # going anywhere, the feet come nearly under him
-	gait.tick(here, going, [p["fl"] * Vector3(close, 1, 1) + shift, p["fr"] * Vector3(close, 1, 1) + shift], _time <= 1)
+	var homes := [p["fl"] * Vector3(close, 1, 1) + shift, p["fr"] * Vector3(close, 1, 1) + shift]
+	gait.tick(here, going, homes, _time <= 1)
+	gait.keep_apart(here.basis, homes)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at
@@ -190,9 +192,10 @@ func _legs(p: Dictionary) -> void:
 			ankle = from + (ankle - from).normalized() * most
 		if from.distance_to(ankle) < FOLDED * (legs.x + legs.y) and footing.high(s[2]) > 0.03:   # in the air a foot stays away from his seat, however steep the ground
 			ankle = from + (ankle - from).normalized() * FOLDED * (legs.x + legs.y)
-		var knee := _elbow(from, ankle, legs.x, legs.y, flat_foot * Vector3.BACK + Vector3.UP * 0.15)
-		_parts["thigh" + s[0]].global_transform = _hang(from, knee, flat_foot.z)
-		_parts["shin" + s[0]].global_transform = _hang(knee, ankle, flat_foot.z)
+		var bends := flat_foot * _turn(Vector3(0, float(p.get("k" + s[0][1], 0.0)), 0)) * Vector3.BACK
+		var knee := _elbow(from, ankle, legs.x, legs.y, bends + Vector3.UP * 0.15)
+		_parts["thigh" + s[0]].global_transform = _hang(from, knee, bends)
+		_parts["shin" + s[0]].global_transform = _hinged(knee, ankle, _parts["thigh" + s[0]].global_basis.x)
 		_parts["foot" + s[0]].global_transform = Transform3D(rolled, ankle - rolled * Vector3(0, 0.10, 0))
 		if _parts.has("toes" + s[0]):   # they stay flat while the heel comes up, and hang a little in the air
 			var up := maxf(0.0, rad_to_deg((flat_foot.inverse() * rolled).get_euler().x))

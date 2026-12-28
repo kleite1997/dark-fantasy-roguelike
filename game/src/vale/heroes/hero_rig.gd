@@ -218,6 +218,11 @@ static func _hang(a: Vector3, b: Vector3, front: Vector3, long: float = 1.0) -> 
 	return Transform3D(Basis(side, up * long, side.cross(up)), a)
 
 
+## The same, turned by the hinge it hangs in, an axis to his left. A bone that comes to point the way he faces still has that, and no front.
+static func _hinged(a: Vector3, b: Vector3, axis: Vector3) -> Transform3D:
+	return _hang(a, b, axis.cross((a - b).normalized()))
+
+
 func _legs(p: Dictionary) -> void:
 	var here := global_transform
 	for s: Array in [["_l", hip_wide, "fl", 12.0], ["_r", -hip_wide, "fr", -22.0]]:
