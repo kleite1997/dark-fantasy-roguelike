@@ -353,5 +353,18 @@ func _iron() -> Array:
 	return [pole.global_position + y * 0.5, pole.global_position - y * (HeroReeve.FORK + 0.12)]
 
 
+func _claws() -> Array:
+	if not rig is WolfReeve or sim.turn_t > 0 or WolfReeve.FORKED.has(_move_now()) or not _tears():
+		return []
+	return ["_r", "_l"].map(func(s: String) -> Array:
+		var hand := (rig._parts["fist" + s] as Node3D).global_transform
+		return [hand * Vector3(0, -0.34, 0.06), hand.basis.x.normalized() * 0.09, hand.origin])
+
+
+## Whether bare hands are in the middle of a blow.
+func _tears() -> bool:
+	return sim.action == "attack" and sim.action_t >= me().action_hit - 5 and sim.action_t <= me().action_hit + 3
+
+
 func _wild() -> bool:
 	return me().beast

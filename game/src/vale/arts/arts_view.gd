@@ -93,6 +93,13 @@ func _in_the_way(pose: ArtPose) -> float:
 	return most
 
 
+func _tears() -> bool:
+	var one := art()
+	if one == null:
+		return super()
+	return one.blows.any(func(b: ArtBlow) -> bool: return sim.action_t >= b.first - 6 and sim.action_t <= b.last + 3)
+
+
 ## What strikes. If it is not the fork, it is all that is between its two hands.
 func _iron() -> Array:
 	var one := art()

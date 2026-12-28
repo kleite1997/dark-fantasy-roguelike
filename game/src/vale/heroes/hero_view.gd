@@ -13,6 +13,7 @@ var _jerks: Dictionary = {}   # foe id -> Jerk: how the struck take it
 var _drawn: Dictionary = {}   # foe id -> where he was last drawn
 var _strokes: int = 0         # places of the stroke already in the wake
 var _stroke_t: int = -9
+var _claw_t: int = -9         # the same for his bare hands
 var _settle: float = 0.0      # what the last blow takes off the shake, a second, beyond what it loses anyway
 var _ahead: float = 0.0       # seconds those who were not struck are drawn ahead of the game: only the two of a blow stop dead
 var _leads: Dictionary = {}   # foe id -> [metres he is drawn ahead, how far his walk is]
@@ -120,13 +121,25 @@ func _weighs() -> int:
 
 ## Where the iron, or the claws, really went this tick.
 func _leave_wake() -> void:
-	if rig.smears or rig.strokes == _strokes or rig._trail.is_empty():
+	if rig.smears:
+		return
+	var hands := _claws()
+	for i: int in hands.size():
+		stage.trail(ImpactProfile.of(_weighs(), true), hands[i][0], hands[i][1], hands[i][2], true, sim.t - _claw_t > 2, i + 1)
+	if not hands.is_empty():
+		_claw_t = sim.t
+	if rig.strokes == _strokes or rig._trail.is_empty():
 		return
 	var one: Array = rig._trail[0]
 	var fresh := sim.t - _stroke_t > 2 or rig._trail.size() < 2 or (rig._trail[1][0] as Vector3).distance_to(one[0]) > 2.4
 	stage.trail(ImpactProfile.of(_weighs(), _wild()), one[0], one[1], one[2], _wild(), fresh)
 	_strokes = rig.strokes
 	_stroke_t = sim.t
+
+
+## Each hand that is tearing through someone right now: [the points of its claws, half how wide they stand, its wrist].
+func _claws() -> Array:
+	return []
 
 
 ## Both ends of what he strikes with, or twice the same place if it is his hands.

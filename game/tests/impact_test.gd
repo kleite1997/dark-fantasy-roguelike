@@ -11,6 +11,7 @@ static func run(host: Node, check: Callable) -> void:
 	_shown(host, check)
 	_in_the_world(host, check)
 	_where_it_met(host, check)
+	_claws(host, check)
 	_only_the_two(host, check)
 	_changes(host, check)
 
@@ -215,10 +216,10 @@ static func _where_it_met(host: Node, check: Callable) -> void:
 					gone = maxf(gone, b.carried.length())
 					var middle := b.at[b.at.size() / 2] + b.carried - view._drawn[struck.id] as Vector3
 					astray = maxf(astray, middle.slide(Vector3.UP).length())
-			if view._stroke_t == sim.t and not view.stage._wake.is_empty():
+			if view._stroke_t == sim.t and not view.stage._wakes[0].is_empty():
 				laid += 1
 				var tip: Vector3 = view.rig._trail[0][0]
-				off = maxf(off, view.stage._wake[view.stage._wake.size() / 2].at[-1].distance_to(tip))
+				off = maxf(off, view.stage._wakes[0][view.stage._wakes[0].size() / 2].at[-1].distance_to(tip))
 		var whom := "wolf" if beast else "man"
 		check.call("the %s's iron leaves a wake where it was" % whom, laid >= 3 and off < 0.35)
 		check.call("the %s's wound is on the one he struck, and goes with him" % whom, wounds >= 3 and gone > 0.05 and astray < struck.radius + 0.35)
@@ -242,6 +243,27 @@ static func _where_it_met(host: Node, check: Callable) -> void:
 			sunk = sunk or one.y < on.y - 0.4
 	check.call("what falls on a terrace stays on it", not sunk)
 	stage.free()
+	cam.free()
+
+
+## A blow of his bare hands leaves the marks of both of them.
+static func _claws(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	var sim := ArtsTest._with(&"beast_charge")
+	var view := ArtsView.new("reeve")
+	host.add_child(view)
+	view.setup(sim)
+	sim._enter(ArtBook.open().arts[&"beast_strike"], 0)
+	var laid := [0, 0]
+	for i: int in 20:
+		sim.step(Vector2.ZERO, [])
+		sim.events.clear()
+		view.draw(1.0 / 60.0, 1.0, cam)
+		for hand: int in 2:
+			laid[hand] += 0 if view._claw_t != sim.t or view.stage._wakes[hand + 1].is_empty() else 1
+	check.call("claws leave a wake behind each hand", laid[0] >= 5 and laid[1] >= 5)
+	view.free()
 	cam.free()
 
 

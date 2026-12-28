@@ -20,7 +20,7 @@ var _lamp: OmniLight3D = OmniLight3D.new()
 var _lamp_t: float = 1.0
 var _lamp_life: float = 1.0
 var _lamp_much: float = 0.0
-var _wake: Array[ImpactRibbons.Band] = []       # the strands now being drawn
+var _wakes: Array = [[], [], []]                # the strands now being drawn: of the iron, of the right hand, of the left
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -40,20 +40,22 @@ func _init(p_land: ValeTerrain) -> void:
 
 
 ## One more place the iron has been: its far end, half its breadth, and where it is held. `fresh`: a new stroke begins here.
-func trail(p: ImpactProfile, tip: Vector3, half: Vector3, held: Vector3, wild: bool, fresh: bool) -> void:
+## `whose`: 0 the iron, 1 and 2 the claws of a hand, which are finer.
+func trail(p: ImpactProfile, tip: Vector3, half: Vector3, held: Vector3, wild: bool, fresh: bool, whose: int = 0) -> void:
+	var wake: Array = _wakes[whose]
 	var strands: Array = [0.0]
 	if wild:
 		strands = [-1.05, 0.05, 1.15]
-	if fresh or _wake.size() != strands.size():
-		_wake.clear()
+	if fresh or wake.size() != strands.size():
+		wake.clear()
 		for i: int in strands.size():
 			var tones: Array[Color] = WOLF if wild else HUNTER
 			var one := ribbons.add(tones, p.n("wake.life") * (1.0 if i == 1 or not wild else 0.72))
 			one.pointed = false
-			_wake.append(one)
-	var across := (held - tip).normalized() * p.n("wake.wide")
+			wake.append(one)
+	var across := (held - tip).normalized() * p.n("wake.wide") * (1.0 if whose == 0 else 0.45)
 	for i: int in strands.size():
-		ribbons.lay(_wake[i], tip + half * float(strands[i]) + across, across * ((1.0 if i == 1 else 0.6) if wild else 1.0))
+		ribbons.lay(wake[i], tip + half * float(strands[i]) + across, across * ((1.0 if i == 1 else 0.6) if wild else 1.0))
 
 
 ## Iron or claws have gone into someone at `at`, moving at `vel` metres a second; `out` is the way out of him, towards the
