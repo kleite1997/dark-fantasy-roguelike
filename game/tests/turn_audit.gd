@@ -1,11 +1,11 @@
 extends SceneTree
 ## How the Hunter turns, starts and stops, in numbers: the same scripts for any version of him.
-##   godot --headless --path game --script res://tests/turn_audit.gd [-- --only=run_180]
+##   godot --headless --path game --script res://tests/turn_audit.gd [-- --only=run_180] [--who=wolf] [--lead=8]
 ## head, chest, hips: ticks until that part is half way round. lean: most degrees his hips lean sideways. spins: degrees a foot that stands is
 ## turned on the ground. slide: the most millimetres its ball moves in a tick. apart: the least room (cm) between his shins. joints: the most a thigh, shin, head or
 ## upper arm turns in one tick, in degrees.
 
-const PACES: Dictionary = {"rest": [0.0, 3.0], "walk": [1.4, 1.4], "run": [6.5, 6.5]}      # before the turn, and after it
+static var PACES: Dictionary = {"rest": [0.0, 3.0], "walk": [1.4, 1.4], "run": [6.5, 6.5]}      # before the turn, and after it
 const AT: int = 90
 const LAST: int = 170
 
@@ -16,6 +16,8 @@ func _init() -> void:
 
 func _go() -> void:
 	print("%-10s head chest hips  lean spins slide apart  thigh shin head arm" % "")
+	if Args.get_value("who") == "wolf":
+		PACES["run"] = [9.0, 9.0]
 	for pace: String in PACES:
 		for by: int in [45, 90, 135, 180]:
 			_turns("%s_%d" % [pace, by], PACES[pace], deg_to_rad(by))
@@ -26,7 +28,7 @@ func _go() -> void:
 
 
 class Runner:
-	var rig: HeroReeve
+	var rig: HeroRig
 	var yaw: float = 0.0
 	var vel: Vector3
 	var facing: Vector3 = Vector3.BACK
@@ -49,10 +51,16 @@ class Runner:
 
 func _man() -> Runner:
 	var r := Runner.new()
-	r.rig = HeroReeve.new()
+	r.rig = WolfReeve.new() if Args.get_value("who") == "wolf" else HeroReeve.new()
 	root.add_child(r.rig)
-	r.rig.sheathed = true
+	r.rig.set("sheathed", true)
 	return r
+
+
+## Which way a part looks, by its left side: that holds for a trunk that lies as for one that stands.
+static func _heading(part: Node3D) -> float:
+	var x := part.global_basis.x
+	return atan2(-x.z, x.x)
 
 
 func _turns(name: String, pace: Array, by: float) -> void:
@@ -60,7 +68,7 @@ func _turns(name: String, pace: Array, by: float) -> void:
 		return
 	var worst := {"lean": 0.0, "spins": 0.0, "slide": 0.0, "apart": 99.0, "thigh": 0.0, "shin": 0.0, "head": 0.0, "upper": 0.0}
 	var half := {"head": 0, "chest": 0, "hips": 0}
-	for lead: int in [0, 9, 18, 27]:      # the turn meets another moment of the step each time
+	for lead: int in range(0, 64, int(Args.get_value("lead", "4"))):      # the turn meets another moment of the step each time
 		var r := _man()
 		var of := r.rig._parts
 		var was := {}
@@ -78,7 +86,7 @@ func _turns(name: String, pace: Array, by: float) -> void:
 					was[id] = now
 				for i: int in 2:
 					var foot: Node3D = of["foot_l" if i == 0 else "foot_r"]
-					var down: bool = r.rig.gait.feet[i].down
+					var down: bool = (r.rig.get("gait") as Gait).feet[i].down
 					var way := atan2(foot.global_basis.z.x, foot.global_basis.z.z)
 					if down and was.get("down%d" % i, false):
 						spins += absf(rad_to_deg(wrapf(way - float(was["way%d" % i]), -PI, PI)))
@@ -87,11 +95,11 @@ func _turns(name: String, pace: Array, by: float) -> void:
 					was["way%d" % i] = way
 					was["at%d" % i] = foot.global_transform * Vector3(0, 0.0, 0.15)
 				worst["apart"] = minf(worst["apart"], _between(of) * 100.0)
-				worst["lean"] = maxf(worst["lean"], absf(rad_to_deg(asin(clampf(Vector3(cos(r.yaw), 0, -sin(r.yaw)).dot(r.rig.hips.basis.y.normalized()), -1.0, 1.0)))))
+				worst["lean"] = maxf(worst["lean"], absf(rad_to_deg(asin(clampf(r.rig.hips.basis.x.normalized().y, -1.0, 1.0)))))
 			if turned and by > 0.0:
 				for id: String in half:
-					var z: Vector3 = (of[id] as Node3D).global_basis.z
-					if not done.has(id) and atan2(z.x, z.z) > by * 0.5 - (0.0 if by < 3.0 else 0.01) or not done.has(id) and atan2(z.x, z.z) < -1.6:
+					var now := _heading(of[id])
+					if not done.has(id) and (now > by * 0.5 - (0.0 if by < 3.0 else 0.01) or now < -1.6):
 						done[id] = t - AT - lead + 1
 		for id: String in half:
 			half[id] = maxi(half[id], done.get(id, 0))
@@ -110,6 +118,8 @@ func _between(of: Dictionary) -> float:
 
 ## Where in a step his hips are lowest: it should be after the foot has come down, while it takes the weight.
 func _weight() -> void:
+	if Args.get_value("who") == "wolf":
+		return
 	for pace: float in [1.4, 6.5]:
 		var r := _man()
 		var low := INF
@@ -124,7 +134,7 @@ func _weight() -> void:
 			if y < low:
 				low = y
 				spent = 1.0
-				for foot: Gait.Foot in r.rig.gait.feet:
+				for foot: Gait.Foot in (r.rig.get("gait") as Gait).feet:
 					if foot.down:
 						spent = minf(spent, foot.spent)
 		print("%.1f m/s: hips lowest %.0f%% into the stance of the foot that has just landed, rise and fall %.1f cm" % [pace, spent * 100.0, (high - low) * 100.0])
