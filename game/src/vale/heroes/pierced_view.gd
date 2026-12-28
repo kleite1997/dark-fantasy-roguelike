@@ -45,6 +45,8 @@ func setup(p_sim: HordeSim) -> void:
 	layer.layer = 0
 	add_child(layer)
 	layer.add_child(_hush)
+	if Args.get_value("warm") != "no":
+		_hush_k = 0.04   # seen by nobody, but drawn once while the place loads: see ValeView._warm
 
 
 ## Which body is drawn. The one that was away starts where it stands, with its cloth hanging straight.
