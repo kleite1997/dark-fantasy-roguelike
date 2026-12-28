@@ -4,6 +4,7 @@ extends KnightsView
 ## it from the art (Art, ArtBlow); there is nothing here about any one of them.
 
 const LOOKS_ON: int = 4            # ticks ahead that he sees the wall his pole is about to meet
+const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
 const DRAWS: float = 0.16          # metres a tick the pole runs back through his hands
 
 var _rings: Array[Dictionary] = []  # shocks on their way out along the ground
@@ -31,13 +32,15 @@ func setup(p_sim: HordeSim) -> void:
 
 
 func _move_now() -> String:
-	return String(art().pose) if art() != null else super()
+	if art() != null:
+		return String(art().pose)
+	return GuardPoses.SHOWS[sim.action] if GuardPoses.SHOWS.has(sim.action) and sim.turn_t == 0 else super()
 
 
 func _weighs() -> int:
 	var one := art()
 	if one == null:
-		return super()
+		return HitImpact.HEAVY if sim.action == Guard.RIPOSTE else HitImpact.LIGHT if sim.action in Guard.DOES else super()
 	var most := HitImpact.LIGHT
 	for b: ArtBlow in one.blows:
 		most = maxi(most, b.weight)
@@ -47,7 +50,8 @@ func _weighs() -> int:
 func _smearing() -> bool:
 	var one := art()
 	if one == null:
-		return super()
+		var when: Vector2 = GuardPoses.STROKES.get(StringName(_move_now()), Vector2(-2, -1))
+		return super() or sim.action_t >= when.x and sim.action_t <= when.y
 	var from: Vector2i = ArtPoses.STROKES.get(one.pose, Vector2i(-2, -1))
 	return sim.action_t >= from.x and sim.action_t <= from.y
 
@@ -69,13 +73,19 @@ func _dress() -> void:
 		rig.set("going", (sim.pos - sim.prev).slide(Vector3.UP) * 60.0)
 	if runs and sim.t % 2 == 0:   # it throws the ground behind it
 		_dust(sim.pos - sim.action_face * 0.5, 2, Color(0.13, 0.115, 0.125), 4.0)
-	if one != null and one.pose != &"":
-		var pose := rig.moves[String(one.pose)] as ArtPose
+	if rig == man and who == "reeve":
+		var up := arts().guard.covers(arts())
+		(man as HeroReeve).braced = move_toward((man as HeroReeve).braced, 1.0 if up else 0.0, RAISES if up else RAISES * 0.4)
+		if up:   # with nobody near he takes it off his shoulder for this
+			_ready_t = maxi(_ready_t, 40)
+			man.sheathed = false
+	var pose := rig.moves.get(_move_now()) as ArtPose
+	if pose != null:
 		var were := {}
 		for i: int in 2:
 			were["fl" if i == 0 else "fr"] = rig.get("gait").feet[i].at
 		pose.stand(rig.global_transform, maxf(0.0, _move_tick() - _behind), were)
-		var holds := rig == man or WolfReeve.FORKED.has(String(one.pose))   # an empty hand has no pole to draw in
+		var holds := rig == man or WolfReeve.FORKED.has(_move_now())   # an empty hand has no pole to draw in
 		pose.short = move_toward(pose.short if sim.action_t > 1 else 0.0, _in_the_way(pose), DRAWS) if holds else 0.0
 
 
@@ -119,6 +129,30 @@ func tell(events: Array[Dictionary]) -> int:
 		elif e["e"] == "broke_off":
 			stage.glance(e["pos"] + Vector3.UP * 1.3, Vector3.UP, false)
 	return hold
+
+
+## Whoever was parried stands open: the arm that struck is thrown up again, and the body goes round after it.
+func _draw_foes(between: float) -> void:
+	super(between)
+	var used := {}
+	for f: HordeSim.Foe in sim.foes:
+		var mm: MultiMesh = _mobs[f.kind]
+		var i: int = used.get(f.kind, 0)
+		if i >= mm.instance_count:
+			continue
+		used[f.kind] = i + 1
+		var d := f as ValeSim.Dead
+		if d.state != "parried":
+			continue
+		var at := d.state_t + between
+		var open := (1.0 - pow(1.0 - minf(1.0, at / 5.0), 3.0)) * (1.0 - smoothstep(d.stays - 14.0, d.stays, at))
+		var c := mm.get_instance_custom_data(i)
+		c.a = 1.25 * open
+		mm.set_instance_custom_data(i, c)
+		var was := mm.get_instance_transform(i)
+		var less := 1.0 if f.mass < 2.0 else 0.6
+		var sways := 0.05 * sin(at * 0.35)
+		mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.UP, (-0.75 + sways) * open * less) * Basis(Vector3.RIGHT, -0.32 * open * less), was.origin))
 
 
 func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:

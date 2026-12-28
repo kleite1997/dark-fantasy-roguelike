@@ -33,7 +33,10 @@ func _ready() -> void:
 			await _film(StringName(id), Args.get_value("film"))
 		get_tree().quit()
 		return
-	for one: Art in ArtBook.open().arts.values():
+	var all: Array = ArtBook.open().arts.values()
+	for what: String in GuardPoses.SHOWS:
+		all.append(_guard(what))
+	for one: Art in all:
 		if one.pose == &"" or not only.is_empty() and String(one.id) not in only:
 			continue
 		if sheet != "":
@@ -64,6 +67,9 @@ func _begin(one: Art) -> void:
 		_step()
 	var before: Array = ArtPoses.AFTER.get(one.pose, [])
 	sim.action_face = sim.facing
+	if GuardPoses.SHOWS.has(String(one.voice)):
+		_defend(one)
+		return
 	if not before.is_empty():
 		var lead: Art = null
 		for a: Art in sim.kit.book.arts.values():
@@ -72,6 +78,44 @@ func _begin(one: Art) -> void:
 		_begin_again(lead, int(before[1]))
 	sim._enter(one, 0)
 	sim.blunt.clear()
+
+
+## What he does with his guard, dressed up as an art so that it is measured and drawn as one. Its `voice` is what the rules call it.
+func _guard(what: String) -> Art:
+	var one := Art.new()
+	one.form = Art.Form.MAN
+	one.voice = StringName(what)
+	one.pose = StringName(GuardPoses.SHOWS[what])
+	one.id = one.pose
+	var spec: Dictionary = sim.guard.spec
+	one.length = int(spec["recoil"][1]) if what == Guard.BLOCK else int(spec["broken" if what == Guard.REEL else what]["length"])
+	if what in Guard.ANSWERS:
+		var b := ArtBlow.new()
+		b.first = int(spec[what]["hit"])
+		b.last = b.first
+		one.blows.append(b)
+	return one
+
+
+func _defend(one: Art) -> void:
+	sim.guard.press()
+	for i: int in 30:
+		_step()
+	sim.guard.release()
+	var before: Array = GuardPoses.AFTER.get(one.pose, [])
+	sim.action_face = sim.facing
+	if not before.is_empty():
+		sim._start(GuardPoses.SHOWS.find_key(String(before[0])), 40, 0)
+		for i: int in int(before[1]):
+			_step()
+	sim._start(String(one.voice), one.length, 0)
+
+
+## The tick of it he is on, or -1 if it is over.
+func _tick(one: Art) -> int:
+	if GuardPoses.SHOWS.has(String(one.voice)):
+		return sim.action_t if sim.action == String(one.voice) else -1
+	return sim.doing.tick if sim.action == ArtsSim.ART and sim.doing.art == one else -1
 
 
 func _begin_again(lead: Art, until: int) -> void:
@@ -188,9 +232,9 @@ func _measure(one: Art) -> void:
 	var nod := INF
 	for i: int in one.length - 1:
 		_step()
-		if sim.action != ArtsSim.ART or sim.doing.art != one:
+		var t := _tick(one)
+		if t < 0:
 			break
-		var t := sim.doing.tick
 		var m := _look(one)
 		var slid := maxf(m.get("slides_l", 0.0), m.get("slides_r", 0.0))
 		sum["lean_min"] = minf(sum["lean_min"], m["lean"])
@@ -278,7 +322,7 @@ func _draw(one: Art, to: String) -> void:
 	floor_.global_position = from
 	for n: int in one.length:
 		_step()
-		if sim.doing.tick not in ticks or sim.doing.art != one:
+		if _tick(one) not in ticks:
 			continue
 		view.rig._smear_mesh.clear_surfaces()
 		view._shroud.visible = false
@@ -298,7 +342,7 @@ func _draw(one: Art, to: String) -> void:
 			var side := mini(shot.get_width(), shot.get_height() * CELL.x / CELL.y)
 			var cut := shot.get_region(Rect2i((shot.get_width() - side) / 2, 0, side, shot.get_height()))
 			cut.resize(CELL.x, CELL.y, Image.INTERPOLATE_BILINEAR)
-			out.blit_rect(cut, Rect2i(Vector2i.ZERO, CELL), Vector2i(CELL.x * ticks.find(sim.doing.tick), CELL.y * row))
+			out.blit_rect(cut, Rect2i(Vector2i.ZERO, CELL), Vector2i(CELL.x * ticks.find(_tick(one)), CELL.y * row))
 	out.save_png(to)
 	floor_.queue_free()
 	print("%s: ticks %s -> %s" % [one.id, ticks, to])

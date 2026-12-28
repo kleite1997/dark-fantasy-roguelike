@@ -62,7 +62,7 @@
 		"abyssal_rise": {"like": "abyssal_fury"},
 		"abyssal_fall": {"like": "earthbreaker"},
 		"beast_strike": {"like": "beast_charge"},
-		"gored": {"times": {"wound.long": 0.5, "sparks.cone": 0.5, "drops.cone": 0.6}, "set": {}},
+						"gored": {"times": {"wound.long": 0.5, "sparks.cone": 0.5, "drops.cone": 0.6}, "set": {}},
 		"stabbed": {"times": {"wound.long": 0.5, "sparks.cone": 0.5}, "set": {}},
 		"guarded": {"times": {"sparks.many": 0.6, "sparks.cone": 2.6, "sparks.speed": 1.1, "sparks.life": 0.8, "jolt": 0.8, "light.energy": 0.5, "recoil.lean": 0.4, "recoil.twist": 0.4, "chips.many": 0.5}, "set": {"drops.many": 0, "wound.marks": 0, "wound.cross": 0, "screen.ink": 0, "screen.bend": 0, "screen.contrast": 0}},
 		"parried": {"times": {"sparks.many": 1.7, "sparks.cone": 0.7, "sparks.speed": 1.4, "jolt": 0.7, "dust.many": 0.4, "recoil.lean": 1.3, "recoil.twist": 2.2}, "set": {"stop": 6, "hang": 2, "settle": 4.5, "chips.many": 0, "drops.many": 0, "wound.marks": 0, "wound.cross": 0, "screen.ink": 0, "screen.bend": 0, "screen.contrast": 0}},

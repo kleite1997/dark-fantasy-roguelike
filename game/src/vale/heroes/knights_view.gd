@@ -313,6 +313,7 @@ func _met(e: Dictionary, want: int) -> int:
 	var iron := _iron()      # his pole pushes it out on the side it stands on
 	if side.dot((iron[1] as Vector3) - (iron[0] as Vector3)) < 0.0:
 		side = -side
+	side = e.get("side", side)
 	var off := {"guarded": Vector3.UP * 0.8 - blow * 0.7 + side * 0.4, "parried": side + Vector3.UP * 0.35 + blow * 0.25, "guard_broken": blow + Vector3.DOWN * 0.3}[what] as Vector3
 	stage.clash(p, e["pos"], off.normalized(), blow, sim.pos)
 	shake = maxf(shake, p.n("jolt"))

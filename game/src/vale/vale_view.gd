@@ -2,6 +2,10 @@ class_name ValeView
 extends HordeView
 ## HordeView, plus what this fight needs to be read: a glint before a blow lands, reeling foes, and her dropped mark.
 
+## What the glint before a blow looks like, by what a guard is worth against it (rules.json): [colour, how wide, how tall, turns].
+## The shape says it too, for whoever does not see the colour.
+const SIGNS: Dictionary = {"parryable": [Color(1.0, 0.95, 0.78), 1.0, 1.0, true], "blockable": [Color(0.70, 0.74, 0.80), 0.8, 0.8, false], "crushing": [Color(1.0, 0.62, 0.18), 2.0, 0.7, false],
+	"grab": [Color(0.72, 0.40, 1.0), 1.5, 1.5, false], "area": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false], "evade": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false]}
 const BONE_CUT: Array = [Color(1.0, 0.93, 0.82), Color(0.80, 0.30, 0.22), Color(0.30, 0.10, 0.10)]
 
 var _glints: MultiMesh
@@ -142,11 +146,12 @@ func _draw_glints(between: float, cam: Camera3D) -> void:
 		var f := o as ValeSim.Dead
 		if f.state != "windup" or f.windup > 18 or n >= _glints.instance_count:
 			continue
+		var sign_: Array = SIGNS[f.blow["category"]]
 		var k := 1.0 - f.windup / 18.0
 		var tall: float = {"husk": 1.75, "cur": 1.35, "bearer": 2.3, "warden": 3.2, "sexton": 5.0}[f.kind]
 		var at := f.prev.lerp(f.pos, between) + Vector3.UP * tall + cam.global_basis.z * 0.6
-		_glints.set_instance_transform(n, Transform3D(cam.global_basis.rotated(cam.global_basis.z, k * 1.6).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
-		_glints.set_instance_color(n, Color(1.0, 0.92, 0.7) if k < 0.6 else Color(1.0, 0.5, 0.3))
+		_glints.set_instance_transform(n, Transform3D((cam.global_basis.rotated(cam.global_basis.z, k * 1.6 if sign_[3] else 0.0) * Basis.from_scale(Vector3(sign_[1], sign_[2], 1.0))).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
+		_glints.set_instance_color(n, (sign_[0] as Color).lerp(Color.WHITE, 0.5 * smoothstep(0.6, 1.0, k)))
 		n += 1
 	_glints.visible_instance_count = n
 

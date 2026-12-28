@@ -136,6 +136,7 @@ const WHIMS: Array = [
 
 var loose: Dictionary = {"_l": Digits.new(1), "_r": Digits.new(2)}   # his hands, as far as they hold nothing
 var _firm: Dictionary = {"_l": 0.0, "_r": 0.0}                       # and how far they do
+var braced: float = 0.0                      # how far he holds the shaft up before him
 var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(280, 620))
 var stride: Stride
 var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
@@ -233,6 +234,12 @@ func _walk(p: Dictionary) -> void:
 	_load.x += _load.y
 	heft = (_load.x - fell) * float(stride.own["heft"]) * k
 	_arms_on(p, k, run, ph * TAU)
+	if braced > 0.0:   # the legs go on with what they do; the rest of him is behind the shaft
+		var up := smoothstep(0.0, 1.0, braced)
+		var bob: Vector3 = (p["hip"] as Vector3) * Vector3(1, 0, 1)
+		for key: String in GuardPoses.HOLD:
+			var to: Variant = GuardPoses.HOLD[key]
+			p[key] = lerp(p[key], to + bob if key == "hip" else to, up)
 
 
 ## The free arm by its own curves: shoulder first, elbow after it.
