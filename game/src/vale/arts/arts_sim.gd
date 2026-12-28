@@ -68,9 +68,12 @@ func _command(c: Dictionary) -> void:
 				_want_t = 14
 				_slot = slot
 		"guard":
-			guard.press()
+			guard.press(bool(c.get("late", false)))
 		"unguard":
 			guard.release()
+		"ultimate":
+			if action not in Guard.DOES or guard.lets_go(self):
+				super(c)
 		"jump":
 			if action in Guard.DOES:
 				return
@@ -173,7 +176,7 @@ func _bleed(amount: float, from: Vector3, source: String) -> void:
 	var safe := iframes
 	var goes := vel
 	if _hurt(amount, from, source) and phase == "run":
-		iframes = safe
+		iframes = maxi(safe, iframes if iframes > int(rules["player"]["hurt_iframes"]) else 0)   # Last Breath gives more than a wound does
 		vel = goes
 		hurt_t = 0
 

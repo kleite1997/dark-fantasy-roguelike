@@ -17,9 +17,10 @@ Date: 2026-12-28. Status: accepted for testing (Keanu chose a parry with the pol
 | area, evade | nothing | nothing | tall, red |
 
 - Window 10 ticks (167 ms). There is no grace after contact: the delay of screen and hand (assumed 50 to 80 ms, not measured) is inside the window.
-  A second press within 24 ticks only blocks, so drumming does not parry.
+  A second press within 40 ticks only blocks, so drumming does not parry.
 - Two answers with the light button: `riposte` after a parry (points, one enemy), `shove` after a block (butt, pushes).
-- Without breath the guard breaks: 64 ticks with nothing he can do, 0.6 of the damage.
+- Without breath the guard breaks: 64 ticks with nothing he can do unless another wound throws him out of it, 0.6 of the damage.
+- A blow struck while the button is held is struck; a press after a blow began gives its wind-up up.
 - `Guard` (`src/vale/defence/guard.gd`) holds the rules, `GuardPoses` the body. `ValeSim._meets` is the only door: a blow asks there before it hurts.
 
 ## Why

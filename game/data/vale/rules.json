@@ -9,12 +9,12 @@
     "heavy": {"length": 51, "hit": 25, "next": 40, "damage": 62, "poise": 52, "stamina": 30, "reach": 3.9, "arc": 230, "knock": 9.0, "lunge": 4.5, "gauge": 3.2},
     "guard": {
       "comment": "Ticks at 60 a second; hand-estimated. window: a blow landing this soon after the button goes down is parried (10 = 167 ms, screen and hand delay eat 50 to 80 of it). again: a second press sooner than this only blocks. weight: of a blow against the shaft. through: share of the damage that still gets to him.",
-      "window": 10, "again": 24, "arc": 150, "turn": 0.22, "walk": 0.45, "regen": 0.3,
+      "window": 10, "again": 40, "arc": 150, "turn": 0.22, "walk": 0.45, "regen": 0.12,
       "stamina_per_force": 0.85, "push": 0.0030, "recoil_per_force": 0.55, "recoil": [9, 26],
       "parry": {"stamina": 3, "length": 26, "free": 7, "more": 8, "opening": 44, "opens": 52, "opens_big": 34, "poise": 34, "throws": 5.0, "gauge": 6},
       "broken": {"length": 64, "through": 0.6, "stamina_left": 15},
       "riposte": {"length": 44, "hit": 11, "next": 30, "damage": 48, "to_parried": 1.35, "poise": 34, "stamina": 12, "reach": 3.5, "arc": 60, "most": 1, "lunge": 0.9, "stops": 1.5, "knock": 5.0},
-      "shove": {"from": 6, "length": 36, "hit": 10, "next": 25, "damage": 14, "poise": 40, "stamina": 11, "reach": 2.0, "arc": 120, "most": 3, "lunge": 0.45, "stops": 0.7, "knock": 15.0},
+      "shove": {"from": 6, "length": 36, "hit": 10, "next": 25, "damage": 14, "poise": 20, "stamina": 11, "reach": 2.0, "arc": 120, "most": 3, "lunge": 0.45, "stops": 0.7, "knock": 15.0},
       "categories": {
         "parryable": {"block": true, "opens": true, "weight": 1.0, "through": 0.0},
         "blockable": {"block": true, "opens": false, "weight": 1.0, "through": 0.0},

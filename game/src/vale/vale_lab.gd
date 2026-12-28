@@ -268,8 +268,8 @@ func _physics_process(_delta: float) -> void:
 		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
 	elif bot == null and Replay.mode != Replay.Mode.PLAY and hud.screen in ["play", "rest"]:
 		_follow_lock()
-		if sim is ArtsSim and (sim as ArtsSim).guard.held and not _guards() and not Args.has("do"):
-			Replay.push_command({"do": "unguard"})
+		if sim is ArtsSim and not Args.has("do") and (sim as ArtsSim).guard.held != _guards():
+			Replay.push_command({"do": "unguard"} if not _guards() else {"do": "guard", "late": true})
 		if _yaw != sim.yaw or _pitch != sim.pitch:
 			Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
 	if (Args.has("do") or Args.has("push")) and _hold == 0:  # --do=60:light,85:light,120:heavy   what he does by himself, and when

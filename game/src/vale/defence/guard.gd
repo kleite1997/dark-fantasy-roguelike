@@ -33,8 +33,12 @@ func n(key: String) -> float:
 	return float(spec[key])
 
 
-func press() -> void:
+## `late`: the button has been down for some time, and is only noticed now. That holds, but parries nothing.
+func press(late: bool = false) -> void:
 	if held:
+		return
+	if late:
+		held = true
 		return
 	good = since >= int(n("again"))   # drumming on the button is not timing
 	held = true
@@ -82,8 +86,11 @@ func tick(sim: ArtsSim) -> void:
 		_turn(sim)
 
 
-## A blow can be given up for the guard while it is only a wind-up, or once it is over; never in the middle.
+## A blow can be given up for the guard while it is only a wind-up, or once it is over; never in the middle. Only if the button
+## went down after the blow began: a blow struck from behind a guard he goes on holding is meant.
 func _breaks_off(sim: ArtsSim) -> bool:
+	if since > sim.action_t + 1:
+		return false
 	if sim.action in ["attack", "heavy_attack"]:
 		return sim.action_t < mini(sim.action_hit, 10) or sim.action_t > sim.action_hit + 3
 	return sim.action == ArtsSim.ART and sim.doing.busy() and sim.doing.may_dodge()
@@ -132,7 +139,7 @@ func category(blow: Dictionary) -> Dictionary:
 
 ## The blow of `f` has reached him. True if the shaft took it, whatever that did to him; false if it goes on into his body.
 func meets(sim: ArtsSim, f: ValeSim.Dead) -> bool:
-	if not covers(sim) or sim.iframes > 0 or sim.since_dash <= int(sim.rules["player"]["dash"]["perfect"]):
+	if not covers(sim) or sim.turn_t > 0 or sim.iframes > 0 or sim.since_dash <= int(sim.rules["player"]["dash"]["perfect"]):
 		return false
 	var kind := category(f.blow)
 	if not bool(kind["block"]):
@@ -143,11 +150,13 @@ func meets(sim: ArtsSim, f: ValeSim.Dead) -> bool:
 	var much: float = f.damage * float(f.blow["mult"])
 	var force := much * float(kind["weight"])
 	var e := {"pos": sim.pos + to * 0.62 + Vector3.UP * 1.25, "dir": Vector3(f.face.x, 0, f.face.y), "id": f.id, "kind": f.kind, "force": force, "category": f.blow["category"]}
-	foe = f
+	var timed := in_time()
+	if opening == 0 or timed and bool(kind["opens"]):   # who stands open for an answer is not forgotten for the next one
+		foe = f
 	face = to
 	sim.action_face = to
 	sim.facing = to
-	if in_time():
+	if timed:
 		_parried(sim, f, e, bool(kind["opens"]))
 	else:
 		_blocked(sim, f, e, much, float(kind["through"]))
@@ -183,9 +192,9 @@ func _blocked(sim: ArtsSim, f: ValeSim.Dead, e: Dictionary, much: float, through
 	if sim.stamina <= 0.0:
 		var b: Dictionary = spec["broken"]
 		sim.stamina = float(b["stamina_left"])
-		held = false
 		since = LONG_AGO
 		sim._bleed(much * float(b["through"]), f.pos, "%s: %s" % [f.kind, f.blow["name"]])
+		sim.iframes = maxi(sim.iframes, int(sim.rules["player"]["hurt_iframes"]))   # as after any wound
 		sim.events.append(e.merged({"e": "guard_broken"}))
 		if sim.phase == "run":
 			sim._start(REEL, int(b["length"]), 0)

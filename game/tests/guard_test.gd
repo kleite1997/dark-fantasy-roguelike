@@ -17,6 +17,7 @@ static func run(_host: Node, check: Callable) -> void:
 	_walls(check)
 	_let_go(check)
 	_drums(check)
+	_audited(check)
 
 
 static func _him(walls: Array = []) -> ArtsSim:
@@ -212,16 +213,18 @@ static func _answers(check: Callable) -> void:
 
 static func _walls(check: Callable) -> void:
 	var sound := true
+	var tried := true
 	for back: Array in [[[0.0, 0.7, 4.0, 0.3, 4.0]], [[0.0, 0.62, 4.0, 0.1, 4.0]], [[0.0, 0.7, 4.0, 0.3, 4.0], [0.8, 0.0, 0.3, 4.0, 4.0]], [[-0.8, 0.0, 0.3, 4.0, 4.0], [0.8, 0.0, 0.3, 4.0, 4.0]]]:
 		for press: int in [5, 20]:
 			for kind: String in ["husk", "warden"]:
 				var sim := _him(back)
 				_coming(sim, kind, 0)
 				var from := sim.pos
-				_met(sim, press, 60)
+				var met := _met(sim, press, 60)
+				tried = tried and (_has(met, "parried") or _has(met, "guarded"))
 				ArtsTest._go(sim, 40, {0: "light"})
 				sound = sound and sim.pos.distance_to(from) < 3.0 and sim.vale().clear(from, sim.pos, 1.0)
-	check.call("driven against stone he stays on his side of it", sound)
+	check.call("driven against stone he stays on his side of it", sound and tried)
 
 
 static func _let_go(check: Callable) -> void:
@@ -259,6 +262,46 @@ static func _let_go(check: Callable) -> void:
 	rolls.step(Vector2.ZERO, [{"do": "dash"}])
 	var events := ArtsTest._go(rolls, 6)
 	check.call("the perfect dodge is what it was, guard held or not", _has(events, "perfect") and not _has(events, "guarded"))
+
+
+## What the audit of 2026-12-28 found.
+static func _audited(check: Callable) -> void:
+	for what: String in ["light", "heavy"]:
+		var sim := _him()
+		var f := ReeveTest._foe(sim, 2.4)
+		f.max_hp = 5000.0
+		f.hp = 5000.0
+		sim.step(Vector2.ZERO, [{"do": "guard"}])
+		for i: int in 15:
+			sim.step(Vector2.ZERO, [])
+		ArtsTest._go(sim, 90, {0: what})
+		check.call("a %s blow from behind a guard he holds is struck, and the guard is there after it" % what, f.hp < 5000.0 and sim.guard.covers(sim))
+	var breath := ArtsSim.new(5, ["last_breath"] as Array[String])
+	WallTest._yard(false, [], [], breath)
+	breath.hp = 1.0
+	breath.stamina = 1.0
+	breath.stamina_rest = 99
+	_coming(breath, "warden", 0)
+	check.call("his last breath is as long behind a guard", _has(_met(breath, 20, 34), "breath") and breath.iframes > 100)
+	var two := _him()
+	two.stamina = 1.0
+	two.stamina_rest = 99
+	_coming(two, "warden", 0, -0.4)
+	_coming(two, "warden", 0, 0.4)
+	_met(two, 20, 40)
+	check.call("two at once through a broken guard are not worse than none (%.0f)" % (two.max_hp - two.hp), two.max_hp - two.hp <= 24.0)
+	var best := 0.0
+	for every: int in range(12, 60, 4):
+		var hits := 0
+		for off: int in range(0, every, 4):
+			var sim := _him()
+			_coming(sim, "husk", 0)
+			sim.guard.since = every - off - 1   # he has been at it for a while
+			for t: int in 32:
+				sim.step(Vector2.ZERO, [{"do": "guard"}] if t % every == off % every else [{"do": "unguard"}] if t % every == (off + every / 2) % every else [])
+			hits += 1 if sim.guard.parries > 0 else 0
+		best = maxf(best, float(hits) / ceili(every / 4.0))
+	check.call("pressing to any beat parries at most a third (%.2f)" % best, best <= 0.34)
 
 
 static func _drums(check: Callable) -> void:
