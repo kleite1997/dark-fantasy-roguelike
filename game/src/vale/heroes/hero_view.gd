@@ -108,20 +108,23 @@ func _show_impact(cam: Camera3D) -> void:
 				var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
 				if went.length() > 0.15 and went.normalized().dot(way) > -0.35:   # not when he is already pulling it back
 					way = went.normalized()
-		impact.strike(_land[0], at, way, sim.t, _wild())
+		impact.strike(_land[0], at, way, _wild())
 		_land = []
 	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
-	if impact.level > 0:
-		for f: HordeSim.Foe in sim.around(sim.pos, 7.0):
-			if _jerks.has(f.id):
-				bodies.append([f.pos, f.radius + 0.45, 3.4 if f.mass > 2.0 else 2.3])
+	if impact.level > 0:   # everyone near is kept clear, struck or not: who is about to strike must be seen
+		var near := sim.around(sim.pos, 14.0)
+		near.sort_custom(func(a: HordeSim.Foe, b: HordeSim.Foe) -> bool: return a.pos.distance_squared_to(sim.pos) < b.pos.distance_squared_to(sim.pos))
+		for f: HordeSim.Foe in near.slice(0, HitImpact.MOST - 1):
+			bodies.append([f.pos, f.radius + 0.45, 3.4 if f.mass > 2.0 else 2.3])
 	impact.draw(_delta, cam, bodies, iron)
 
 
 ## Something landed at `at`, going `way` (nothing: it goes out all round). `struck`: [where, foe id] of each it hit.
-func _impact_at(at: Vector3, want: int = HitImpact.HEAVY, way: Vector3 = Vector3.ZERO, struck: Array = []) -> void:
+func _impact_at(at: Vector3, want: int = HitImpact.HEAVY, way: Vector3 = Vector3.ZERO, struck: Array = []) -> int:
+	want = impact.book(want, sim.t)
 	if _land.is_empty() or want >= int(_land[0]):
 		_land = [want, at, way, struck]
+	return want
 
 
 ## One blow that hit, whole: what is seen of it, how the camera takes it, and for how many ticks the world stops.
@@ -136,12 +139,11 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 			want = HitImpact.LAST   # the blow that ends a big one
 	if Args.has("strength"):   # films only: every blow as if it were of this strength
 		want = int(Args.get_value("strength"))
-	want = impact.allowed(want, sim.t)
 	var way: Vector3 = e.get("dir", Vector3.ZERO)
-	_impact_at(at, want, way, struck)
+	want = _impact_at(at, want, way, struck)
 	shake = maxf(shake, HitImpact.JOLT[want] * (1.12 if _wild() else 0.92))
 	shake_way = way
-	return maxi(1, roundi(HitImpact.HOLD[want] / (1.0 + 0.35 * impact.crowding(sim.t)))) if want < HitImpact.LAST else HitImpact.HOLD[want]   # many blows in a row must not keep stopping him
+	return impact.stop
 
 
 ## The struck go the way of the blow and come back; while the world stands still they tremble under it.

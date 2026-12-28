@@ -24,8 +24,8 @@ uniform float wild = 0.0;           // 0 the man: one clean cut, few straight st
 uniform float skew = 0.0;           // which side the wild ones lean to, -1 or 1
 uniform float cross_ = 0.0;         // a second cut across the first: this one found the weak place
 uniform float seed = 0.0;
-uniform vec4 who[7];                // feet, and how wide
-uniform float tall[7];
+uniform vec4 who[14];                // feet, and how wide
+uniform float tall[14];
 uniform int many = 0;
 uniform vec3 iron_a;
 uniform vec3 iron_b;
