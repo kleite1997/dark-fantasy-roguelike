@@ -18,6 +18,7 @@ var thighs: Array = []             # [hip, knee] this tick
 var collar: Dictionary = {}        # side -> where the shoulder is off its rest, body space
 var round_by: Dictionary = {}      # side -> radians the elbow is off the angle the pose asked for
 var moved: Dictionary = {}         # name -> what the hand has been moved by, world space
+var most: float = 0.20             # metres a hand may be moved; much less while the iron cuts, for then its path is the blow
 var record = null                  # while a plan is made: what each tick asked for, instead of answering it
 var cost_usec: int = 0
 var _hands: Dictionary = {}        # name -> where the hand was asked to be last tick, body space
@@ -115,8 +116,8 @@ func turn(side: String, from: Vector3, wrist: Vector3, l1: float, l2: float, sid
 				else:
 					low = half
 			goal = high
-	var most := 0.28 + 1.6 * float(_fast.get(side[1], 0.0))
-	was += clampf((goal - was) * 0.6, -most, most)
+	var quick := 0.28 + 1.6 * float(_fast.get(side[1], 0.0))
+	was += clampf((goal - was) * 0.6, -quick, quick)
 	round_by[side] = was
 	return side_way.rotated(along, was)
 
@@ -129,7 +130,7 @@ func asked(id: String, at: Vector3) -> void:
 
 ## The shift that brings `points` (each [place, thickness]) out by the shortest way, starting from `by`, and leaves every hand
 ## where its arm can get to: `ties` are [place, shoulder, length of the arm]. A hand let go of the pole is no better than one in the ribs.
-func need(points: Array, by: Vector3, ties: Array = [], most: float = 0.20) -> Vector3:
+func need(points: Array, by: Vector3, ties: Array = []) -> Vector3:
 	for go: int in 7:
 		for one: Array in ties:
 			var d: Vector3 = one[0] + by - one[1]

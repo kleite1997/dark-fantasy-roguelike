@@ -58,11 +58,16 @@ func _reach(side: String, s: float, to: Vector3, floor_y: float) -> void:
 	_parts["fist" + side].global_transform = Transform3D(Basis(Quaternion(before.normalized(), (elbow - hand).normalized())) * was.basis, hand)
 
 
+static func cutting(move: String, t: float) -> bool:
+	return FORKED.has(move) and t >= FORKED[move].x and t <= FORKED[move].y
+
+
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	var began := Time.get_ticks_usec()
 	_known = plan.at(move, t) if plan != null else {}
 	if arms_on and move not in APPROVED and (prone < 0.35 or moves.has(move)):
 		arms_room.begin(self)
+		arms_room.most = 0.055 if cutting(move, t) else 0.20
 		var here := global_transform
 		var thick: float = Room.Volumes.FAT["hand"]
 		for s: Array in [["hr", "r"], ["hl", "l"]]:

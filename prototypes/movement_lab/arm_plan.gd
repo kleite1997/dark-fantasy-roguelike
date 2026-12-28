@@ -60,6 +60,7 @@ func make(maker: GDScript, move: String, under: Node) -> void:
 				rig.arms_room.record["parts"] = rig.arms_room.parts.duplicate()
 				rig.arms_room.record["thighs"] = rig.arms_room.thighs.duplicate()
 				rig.arms_room.record["body"] = rig.global_basis
+				rig.arms_room.record["most"] = rig.arms_room.most
 				ticks.append(rig.arms_room.record)
 		rig.arms_room.record = null
 		if go == 0:
@@ -90,6 +91,7 @@ func _hands(rig: HeroRig, ticks: Array, id: String) -> Array:
 				continue
 			rig.arms_room.parts = one["parts"]
 			rig.arms_room.thighs = one["thighs"]
+			rig.arms_room.most = one["most"]
 			var body: Basis = one["body"]
 			line[i + 1] = body.inverse() * (rig.arms_room.need(one["points"][id][0], body * (line[i + 1] as Vector3), one["points"][id][1]) as Vector3)
 		line = _soft(line, Vector3.ZERO)

@@ -14,7 +14,7 @@ class Seen:
 	var jerk: float = 0.0
 	var off_pole: float = 0.0
 	var was: Dictionary = {}
-	var ticks: int = 0
+	var cut_deep: float = 0.0        # deepest while the iron cuts
 
 
 func _init() -> void:
@@ -76,11 +76,14 @@ func _go() -> void:
 			for i: int in int(spec["ticks"]):
 				for j: int in 2:
 					runs[j].step()
+				var now_t := float(int(runs[0].t) - int(spec.get("lead", 0)))
+				var cuts: bool = runs[0]._move != "" and (rigs[0].sweeping(name, now_t) if who == "man" else makers[1].cutting(name, now_t))
+				for j: int in 2:
 					if i >= 5:
-						_see(saw[j], rigs[j], i + 1 - int(spec.get("lead", 0)))
+						_see(saw[j], rigs[j], i + 1 - int(spec.get("lead", 0)), cuts)
 				moved[0] = maxf(moved[0], _at(rigs[0], "fist_r").distance_to(_at(rigs[1], "fist_r")))
 				moved[1] = maxf(moved[1], _head(rigs[0]).distance_to(_head(rigs[1])))
-				if rigs[0] is HeroReeve and runs[0]._move != "" and rigs[0].sweeping(runs[0]._move, float(runs[0].doing()[1])):
+				if cuts:
 					struck = maxf(struck, _head(rigs[0]).distance_to(_head(rigs[1])))
 			usec += rigs[1].arms_room.cost_usec
 			ticks += int(spec["ticks"])
@@ -96,7 +99,7 @@ func _go() -> void:
 						deep = saw[j].hits[what][0]
 						worst = "%s t%d" % [what, saw[j].hits[what][1]]
 				line.append("%4.0f mm %4d ticks, elbow %.2f/%.2f, off pole %3.0f mm (%s)" % [deep * 1000, sum, saw[j].step, saw[j].jerk, saw[j].off_pole * 1000, worst])
-				out[["now", "new"][j]] = {"hits": saw[j].hits, "elbow_step": saw[j].step, "elbow_jerk": saw[j].jerk, "off_pole": saw[j].off_pole}
+				out[["now", "new"][j]] = {"hits": saw[j].hits, "elbow_step": saw[j].step, "elbow_jerk": saw[j].jerk, "off_pole": saw[j].off_pole, "cut_deep": saw[j].cut_deep}
 			out["struck"] = struck
 			out["hand_moved"] = moved[0]
 			out["head_moved"] = moved[1]
@@ -118,7 +121,7 @@ func _head(rig: HeroRig) -> Vector3:
 	return rig.global_transform.affine_inverse() * ((rig._parts["sword"] as Node3D).global_transform * Vector3(0, -1.2, 0))
 
 
-func _see(saw: Seen, rig: HeroRig, t: int) -> void:
+func _see(saw: Seen, rig: HeroRig, t: int, cuts: bool) -> void:
 	for s: String in ["_l", "_r"]:
 		var e := _at(rig, "fore" + s)
 		if saw.was.has(s):
@@ -134,6 +137,8 @@ func _see(saw: Seen, rig: HeroRig, t: int) -> void:
 		saw.off_pole = maxf(saw.off_pole, Vector2((pole.affine_inverse() * palm).x, (pole.affine_inverse() * palm).z).length())
 	var seen: Dictionary = Volumes.look(rig)
 	for what: String in seen:
+		if cuts:
+			saw.cut_deep = maxf(saw.cut_deep, seen[what])
 		if seen[what] > Volumes.GRAZE:
 			var h: Array = saw.hits.get_or_add(what, [0.0, 0, 0])
 			saw.hits[what] = [maxf(h[0], seen[what]), t if seen[what] > h[0] else h[1], h[2] + 1]

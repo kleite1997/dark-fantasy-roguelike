@@ -89,7 +89,7 @@ func _legs(p: Dictionary) -> void:
 		var up := Vector3(gait.ground.call(f - Vector3(h, 0, 0)) - gait.ground.call(f + Vector3(h, 0, 0)), 2.0 * h, gait.ground.call(f - Vector3(0, 0, h)) - gait.ground.call(f + Vector3(0, 0, h))).normalized()
 		if up.y < 0.75:      # the edge of a step is no slope
 			up = Vector3.UP
-		_soles[i] = (_soles[i] as Vector3).slerp(up, 0.35).normalized()
+		_soles[i] = (_soles[i] as Vector3).lerp(up, 0.35).normalized()
 		var tip := Basis(Quaternion(Vector3.UP, _soles[i]))
 		var ankle := at.origin + at.basis.y * 0.10
 		_parts[id].global_transform = Transform3D(tip * at.basis, ankle - tip * at.basis.y * 0.10)
@@ -129,6 +129,7 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	arms_room.begin(self)
 	var here := global_transform
 	_known = plan.at(move, t) if plan != null else {}
+	arms_room.most = 0.055 if sweeping(move, t) else 0.20
 	arms_room.asked("r", p["hr"])
 	arms_room.asked("l", (p["hl"] as Vector3).lerp(p["hr"] + (p["way"] as Vector3).normalized() * held, p["gl"]))
 	var thick: float = Room.Volumes.FAT["hand"]

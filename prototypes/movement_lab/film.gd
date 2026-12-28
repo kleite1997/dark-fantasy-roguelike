@@ -1,7 +1,7 @@
 extends SceneTree
 ## The same trial on both bodies side by side: left what the game has, right what is on trial. No cloak, no effects, a line on the floor every
 ## half metre. Rows are ways of looking.
-##   xvfb-run -a godot --rendering-method forward_plus --path <game> --script <abs>/film.gd -- --trial=arms [--eyes=side,front] [--bare] --frames=/abs/folder
+##   xvfb-run -a godot --rendering-method forward_plus --path <game> --script <abs>/film.gd -- --trial=arms [--eyes=side,front] [--bare] [--every=2] [--show] --frames=/abs/folder
 
 const EYES: Dictionary = {"side": [90.0, -5.0], "left": [-90.0, -5.0], "front": [0.0, -5.0], "back": [180.0, -8.0], "game": [180.0, -16.0], "three": [40.0, -10.0]}
 const CELL: Vector2i = Vector2i(800, 540)
@@ -24,6 +24,9 @@ func _go() -> void:
 	var cams: Array = []
 	var views: Array = []
 	var out := Args.get_value("frames")
+	var every := int(Args.get_value("every", "1"))      # draw one tick in so many; the bodies still play them all
+	var from := int(Args.get_value("from", "25"))
+	root.disable_3d = true
 	for j: int in 2:
 		var got: Array = Trials.side(name, j == 1, root, here)
 		var spec: Dictionary = got[0]
@@ -43,8 +46,8 @@ func _go() -> void:
 			var view := SubViewport.new()
 			view.size = CELL
 			view.own_world_3d = false
-			view.msaa_3d = Viewport.MSAA_4X
-			view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			view.msaa_3d = Viewport.MSAA_2X
+			view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 			var cam := Camera3D.new()
 			cam.fov = 34.0
 			view.add_child(cam)
@@ -52,25 +55,32 @@ func _go() -> void:
 			views.append([view, Vector2i(CELL.x * j, CELL.y * e)])
 			row.append(cam)
 		cams.append(row)
+	var bones: Array = [{}, {}]
 	var at: Array = [drives[0].rig.global_position, drives[1].rig.global_position]
 	for i: int in int(drives[0].spec["ticks"]):
 		for j: int in 2:
 			var rig: HeroRig = drives[j].rig
 			drives[j].step()
 			_bare(rig)
+			if Args.has("show"):
+				_show(rig, bones[j])
 			at[j] = (at[j] as Vector3).lerp(rig.global_position, 0.25)
 			for e: int in eyes.size():
 				var eye: Array = EYES[eyes[e]]
 				var turned: float = deg_to_rad(eye[0]) + (drives[j].yaw if eyes[e] == "game" else 0.0)
 				var way := Basis.from_euler(Vector3(deg_to_rad(eye[1]), turned, 0))
 				(cams[j][e] as Camera3D).global_transform = Transform3D(way, at[j] + Vector3.UP * 1.05 + way.z * far)
+		if i < from or (i - from) % every != 0:
+			continue
+		for v: Array in views:
+			(v[0] as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		var sheet := Image.create(CELL.x * 2, CELL.y * eyes.size(), false, Image.FORMAT_RGB8)
 		for v: Array in views:
 			var one: Image = (v[0] as SubViewport).get_texture().get_image()
 			one.convert(Image.FORMAT_RGB8)
 			sheet.blit_rect(one, Rect2i(Vector2i.ZERO, CELL), v[1])
-		sheet.save_jpg("%s/%04d.jpg" % [out, i], 0.93)
+		sheet.save_jpg("%s/%04d.jpg" % [out, (i - from) / every], 0.93)
 	quit()
 
 
@@ -85,6 +95,44 @@ func _bare(rig: HeroRig) -> void:
 		for one: Array in rig.get("drapes"):
 			if one[0] is Node3D:
 				(one[0] as Node3D).visible = false
+
+
+## His arms and pole as rods seen through everything: green, or red while that limb is more than 2 cm inside him.
+func _show(rig: HeroRig, bones: Dictionary) -> void:
+	var here: String = (get_script() as GDScript).resource_path.get_base_dir()
+	var Volumes: GDScript = load(here + "/volumes.gd")
+	var seen: Dictionary = Volumes.look(rig)
+	var of := rig._parts
+	var pole: Transform3D = (of["sword"] as Node3D).global_transform
+	var rods := {"pole": [pole * Vector3(0, -1.2, 0), pole * Vector3(0, 0.9, 0)]}
+	for s: String in ["_l", "_r"]:
+		var fist: Transform3D = (of["fist" + s] as Node3D).global_transform
+		rods["upper" + s] = [of["upper" + s].global_position, of["fore" + s].global_position]
+		rods["fore" + s] = [of["fore" + s].global_position, fist.origin]
+		rods["hand" + s] = [fist.origin, fist * Vector3(0, -0.10, 0)]
+	for id: String in rods:
+		if not bones.has(id):
+			var one := MeshInstance3D.new()
+			var rod := CylinderMesh.new()
+			rod.top_radius = 0.012 if id == "pole" else 0.022
+			rod.bottom_radius = rod.top_radius
+			rod.height = 1.0
+			one.mesh = rod
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.no_depth_test = true
+			m.render_priority = 10
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			one.material_override = m
+			one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(one)
+			bones[id] = one
+		var line: Array = rods[id]
+		var up: Vector3 = line[1] - line[0]
+		var side := up.cross(Vector3(0.31, 0.2, 0.93)).normalized()
+		(bones[id] as Node3D).global_transform = Transform3D(Basis(side, up, side.cross(up).normalized()), (line[0] + line[1]) * 0.5)
+		var inside := seen.keys().any(func(what: String) -> bool: return what.begins_with(id + " ") and seen[what] > Volumes.GRAZE)
+		((bones[id] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(0.95, 0.05, 0.05, 0.95) if inside else Color(0.10, 0.75, 0.30, 0.75)
 
 
 func _light() -> Node:
@@ -115,6 +163,7 @@ func _box(size: Vector3, at: Vector3, colour: Color) -> MeshInstance3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = colour
 	one.material_override = m
+	one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return one
 
 
