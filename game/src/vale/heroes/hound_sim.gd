@@ -111,7 +111,7 @@ func _act() -> void:
 	var spot := prey.pos - action_face * (prey.radius + 0.42)
 	if action_t >= AIR.x and action_t <= AIR.y:
 		var k := float(action_t - AIR.x) / (AIR.y - AIR.x)
-		_place(_from.lerp(spot, k), 1.25 * sin(k * PI) + up * k)
+		_place(_from.lerp(spot, k), _arc(k) + up * k)
 	if action_t == AIR.y and _flat(pos, prey.pos) > prey.radius + 1.5:   # stone stood in the way: he comes down short of them
 		pos.y = terrain.floor_at(pos, pos.y, 0.6)
 		action_t = OFF.y
@@ -141,6 +141,11 @@ func _act() -> void:
 		if action_t >= OFF.x and action_t <= OFF.y:
 			var k := float(action_t - OFF.x) / (OFF.y - OFF.x)
 			_place(_off - action_face * 2.6 * k, up * (1.0 - k) + 0.8 * sin(k * PI))
+
+
+## Metres off the ground, `k` of the way there.
+func _arc(k: float) -> float:
+	return 1.25 * sin(k * PI)
 
 
 func _bite(much: float, poise: float) -> void:
