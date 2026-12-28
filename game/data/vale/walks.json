@@ -28,7 +28,7 @@
 	},
 	"hunter": {
 		"carry": ["low", "drag"], "uneven": 0.0, "late": 0.045, "still": 1.0, "heft": 0.8, "blend": 0.18,
-		"walk": {"when": [0.0, 0.22, 0.50, 0.75], "long": 0.92, "stance": 0.60, "wide": 0.36, "behind": 0.13, "lift": 0.10, "strike": 3, "flat": 0.30, "heel": 0.55, "push": 46,
+		"walk": {"when": [0.0, 0.22, 0.50, 0.75], "long": 0.92, "stance": 0.60, "wide": 0.36, "behind": 0.13, "lift": 0.10, "strike": -8, "flat": 0.20, "heel": 0.55, "push": 46,
 			"y": [-5.0, -5.8, -3.6, -3.9], "x": [0.2, 1.2, 1.6, 1.0], "z": [4, 4, 4.5, 5],
 			"hip_lean": [8, 9, 8, 8], "hip_turn": [-9, -7, 0, 7], "hip_tilt": [0, 1.6, 1.2, 0],
 			"back_lean": [10, 11, 10, 9.5], "back_turn": [14, 12, 0, -12], "back_tilt": [0, -1.4, -1.2, 0],

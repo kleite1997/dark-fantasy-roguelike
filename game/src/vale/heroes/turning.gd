@@ -18,7 +18,8 @@ const WOUND: float = 4.0             # degrees past that in one tick, and standi
 const HEEL: float = 16.0
 const SWINGS: float = 0.42           # how much of its way a foot in the air turns in a tick
 const EASES: float = 0.6             # degrees a tick a standing foot comes round by itself when he stands
-const LEAN: Vector2 = Vector2(6.0, 15.5)      # degrees he may lean into a bend, at a walk and at a full run
+const LEAN: Vector2 = Vector2(6.0, 15.0)      # degrees he may lean into a bend, at a walk and at a full run
+const HAULS: float = 13.0             # and forwards setting off, or back when he stops
 const G: float = 9.8
 
 var look: float = NAN                # yaw he wants to face, in the world; whoever moves him sets it each tick, before the body has turned
@@ -133,9 +134,10 @@ func _lean_in(p: Dictionary, basis: Basis, vel: Vector3, full: float) -> void:
 	var pull := basis.inverse() * _pull / G
 	var most := lerpf(LEAN.x, LEAN.y, clampf(vel.length() / full, 0.0, 1.0))
 	var want := Vector2(pull.x, pull.z)
-	want = want.normalized() * most * (1.0 - exp(-want.length() * 0.7)) if want.length() > 0.02 else Vector2.ZERO
-	want.y *= 0.8
-	lean = lean.lerp(want, 0.30 if want.length() > lean.length() else 0.11)
+	var much := 1.0 - exp(-want.length() * 1.1)
+	want = want.normalized() * Vector2(most, HAULS) * much if want.length() > 0.02 else Vector2.ZERO
+	want = want.limit_length(LEAN.y)
+	lean = lean.lerp(want, 0.46 if want.length() > lean.length() else 0.10)
 	dip = lerpf(dip, 0.0035 * want.length(), 0.18)
 	p["hipr"] += Vector3(lean.y * 0.75, 0, -lean.x)
 	p["chestr"] += Vector3(lean.y * 0.25, 0, 0)
