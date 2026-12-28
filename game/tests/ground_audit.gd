@@ -102,6 +102,15 @@ func _under(p: Vector3) -> float:
 	return h
 
 
+## How deep a point is in what it is in: by the nearest way out, so a toe 3 cm into the front of a step is 3 cm in it, not its height.
+func _in(p: Vector3) -> float:
+	var deep := sim.terrain.height(p.x, p.z) - p.y
+	for b: Dictionary in sim.terrain._near(p, 0):
+		if p.y > b["base"] and b["top"] < sim.pos.y + 1.0:
+			deep = maxf(deep, minf(b["top"] - p.y, minf(b["half"].x - absf(p.x - b["pos"].x), b["half"].y - absf(p.z - b["pos"].z))))
+	return deep
+
+
 func _look(sum: Dictionary, when: String, still: bool) -> float:
 	var rig := view.rig
 	var slid := 0.0
@@ -118,7 +127,7 @@ func _look(sum: Dictionary, when: String, still: bool) -> float:
 		for x: float in [-0.04, 0.04]:
 			for one: Vector3 in [foot * Vector3(x, 0, -0.06), front * Vector3(x, 0, ahead)]:
 				var over := one.y - _under(one)
-				deep = maxf(deep, -over)
+				deep = maxf(deep, _in(one))
 				low = minf(low, over)
 		var ball := foot * Vector3(0, 0, 0.13)
 		var moved: float = (ball - (_was["ball" + s] as Vector3)).slide(Vector3.UP).length() if _was.has("ball" + s) else 1.0

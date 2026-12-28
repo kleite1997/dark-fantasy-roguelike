@@ -94,7 +94,7 @@ func _process(_delta: float) -> void:
 		lab.set("worked", 0)
 		return
 	_frames.append(ms)
-	_each.append("%d %s,%.3f,%.3f" % [_case + 1, CASES[_case][0], (Time.get_ticks_msec() - _began) / 1000.0, ms])
+	_each.append("\"%d %s\",%.3f,%.3f" % [_case + 1, CASES[_case][0], (Time.get_ticks_msec() - _began) / 1000.0, ms])
 	var port := get_viewport().get_viewport_rid()
 	_gpu += RenderingServer.viewport_get_measured_render_time_gpu(port)
 	_cpu += RenderingServer.viewport_get_measured_render_time_cpu(port) + RenderingServer.get_frame_setup_time_cpu()
@@ -123,7 +123,7 @@ func _sum_up() -> void:
 	for i: int in got.size():
 		line += "%11s" % (("%.0f" if i < 2 else "%.1f%%" if i == 5 else "%.2f") % got[i])
 	_out.append(line)
-	_csv.append("%d %s,%s" % [_case + 1, CASES[_case][0], ",".join(got.map(func(g: float) -> String: return "%.3f" % g))])
+	_csv.append("\"%d %s\",%s" % [_case + 1, CASES[_case][0], ",".join(got.map(func(g: float) -> String: return "%.3f" % g))])
 
 
 func _write() -> void:
