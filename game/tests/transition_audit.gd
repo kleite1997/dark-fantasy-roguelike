@@ -1,7 +1,7 @@
 extends Node
 ## Every way from one thing he does into another, broken off at several moments, as the game draws it. Finds what a body cannot do:
 ## a hand, elbow, head, hip, foot or iron that is somewhere else from one tick to the next.
-##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--met] [--tell]
+##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--met] [--tell] [--trace]
 ## --met: his blows count as having met someone, so the ways of ComboWays that ask for it are open.
 ## A jump is a tick in which a part goes much further than in the tick before and in the one after, in his own space (feet: in the
 ## world). A quick blow is quick for several ticks, so it is not one. What the two moves do by themselves is taken off.
@@ -206,6 +206,10 @@ func _pass(beast: bool, a: String, b: String, at: int, own: Dictionary) -> Dicti
 	for t: int in AFTER:
 		_do(b, t)
 		seen.append(_look())
+		if Args.has("trace") and t < 26:
+			var q: Dictionary = view.rig._last
+			var l: Dictionary = seen[-1]
+			print("%2d %s | head %.2v fist_l %.2v fore_r %.2v tip %.2v hr %.2v hl %.2v gl %.2f chest %.0v hip %.2v foot %.2v" % [t, view.rig._doing, l["head"], l["fist_l"], l["fore_r"], l["tip"], q["hr"], q["hl"], q.get("gl", 0.0), q["chestr"], q["hip"], l["foot_l"]])
 		if out["waits"] < 0 and _what() != was:
 			out["waits"] = t
 	for part: String in LIMITS:

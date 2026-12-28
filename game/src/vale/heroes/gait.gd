@@ -7,6 +7,7 @@ extends RefCounted
 class Foot:
 	var at: Vector3            # the sole, in the world
 	var from: Vector3          # where it left the ground
+	var land: Vector3          # where it is going to come down
 	var down: bool = true
 	var step: float = 0.0      # 0 to 1 through a step taken on the spot
 	var roll: float = 0.0      # degrees: heel up (+), toes up (-)
@@ -15,6 +16,7 @@ class Foot:
 	var spent: float = 0.0     # 0 to 1 through its time on the ground
 
 const TURNS: float = 11.0      # degrees a foot may turn in a tick
+const STEERS: float = 0.12     # metres in a tick the place where a foot will come down may move
 const HASTE: float = 1.0 / 9.0 # of its way through the air in a tick, at most
 
 var feet: Array[Foot] = []
@@ -123,6 +125,11 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	var way := vel / speed
 	if not going:  # the foot that is furthest behind goes first
 		going = true
+		for foot: Foot in feet:   # one that was in the air already goes on from where it is
+			if not foot.down:
+				foot.from = foot.at
+				foot.land = foot.at
+				foot.air = 0.0
 		var back := 0
 		for i: int in mini(active, feet.size()):
 			if (feet[i].at - here.origin).dot(way) < (feet[back].at - here.origin).dot(way):
@@ -153,6 +160,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		if foot.down:
 			foot.down = false
 			foot.from = foot.at
+			foot.land = Vector3.INF
 			foot.air = maxf(ph - duty - goes, -goes) / (1.0 - duty) if ph >= duty and ph - duty < goes else 0.0
 		# through the air it only goes forward, whatever his pace does meanwhile, and it is down when it has arrived
 		var left := (1.0 - ph) / goes
@@ -173,6 +181,9 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			continue
 		var home: Vector3 = here.basis * (homes[i] as Vector3)
 		var land := _floor(here.origin + home + vel * left / 60.0 + way * duty * long * 0.5, flat)
+		if foot.land.is_finite():   # he brakes, turns or finds another pace: the foot is steered there, it does not jump
+			land = _floor(foot.land.move_toward(land, STEERS), flat)
+		foot.land = land
 		var k := u * u * (3.0 - 2.0 * u)
 		k = lerpf(u, k, 0.6)
 		foot.at = foot.from.lerp(land, k)

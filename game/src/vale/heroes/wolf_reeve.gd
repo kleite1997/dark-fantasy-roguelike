@@ -157,6 +157,9 @@ const WHIMS: Array = [
 
 var whim: Whim = Whim.new(NOTHING, WHIMS, Vector2(330, 720))
 var prowl: Stride = Stride.new("_wolf")
+var _poise: float = 1.0
+var _over: Quaternion = Quaternion.IDENTITY   # from its back into its hand
+var _quick: float = 0.0     # how much of a run it is, for all but the feet
 var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
 var fork: Transform3D       # where it is; its points are at -y
 var _hands: Array[Mesh] = []   # the right one open, and shut round the pole
@@ -267,7 +270,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if shut else 0]
 	for one: Node3D in _digits["_r"]:
 		one.visible = not shut
-	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * (0.0 if busy else 1.0) * (1.0 - whim.busy())
+	_poise = move_toward(_poise, 0.0 if busy else 1.0, 1.0 / 9.0)   # taken up and let go over a moment: a head does not snap into place
+	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * smoothstep(0.0, 1.0, _poise) * (1.0 - whim.busy())
 	fury = move_toward(fury, 1.0 if wary > 0 else 0.0, 1.0 / 40.0)
 	_twitch()
 	gait.active = 4 if prone > (0.35 if _down else 0.86) else 2
@@ -328,6 +332,7 @@ func _walk(p: Dictionary) -> void:
 			var hand := gait.feet[i + 2]     # it goes to the ground from wherever it is
 			hand.at = here * _left[i]
 			hand.from = hand.at
+			hand.land = Vector3.INF
 			hand.down = false
 			hand.air = 0.0
 	_lets = move_toward(_lets, 0.0, 1.0 / 16.0)
@@ -346,7 +351,9 @@ func _walk(p: Dictionary) -> void:
 		_spring.y -= lerpf(0.004, 0.010, run)
 	_spring.y += -_spring.x * 0.045 - _spring.y * 0.16
 	_spring.x += _spring.y
-	_run = smoothstep(0.3, 1.8, speed)
+	_run = move_toward(_run, smoothstep(0.3, 1.8, speed), 0.12)   # its feet stop at once, the rest of it a moment later
+	_quick = move_toward(_quick, run, 0.10)
+	run = _quick
 	p["hl"] = upright["hl"]
 	p["hr"] = upright["hr"]
 	_on_two(p, _run * (1.0 - on), run)
@@ -676,7 +683,7 @@ func _take(floor_y: float) -> void:
 		quick = clampf(_at / 5.0, 0.30, 1.0)
 	elif room != null:   # let down, it is dragged round what stands beside it
 		want = room.turned(wrist, want, POINTS + out, END - out)
-	_way = _way.slerp(want, quick).normalized() if _way.dot(want) > -0.98 else want
+	_way = _way.slerp(want, quick).normalized() if _way.dot(want) > -0.98 else _way.slerp((here * Vector3(-1, -0.1, 0)).normalized(), quick).normalized()   # straight behind: round its right side
 	# the hand shuts across the pole, its back turned out
 	var arm: Vector3 = (_parts["fore_r"].global_position - wrist).normalized()
 	var x := -_way
@@ -687,7 +694,12 @@ func _take(floor_y: float) -> void:
 	var flat := here * Vector3(0, 1, 0)
 	var side := _way.cross(flat).normalized()
 	var held := Transform3D(Basis(side, -_way, side.cross(-_way)), fist.global_transform * GRASP + _way * out)
-	fork = Transform3D(Basis(back.basis.get_rotation_quaternion().slerp(held.basis.get_rotation_quaternion(), k)), back.origin.lerp(held.origin, k) + (chest.basis.z * -0.16 - chest.basis.x * 0.20) * sin(PI * k) * minf(1.0, back.origin.distance_to(held.origin) * 1.5)).scaled_local(Vector3.ONE * lerpf(0.80, 1.0, k))
+	var from := back.basis.get_rotation_quaternion()
+	var over := from.inverse() * held.basis.get_rotation_quaternion()   # the same way round until it is there
+	if over.dot(_over) < 0.0:
+		over = -over
+	_over = over
+	fork = Transform3D(Basis((from * Quaternion.IDENTITY.slerpni(over, k)).normalized()), back.origin.lerp(held.origin, k) + (chest.basis.z * -0.16 - chest.basis.x * 0.20) * sin(PI * k) * minf(1.0, back.origin.distance_to(held.origin) * 1.5)).scaled_local(Vector3.ONE * lerpf(0.80, 1.0, k))
 	_parts["sword"].global_transform = fork
 
 
