@@ -24,6 +24,7 @@ var shoulders: Vector3 = Vector3(0.35, 0.45, 0.02)
 var neck: Vector3 = Vector3(0, 0.60, 0.13)
 var hip_wide: float = 0.13
 var dashing: float = 0.0             # 0 to 1 through a dodge, 0 when not
+var clear: Clearance                 # what keeps its limbs out of itself; null in those that have none
 var room: BodyRoom                   # what it does beside walls; null where there are none
 var gives: float = 0.30              # metres its trunk moves off a wall
 var fists: float = 0.09              # metres a hand takes up
@@ -109,6 +110,11 @@ static func _bone(m: LowPoly, a: Vector3, b: Vector3, r0: float, r1: float, side
 
 
 # --- movement ------------------------------------------------------------------------------------------
+
+## Which way (yaw) whoever moves him wants him to face, told before he is turned there.
+func wants(_yaw: float) -> void:
+	pass
+
 
 ## One tick of the world. `t` is the tick of the move being played; `speed` in metres a second.
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:

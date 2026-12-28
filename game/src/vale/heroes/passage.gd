@@ -13,6 +13,7 @@ const LATER: Dictionary = {"chestr": 1.15, "headr": 1.35, "neckr": 1.2, "look": 
 var left: float = 0.0                                  # ticks until the last channel is there
 var takes: float = 1.0
 var past: float = 0.0
+var base: Dictionary = {}                              # the new move by itself, this tick
 var _gap: Dictionary = {}
 var _speed: Dictionary = {}                            # of the feet none: they stand on the ground, not on him
 
@@ -46,12 +47,15 @@ func tick(p: Dictionary) -> void:
 		return
 	left = maxf(0.0, left - 1.0)
 	past += 1.0
+	base = p.duplicate()
 	lay(p, 0.0)
 
 
 ## As it will be `ahead` ticks from now, laid over the new move as it will be then.
-func lay(p: Dictionary, ahead: float) -> void:
+func lay(p: Dictionary, ahead: float, only: Array[String] = []) -> void:
 	for key: String in _gap:
+		if not only.is_empty() and key not in only:
+			continue
 		var span: float = takes * float(LATER.get(key, 1.0))
 		var u := minf(1.0, (past + ahead) / span)
 		if u >= 1.0 or not p.has(key):
@@ -64,6 +68,18 @@ func lay(p: Dictionary, ahead: float) -> void:
 			p[key] = p[key] + _gap[key] * far + _speed[key] * on
 		if key in HOLDS:
 			p[key] = clampf(p[key], 0.0, 1.0)
+
+
+## He has turned under it: what is left over is his, and turns with him.
+func turned(by: Basis, keys: Array) -> void:
+	for key: String in keys:
+		if _gap.has(key):
+			if _gap[key] is Quaternion:
+				var q := by.get_rotation_quaternion()
+				_gap[key] = q * (_gap[key] as Quaternion) * q.inverse()
+			else:
+				_gap[key] = by * (_gap[key] as Vector3)
+			_speed[key] = by * (_speed[key] as Vector3)
 
 
 func busy() -> bool:
