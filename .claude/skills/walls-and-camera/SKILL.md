@@ -48,6 +48,7 @@ Look with F3 (or `--colliders`), F3 again (or `--colliders=fight`) for blows (ye
 
 The yard is a playable place: `res://scenes/vale.tscn -- --yard=stairs`. A new kind of obstacle is a new line in `YardTerrain.STATIONS`.
 
-Keep the two apart when reporting: `body_audit` is passing through, `overlap_audit` is only the picture.
+Keep the two apart when reporting: `body_audit` is passing through, `overlap_audit` is only the picture. The picture is kept out of stone by
+`BodyRoom` (see `combat-bodies`); `overlap_audit` skips stone up to 0.65 m, which is a step. `--tell` prints where each limb went in.
 Add a case to `wall_test.gd` for each new kind of solid or move, then film it: `--stand=x,z,yaw --push=0:1 --do=60:light --colliders`.
 Scripts run with `--script` have no autoloads: anything that builds a view needs a scene (`overlap_audit.tscn`).
