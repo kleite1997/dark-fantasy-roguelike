@@ -84,7 +84,7 @@ func _edge(cam: Camera3D) -> void:
 	_on_layer = true
 	for node: Node in find_children("*", "GeometryInstance3D", true, false):
 		var mat := (node as GeometryInstance3D).material_override as ShaderMaterial
-		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate"]:
+		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate", "vale_cloth"]:
 			(node as GeometryInstance3D).layers |= BODIES
 
 

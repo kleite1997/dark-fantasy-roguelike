@@ -3,7 +3,7 @@ extends RefCounted
 ## What each hour looks like. The world's clock (ValeSim.clock) picks two looks and mixes them.
 ## Day is a grey, sick light; the low sun of dusk is the look the region was first built in; night belongs to the moon.
 
-const GREY: Dictionary = {"rim": 0.60, "turn": 118.0, "drop": -47.0, "light": Color(0.88, 0.90, 0.82), "power": 1.25, "beams": 0.12,
+const GREY: Dictionary = {"rim": 1.00, "turn": 118.0, "drop": -47.0, "light": Color(0.88, 0.90, 0.82), "power": 1.25, "beams": 0.12,
 	"ambient": Color(0.60, 0.64, 0.62), "fill": 0.80, "fog": Color(0.285, 0.30, 0.275), "thick": 0.0125, "mist": 0.012, "mist_tone": Color(0.72, 0.76, 0.70),
 	"high": Color(0.20, 0.215, 0.215), "mid": Color(0.31, 0.325, 0.305), "low": Color(0.37, 0.365, 0.31), "sun": Color(0.62, 0.62, 0.52),
 	"open": 1.0, "colour": 0.80, "bite": 1.0, "wide": 0.0, "stars": 0.0, "far": Color(0.17, 0.18, 0.17), "eyes": 1.3}
