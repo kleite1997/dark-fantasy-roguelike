@@ -3,7 +3,7 @@ extends "res://src/vale/vale_lab.gd"
 ## The rules and the bodies are the game's own; only the camera and the staging are not.
 ##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
 ## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
-##   "foes": [["husk", ahead, aside]], "alive": false, "tires": false, "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "at": [x, z, degrees], "ahead": metres before him it looks at}
+##   "foes": [["husk", ahead, aside]], "alive": false, "wards": he defends himself, "breath": what he has at the start (else always full), "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "at": [x, z, degrees], "ahead": metres before him it looks at}
 
 var _reel: Array = []
 var _take: Dictionary = {}
@@ -63,6 +63,7 @@ func _next() -> void:
 		var f := show.spawn(one[0], show.terrain.grounded(show.pos + Vector3(one[2], 0, -one[1]).rotated(Vector3.UP, deg_to_rad(at[2])))) as ValeSim.Dead
 		f.rise = 0
 		f.state = "hunt"
+		f.face = Vector2(show.pos.x - f.pos.x, show.pos.z - f.pos.z).normalized()
 		f.wait = 30 if _take.get("alive", false) else 100000
 		if not _take.get("alive", false):
 			f.max_hp = 4000.0
@@ -87,13 +88,15 @@ func _physics_process(_delta: float) -> void:
 	if not _take.get("alive", false):   # they stay where they were put
 		for f: HordeSim.Foe in sim.foes:
 			(f as ValeSim.Dead).wait = 100000
-	if not _take.get("tires", false):
+	if _take.has("breath") and t == 0:
+		sim.stamina = float(_take["breath"])
+	elif not _take.has("breath"):
 		sim.stamina = 100.0
 	var now: Array = (_take.get("strikes", {}) as Dictionary).get(str(t), [])
 	if not now.is_empty():
 		var f := sim.foes[int(now[0])] as ValeSim.Dead
 		sim._begin(f, sim.rules["foes"][f.kind]["blows"][int(now[1])])
-	sim.step(Vector2.ZERO, [{"do": does[str(t)]}] if does.has(str(t)) else [])
+	sim.step(Vector2.ZERO, _wards() if _take.get("wards", false) else [{"do": does[str(t)]}] if does.has(str(t)) else [])
 	_hold = view.tell(sim.events)
 	sound.tell(sim.events)
 	sound.watch()
@@ -101,6 +104,22 @@ func _physics_process(_delta: float) -> void:
 	_left -= 1
 	if _left <= 0:
 		_next()
+
+
+## He looks after himself: parries what can be parried, rolls away from the rest, answers when they stand open.
+func _wards() -> Array:
+	var him := sim as ArtsSim
+	if him.guard.held and him.guard.since > 5:
+		return [{"do": "unguard"}]
+	if him.guard.opening > 0 and him.guard.foe != null and him.action == Guard.PARRY and him.action_t > 8:
+		return [{"do": "light"}]
+	for f: HordeSim.Foe in him.around(him.pos, 6.0):
+		var d := f as ValeSim.Dead
+		if d.state == "windup" and d.windup == 4 and not him.guard.held:
+			return [{"do": "guard" if d.blow["category"] in ["parryable", "blockable", "crushing"] else "dash"}]
+	if him.action == "" and him.t % 40 == 0 and him.around(him.pos, 3.0).size() > 0:
+		return [{"do": "light"}]
+	return []
 
 
 func _process(delta: float) -> void:
