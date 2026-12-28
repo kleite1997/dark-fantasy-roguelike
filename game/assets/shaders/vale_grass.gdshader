@@ -13,7 +13,8 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(vec3(0.022, 0.02, 0.022), COLOR.rgb, floor(tip * 3.99) / 3.0);
-	BACKLIGHT = COLOR.rgb * tip * 0.7;
+	float calm = smoothstep(7.0, 30.0, -VERTEX.z);   // pale tips are for near him: far off they would be a field of white specks
+	ALBEDO = mix(vec3(0.022, 0.02, 0.022), COLOR.rgb * mix(0.8, 0.30, calm), floor(tip * 3.99) / 3.0);
+	BACKLIGHT = COLOR.rgb * tip * mix(0.5, 0.12, calm);
 	ROUGHNESS = 1.0;
 }

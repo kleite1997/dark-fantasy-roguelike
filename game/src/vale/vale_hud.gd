@@ -237,7 +237,7 @@ func _draw_down() -> void:
 # --- bells, pause, map ----------------------------------------------------------------------------
 
 func _tree_title(can_buy: bool) -> String:
-	return "The bell keeps you" if can_buy else "Paused"
+	return "The bell keeps you" if can_buy else "VAELORN"
 
 
 ## Loudness, a tenth at a time.

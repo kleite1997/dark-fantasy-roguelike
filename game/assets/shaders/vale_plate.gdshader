@@ -16,6 +16,7 @@ varying vec3 paint;
 varying float hot;
 varying vec3 part;
 varying float high;
+varying float iron;   // how much of a gleam it gives back
 
 float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float noise(vec3 p) {
@@ -35,6 +36,7 @@ void vertex() {
 
 void fragment() {
 	vec3 skin = paint;
+	iron = 0.0;
 	if (hot < 0.5) {
 		vec3 px = floor(part * grain) / grain;
 		float speck = hash(px * 3.1);
@@ -43,6 +45,8 @@ void fragment() {
 		skin *= mix(1.0, mix(0.62, 1.32, speck * 0.55 + run * 0.45), grime);
 		float metal = 1.0 - clamp((max(paint.r, max(paint.g, paint.b)) - min(paint.r, min(paint.g, paint.b))) * 25.0, 0.0, 1.0);
 		float worn_low = 1.0 - smoothstep(0.0, 1.6, high);
+		float rusty = rust * metal * smoothstep(0.56 - 0.12 * worn_low, 0.74, patch_);
+		iron = metal * (1.0 - rusty) * (0.45 + 0.55 * speck) * (1.0 - smoothstep(0.16, 0.42, dot(paint, vec3(0.333))));   // pale grey is fur or bone, not iron
 		skin = mix(skin, rust_tone * (0.35 + 1.6 * dot(skin, vec3(0.4))) * (0.6 + speck), rust * metal * smoothstep(0.56 - 0.12 * worn_low, 0.74, patch_));
 		skin *= mix(1.0, 0.55 + 0.45 * smoothstep(0.0, 0.9, high), grime);
 	}
@@ -60,5 +64,7 @@ void light() {
 	DIFFUSE_LIGHT += on * ATTENUATION * LIGHT_COLOR / PI;
 	float graze = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.0);
 	float behind = smoothstep(0.45, -0.6, dot(LIGHT, VIEW));
+	float gleam = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 14.0) * iron;   // plates catch a light, cloth and skin do not
+	SPECULAR_LIGHT += gleam * ATTENUATION * LIGHT_COLOR / PI * 0.55;
 	SPECULAR_LIGHT += graze * behind * (0.25 + 0.75 * on) * ATTENUATION * LIGHT_COLOR / PI * lit_edge;
 }

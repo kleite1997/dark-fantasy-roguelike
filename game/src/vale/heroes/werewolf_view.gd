@@ -83,7 +83,7 @@ func _dress() -> void:
 	if s.turn_t == 0:
 		_wear(s.beast)
 	_coal.position = s.pos + Vector3(0, 1.0, 1.1).rotated(Vector3.UP, _yaw)
-	_coal.light_energy = lerpf(_coal.light_energy, (0.9 + 0.8 * s.heat if s.beast else 0.0) + (1.2 if s.turn_t > 0 and s.wants_beast() else 0.0), 0.12)
+	_coal.light_energy = lerpf(_coal.light_energy, (0.9 + 0.8 * s.heat if s.beast else 0.0) + (1.2 if s.turn_t > 0 and s.wants_beast() else 0.0) + (0.7 + 0.35 * sin(s.t * 0.09) if s.cramped else 0.0), 0.12)   # it breathes in him while it waits
 	if _spear_t > 0:
 		_spear_t -= 1
 		if _spear_t < 60:

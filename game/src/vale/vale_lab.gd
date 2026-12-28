@@ -15,7 +15,7 @@ extends Node3D
 ##   -- --crowd=husk:5,cur:2   only these, round him, and awake
 ##   -- --yard=stairs       the test yard: one of every wall, step and gap; names in YardTerrain
 ##   -- --alone             nobody else in the Vale
-##   -- --bench=C:/fluid.txt   measures frames a second in six cases, writes them there and closes (ValeBench)
+##   -- --bench=C:/fluid.txt   measures frames a second in ten cases, writes them there and closes (ValeBench)
 ##   -- --mask=him|foes     draws only those, on green: for measuring how well they stand out (tools/vale/contrast.py)
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
@@ -44,6 +44,7 @@ var _front: float = 0.0        # the side it chose to stand on: kept to the end
 var _room: float = 0.0         # and how far off
 var _after: Array[Callable] = []   # what is said once the change is over
 var _rounds: String = ""    # ValeBench: who comes again when they are down
+var ruled: int = 0          # ValeBench: microseconds the rules have taken
 var _keeps: bool = true   # write the world to disk
 
 
@@ -76,7 +77,7 @@ func _ready() -> void:
 	walls.visible = Args.has("colliders")
 	walls.fight = Args.get_value("colliders") == "fight"
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "yard", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "yard", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts", "mask"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 	if Args.has("bench"):
 		var bench := ValeBench.new()
@@ -104,9 +105,9 @@ func _open(from_save: bool) -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if d is Dictionary:
 			sim.recall(d)
-	if Args.has("arts"):   # --arts=all, or --arts=headsmans_reap,guard_piercer: known in full and worn in that order, to try them out
+	if Args.has("arts") or Args.has("bench"):   # --arts=all, or --arts=headsmans_reap,guard_piercer: known in full and worn in that order, to try them out
 		var kit := (sim as ArtsSim).kit
-		var named := Args.get_value("arts").split(",", false)
+		var named := Args.get_value("arts", "all").split(",", false)
 		for one: Art in kit.book.learnt():
 			if named.is_empty() or named[0] == "all":
 				kit.grant(one.id)
@@ -161,7 +162,7 @@ func _open(from_save: bool) -> void:
 		sim.hp = float(Args.get_value("life"))
 	if Args.has("charged"):
 		sim.gauge = 100.0
-	view = ArtsView.new("reeve")
+	view = BenchView.new("reeve") if Args.has("bench") else ArtsView.new("reeve")
 	add_child(view)
 	view.setup(sim)
 	sound.open(sim, (view.ground as ValeSet).hearth())
@@ -291,7 +292,9 @@ func _physics_process(_delta: float) -> void:
 			_crowd(_rounds)
 	for i: int in _rush:
 		sim._pass_time()
+	var from := Time.get_ticks_usec()
 	sim.step(Replay.move_vector(), _late + cmds)
+	ruled += Time.get_ticks_usec() - from
 	_late = []
 	if Args.has("wall-log"):
 		walls.watch(sim)
@@ -348,6 +351,8 @@ func _say(e: Dictionary) -> void:
 				hud.say("Night")
 				hud.note("The dead see further in the dark", "Their embers burn brighter"))
 			_save()
+		"cramped":
+			hud.note("No room for the wolf here", "It waits for open ground", 4.0)
 		"dawn":
 			_after.append(func() -> void: hud.say("A grey morning"))
 			_save()
@@ -378,7 +383,7 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = want
 	var between := Engine.get_physics_interpolation_fraction() if playing and _hold == 0 and sim.phase == "run" else 1.0
 	var by_hand := bot == null and Replay.mode != Replay.Mode.PLAY
-	var far := ChaseEye.DISTANCE * (0.86 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else _crowded())
+	var far := ChaseEye.DISTANCE * (0.74 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else _crowded())
 	cam.see(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.vale(), view.shake, view.shake_way)
 	if sim.turn_t == 0:
 		_leaves = INF
@@ -397,13 +402,13 @@ func _process(delta: float) -> void:
 		view.only_bodies(cam, Args.get_value("mask") == "him")
 
 
-## A step back for every one of them past the second, up to a quarter more.
+## Close behind him when he is alone or against one or two; a step back for every one of them past the second.
 func _crowded() -> float:
 	var many := 0
 	for f: HordeSim.Foe in sim.around(sim.pos, 9.0):
 		if (f as ValeSim.Dead).state not in ["idle", "home"]:
 			many += 1
-	return 1.0 + 0.25 * clampf((many - 2) / 7.0, 0.0, 1.0)
+	return 0.84 + 0.31 * clampf((many - 2) / 7.0, 0.0, 1.0)
 
 
 ## While his hands are not his own the camera goes round to his face, on the side the light is, and is back before he runs.

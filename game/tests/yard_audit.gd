@@ -4,6 +4,7 @@ extends SceneTree
 ##   stone    ticks his middle stands in stone            beyond   times a tick carried him through it
 ##   jumps    ticks he went further than any move goes    sunk     ticks his feet were under the floor
 ##   stuck    moves that never gave him back his hands    ends     after a change, a body that does not fit
+##   (no room for the change: he stayed a man there and changed when he came out; not a fault)
 ##   idle     a move that never began, or a throw that broke off: it proves nothing
 ##   godot --headless --path game --script res://tests/yard_audit.gd -- [--only=closet] [--tell]
 ## Fails (exit 1) if any is not zero.
@@ -32,6 +33,7 @@ func _initialize() -> void:
 		if only != "" and station != only:
 			continue
 		var sum := {}
+		var waits := 0
 		for what: String in WHAT:
 			sum[what] = 0
 		for night: bool in [false, true]:
@@ -43,6 +45,7 @@ func _initialize() -> void:
 						if not got.has("over"):   # also when a script error ended it
 							got["idle"] = 1
 							got["at"] = "nowhere"
+						waits += int(got.get("waited", 0))
 						for what: String in WHAT:
 							sum[what] += int(got.get(what, 0))
 							bad += int(got.get(what, 0))
@@ -52,7 +55,7 @@ func _initialize() -> void:
 		bad += dead
 		var past := "" if station not in CROSSED else "  passed by both" if _crosses(sim, station, false) and _crosses(sim, station, true) else "  NOT PASSED"
 		bad += 1 if past.contains("NOT") else 0
-		print("%-18s %s   the dead in stone %d%s" % [station, "  ".join(WHAT.map(func(w: String) -> String: return "%s %d" % [w, sum[w]])), dead, past])
+		print("%-18s %s   the dead in stone %d%s" % [station, "  ".join(WHAT.map(func(w: String) -> String: return "%s %d" % [w, sum[w]])), dead, past + ("" if waits == 0 else "  no room for the change %d times" % waits)])
 	print("%d runs, %d faults" % [runs, bad])
 	quit(1 if bad > 0 or runs == 0 else 0)
 
@@ -106,6 +109,14 @@ func _throw(sim: YardSim, station: String, night: bool, turn: float, move: Strin
 			out["stuck"] = 1
 			out["at"] = sim.action
 	else:
+		if sim.cramped:   # no room for it there: he must still be a man, and it must take him once he is out
+			if sim.beast or sim.room_near() != Vector3.INF:
+				out["stuck"] = 1
+				out["at"] = "refused with room"
+			for t: int in 600:
+				sim.hp = 100.0
+				sim.step(Vector2(0, -1) if not sim.beast and sim.turn_t == 0 else Vector2.ZERO, [])
+			out["waited"] = 1
 		if sim.beast != night or sim.turn_t > 0:
 			out["stuck"] = 1
 			out["at"] = "never changed"

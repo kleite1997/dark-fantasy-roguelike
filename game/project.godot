@@ -1,11 +1,14 @@
 ; Engine configuration file.
+; The game was renamed: custom_user_dir_name is the folder its old name gave it, so saves stay where they are.
 ; Cloud capture overrides the renderer with --rendering-method gl_compatibility (software GL).
 
 config_version=5
 
 [application]
 
-config/name="Dark Fantasy Tactical Roguelike"
+config/name="VAELORN"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Dark Fantasy Tactical Roguelike"
 run/main_scene="res://scenes/combat_lab.tscn"
 config/features=PackedStringArray("4.7")
 
@@ -29,3 +32,10 @@ window/size/viewport_height=720
 [physics]
 
 common/physics_ticks_per_second=60
+
+[shader_globals]
+
+him_at={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0)
+}
