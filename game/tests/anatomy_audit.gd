@@ -10,6 +10,7 @@ const FOLLOWS: Dictionary = {&"cut_back": [&"cut_down", 17], &"cut_fall": [&"cut
 
 var all: Dictionary = {}
 var cam: Camera3D
+var quiet: bool = false              # somebody else asks (`one`): nothing by itself
 
 
 ## What one test saw.
@@ -23,6 +24,7 @@ class Seen:
 	var jerk: float = 0.0              # and how much that changes from one tick to the next
 	var shakes: int = 0                # ticks it turned back on itself twice in a row by more than a centimetre
 	var off: float = 0.0               # metres his left palm is off the pole when the pose says it holds it
+	var far: float = 0.0               # metres in front of him the pole gets while it cuts, level
 	var was: Dictionary = {}
 	var armed: bool = true             # in the change the view moves the fork, not the body: alone it is not where it is seen
 
@@ -45,6 +47,11 @@ class Seen:
 				var name := "%s in %s" % [c[0], c[1]]
 				found[name] = maxf(c[2], found.get(name, 0.0))
 		was["all"] = now
+		if cuts and not (now[2] as Array).is_empty():
+			for end: Vector3 in now[2]:
+				var off := rig.global_transform.affine_inverse() * end
+				if off.z > 0.0:
+					far = maxf(far, Vector2(off.x, off.z).length())
 		was["rig"] = rig
 		for name: String in found:
 			var deep: float = found[name]
@@ -81,7 +88,16 @@ class Seen:
 			off = maxf(off, Vector2(palm.x, palm.z).length())
 
 
+## One thing one body does, for a test that has limits of its own.
+func one(who: String, name: String) -> Seen:
+	var seen := Seen.new()
+	_alone(who, name, seen, [])
+	return seen
+
+
 func _ready() -> void:
+	if quiet:
+		return
 	cam = Camera3D.new()
 	add_child(cam)
 	await get_tree().process_frame

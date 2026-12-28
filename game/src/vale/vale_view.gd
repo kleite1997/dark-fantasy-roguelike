@@ -79,7 +79,8 @@ func setup(p_sim: HordeSim) -> void:
 		star.at = Transform3D(Basis(Vector3.FORWARD, turn), Vector3.ZERO)
 		star.cone(Vector3.ZERO, 0.12, 0.0, 0.62, 4).cone(Vector3.ZERO, 0.12, 0.0, 0.62, 4, Vector3(PI, 0, 0))
 	_glints = _many(star.mesh(), _flat_colour(), 8)
-	_warm()
+	if Args.get_value("warm") != "no":   # ValeBench measures what it saves
+		_warm()
 
 
 ## The card prepares an effect the first time something with it is put in the world, and that stopped the game for a tenth

@@ -158,3 +158,10 @@ each compiled five pipelines in the middle of play, at the same three places whe
 engine's own counters with software drawing; not measured on the PC yet. A new effect with its own shader or vertex format needs its
 speck there. The 3.2 s frame while loading remains. A life bar beside the camera no longer gets coordinates in the millions
 ("triangulation failed").
+
+Reproducible benchmark (`src/vale/bench.gd`, started by `tools/vale/windows/medir_fluidez.bat [paragens|1080|1440|jogo]`): native
+1080p and 1440p, roads on the real map, 1, 5, 10 and 20 enemies, changes of body, with and without effects, every stop with its
+cause, cases counted in ticks and a mark that shows two runs played the same. Cold runs use an empty folder of their own and shaders
+with a new number in them, so that the driver has not seen them. In the cloud, over the same three minutes: without the preparation
+15 pipelines in three stops on the road, with it none; a fourth, single one (`vale_hush`) was found and is prepared too. Whether the
+stops are gone on Keanu's PC is not known until it runs there. The PowerShell script has not run on Windows yet.
