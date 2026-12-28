@@ -19,8 +19,11 @@ class Band:
 
 var bands: Array[Band] = []
 var clock: float = 0.0
-var _corners: Array = []         # [[where, half, uv, tone], which side]
-var _im: ImmediateMesh = ImmediateMesh.new()
+var _im: ArrayMesh = ArrayMesh.new()
+var _where: PackedVector3Array = []      # the corners, filled anew each frame
+var _tone: PackedColorArray = []
+var _uv: PackedVector2Array = []
+var _uv2: PackedVector2Array = []
 
 
 func _init() -> void:
@@ -53,39 +56,51 @@ func draw(delta: float) -> void:
 	clock += delta
 	bands = bands.filter(func(b: Band) -> bool: return b.born.is_empty() or clock - maxf(b.born[0], b.born[-1]) < b.life)
 	_im.clear_surfaces()
-	_corners.clear()
+	_where.clear()
+	_tone.clear()
+	_uv.clear()
+	_uv2.clear()
 	for b: Band in bands:
 		if b.at.size() > 1:
 			_band(b)
-	if _corners.is_empty():
+	if _where.is_empty():
 		return
-	_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for c: Array in _corners:
-		var at: Array = c[0]
-		_im.surface_set_color(at[3])
-		_im.surface_set_uv(at[2])
-		_im.surface_set_uv2(Vector2(c[1], 0))
-		_im.surface_add_vertex(at[0] + at[1] * c[1])
-	_im.surface_end()
+	var all: Array = []
+	all.resize(Mesh.ARRAY_MAX)
+	all[Mesh.ARRAY_VERTEX] = _where
+	all[Mesh.ARRAY_COLOR] = _tone
+	all[Mesh.ARRAY_TEX_UV] = _uv
+	all[Mesh.ARRAY_TEX_UV2] = _uv2
+	_im.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, all)
 
 
 func _band(b: Band) -> void:
 	var last := b.at.size() - 1
+	var steps := last * FINE
 	var run := 0.0
-	var was: Array = []
-	for i: int in last * FINE + 1:
+	var was := Vector3.INF
+	for i: int in steps + 1:
 		var a := mini(i / FINE, last - 1)
 		var k := float(i) / FINE - a
 		var at := b.at[a].cubic_interpolate(b.at[a + 1], b.at[maxi(a - 1, 0)], b.at[mini(a + 2, last)], k) + b.carried
 		var age := (clock - lerpf(b.born[a], b.born[a + 1], k)) / b.life
-		var along := float(i) / (last * FINE)
+		var along := float(i) / steps
 		var wide := minf(1.0, sin(along * PI) * 1.6) if b.pointed else smoothstep(0.0, 0.25, along)   # the end by the iron keeps its width
-		wide *= 0.0 if age < 0.0 else 1.0 - 0.75 * age * age
+		wide *= 0.0 if age < 0.0 or age >= 1.0 else 1.0 - 0.75 * age * age
 		var half := b.half[a].lerp(b.half[a + 1], k) * wide
-		if not was.is_empty():
-			run += at.distance_to(was[0])
+		if was != Vector3.INF:
+			run += at.distance_to(was)
+		was = at
 		var tone := b.tones[0].lerp(b.tones[1], smoothstep(0.0, 0.35, age)).lerp(b.tones[2], smoothstep(0.30, 0.85, age))
-		var now: Array = [at, half, Vector2(clampf(age, 0.0, 1.0), run), tone]
-		if not was.is_empty() and age < 1.0:
-			_corners.append_array([[was, -1.0], [was, 1.0], [now, 1.0], [was, -1.0], [now, 1.0], [now, -1.0]])
-		was = now
+		var twice := (2 if i == 0 and not _where.is_empty() else 1)      # one strip for all of them: the seam between two has no width
+		for n: int in twice:
+			_corner(at - half, tone, age, run, -1.0)
+		_corner(at + half, tone, age, run, 1.0)
+	_corner(_where[-1], b.tones[2], 1.0, run, 1.0)
+
+
+func _corner(at: Vector3, tone: Color, age: float, run: float, side: float) -> void:
+	_where.append(at)
+	_tone.append(tone)
+	_uv.append(Vector2(clampf(age, 0.0, 1.0), run))
+	_uv2.append(Vector2(side, 0))

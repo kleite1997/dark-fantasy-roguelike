@@ -115,6 +115,15 @@ func _move_now() -> String:
 	return sim.action
 
 
+## How dark the place gets while he gathers himself, and how fast it is light again.
+func _dims() -> float:
+	return 0.85
+
+
+func _lights_up() -> float:
+	return 0.35
+
+
 func _smearing() -> bool:
 	if sim.busy():
 		return sim.action_t > 36
@@ -141,7 +150,7 @@ func _dress() -> void:
 	man.sheathed = s.sheathed
 	man.stir = s.stir
 	var winding := s.busy() and s.action_t < s.action_hit or s.action == "heavy_attack" and s.action_t < s.action_hit or s.action == "shut" and s.action_t < 36
-	_hush_to = 0.85 if winding and s.action_t > 3 else 0.0
+	_hush_to = _dims() if winding and s.action_t > 3 else 0.0
 	if s.dark_t > 0:
 		winding = true
 	if s.turn_t > 0 and s.wants_beast():
@@ -167,7 +176,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 	if Args.has("log") and sim.t != _was and rig == man:
 		man.report(sim.t, sim.action_t)
 	super(between, cam)
-	_hush_k = lerpf(_hush_k, _hush_to, 0.10 if _hush_to > _hush_k else 0.35)
+	_hush_k = lerpf(_hush_k, _hush_to, 0.10 if _hush_to > _hush_k else _lights_up())
 	_hush.visible = _hush_k > 0.02
 	var mat := _hush.material as ShaderMaterial
 	mat.set_shader_parameter("k", _hush_k)

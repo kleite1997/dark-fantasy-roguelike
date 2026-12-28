@@ -209,6 +209,15 @@ func _slabs(at: Vector3, many: int = 16) -> void:
 	stage.spray.throw(ImpactSpray.CHIP, ceili(many * 0.6), at + Vector3.UP * 0.05, Vector3.UP, 0.8, 4.5, 0.045, 1.1, ImpactStage.STONE, 0.3)
 
 
+## Only the ultimate dims the place. A heavy blow comes every few seconds, and with ten round him he must see them all.
+func _dims() -> float:
+	return super() if who != "reeve" else 0.55 if sim.busy() else 0.0
+
+
+func _lights_up() -> float:
+	return super() if who != "reeve" or sim.turn_t > 0 else 0.14
+
+
 func _weighs() -> int:
 	var move := _move_now()
 	return HitImpact.SPECIAL if move == "hew" else HitImpact.HEAVY if move == "reave_c" else super()
