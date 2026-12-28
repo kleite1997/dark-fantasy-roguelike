@@ -98,17 +98,25 @@ func keep() -> Dictionary:
 	return {"known": known.duplicate(), "worn": worn.duplicate(true)}
 
 
-## Forgets what no longer exists and never trusts a file to respect the grades there are.
+## Forgets what no longer exists and never trusts a file: not its types, not its grades, not that he had what an art needs.
 func recall(d: Dictionary) -> void:
 	known.clear()
-	for id: String in d.get("known", {}):
-		var one := book.art(id)
-		if one != null and one.part_of == &"":
-			known[StringName(id)] = clampi(int(d["known"][id]), 1, one.most())
-	var rows: Dictionary = d.get("worn", {})
+	var said: Dictionary = d["known"] if d.get("known") is Dictionary else {}
+	var found := true
+	while found:   # one round for each step of what needs what
+		found = false
+		for id: Variant in said:
+			var one := book.art(StringName(str(id)))
+			if one == null or one.part_of != &"" or known.has(one.id) or not (said[id] is int or said[id] is float) or float(said[id]) < 1.0:
+				continue
+			if one.needs.any(func(n: StringName) -> bool: return grade(n) == 0) or one.crest and book.learnt(one.path).any(func(o: Art) -> bool: return o.crest and grade(o.id) > 0):
+				continue
+			known[one.id] = int(clampf(float(said[id]), 1.0, one.most()))
+			found = true
+	var rows: Dictionary = d["worn"] if d.get("worn") is Dictionary else {}
 	for side: String in worn:
 		worn[side] = [&"", &"", &""]
-		var row: Array = rows.get(side, [])
+		var row: Array = rows[side] if rows.get(side) is Array else []
 		for i: int in mini(SLOTS, row.size()):
-			if str(row[i]) != "":
-				wear(StringName(str(row[i])), side == "beast", i)
+			if row[i] is String or row[i] is StringName:
+				wear(StringName(row[i]), side == "beast", i)

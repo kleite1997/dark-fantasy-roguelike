@@ -9,6 +9,7 @@ const REACHES: float = 0.80      # metres between the iron and the struck when i
 static func run(host: Node, check: Callable) -> void:
 	_book(check)
 	_kit(check)
+	_audited(check)
 	_lands(check)
 	_blunt(check)
 	_chains(check)
@@ -93,6 +94,48 @@ static func _kit(check: Callable) -> void:
 	check.call("unlearning gives back all it cost", kit.unlearn() == paid and kit.known.is_empty() and kit.at(false, 0) == null)
 	kit.recall({"known": {"guard_piercer": 99, "nonsense": 2, "abyssal_fall": 1}, "worn": {"man": ["nonsense", "guard_piercer", "abyssal_fury", "x", "y"]}})
 	check.call("a file that lies is not believed", kit.known.size() == 1 and kit.grade(&"guard_piercer") == 2 and kit.at(false, 1).id == &"guard_piercer" and kit.at(false, 2) == null)
+
+
+static func _audited(check: Callable) -> void:   # what the audit of 2026-12-28 found
+	for wrong: Variant in [null, "x", [], 3, {"known": [], "worn": null}, {"known": {"guard_piercer": "abc", "abyssal_fury": -5, "iron_verdict": 2}, "worn": {"man": 7}}]:
+		var d := ArtsSim.new(5).keep()
+		d["embers"] = 777
+		d["arts"] = wrong
+		var sim := ArtsSim.new(5)
+		sim.recall(JSON.parse_string(JSON.stringify(d)))
+		check.call("a save with %s for arts keeps everything else, and gives none" % str(wrong).left(30), sim.tree.embers == 777 and sim.kit.known.is_empty())
+	var highs: Array[float] = []
+	for grade: int in [1, 2]:
+		var sim := _with(&"earthbreaker")
+		sim.kit.known[&"earthbreaker"] = grade
+		var f := _dummy(sim, 2.8)
+		var top := 0.0
+		for t: int in 160:
+			_go(sim, 1, {0: "art1"} if t == 2 else {})
+			top = maxf(top, f.pos.y - sim.terrain.floor_at(sim.pos, sim.pos.y, 0.7))
+		highs.append(top)
+		check.call("whoever was thrown up comes down again", absf(f.pos.y - sim.terrain.height(f.pos.x, f.pos.z)) < 0.05 and sim.flung.is_empty())
+	check.call("the second grade of Earthbreaker throws them up %s" % [highs], highs[0] < 0.1 and highs[1] > 0.8)
+	var low := _with(&"earthbreaker", [[0.0, -4.6, 5.0, 0.2, 1.0]])
+	var thrown := _dummy(low, 3.0)
+	_go(low, 160, {2: "art1"})
+	check.call("and not over a wall", thrown.pos.z - WallTest.YARD.z > -4.4)
+	for id: StringName in [&"iron_verdict", &"beast_charge"]:
+		var sim := _with(id)
+		_go(sim, 30, {2: "art1"})
+		sim._hurt(float(sim.rules["foes"]["husk"]["damage"]), sim.pos + Vector3(0, 0, 3), "test")
+		check.call("%s goes on through the claw of a husk" % id, sim.action == "art")
+	var back := _with(&"headsmans_reap")
+	for side: float in [-1.2, 1.2]:
+		back._to(_dummy(back, -2.2, side), "broken")
+	check.call("those broken behind him do not call for the last blow", "headsmans_sentence" not in _began(_go(back, 140, {2: "art1", 40: "art1", 70: "art1"})))
+	var hop := _with(&"earthbreaker")
+	_go(hop, 45, {2: "art1", 36: "jump"})
+	check.call("he does not jump while he breaks the ground", hop.on_ground)
+	var bare := ArtsSim.new(5)
+	bare._want = "light"
+	bare._command({"do": "art1"})
+	check.call("an empty button takes nothing away", bare._want == "light")
 
 
 static func _lands(check: Callable) -> void:

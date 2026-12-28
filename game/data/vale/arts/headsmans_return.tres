@@ -8,10 +8,10 @@
 [sub_resource type="Resource" id="blow_1"]
 script = ExtResource("blow")
 shape = 0
-first = 13
-last = 19
-from_deg = 90.0
-to_deg = -90.0
+first = 11
+last = 21
+from_deg = 100.0
+to_deg = -100.0
 reach = 3.8
 damage = 36.0
 poise = 40.0
@@ -19,7 +19,7 @@ push = 7.0
 points_only = true
 weight = 2
 mark = 1
-angles = PackedFloat32Array(90, 53, 20, -6, -30, -62, -90)
+angles = PackedFloat32Array(100, 81, 71, 53, 20, -6, -30, -62, -80, -89, -100)
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
@@ -55,6 +55,7 @@ part_of = &"headsmans_reap"
 path = 0
 form = 0
 pose = &"headsmans_return"
+gathers = true
 length = 56
 tracks = 8
 feint = 4

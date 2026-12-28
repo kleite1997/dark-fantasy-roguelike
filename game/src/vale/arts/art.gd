@@ -30,6 +30,7 @@ enum Form { MAN, BEAST, EITHER }
 @export_group("Ticks, 60 a second")
 @export var length: int = 60
 @export var tracks: int = 8                       ## until then he still turns towards who he is after
+@export var gathers: bool = false                 ## turns towards the middle of all he can reach, and not to one
 @export var feint: int = 6                        ## until then a dodge breaks it off
 @export var dodges: int = 40                      ## and again from here
 @export var frees: int = 48                       ## from here any other blow may follow

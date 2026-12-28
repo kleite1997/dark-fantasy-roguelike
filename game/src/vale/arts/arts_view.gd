@@ -105,7 +105,7 @@ func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:
 			ArtBlow.Mark.CRACK:
 				_hung(at + Vector3.UP * 0.8, dir, b.reach, 2.0, true, 1.45)
 			ArtBlow.Mark.WAVE:
-				_rings.append({"at": at + dir * maxf(0.0, b.ahead * (sim as ValeSim).vale().stopped_at(at, at + dir * b.ahead) - 0.1), "blow": b, "t": 0})
+				_rings.append({"at": at + dir * maxf(0.0, b.ahead * (sim as ValeSim).vale().stopped_at(at, at + dir * b.ahead) - 0.1), "blow": b, "art": e["id"], "t": 0})
 	var struck := at + dir * minf(2.0, b.reach * 0.6) + Vector3.UP
 	if e["opens"] and b.mark in [ArtBlow.Mark.CRACK, ArtBlow.Mark.DOWN]:   # it goes into the ground, hit or not
 		var down := at + dir * b.reach * 0.62
@@ -127,12 +127,18 @@ func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:
 ## The shock on the ground: slabs come up where it is now, but not beyond a wall.
 func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
-	if _hold_seen == sim.t:
-		return
-	_hold_seen = sim.t
+	for i: int in clampi(sim.t - _rings_t, 0, 6):   # by the game's ticks, however many went by since the last picture
+		_ripple()
+	_rings_t = sim.t
+
+
+func _ripple() -> void:
 	for r: Dictionary in _rings.duplicate():
 		var b: ArtBlow = r["blow"]
 		r["t"] += 1
+		if art() == null or art().id != r["art"]:   # he was stopped, and it with him
+			_rings.erase(r)
+			continue
 		var n := b.last - b.first + 1
 		if r["t"] > n:
 			_rings.erase(r)
@@ -147,4 +153,4 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 				_slabs(sim.terrain.grounded(to), 2)
 
 
-var _hold_seen: int = -1
+var _rings_t: int = 0

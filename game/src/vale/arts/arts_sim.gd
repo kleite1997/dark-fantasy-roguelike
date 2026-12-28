@@ -7,6 +7,9 @@ extends ReeveSim
 
 const ART: String = "art"
 const TURNS: float = 0.075          # radians a tick he can still turn while he winds up
+const FALLS: float = 24.0           # metres a second, each second, on whoever was thrown up
+const LIFTS: float = 1.6            # nobody heavier leaves the ground
+const WIDE: float = 1.7             # radians to each side of him that still count as before him
 const SHAFT_AT: float = 1.0         # as ReeveSim.POINTS
 
 var kit: ArtKit = ArtKit.new()
@@ -15,11 +18,37 @@ var blunt: Dictionary[StringName, Vector2i] = {}   # art -> blows still to land,
 var _slot: int = 0                                 # the button he wants
 var _stick: Vector2
 var _whet_t: int = -1
+var flung: Dictionary[int, Vector2] = {}   # foe id -> metres off the ground, metres a second
+
+
+## Who has been thrown up is on the ground for everything the world does, walls above all, and in the air for what comes after.
+func _set_down() -> void:
+	for f: Foe in foes:
+		if flung.has(f.id):
+			f.pos.y -= flung[f.id].x
+
+
+func _throw_up() -> void:
+	if flung.is_empty():
+		return
+	var still: Dictionary[int, Vector2] = {}
+	for f: Foe in foes:
+		if not flung.has(f.id) or f.dead:
+			continue
+		var was := flung[f.id].x
+		var high := was + flung[f.id].y / 60.0
+		f.prev.y += was
+		if high > 0.0:
+			still[f.id] = Vector2(high, flung[f.id].y - FALLS / 60.0)
+			f.pos.y += high
+	flung = still
 
 
 func step(stick: Vector2, cmds: Array) -> void:
 	_stick = stick
+	_set_down()
 	super(stick, cmds)
+	_throw_up()
 	if action != ART and doing.busy():
 		doing.stop()
 
@@ -27,10 +56,14 @@ func step(stick: Vector2, cmds: Array) -> void:
 func _command(c: Dictionary) -> void:
 	match c.get("do", ""):
 		"art1", "art2", "art3":
-			if not held_by_turn():
+			var slot := int(str(c["do"]).right(1)) - 1
+			if not held_by_turn() and kit.at(beast, slot) != null:   # an empty button must not take the place of a blow he asked for
 				_want = ART
 				_want_t = 14
-				_slot = int(str(c["do"]).right(1)) - 1
+				_slot = slot
+		"jump":
+			if action != ART or not doing.busy() or not doing.art.on_ground or doing.may_strike():
+				super(c)
 		"learn":
 			if phase == "rest":
 				tree.embers -= kit.learn(StringName(str(c.get("id", ""))), tree.embers)
@@ -54,6 +87,7 @@ func _fill() -> void:
 	if doing != null:
 		doing.stop()
 		blunt.clear()
+		flung.clear()
 
 
 func _length() -> Array[Vector2]:
@@ -126,7 +160,8 @@ func _enter(next: Art, enters: int) -> void:
 		doing.chain.append(root)
 		blunt[root] = Vector2i(next.whet, next.tires)
 	if doing.art == null or next.form != Art.Form.BEAST or not doing.art.four:   # out of a gallop he goes on the way he was going
-		action_face = _aim(_stick)
+		var middle := _middle(4.6) if next.gathers else Vector3.ZERO
+		action_face = middle if middle != Vector3.ZERO else _aim(_stick)
 	facing = action_face
 	forked = beast and not next.four
 	combo = 0
@@ -193,10 +228,26 @@ func _grade() -> int:
 # --- what the runner may do ----------------------------------------------------------------------------------
 
 func turn_to_aim() -> void:
-	var want := _aim(_stick)
+	var want := _middle(4.6) if doing.art.gathers else Vector3.ZERO
+	if want == Vector3.ZERO:
+		want = _aim(_stick)
 	var off := action_face.signed_angle_to(want, Vector3.UP)
 	action_face = action_face.rotated(Vector3.UP, clampf(off, -TURNS, TURNS)).normalized()
 	facing = action_face
+
+
+## The way to the middle of those before him, the broken ones first; nothing if there are not two.
+func _middle(far: float) -> Vector3:
+	var near := struck(pos, far).filter(func(f: Foe) -> bool: return _ahead(f) < WIDE and absf(f.pos.y - pos.y) < 2.8)
+	var broken := near.filter(func(f: Foe) -> bool: return (f as Dead).state == "broken")
+	var them := broken if broken.size() > 1 else near
+	var least := 0.0
+	var most := 0.0
+	for f: Foe in them:
+		var off := action_face.signed_angle_to(_dir_to(f), Vector3.UP)
+		least = minf(least, off) if f != them[0] else off
+		most = maxf(most, off) if f != them[0] else off
+	return action_face.rotated(Vector3.UP, (least + most) * 0.5) if them.size() > 1 else Vector3.ZERO
 
 
 ## Moves him on the way he faces; returns how far he got.
@@ -211,13 +262,14 @@ func gap_ahead(far: float) -> float:
 	var least := INF
 	for f: Foe in struck(pos, far + 1.7):
 		var d := _flat(f.pos, pos) - f.radius
-		if d < least and (_ahead(f) < 0.7 or d < 0.4):
+		if absf(f.pos.y - pos.y) < 2.8 and d < least and (_ahead(f) < 0.7 or d < 0.4):
 			least = d
 	return least
 
 
+## Those a last blow in front of him would still find.
 func broken_within(far: float) -> int:
-	return struck(pos, far).filter(func(f: Foe) -> bool: return (f as Dead).state == "broken").size()
+	return struck(pos, far).filter(func(f: Foe) -> bool: return (f as Dead).state == "broken" and absf(f.pos.y - pos.y) < 2.8 and _ahead(f) < WIDE).size()
 
 
 ## Everyone the iron of this blow has got to by this tick, with no stone between.
@@ -270,10 +322,23 @@ func land(b: ArtBlow, f: Dead) -> void:
 		f.wait = maxi(f.wait, 40)
 		zones = zones.filter(func(z: Dictionary) -> bool: return z["foe"] != f)
 		events.append({"e": "broke_off", "pos": f.pos, "kind": f.kind})
-	_strike(f, much, dir * b.push * by.y + Vector3.UP * (b.lift if _grade() >= b.lift_grade else 0.0), "heavy" if b.weight > 1 else "light")
+	_strike(f, much, dir * b.push * by.y, "heavy" if b.weight > 1 else "light")
+	if b.lift > 0.0 and _grade() >= b.lift_grade and f.mass <= LIFTS and not f.dead:
+		_off_the_ground(f, b.lift / maxf(1.0, f.mass))
 	_shake(f, b.poise * by.z * (b.to_winding if winding else 1.0))
 	if beast:
 		_warm(0.10)
+
+
+## In the air nobody strikes.
+func _off_the_ground(f: Dead, up: float) -> void:
+	if f.state == "windup":
+		_to(f, "hunt")
+		f.windup = 0
+		zones = zones.filter(func(z: Dictionary) -> bool: return z["foe"] != f)
+	var was: Vector2 = flung.get(f.id, Vector2.ZERO)
+	flung[f.id] = Vector2(was.x, maxf(was.y, up))
+	f.wait = maxi(f.wait, int(2.0 * up / FALLS * 60.0) + 20)
 
 
 ## Sparks where the iron meets stone.
@@ -300,8 +365,8 @@ func keep() -> Dictionary:
 
 ## A world saved before there were arts opens as it was, with none learnt.
 func recall(d: Dictionary) -> void:
-	kit.recall(d.get("arts", {}))
 	super(d)
+	kit.recall(d["arts"] if d.get("arts") is Dictionary else {})
 
 
 func state_string() -> String:

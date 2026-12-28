@@ -8,10 +8,10 @@
 [sub_resource type="Resource" id="blow_1"]
 script = ExtResource("blow")
 shape = 0
-first = 22
-last = 28
-from_deg = -90.0
-to_deg = 90.0
+first = 21
+last = 31
+from_deg = -105.0
+to_deg = 105.0
 reach = 3.8
 damage = 42.0
 poise = 34.0
@@ -19,7 +19,7 @@ push = 8.0
 points_only = true
 weight = 2
 mark = 1
-angles = PackedFloat32Array(-90, -60, -28, -4, 21, 52, 90)
+angles = PackedFloat32Array(-105, -83, -60, -28, -4, 21, 52, 70, 79, 90, 105)
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
@@ -50,10 +50,11 @@ grade = 1
 script = ExtResource("art")
 id = &"headsmans_reap"
 name = "Headsman's Reap"
-text = "A full circle of iron at the height of the ribs. It takes everyone who stands around him, and it takes them slowly enough to be seen coming."
+text = "A half circle of iron at the height of the ribs. It takes everyone who stands before him, one after the other, and it can be seen coming."
 path = 0
 form = 0
 pose = &"headsmans_reap"
+gathers = true
 length = 62
 tracks = 16
 feint = 10
@@ -63,7 +64,7 @@ stamina = 22.0
 whet = 3
 voice = &""
 bites = &"swing_heavy"
-grades = PackedStringArray("One wide cut that throws back whoever is around him.", "Press again as it drags him round: the pole comes back the way it went.", "With two or more broken in reach, a last fall across all of them.")
+grades = PackedStringArray("One wide cut that throws back whoever is before him.", "Press again as it drags him round: the pole comes back the way it went.", "With two or more broken before him, a last fall across all of them.")
 costs = PackedInt32Array(30, 45, 70)
 blows = Array[ExtResource("blow")]([SubResource("blow_1")])
 steps = Array[ExtResource("step")]([SubResource("step_1")])
