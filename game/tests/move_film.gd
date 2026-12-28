@@ -6,7 +6,7 @@ extends Node3D
 ## Without effects unless `--fx`. One picture a tick; `list.txt` says what he was told.
 
 const OF: Dictionary = {      # ticks, how hard the stick is pushed, degrees to the left of where he set off; then a press
-	"rest": [[10, 0.0, 0], [34, 0.05, 45], [34, 0.05, -45], [34, 0.05, 90], [40, 0.05, -90], [40, 0.05, 90]],
+	"rest": [[12, 0.0, 0], [3, 0.35, 45], [34, 0.0, 0], [3, 0.35, -45], [36, 0.0, 0], [3, 0.35, 90], [40, 0.0, 0], [3, 0.35, -90], [44, 0.0, 0]],      # a touch of the stick, no more: he turns where he stands
 	"walk": [[40, 0.45, 0], [40, 0.45, 45], [40, 0.45, -45], [45, 0.45, 90], [45, 0.45, -90]],
 	"run": [[34, 1.0, 0], [30, 1.0, 45], [30, 1.0, -45], [34, 1.0, 90], [40, 1.0, -90], [30, 1.0, -90]],
 	"start_stop": [[14, 0.0, 0], [44, 1.0, 0], [46, 0.0, 0], [44, 0.45, 0], [36, 0.0, 0]],
