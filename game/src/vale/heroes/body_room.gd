@@ -13,19 +13,23 @@ const NEAREST: float = 0.32          # metres of the pole that must stay before 
 const SPARES: float = 0.35           # of its other end he lets go into stone rather than give up the points altogether
 const SKIN: float = 0.06
 const CLIMBS: float = 0.65           # what is lower than this beside a foot is a step, not a wall
+const FLIES: float = 0.50            # and in a cut, once past the stone: its own swing throws the iron out again
+const LEANS: float = 0.20            # radians a tick the pole turns away, or back
+const CLEAR: float = 0.10            # metres from the middle of a wrist to the skin of the trunk
 const AHEAD: int = 3                 # ticks ahead that he sees the stone his iron is about to meet
 const TILTS: Array[float] = [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, 1.4]           # radians up or down
 const TURNS: Array[float] = [0.0, 0.3, -0.3, 0.65, -0.65, 1.1, -1.1, 1.7, -1.7]   # and to a side
 
 var map: ValeTerrain
-var cuts: bool = false               # the iron is on its way through somebody: no turning it aside
+var cuts: bool = false               # the iron is on its way through somebody, or about to be: no turning it aside
 var aside: Vector3 = Vector3.ZERO    # what the trunk gives now, in the world
 var _bow: float = 0.0
 var _limbs: Dictionary = {}          # channel -> metres it is held off, in the world
 var _runs: float = 0.0               # metres the pole has run back (or on) through his hands
 var _pulls: float = 0.0              # metres the hands come back with it
-var _way: Vector3 = Vector3.ZERO     # where the pole points instead, in the world, or nowhere
-var _bent: float = 0.0               # and how far it is there
+var _lean: Vector2 = Vector2.ZERO    # radians the pole is turned from where it would point: up, and to a side
+var _side: Vector3 = Vector3.RIGHT   # what it is tilted about; kept, for a pole that goes over the vertical
+var _trunk_at: Array = []            # [where, how thick] of what a hand may not go into, as it is drawn now
 
 
 func _init(p_map: ValeTerrain) -> void:
@@ -41,6 +45,7 @@ func fit(rig: HeroRig, p: Dictionary) -> void:
 	var by := back * aside
 	p["hip"] += by
 	p["chestr"] -= Vector3(_bow, 0, 0)
+	_trunk_at.clear()
 	for hand: String in ["hl", "hr"]:
 		if (p[hand] as Vector3).y > 0.25:   # one that stands on the ground stays there
 			p[hand] += by
@@ -51,6 +56,8 @@ func fit(rig: HeroRig, p: Dictionary) -> void:
 		var off := _off(at + (here.basis.z * rig.toes if foot else Vector3.ZERO), r, mid, CLIMBS if foot else 0.0)
 		_limbs[limb] = _to(_limbs.get(limb, Vector3.ZERO), off, 0.30 if foot else 0.40)
 		p[limb] += back * (_limbs[limb] as Vector3)
+		if not foot and (_limbs[limb] as Vector3) != Vector3.ZERO and (p[limb] as Vector3).y > 0.25:
+			p[limb] = here.affine_inverse() * _past_trunk(rig, p, at, here * (p[limb] as Vector3), [here.basis.z])
 		var roll := "r" + limb[1]
 		if foot and p.has(roll):   # nor does a foot held off a wall roll on over its toes into it
 			p[roll] = float(p[roll]) * (1.0 - smoothstep(0.0, 0.2, (_limbs[limb] as Vector3).length()))
@@ -67,43 +74,97 @@ func hold(rig: HeroRig, p: Dictionary, next: Dictionary, aim: String, out: Strin
 		free = free.min(_rooms(here, next, aim, long))
 	var way := (here.basis * (p[aim] as Vector3)).normalized()
 	# first it runs through his hands, away from the end that has no room; if neither has, the points stay out
-	var want := minf(maxf(front, long - free.y), free.x)
-	if free.x + free.y < long:
-		want = maxf(want, long - free.y - SPARES)
-	want = clampf(want, NEAREST, long - NEAREST) - front
-	_runs = move_toward(_runs, want, QUICK * 1.6 if absf(want) > absf(_runs) else SLOW * 1.8)
+	var want := front
+	if front > free.x or long - front > free.y:
+		want = minf(maxf(front, long - free.y), free.x)
+		if free.x + free.y < long:
+			want = maxf(want, long - free.y - SPARES)
+		want = clampf(want, minf(front, NEAREST), maxf(front, long - NEAREST))
+	want -= front
+	_runs = move_toward(_runs, want, QUICK * 1.6 if absf(want) > absf(_runs) else (FLIES if cuts else SLOW * 1.8))
 	var left := maxf(0.0, front + _runs - free.x)
-	_pulls = move_toward(_pulls, minf(0.40, left), QUICK * 1.4 if left > _pulls else SLOW)
+	_pulls = move_toward(_pulls, minf(0.40, left), QUICK * 1.4 if left > _pulls else (FLIES if cuts else SLOW))
 	p[out] += _runs
-	p["hr"] -= (here.basis.inverse() * way) * _pulls
+	var pulled := 0.0
+	if _pulls > 0.0:
+		var hand := here * (p["hr"] as Vector3)
+		var now := _past_trunk(rig, p, hand, hand - way * _pulls, [-here.basis.x, here.basis.z])   # drawn back beside him
+		pulled = (hand - now).dot(way)
+		p["hr"] = here.affine_inverse() * now
 	# and then it is turned to where there is room; while it cuts, only up or down, so that it passes everybody when it should
-	var short := maxf(left - _pulls, long - front - _runs - free.y)
-	if short > 0.08 and (not cuts or absf(way.y) < 0.4):
-		_way = turned(here * (p["hr"] as Vector3), way, front + _runs, long - front - _runs, cuts)
-		_bent = move_toward(_bent, 1.0, 0.25 if cuts else 0.14)
-	else:
-		_bent = move_toward(_bent, 0.0, 0.25 if cuts else 0.07)
-	if _bent > 0.0 and _way != Vector3.ZERO and way.dot(_way) > -0.98:
-		p[aim] = here.basis.inverse() * way.slerp(_way, smoothstep(0.0, 1.0, _bent))
+	var short := maxf(left - pulled, long - front - _runs - free.y)
+	var to := Vector2.ZERO
+	_about(way)
+	if short > 0.08:
+		to = _best(here * (p["hr"] as Vector3), way, front + _runs, long - front - _runs, _side, cuts)
+	_lean = _lean.move_toward(to, LEANS * 1.75 if cuts else LEANS)
+	if _lean != Vector2.ZERO:
+		p[aim] = here.basis.inverse() * _leaned(way, _side, _lean)
+
+
+## A tick in which his hands do not hold the pole where a pose says: what the wall did to it goes, and does not wait for the next blow.
+func rest() -> float:
+	_runs = move_toward(_runs, 0.0, SLOW * 1.8)
+	_pulls = move_toward(_pulls, 0.0, SLOW)
+	_lean = _lean.move_toward(Vector2.ZERO, LEANS)
+	return _runs
 
 
 ## The nearest way to `way` in which a pole held there has room before and behind; of those that have none, the one with most.
-func turned(hand: Vector3, way: Vector3, front: float, behind: float, level: bool = false) -> Vector3:
-	var best := way
-	var least := INF
+func turned(hand: Vector3, way: Vector3, front: float, behind: float) -> Vector3:
+	_about(way)
+	return _leaned(way, _side, _best(hand, way, front, behind, _side, false))
+
+
+func _about(way: Vector3) -> void:
 	var side := way.cross(Vector3.UP)
-	side = side.normalized() if side.length() > 0.1 else Vector3.RIGHT
+	if side.length() > 0.1:
+		_side = side.normalized() * (-1.0 if side.dot(_side) < 0.0 and _lean != Vector2.ZERO else 1.0)
+
+
+static func _leaned(way: Vector3, side: Vector3, by: Vector2) -> Vector3:
+	return way.rotated(side, by.x).rotated(Vector3.UP, by.y)
+
+
+func _best(hand: Vector3, way: Vector3, front: float, behind: float, side: Vector3, level: bool) -> Vector2:
+	var best := Vector2.ZERO
+	var least := INF
 	for tilt: float in TILTS:
-		if level and absf(tilt) > 0.8:
+		if level and absf(tilt) > 0.8 and absf(way.y) < 0.4:
 			continue
 		for turn: float in ([0.0] if level else TURNS):
-			var one := way.rotated(side, tilt).rotated(Vector3.UP, turn)
+			var one := _leaned(way, side, Vector2(tilt, turn))
 			var bad := front - _free(hand, one, front) + behind - _free(hand, -one, behind)
-			var cost := 4.0 * bad + 0.35 * (absf(tilt) + absf(turn)) + (0.25 * one.distance_to(_way) if _bent > 0.0 else 0.0)
+			var cost := 4.0 * bad + 0.35 * (absf(tilt) + absf(turn)) + (0.35 * _lean.distance_to(Vector2(tilt, turn)) if _lean != Vector2.ZERO else 0.0)
 			if cost < least:
 				least = cost
-				best = one
+				best = Vector2(tilt, turn)
 	return best
+
+
+## A hand on its way from `was` to `to` because of a wall. It passes the trunk on one of these `ways`, not through it.
+func _past_trunk(rig: HeroRig, p: Dictionary, was: Vector3, to: Vector3, ways: Array[Vector3]) -> Vector3:
+	if _trunk_at.is_empty():
+		_trunk_at = rig.trunk(p).slice(2)   # not the knees
+		var hip: Vector3 = _trunk_at[0][0]
+		var breast: Vector3 = ((_trunk_at[1][0] as Vector3) + (_trunk_at[2][0] as Vector3)) * 0.5
+		_trunk_at = [[hip, 0.16], [hip.lerp(breast, 0.5), 0.14], [breast, 0.16]]
+	for s: Array in _trunk_at:
+		var near: float = minf(s[1] + CLEAR, was.distance_to(s[0]))   # a pose that has it close already keeps it so
+		var off: Vector3 = to - s[0]
+		if off.length() >= near:
+			continue
+		var most := 0.0
+		var by := Vector3.ZERO
+		for on: Vector3 in ways:   # the first that has the room; else the one with most
+			var along := off.dot(on)
+			var needs := sqrt(maxf(0.0, near * near - off.length_squared() + along * along)) - along
+			var gets := clampf(_free(to, on, needs + rig.fists) - rig.fists, 0.0, needs) / needs
+			if gets > most + 0.01:
+				most = gets
+				by = on * needs * gets   # stone is harder than he is
+		to += by
+	return to
 
 
 func _trunk(rig: HeroRig, p: Dictionary, mid: Vector3) -> void:
