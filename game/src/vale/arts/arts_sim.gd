@@ -106,6 +106,10 @@ func _own() -> Array:
 func _fill() -> void:
 	super()
 	guard.forget()
+	met = false
+	dodged_ago = 999
+	slipped_ago = 999
+	changed_ago = 999
 	if doing != null:
 		doing.stop()
 		blunt.clear()
@@ -376,7 +380,7 @@ func reached(b: ArtBlow, tick: int) -> Array[Dead]:
 	if b.ahead > 0.0 and b.through_stone == "":
 		var open := vale().stopped_at(pos, from)
 		from = pos + action_face * (b.ahead if open >= 1.0 else maxf(0.0, b.ahead * open - 0.3))   # on his side of the stone
-	var far: float = b.reach * (_reach() if b.shape != ArtBlow.Shape.WAVE else stats["area"])
+	var far: float = b.reach * (stats["area"] if b.shape == ArtBlow.Shape.WAVE else 1.0 if b.shape == ArtBlow.Shape.LINE else _reach())   # a thrust goes as far as its points
 	for f: Foe in around(from, far + 1.7):
 		var d := _flat(f.pos, from) - f.radius
 		if absf(f.pos.y - from.y) > (1.4 if b.shape == ArtBlow.Shape.WAVE else 2.8):
@@ -475,4 +479,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d guard=%s:%d:%d" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries]
+	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago]

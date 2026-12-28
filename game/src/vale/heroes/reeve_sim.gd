@@ -33,7 +33,7 @@ const PULLS: float = 0.9           # metres a tick at most, on his way to who is
 const FADES: float = 0.004
 
 
-var true_iron: bool = Args.has("true-iron")   # a blow counts only where its drawn iron comes (IronMap). For Keanu to decide
+var true_iron: bool = Args.has("true-iron")   # a swing in iron.json counts only where its drawn iron comes, and his step is up to 15 % longer with someone ahead. For Keanu to decide; a replay made with it needs it too
 var iron: IronMap = IronMap.new()
 var forked: bool = false           # this blow of the wolf's is the fork's
 var _goal: Vector3 = Vector3.INF   # where he staggers to while he changes
@@ -182,7 +182,7 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 	return super(heavy, stick)
 
 
-## Up to 15 % further towards someone the points would fall short of; never without somebody there.
+## His step is 15 % longer with someone ahead of him, so that the points come where the rules used to reach; never without somebody there.
 func _fits(_gap: float) -> float:
 	return 1.15 if true_iron and around(pos + action_face * 2.4, 1.6).any(func(f: Foe) -> bool: return _ahead(f) < 0.5) else 1.0
 

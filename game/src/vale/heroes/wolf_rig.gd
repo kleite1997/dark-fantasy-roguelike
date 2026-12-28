@@ -107,7 +107,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_idle(p)
 		_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else ""
-	if doing != _doing and not _last.is_empty():
+	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
 		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else 12.0)
 	_doing = doing
 	passage.tick(p)
