@@ -5,42 +5,64 @@ extends RefCounted
 
 
 static func run(host: Node, check: Callable) -> void:
+	_profiles(check)
 	_curves(check)
 	_turns(check)
 	_shown(host, check)
+	_in_the_world(host, check)
+	_only_the_two(host, check)
 	_changes(host, check)
+
+
+static func _profiles(check: Callable) -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ImpactProfile.FILE))
+	var levels: Dictionary = table["levels"]
+	check.call("every number has one value for each of the five strengths", levels.values().all(func(row: Array) -> bool: return row.size() == ImpactProfile.STRENGTHS))
+	var known := true
+	for change: Dictionary in (table["forms"] as Dictionary).values() + (table["blows"] as Dictionary).values():
+		for what: String in (change["times"] as Dictionary).keys() + (change["set"] as Dictionary).keys():
+			known = known and levels.has(what)
+	check.call("no form and no blow changes a number that does not exist", known)
+	var names: Array = ArtBook.open().arts.keys().map(func(id: StringName) -> String: return String(id))
+	check.call("each of the six arts has a profile of its own", ["guard_piercer", "headsmans_reap", "iron_verdict", "abyssal_fury", "beast_charge", "earthbreaker"].all(func(id: String) -> bool: return id in names and (table["blows"] as Dictionary).has(id)))
+	var climbs := true
+	for what: String in ["screen.long", "stop", "rest", "jolt", "sparks.many", "drops.many", "wound.long", "light.energy", "recoil.lean", "wake.wide"]:
+		for i: int in range(1, 5):
+			climbs = climbs and levels[what][i] >= levels[what][i - 1] and levels[what][4] > levels[what][0]
+	check.call("a stronger blow is never less than a weaker one", climbs)
+	var man := ImpactProfile.of(HitImpact.HEAVY, false)
+	var wolf := ImpactProfile.of(HitImpact.HEAVY, true)
+	check.call("the man's sparks keep together, the wolf's wound bleeds wider", man.n("sparks.cone") < wolf.n("sparks.cone") * 0.6 and wolf.n("drops.many") > man.n("drops.many") * 1.5 and wolf.whole("wound.marks") == 3 and man.whole("wound.marks") == 1)
+	check.call("a blow nobody wrote a profile for has that of its strength", ImpactProfile.of(2, false, "nothing").n("jolt") == man.n("jolt"))
 
 
 static func _curves(check: Callable) -> void:
 	var ends := true
 	var soft := true
-	for how: Vector2 in HitImpact.FADE.values() + [HitImpact.WEARS]:
+	for how: Vector2 in HitImpact.FADE.values():
 		ends = ends and HitImpact.fade(how, 0.0) == 1.0 and is_zero_approx(HitImpact.fade(how, 1.0))
 		for level: int in [2, 3, 4, 5]:
-			var frame := 1.0 / 60.0 / HitImpact.LONG[level]
+			var frame := 1.0 / 60.0 / ImpactProfile.of(level, true).n("screen.long")
 			var u := 0.0
 			while u < 1.0:   # nothing to be cut off: the last frame before the end has nearly nothing left
 				soft = soft and HitImpact.fade(how, u) - HitImpact.fade(how, minf(1.0, u + frame)) < 0.27
 				u += frame
 	check.call("every part of an impact is whole on its first frame and gone by its last", ends)
 	check.call("and goes away by degrees", soft)
-	check.call("a light blow never darkens the picture", HitImpact.INK[HitImpact.LIGHT] == 0.0)
-	check.call("not even the last blow leaves the place black", HitImpact.INK[HitImpact.LAST] < 0.90)
-	var climbs := true
-	for of: Array in [HitImpact.LONG, HitImpact.WIDE, HitImpact.REACH, HitImpact.CUT, HitImpact.INK, HitImpact.HOLD, HitImpact.JOLT, HitImpact.REST]:
-		for level: int in range(2, 6):
-			climbs = climbs and of[level] > of[level - 1]
-	check.call("each of the five strengths is more than the one below it in everything", climbs)
+	var dark := true
+	for wild: bool in [false, true]:
+		dark = dark and ImpactProfile.of(HitImpact.LIGHT, wild).n("screen.ink") == 0.0 and ImpactProfile.of(HitImpact.HEAVY, wild).n("screen.ink") == 0.0 and ImpactProfile.of(HitImpact.LAST, wild).n("screen.ink") <= 0.5
+	check.call("everyday blows never darken the picture, and the last one leaves half of its light", dark)
 
 
 static func _turns(check: Callable) -> void:
 	var hit := HitImpact.new()
-	check.call("the strongest is given when it is asked for", hit.book(HitImpact.LAST, 100) == HitImpact.LAST and hit.stop == HitImpact.HOLD[5])
+	check.call("the strongest is given when it is asked for", hit.book(HitImpact.LAST, 100) == HitImpact.LAST and hit.stop == ImpactProfile.of(5, false).whole("stop"))
 	hit.strike(HitImpact.LAST, Vector3.ZERO, Vector3.RIGHT)
 	hit.strike(HitImpact.LIGHT, Vector3.ZERO, Vector3.RIGHT)
 	check.call("a light one does not cut it short", hit.level == HitImpact.LAST)
 	check.call("nor does it come twice in a second", hit.book(HitImpact.LAST, 150) < HitImpact.LAST)
-	check.call("and then it may again", hit.book(HitImpact.LAST, 100 + HitImpact.REST[5]) == HitImpact.LAST)
+	check.call("and then it may again", hit.book(HitImpact.LAST, 100 + ImpactProfile.of(5, false).whole("rest")) == HitImpact.LAST)
 	hit.free()
 	hit = HitImpact.new()
 	check.call("two things told of one tick are one blow", hit.book(HitImpact.HEAVY, 10) == HitImpact.HEAVY and hit.book(HitImpact.HEAVY, 10) == HitImpact.HEAVY)
@@ -49,9 +71,9 @@ static func _turns(check: Callable) -> void:
 		hit.book(HitImpact.HEAVY, 1000 + i * 14)
 		if i == 0:
 			first = hit.due
-	check.call("many blows together each show less and hold less", first == 1.0 and hit.due < 0.6 and hit.due > 0.35 and hit.stop < HitImpact.HOLD[2])
+	check.call("many blows together each show less and hold less", first == 1.0 and hit.due < 0.6 and hit.due > 0.35 and hit.stop < ImpactProfile.of(2, false).whole("stop"))
 	hit.book(HitImpact.HEAVY, 1400)
-	check.call("until it is quiet again", hit.due == 1.0 and hit.stop == HitImpact.HOLD[2])
+	check.call("until it is quiet again", hit.due == 1.0 and hit.stop == ImpactProfile.of(2, false).whole("stop"))
 	hit.free()
 	# the world's stops belong to the fight: however often it is drawn in between, they are the same
 	var dice := RandomNumberGenerator.new()
@@ -94,6 +116,101 @@ static func _shown(host: Node, check: Callable) -> void:
 	check.call("whoever turned impacts off sees none", not hit.visible)
 	Comfort.impact = was
 	hit.free()
+	cam.free()
+
+
+## What flies is somewhere: it falls, lies on the ground, and does not go through a wall. What is left is gone by itself.
+static func _in_the_world(host: Node, check: Callable) -> void:
+	var sim := ReeveSim.new(5)
+	var land := sim.vale()
+	var stage := ImpactStage.new(land)
+	host.add_child(stage)
+	var wall: Dictionary = {}
+	for b: Dictionary in land.solids:
+		if minf(b["half"].x, b["half"].y) > 0.4 and maxf(b["half"].x, b["half"].y) > 2.0 and b["top"] - b["base"] > 2.5:
+			wall = b
+			break
+	var thin_x: bool = wall["half"].x < wall["half"].y
+	var into := Vector3.RIGHT if thin_x else Vector3.BACK
+	var off: Vector3 = into * ((wall["half"].x if thin_x else wall["half"].y) + 0.5)
+	var at: Vector3 = Vector3(wall["pos"].x, 0, wall["pos"].z) - off
+	at = land.grounded(at) + Vector3.UP * 1.1
+	var p := ImpactProfile.of(HitImpact.LAST, true)
+	stage.wound(p, at, into * 12.0, -into, true, 1, 1.0)
+	stage.ground(p, at, into)
+	var shown: bool = stage._lamp_much > 0.0 and not stage.ribbons.bands.is_empty()
+	var through := false
+	var under := false
+	var most := 0
+	for i: int in 260:
+		stage.draw(1.0 / 60.0, {})
+		var n := 0
+		for kind: int in [ImpactSpray.SPARK, ImpactSpray.DROP, ImpactSpray.CHIP]:
+			for one: ImpactSpray.Bit in stage.spray.bits[kind]:
+				n += 1
+				through = through or (one.p - at).dot(into) > 0.5 + 0.12
+				under = under or one.p.y < land.height(one.p.x, one.p.z) - 0.001
+		most = maxi(most, n)
+	check.call("a great blow throws something, lights it and marks it", most > 20 and shown)
+	check.call("nothing it throws goes through the wall behind them", not through)
+	check.call("or under the ground", not under)
+	check.call("four seconds later nothing is left", stage.ribbons.bands.is_empty() and stage.spray.bits.all(func(b: Array) -> bool: return b.is_empty()) and not stage._lamp.visible)
+	for i: int in 40:
+		stage.wound(p, at, into * 12.0, -into, true, 1, 1.0)
+	stage.draw(0.001, {})
+	var within := stage.ribbons.bands.size() <= ImpactRibbons.MOST
+	for kind: int in ImpactSpray.MOST.size():
+		within = within and (stage.spray.bits[kind] as Array).size() <= ImpactSpray.MOST[kind]
+	check.call("forty of them at once stay within what may be drawn", within)
+	stage.free()
+	var was := Comfort.flashes
+	Comfort.flashes = 0.0
+	stage = ImpactStage.new(land)
+	host.add_child(stage)
+	stage.wound(p, at, into * 12.0, -into, true, 1, 1.0)
+	stage.draw(1.0 / 60.0, {})
+	check.call("without flashes no light is thrown", stage._lamp_much == 0.0)
+	Comfort.flashes = was
+	stage.free()
+
+
+## While the world is held only the two of a blow stop: another one goes on, comes back to where the game has him, and one who
+## is winding up is always drawn where he is.
+static func _only_the_two(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	var sim := ReeveSim.new(5)
+	var view := KnightsView.new("reeve")
+	host.add_child(view)
+	view.setup(sim)
+	sim.foes.clear()
+	var struck := ReeveTest._foe(sim, 2.0)
+	var walks := ReeveTest._foe(sim, 5.0)
+	var winds := ReeveTest._foe(sim, 6.0)
+	for f: HordeSim.Foe in [struck, walks, winds]:
+		f.prev = f.pos - Vector3(0.05, 0, 0)
+	winds.windup = 10
+	winds.windup_len = 20
+	view.draw(1.0 / 60.0, 1.0, cam)
+	struck.push = Vector3(0, 0, -5)
+	var told: Array[Dictionary] = [{"e": "hit", "pos": struck.pos, "id": struck.id, "n": 30.0, "crit": false, "kind": "husk"}]
+	view.tell(told)
+	view._landed(HitImpact.SPECIAL, {"dir": Vector3.FORWARD}, told, struck.pos)
+	sim.t += 1
+	struck.pos += Vector3(0, 0, -0.3)
+	view.draw(1.0 / 60.0, 1.0, cam)
+	var hangs: float = view._drawn[struck.id].distance_to(struck.pos)
+	for i: int in 5:
+		view.draw(1.0 / 60.0, 1.0, cam)
+	check.call("the struck stays on the iron while it holds", hangs > 0.2)
+	check.call("who is not in it goes on", view._drawn[walks.id].distance_to(walks.pos) > 0.1)
+	check.call("who is winding up is drawn where he is", view._drawn[winds.id].distance_to(winds.pos) < 0.001)
+	for i: int in 40:
+		sim.t += 1
+		view.draw(1.0 / 60.0, 1.0, cam)
+	check.call("and all are back where the game has them", view._ahead == 0.0 and view._drawn[walks.id].distance_to(walks.pos) < 0.001 and view._drawn[struck.id].distance_to(struck.pos) < 0.02)
+	sim.foes.clear()
+	view.free()
 	cam.free()
 
 

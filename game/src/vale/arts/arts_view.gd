@@ -34,6 +34,16 @@ func _move_now() -> String:
 	return String(art().pose) if art() != null else super()
 
 
+func _weighs() -> int:
+	var one := art()
+	if one == null:
+		return super()
+	var most := HitImpact.LIGHT
+	for b: ArtBlow in one.blows:
+		most = maxi(most, b.weight)
+	return most
+
+
 func _smearing() -> bool:
 	var one := art()
 	if one == null:
@@ -100,7 +110,7 @@ func tell(events: Array[Dictionary]) -> int:
 		if e["e"] == "art_blow":
 			hold = maxi(hold, _show_blow(e, events))
 		elif e["e"] == "broke_off":
-			_embers(e["pos"] + Vector3.UP * 1.3, 8, 7.0)
+			stage.glance(e["pos"] + Vector3.UP * 1.3, Vector3.UP, false)
 	return hold
 
 
@@ -108,25 +118,13 @@ func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:
 	var b: ArtBlow = e["blow"]
 	var dir: Vector3 = e["dir"]
 	var at: Vector3 = e["pos"]
-	var heavy := b.weight >= 3
-	if e["opens"]:
-		match b.mark:
-			ArtBlow.Mark.ARC:
-				if b.shape == ArtBlow.Shape.SWEEP:
-					var mid := deg_to_rad((b.from_deg + b.to_deg) * 0.5)
-					_hung(at + Vector3.UP * 0.5, dir.rotated(Vector3.UP, mid), b.reach, deg_to_rad(absf(b.to_deg - b.from_deg)), heavy or b.weight > 1, b.tilt if b.tilt != 0.0 else 0.2 * signf(b.to_deg - b.from_deg))
-			ArtBlow.Mark.DOWN:
-				_hung(at + Vector3.UP * 0.7, dir, b.reach, 1.9, true, b.tilt)
-			ArtBlow.Mark.CRACK:
-				_hung(at + Vector3.UP * 0.8, dir, b.reach, 2.0, true, 1.45)
-			ArtBlow.Mark.WAVE:
-				_rings.append({"at": at + dir * maxf(0.0, b.ahead * (sim as ValeSim).vale().stopped_at(at, at + dir * b.ahead) - 0.1), "blow": b, "art": e["id"], "t": 0})
+	if e["opens"] and b.mark == ArtBlow.Mark.WAVE:
+		_rings.append({"at": at + dir * maxf(0.0, b.ahead * (sim as ValeSim).vale().stopped_at(at, at + dir * b.ahead) - 0.1), "blow": b, "art": e["id"], "t": 0})
 	var struck := at + dir * minf(2.0, b.reach * 0.6) + Vector3.UP
 	if e["opens"] and b.mark in [ArtBlow.Mark.CRACK, ArtBlow.Mark.DOWN]:   # it goes into the ground, hit or not
 		var down := at + dir * b.reach * 0.62
 		if (sim as ValeSim).vale().stopped_at(at, down) >= 1.0:
-			_slabs(sim.terrain.grounded(down), 6 + 4 * int(heavy))
-			_dust(down, 8, Color(0.13, 0.115, 0.125), 6.0)
+			stage.ground(ImpactProfile.of(b.weight, _wild(), String(e["id"])), down, dir, 1.6 + 0.5 * b.weight)
 		shake = maxf(shake, 0.12 * b.weight)
 	if not e["hit"]:
 		return 0
@@ -134,7 +132,6 @@ func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:
 		if h["e"] == "hit":
 			struck = h["pos"] + Vector3.UP * 0.4 if h["pos"].y < at.y + 0.6 else h["pos"]
 			break
-	_embers(struck, 3 + 3 * mini(int(e["n"]), 4), 7.0)
 	var stops := _landed(b.weight, e, events, struck)
 	return stops if e["first"] else mini(stops, 2)   # the iron goes on through the rest of them
 
