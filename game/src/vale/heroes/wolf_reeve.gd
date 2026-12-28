@@ -86,7 +86,7 @@ const SINKS: Array = [
 	{"t": 80.0, "hard": true, "hip": Vector3(0.04, 0.27, -0.32), "hipr": Vector3(74, 0, 14), "chestr": Vector3(14, 0, 10), "neckr": Vector3(98, 14, 0), "look": Vector3(74, 20, 34), "jaw": 16.0, "hr": Vector3(-0.66, 0.10, 0.62), "hl": Vector3(0.52, 0.10, 0.92), "fl": Vector3(0.54, 0, -0.60), "fr": Vector3(-0.46, 0, -0.90)},
 	{"t": 130.0, "hip": Vector3(0.04, 0.24, -0.32), "look": Vector3(80, 22, 40), "jaw": 20.0}, {"t": 400.0, "hip": Vector3(0.04, 0.24, -0.32)}]
 ## Which hand leaves a mark in the air, from which tick to which.
-const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 13, 17], ["_l", 20, 24]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
+const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 12, 17], ["_l", 12, 17]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
 ## Two ways to gallop. `beats`: when in the stride each foot lands (hind left, hind right, left hand, right hand). `long`: metres a
 ## stride, still and per metre a second. `curl`: degrees the back rounds as the hind legs come under and hollows as they push.
 ## `rock`: degrees it pitches, up over the hind legs and down over the hands. `leap`: metres it rises when nothing touches the ground.
@@ -214,7 +214,7 @@ func _measure() -> void:
 		"aim": Vector3(-0.36, -0.48, 0.80), "out": RUNS, "er": Vector3(-0.45, 0.05, -1.0), "el": Vector3(0.45, 0.05, -1.0)}
 
 	rest = BASE.merged(stand, true)
-	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Keyed.new(rest, POUNCE), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL),
+	moves = {"claw_a": Keyed.new(rest, RAKE), "claw_b": Keyed.new(rest, Keyed.mirrored(RAKE)), "leap": Pounce.of(rest), "maul": Keyed.new(rest, _hangs_on()), "wheel": Keyed.new(rest, REEL),
 		"reave_a": Keyed.new(rest, REAVE_A), "reave_b": Keyed.new(rest, REAVE_B), "reave_c": Keyed.new(rest, REAVE_C), "hew": Keyed.new(rest, HEW), "die": Keyed.new(rest, SINKS), "rise": HeroPierced._lined(RISE_LATE if BodyChange.refined else RISE), "fold": HeroPierced._lined(FOLD)}
 	_tones(Color(1.0, 0.93, 0.90), Color(0.66, 0.15, 0.20), Color(0.17, 0.05, 0.09))
 
@@ -266,6 +266,9 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	elif pace < STANDS or busy:
 		_down = false
 	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
+	if move == "leap":      # it comes down on its hands, and is only half up when that is over: standing it gets up from there, running it goes on
+		prone = move_toward(prone, Pounce.prone(t), 0.16)
+		_fast = 7
 	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
 	var free := busy and not FORKED.has(move) or _down or prone > 0.45 or dashing > 0.0
 	var armed_was := armed
@@ -341,6 +344,7 @@ func _walk(p: Dictionary) -> void:
 			hand.from = hand.at
 			hand.down = false
 			hand.air = 0.0
+			hand.goal = Vector3.INF
 	_lets = move_toward(_lets, 0.0, 1.0 / 16.0)
 	var beats: Array = gallop["beats"]
 	gait.beats = [beats[0], lerpf(0.5, beats[1], on), beats[2], beats[3]]
@@ -809,7 +813,8 @@ func _facing_back(y: Vector3) -> Basis:
 ## Arms that hang, elbows behind; the hands drop from the wrists. On four they stand on the hands, claws spread, and the
 ## claws are the last to leave the ground.
 func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
-	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else 0.0
+	var pose := moves.get(_doing) as Pounce
+	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else pose.rests("h" + side[1], _at) if pose != null else 0.0
 	var roll: float = _last.get("rh" + side[1], 0.0)
 	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)

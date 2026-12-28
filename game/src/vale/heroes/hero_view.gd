@@ -103,6 +103,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		var look := sim.dash_dir if sim.dash_t > 0 else sim.action_face if sim.action != "" else sim.facing
 		var from := Vector3(rig.global_position.x, _stood, rig.global_position.z) if rig.global_position.distance_to(now) < 3.0 else now   # the body itself may stand a little lower (Footing)
 		for i: int in ticked:
+			rig.wants(atan2(look.x, look.z))
 			_yaw = lerp_angle(_yaw, atan2(look.x, look.z), 0.5 if sim.dash_t > 0 else 0.25)
 			rig.global_position = from.lerp(now, float(i + 1) / ticked)
 			_covers = _covers.lerp((now - from).slide(Vector3.UP) * 60.0 / ticked, 0.25 if _shaken > 0 else 1.0)

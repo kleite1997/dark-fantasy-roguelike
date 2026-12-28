@@ -20,6 +20,8 @@ order. A body that passes the probe can still be dull; one that fails it will lo
 | [identities.md](references/identities.md) | How each character must move, and must not |
 | [principles.md](references/principles.md) | The four poses of a walk, timing, overlap, arcs, weight |
 | [gaits.md](references/gaits.md), [anatomy.md](references/anatomy.md), [physics.md](references/physics.md) | Numbers; joints of man and wolf; weight and cloth |
+| [turns-and-leap.md](references/turns-and-leap.md) | Turning, setting off, stopping and the wolf's leap: how it works, its dials, its checks, what went wrong |
+| [four-legs-sources.md](references/four-legs-sources.md) | Published figures for galloping, take-off and landing, with links; before a new leap, turn or stop on four legs |
 
 No Blender, clips or outside animation tools: our bodies are code. What was looked at and why: `docs/tech/tool-verification.md`.
 

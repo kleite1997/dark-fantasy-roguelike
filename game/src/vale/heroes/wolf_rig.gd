@@ -127,7 +127,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var roll := asin(clampf((here.basis.inverse() * chest.basis.x).y, -1.0, 1.0))
 	throat = Transform3D(here.basis * _turn(p["neckr"]) * Basis(Vector3.UP, 0.0), chest * neck)
 	var held := here.affine_inverse() * (throat * Vector3(0, neck_long, 0))
-	_calm = held if _time <= 1 or _calm.distance_to(held) > 0.35 else _calm.lerp(held, 0.03)
+	_calm = held if _time <= 1 else held + (_calm - held).limit_length(0.35) * 0.97      # further than that the neck does not reach, and it comes along
 	if steady > 0.0:   # the neck gives way instead, and the head stays where it was
 		var towards := (here * _calm - throat.origin).normalized()
 		throat.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(throat.basis.y.normalized(), towards), steady)) * throat.basis

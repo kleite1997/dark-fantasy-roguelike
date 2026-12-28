@@ -144,6 +144,16 @@ func _length() -> Array[Vector2]:
 	return ON_FOURS
 
 
+## Flat out it is longer than it is standing: its jaws are there, not its hips.
+func _short() -> float:
+	return 0.95 if action == "leap" else super()
+
+
+## It goes at them, not over them.
+func _arc(k: float) -> float:
+	return Pounce.HIGH * 4.0 * k * (1.0 - k)
+
+
 func _own() -> Array:
 	return super() + ["skewer", "drive", "chain", "hew"]
 
