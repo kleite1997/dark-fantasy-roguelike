@@ -266,6 +266,22 @@ func tell(events: Array[Dictionary]) -> void:
 					play("hit_heavy", null, 1.5 * b.weight)
 				if e["opens"] and b.mark in [ArtBlow.Mark.CRACK, ArtBlow.Mark.DOWN]:
 					play("slam", null, b.weight - 2.0)
+			"guarded":
+				play("hit_iron", at, 2.0)
+			"parried":
+				play("hit_iron", at, 6.0)
+				play("glint", null, 3.0)
+			"guard_broken":
+				play("hit_heavy", null, 4.0)
+				play("broken", at, 4.0)
+			"riposte":
+				play("swing_heavy", null, 3.0)
+				if e["hit"]:
+					play("hit_heavy", at, 3.0)
+			"shove":
+				play("swing", null, 4.0)
+				if e["hit"]:
+					play("hit_iron", at, 3.0)
 			"broke_off":
 				play("broken", at, 3.0)
 			"reaved":

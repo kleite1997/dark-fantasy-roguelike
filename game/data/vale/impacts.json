@@ -62,6 +62,8 @@
 		"abyssal_rise": {"like": "abyssal_fury"},
 		"abyssal_fall": {"like": "earthbreaker"},
 		"beast_strike": {"like": "beast_charge"},
+		"riposte": {"like": "guard_piercer"},
+		"shove": {"times": {"wound.long": 0.3, "drops.many": 0.2, "dust.many": 1.6}, "set": {}},
 		"gored": {"times": {"wound.long": 0.5, "sparks.cone": 0.5, "drops.cone": 0.6}, "set": {}},
 		"stabbed": {"times": {"wound.long": 0.5, "sparks.cone": 0.5}, "set": {}},
 		"howled": {"times": {}, "set": {"screen.long": 0.62, "screen.wide": 1.30, "screen.reach": 0.65, "screen.ink": 0.87, "screen.contrast": 1.0, "screen.bend": 0.025, "screen.edge": 0.5, "screen.lines": 1.0}},

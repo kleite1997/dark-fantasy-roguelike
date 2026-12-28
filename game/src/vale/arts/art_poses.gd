@@ -165,6 +165,7 @@ static func teach(rig: HeroRig) -> void:
 		for id: StringName in MAN:
 			rig.moves[String(id)] = ArtPose.new(man._flow(MAN[id]), _left(rig, id), WALKS.get(id, []))
 			HeroReeve.STROKES[String(id)] = Vector2(STROKES[id])
+		GuardPoses.teach(man)
 	elif rig is WolfReeve:
 		rig.rest.merge({"both": 0.0, "yl": 0.0, "yr": 0.0})
 		for id: StringName in WOLF:
