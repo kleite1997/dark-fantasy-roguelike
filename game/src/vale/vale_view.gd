@@ -2,18 +2,27 @@ class_name ValeView
 extends HordeView
 ## HordeView, plus what this fight needs to be read: a glint before a blow lands, reeling foes, and her dropped mark.
 
+## What the glint before a blow looks like, by what a guard is worth against it (rules.json): [colour, how wide, how tall, turns].
+## The shape says it too, for whoever does not see the colour.
+const SIGNS: Dictionary = {"parryable": [Color(1.0, 0.95, 0.78), 1.0, 1.0, true], "blockable": [Color(0.70, 0.74, 0.80), 0.8, 0.8, false], "crushing": [Color(1.0, 0.62, 0.18), 2.0, 0.7, false],
+	"grab": [Color(0.72, 0.40, 1.0), 1.5, 1.5, false], "area": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false], "evade": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false]}
 const BONE_CUT: Array = [Color(1.0, 0.93, 0.82), Color(0.80, 0.30, 0.22), Color(0.30, 0.10, 0.10)]
 
 var _glints: MultiMesh
 var _mark: Node3D
 var _mark_at: Vector3
 var _hour_shown: int = -1
+var _front: DirectionalLight3D  # on bodies only, over the camera's shoulder: the light the place throws back at them
+var _under: Array[Decal] = []   # the dark where a body meets the ground
+var _open: float = 0.0          # how far the stone before him has opened
 var _back: DirectionalLight3D   # on bodies only, from behind them: a cold edge that parts them from the dark without lighting the place
 
 var _on_layer: bool = false
 
 const BODIES: int = 1 << 9      # the layer of whoever is alive or was
-const BACK: float = 0.7
+const BACK: float = 0.8
+const FRONT: float = 0.56
+const SHADED: int = 12          # how many bodies have ground shadow at once, the nearest first
 
 
 func vale() -> ValeSim:
@@ -47,6 +56,20 @@ func setup(p_sim: HordeSim) -> void:
 	_back.light_volumetric_fog_energy = 0.0
 	_back.light_specular = 0.0
 	add_child(_back)
+	_front = DirectionalLight3D.new()
+	_front.light_cull_mask = BODIES
+	_front.light_volumetric_fog_energy = 0.0
+	_front.light_specular = 0.0
+	add_child(_front)
+	for i: int in SHADED:
+		var d := Decal.new()
+		d.texture_albedo = _smudge()
+		d.cull_mask = 1
+		d.upper_fade = 0.4
+		d.lower_fade = 0.4
+		d.visible = false
+		add_child(d)
+		_under.append(d)
 	var star := LowPoly.new()
 	for turn: float in [0.0, PI / 2]:
 		star.at = Transform3D(Basis(Vector3.FORWARD, turn), Vector3.ZERO)
@@ -58,6 +81,8 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
 	_draw_hour()
 	_edge(cam)
+	_uncover(delta, between, cam)
+	_ground_them(between)
 	if not sim.boss_called:
 		ground.veil.set_shader_parameter("open", 0.0)
 	var pile := vale().pile
@@ -78,7 +103,9 @@ func _edge(cam: Camera3D) -> void:
 		return
 	var way := cam.global_rotation.y + PI
 	var moon := (ground as ValeSet).moon_side()
-	_back.global_rotation = Vector3(deg_to_rad(-34.0), way + clampf(angle_difference(way, moon), -0.7, 0.7), 0.0)
+	var lean := clampf(angle_difference(way, moon), -0.7, 0.7)
+	_back.global_rotation = Vector3(deg_to_rad(-34.0), way + lean, 0.0)
+	_front.global_rotation = Vector3(deg_to_rad(-38.0), cam.global_rotation.y + (0.75 if lean > 0.0 else -0.75), 0.0)   # across him, so he keeps a dark side
 	if _on_layer:
 		return
 	_on_layer = true
@@ -86,6 +113,56 @@ func _edge(cam: Camera3D) -> void:
 		var mat := (node as GeometryInstance3D).material_override as ShaderMaterial
 		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate", "vale_cloth"]:
 			(node as GeometryInstance3D).layers |= BODIES
+
+
+## When stone stands between the camera and him it opens round him, and closes again when he comes out.
+func _uncover(delta: float, between: float, cam: Camera3D) -> void:
+	var feet := hero_at(between)
+	var from := cam.global_position
+	var right := cam.global_basis.x * 0.4
+	var hid := 0
+	for spot: Vector3 in [Vector3.UP * 1.7, Vector3.UP * 1.1, Vector3.UP * 0.5, Vector3.UP * 1.1 + right, Vector3.UP * 1.1 - right]:
+		if vale().vale().stopped_at(feet + spot, from, 0.0) < 0.995:
+			hid += 1
+	_open = move_toward(_open, 1.0 if hid > 0 else 0.0, delta * (6.0 if hid > 0 else 2.5))
+	var middle := feet + Vector3.UP * 1.05
+	RenderingServer.global_shader_parameter_set("him_at", Vector4(middle.x, middle.y, middle.z, smoothstep(0.0, 1.0, _open)))
+
+
+func _ground_them(between: float) -> void:
+	var here := hero_at(between)
+	var all: Array = [[here, 0.85]]
+	var near := sim.foes.filter(func(f: HordeSim.Foe) -> bool: return f.rise <= 0 and _flat_far(f.pos, here) < 24.0)
+	if near.size() >= SHADED:
+		near.sort_custom(func(a: HordeSim.Foe, b: HordeSim.Foe) -> bool: return _flat_far(a.pos, here) < _flat_far(b.pos, here))
+	for f: HordeSim.Foe in near:
+		all.append([f.prev.lerp(f.pos, between), f.radius * 1.9])
+	for i: int in SHADED:
+		var d := _under[i]
+		d.visible = i < all.size()
+		if d.visible:
+			var r: float = all[i][1]
+			d.size = Vector3(r * 2.0, 1.2, r * 2.0)
+			d.global_position = all[i][0]
+
+
+func _flat_far(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+static var _smudged: ImageTexture
+
+## A soft dark spot in the coarse pixels of everything else.
+static func _smudge() -> ImageTexture:
+	if _smudged == null:
+		var img := Image.create(32, 32, true, Image.FORMAT_RGBA8)
+		for y: int in 32:
+			for x: int in 32:
+				var r := Vector2(x - 15.5, y - 15.5).length() / 16.0
+				img.set_pixel(x, y, Color(0, 0, 0, floorf(smoothstep(1.0, 0.15, r) * 0.78 * 6.0) / 6.0))
+		img.generate_mipmaps()
+		_smudged = ImageTexture.create_from_image(img)
+	return _smudged
 
 
 ## For measuring: nothing but him, or nothing but the dead, on flat green.
@@ -111,6 +188,8 @@ func _draw_hour() -> void:
 	var look := ValeHours.at(vale().clock, sim.rules["hours"])
 	(ground as ValeSet).light_as(look)
 	_back.light_energy = BACK * float(look["rim"])
+	_front.light_energy = FRONT * lerpf(1.0, 0.42, float(look["stars"]))
+	_front.light_color = (look["mist_tone"] as Color).lerp(Color(1.0, 0.93, 0.84), lerpf(0.45, 0.1, float(look["stars"])))
 	for m: ShaderMaterial in _foe_mats:
 		m.set_shader_parameter("heat", look["eyes"])
 
@@ -142,11 +221,12 @@ func _draw_glints(between: float, cam: Camera3D) -> void:
 		var f := o as ValeSim.Dead
 		if f.state != "windup" or f.windup > 18 or n >= _glints.instance_count:
 			continue
+		var sign_: Array = SIGNS[f.blow["category"]]
 		var k := 1.0 - f.windup / 18.0
 		var tall: float = {"husk": 1.75, "cur": 1.35, "bearer": 2.3, "warden": 3.2, "sexton": 5.0}[f.kind]
 		var at := f.prev.lerp(f.pos, between) + Vector3.UP * tall + cam.global_basis.z * 0.6
-		_glints.set_instance_transform(n, Transform3D(cam.global_basis.rotated(cam.global_basis.z, k * 1.6).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
-		_glints.set_instance_color(n, Color(1.0, 0.92, 0.7) if k < 0.6 else Color(1.0, 0.5, 0.3))
+		_glints.set_instance_transform(n, Transform3D((cam.global_basis.rotated(cam.global_basis.z, k * 1.6 if sign_[3] else 0.0) * Basis.from_scale(Vector3(sign_[1], sign_[2], 1.0))).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
+		_glints.set_instance_color(n, (sign_[0] as Color).lerp(Color.WHITE, 0.5 * smoothstep(0.6, 1.0, k)))
 		n += 1
 	_glints.visible_instance_count = n
 

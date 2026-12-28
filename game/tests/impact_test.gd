@@ -12,8 +12,21 @@ static func run(host: Node, check: Callable) -> void:
 	_in_the_world(host, check)
 	_where_it_met(host, check)
 	_claws(host, check)
+	_met(host, check)
 	_only_the_two(host, check)
 	_changes(host, check)
+	_at_night(host, check)
+
+
+## What nothing lights must be told that it is night, or it is the brightest thing there.
+static func _at_night(host: Node, check: Callable) -> void:
+	var stage := ImpactStage.new(ArtsTest._with(&"earthbreaker").terrain as ValeTerrain)
+	host.add_child(stage)
+	var dims: Array = [0.0, 0.5, 1.0].map(func(k: float) -> float:
+		stage.at_night(k)
+		return (stage.ribbons.material_override as ShaderMaterial).get_shader_parameter("dim"))
+	check.call("wakes, wounds and cracks keep their colour by day and are much darker at night", dims[0] == 1.0 and dims[1] < 0.7 and dims[2] < 0.3)
+	stage.free()
 
 
 static func _profiles(check: Callable) -> void:
@@ -243,6 +256,36 @@ static func _where_it_met(host: Node, check: Callable) -> void:
 			sunk = sunk or one.y < on.y - 0.4
 	check.call("what falls on a terrace stays on it", not sunk)
 	stage.free()
+	cam.free()
+
+
+## What meets his pole: it draws no blood, starts where it met, the parry stops the world longest, and stronger blows are felt more.
+static func _met(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	var felt := {}
+	for one: Array in [["guarded", 13.0], ["guarded", 28.0], ["guarded", 50.0], ["parried", 28.0], ["guard_broken", 28.0]]:
+		var sim := ReeveSim.new(5)
+		sim.foes.clear()
+		var view := KnightsView.new("reeve")
+		host.add_child(view)
+		view.setup(sim)
+		var foe := ReeveTest._foe(sim, 1.8)
+		view.draw(1.0 / 60.0, 1.0, cam)
+		var at := sim.pos + sim.facing * 0.7 + Vector3.UP * 1.3
+		var told: Array[Dictionary] = [{"e": one[0], "pos": at, "dir": -sim.facing, "id": foe.id, "kind": "husk", "force": one[1], "category": "plain"}]
+		var hold := view.tell(told)
+		var spray := view.stage.spray
+		var near := true
+		for spark: ImpactSpray.Bit in spray.bits[ImpactSpray.SPARK]:
+			near = near and spark.p.distance_to(at) < 0.2
+		check.call("%s (%d) begins where the two met, without blood or wound" % one, near and spray.bits[ImpactSpray.SPARK].size() > 0 and spray.bits[ImpactSpray.DROP].is_empty() and view.stage.ribbons.bands.is_empty())
+		felt[one[0] + str(int(one[1]))] = [hold, view.shake, (view._jerks[foe.id] as HeroView.Jerk).lean if view._jerks.has(foe.id) else 0.0]
+		view.free()
+	check.call("a heavier blow on the guard is felt more", felt["guarded13"][1] < felt["guarded28"][1] and felt["guarded28"][1] < felt["guarded50"][1] and felt["guarded13"][0] <= felt["guarded50"][0])
+	check.call("a parry stops the world longer than a held block and throws the other further", felt["parried28"][0] > felt["guarded28"][0] and felt["parried28"][2] > felt["guarded28"][2] * 1.5)
+	check.call("a broken guard shakes him more than any that holds, and leaves the enemy as he is", felt["guard_broken28"][1] > felt["guarded50"][1] and felt["guard_broken28"][2] == 0.0)
+	print("    met: ", felt)
 	cam.free()
 
 

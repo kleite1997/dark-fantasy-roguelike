@@ -3,7 +3,7 @@ extends "res://src/vale/vale_lab.gd"
 ## The rules and the bodies are the game's own; only the camera and the staging are not.
 ##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
 ## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
-##   "foes": [["husk", ahead, aside]], "alive": false, "slow": 1, "plain": false, "at": [x, z, degrees], "ahead": metres before him it looks at}
+##   "foes": [["husk", ahead, aside]], "alive": false, "wards": he defends himself, "breath": what he has at the start (else always full), "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "lit": a lamp of its own on him, "go": [aside, ahead] he walks with, "from": the tick he sets off, "at": [x, z, degrees], "ahead": metres before him it looks at}
 
 var _reel: Array = []
 var _take: Dictionary = {}
@@ -12,6 +12,7 @@ var _beat: int = 0
 var _heart: Vector3
 var _stood: Vector3
 var _said: Label = Label.new()
+var _lamp: DirectionalLight3D = DirectionalLight3D.new()
 
 
 func _ready() -> void:
@@ -24,6 +25,10 @@ func _ready() -> void:
 	_said.add_theme_color_override("font_outline_color", Color.BLACK)
 	_said.add_theme_constant_override("outline_size", 8)
 	layer.add_child(_said)
+	_lamp.light_energy = 1.3
+	_lamp.rotation_degrees = Vector3(-42, 30, 0)
+	_lamp.visible = false
+	add_child(_lamp)
 	_stood = sim.pos
 	_reel = JSON.parse_string(FileAccess.get_file_as_string(Args.get_value("reel")))
 	_next()
@@ -53,7 +58,8 @@ func _next() -> void:
 	for i: int in worn.size():
 		show.kit.wear(StringName(worn[i]), beast, i)
 	var at: Array = _take.get("at", [_stood.x, _stood.z, 0])
-	show.pos = show.terrain.grounded(Vector3(at[0], 0, at[1]))
+	show.pos = Vector3(at[0], 0, at[1])
+	show.pos.y = show.terrain.floor_at(show.pos, 50.0, 0.0)
 	show.prev = show.pos
 	show.vel = Vector3.ZERO
 	show.yaw = at[2]
@@ -63,6 +69,7 @@ func _next() -> void:
 		var f := show.spawn(one[0], show.terrain.grounded(show.pos + Vector3(one[2], 0, -one[1]).rotated(Vector3.UP, deg_to_rad(at[2])))) as ValeSim.Dead
 		f.rise = 0
 		f.state = "hunt"
+		f.face = Vector2(show.pos.x - f.pos.x, show.pos.z - f.pos.z).normalized()
 		f.wait = 30 if _take.get("alive", false) else 100000
 		if not _take.get("alive", false):
 			f.max_hp = 4000.0
@@ -70,6 +77,7 @@ func _next() -> void:
 	show.events.clear()
 	view.rig.global_position = show.pos + Vector3(50, 0, 0)   # so that nothing trails over from the take before
 	_said.text = _take.get("text", "")
+	_lamp.visible = _take.get("lit", false)
 	_heart = show.pos
 
 
@@ -87,8 +95,16 @@ func _physics_process(_delta: float) -> void:
 	if not _take.get("alive", false):   # they stay where they were put
 		for f: HordeSim.Foe in sim.foes:
 			(f as ValeSim.Dead).wait = 100000
-	sim.stamina = 100.0
-	sim.step(Vector2.ZERO, [{"do": does[str(t)]}] if does.has(str(t)) else [])
+	if _take.has("breath") and t == 0:
+		sim.stamina = float(_take["breath"])
+	elif not _take.has("breath"):
+		sim.stamina = 100.0
+	var now: Array = (_take.get("strikes", {}) as Dictionary).get(str(t), [])
+	if not now.is_empty():
+		var f := sim.foes[int(now[0])] as ValeSim.Dead
+		sim._begin(f, sim.rules["foes"][f.kind]["blows"][int(now[1])])
+	var go: Array = _take.get("go", [0, 0])
+	sim.step(Vector2(go[0], go[1]) if t >= int(_take.get("from", 0)) else Vector2.ZERO, _wards() if _take.get("wards", false) else [{"do": does[str(t)]}] if does.has(str(t)) else [])
 	_hold = view.tell(sim.events)
 	sound.tell(sim.events)
 	sound.watch()
@@ -96,6 +112,22 @@ func _physics_process(_delta: float) -> void:
 	_left -= 1
 	if _left <= 0:
 		_next()
+
+
+## He looks after himself: parries what can be parried, rolls away from the rest, answers when they stand open.
+func _wards() -> Array:
+	var him := sim as ArtsSim
+	if him.guard.held and him.guard.since > 5:
+		return [{"do": "unguard"}]
+	if him.guard.opening > 0 and him.guard.foe != null and him.action == Guard.PARRY and him.action_t > 8:
+		return [{"do": "light"}]
+	for f: HordeSim.Foe in him.around(him.pos, 6.0):
+		var d := f as ValeSim.Dead
+		if d.state == "windup" and d.windup == 4 and not him.guard.held:
+			return [{"do": "guard" if d.blow["category"] in ["parryable", "blockable", "crushing"] else "dash"}]
+	if him.action == "" and him.t % 40 == 0 and him.around(him.pos, 3.0).size() > 0:
+		return [{"do": "light"}]
+	return []
 
 
 func _process(delta: float) -> void:

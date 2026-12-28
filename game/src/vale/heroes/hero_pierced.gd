@@ -420,6 +420,10 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_head_v = _head_v * 0.72 + ((p["headr"] as Vector3) - _head_at) * (0.085 if move in ["draw_long", ""] else 0.16)   # the head comes after, and swings past a little
 	_head_at += _head_v
 	p["headr"] = _head_at
+	if room != null:
+		room.fit(self, p)
+		_yield_pole(p, move if playing else "", t)
+	_settle(p)
 	hips = global_transform * Transform3D(_turn(p["hipr"]), p["hip"])
 	chest = hips * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
 	head = chest * Transform3D(_turn(p["headr"]), neck)
@@ -431,6 +435,11 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if sweeping(move, t):
 		var wide := 0.12 if move == "verdict" else 0.07
 		_stroke(sword * Vector3(0, -long, 0), sword.basis.x * wide, sword * Vector3(0, -0.10, 0), 14 if move == "verdict" else 11)
+
+
+## Onto the ground that is there. Whoever moves him has put him at the height of the rules before each tick.
+func _settle(_p: Dictionary) -> void:
+	pass
 
 
 func sweeping(move: String, t: float) -> bool:

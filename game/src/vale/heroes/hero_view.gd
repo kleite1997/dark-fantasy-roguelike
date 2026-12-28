@@ -81,7 +81,11 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
 	_eased = shake
 	_breath = maxf(0.0, _breath - delta)
+	stage.at_night((sim as ValeSim).night_k())
 	stage.draw(delta, _drawn)
+
+
+var _stood: float = 0.0             # how high the rules had him when he was last drawn
 
 
 func _draw_hero(between: float, cam: Camera3D) -> void:
@@ -96,7 +100,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		rig.dashing = clampf(1.0 - (sim.dash_t - 1) / ticks, 0.05, 1.0) if sim.dash_t > 0 else 0.0
 		rig.struck = pow(sim.hurt_t / 14.0, 1.5)
 		var look := sim.dash_dir if sim.dash_t > 0 else sim.action_face if sim.action != "" else sim.facing
-		var from := rig.global_position if rig.global_position.distance_to(now) < 3.0 else now
+		var from := Vector3(rig.global_position.x, _stood, rig.global_position.z) if rig.global_position.distance_to(now) < 3.0 else now   # the body itself may stand a little lower (Footing)
 		for i: int in ticked:
 			_yaw = lerp_angle(_yaw, atan2(look.x, look.z), 0.5 if sim.dash_t > 0 else 0.25)
 			rig.global_position = from.lerp(now, float(i + 1) / ticked)
@@ -104,7 +108,8 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 			_behind = float(ticked - 1 - i)
 			rig.hangs = _behind < 2.0   # down to 30 frames a second the cloth misses nothing
 			_dress()
-			_tick_rig(sim.terrain.height(rig.global_position.x, rig.global_position.z))
+			_stood = rig.global_position.y
+			_tick_rig(sim.terrain.floor_at(rig.global_position, _stood, 0.6))
 			_leave_wake()
 	rig.fade(_smearing())
 	_show_impact(cam)
@@ -325,11 +330,15 @@ func _feel(events: Array[Dictionary]) -> void:
 		way = way.normalized() if way.length() > 0.3 else (f.pos - sim.pos).slide(Vector3.UP).normalized()
 		if way == Vector3.ZERO:
 			continue
-		var j := Jerk.new()
-		j.way = way
-		j.from = _drawn.get(f.id, f.pos)
-		j.lean = clampf(0.10 + float(e["n"]) * 0.004, 0.12, 0.35) / maxf(1.0, f.mass * 0.45)
-		_jerks[f.id] = j
+		_begin_jerk(f, way, clampf(0.10 + float(e["n"]) * 0.004, 0.12, 0.35) / maxf(1.0, f.mass * 0.45))
+
+
+func _begin_jerk(f: HordeSim.Foe, way: Vector3, lean: float) -> void:
+	var j := Jerk.new()
+	j.way = way
+	j.from = _drawn.get(f.id, f.pos)
+	j.lean = lean
+	_jerks[f.id] = j
 
 
 func _slabs(at: Vector3, many: int = 16) -> void:

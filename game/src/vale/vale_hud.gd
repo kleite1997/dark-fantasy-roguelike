@@ -8,6 +8,7 @@ signal leave_wanted
 signal restart_wanted
 
 const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night",
+	"Left Ctrl or side button  hold to block, press just before a blow lands to parry",
 	"F  the chain, or a roll by night     Q  ultimate",
 	"R  drink a phial     Tab  lock on     E  use     M  map     Esc  pause"]
 
@@ -237,7 +238,7 @@ func _draw_down() -> void:
 # --- bells, pause, map ----------------------------------------------------------------------------
 
 func _tree_title(can_buy: bool) -> String:
-	return "The bell keeps you" if can_buy else "Paused"
+	return "The bell keeps you" if can_buy else "VAELORN"
 
 
 ## Loudness, a tenth at a time.

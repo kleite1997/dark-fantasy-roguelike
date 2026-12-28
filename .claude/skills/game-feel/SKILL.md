@@ -263,3 +263,7 @@ Godot examples tested headless on 4.7.2 and 4.8 on 2026-12-14. Unity code needs 
 - After a change, run `python tools/check_poc.py --godot <path-to-godot>`.
 - The Vale (`game/src/vale/`): read `references/impact-frames.md` before touching impacts, holds, shakes or hit particles. There
   one place gives all three (`HeroView._landed`); do not set `shake` or `hold` beside it for a blow that hits.
+- **A heavy blow does not light the picture**, least of all at night. Strength comes from the body, the foe's answer, chips and dust that
+  fly the way of the blow, and sound. What is `unshaded` (ribbons, sparks) knows nothing of the night and shines like a lamp there: give it
+  `ImpactStage.at_night`. Before changing numbers, switch one effect off at a time and compare the mean brightness of each frame; the
+  guess (the contact light) was wrong for Earthbreaker, it was the ribbons. Limit for new arts and ultimates: 3% from one frame to the next.

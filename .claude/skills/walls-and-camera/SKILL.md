@@ -30,6 +30,12 @@ because something moved, struck or drew without asking.
    rim: it paints whole flat panels white, the outlines he asked to be rid of.
 10. **A crack too narrow for a body** cannot be solved by pushing it out: he goes back to the last place he stood free (`_step_clear`),
    and an end of him that does not fit backs up along his facing (`_make_room`).
+11. **Stone between the camera and him opens round him** (`ValeView._uncover` sets the global `him_at`, `vale_stone.gdshader` cuts). The
+   camera does not have to dive for every post. Only stone does this: rocks, trees and hills do not. New scenery that can hide him uses that shader.
+12. **Ask for room before a body grows.** `ReeveSim.room_near()` before the change begins; no room, nothing begins, nothing is spent, told once.
+   A new form or a big ultimate asks the same way.
+13. **Metal gleams in its own colour** (`paint` in `vale_plate`): a white gleam turned the dark legs white, seen only from the side. Look at
+   him from the side and front too (`arts_show.tscn`), not just from behind.
 
 ## Prove it
 
@@ -43,11 +49,13 @@ Look with F3 (or `--colliders`), F3 again (or `--colliders=fight`) for blows (ye
 | Which parts only look inside? | `res://tests/overlap_audit.tscn -- --every=24` |
 | Does the camera clip or jump? | `--script res://tests/eye_audit.gd` |
 | Do 1, 3, 5, 10 foes overlap, or delay a command? | `--script res://tests/crowd_audit.gd` |
-| Can he and the foes be told from what is behind them? | same still with `--mask=him` or `--mask=foes`, then `python3 tools/vale/contrast.py STILL MASK` |
+| Can he and the foes be told from what is behind them? | same still with `--mask=him` or `--mask=foes`, then `python3 tools/vale/contrast.py STILL MASK`; new masks after any change of camera or pose, old ones lie |
+| How much of him is really seen, counted in the picture? | `res://tests/sight_audit.tscn` with a picture (its head tells how); compare two versions by copying it into a worktree of the old one |
 | How fluid is it on a real card? | game with `-- --bench=C:/path/file.txt` |
 
 The yard is a playable place: `res://scenes/vale.tscn -- --yard=stairs`. A new kind of obstacle is a new line in `YardTerrain.STATIONS`.
 
-Keep the two apart when reporting: `body_audit` is passing through, `overlap_audit` is only the picture.
+Keep the two apart when reporting: `body_audit` is passing through, `overlap_audit` is only the picture. The picture is kept out of stone by
+`BodyRoom` (see `combat-bodies`); `overlap_audit` skips stone up to 0.65 m, which is a step. `--tell` prints where each limb went in.
 Add a case to `wall_test.gd` for each new kind of solid or move, then film it: `--stand=x,z,yaw --push=0:1 --do=60:light --colliders`.
 Scripts run with `--script` have no autoloads: anything that builds a view needs a scene (`overlap_audit.tscn`).

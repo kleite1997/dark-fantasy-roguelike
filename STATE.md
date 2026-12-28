@@ -124,6 +124,13 @@ Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `-
 Film: `res://scenes/arts_show.tscn -- --reel=/abs/reel.json --alone --near` (format in `arts_show.gd`). Tests: `--only=arts`; walls: `body_audit.gd`.
 Next: his verdict on the six, then phase 3 (combos). The old tree stays until the new screen exists (phase 5).
 
+**2026-12-28, step 2 and the corrections he asked for first.** Guard and parry with the pole (Left Ctrl or mouse side button, 10 ticks = 167 ms, ADR 0016,
+`src/vale/defence/`, `data/vale/rules.json player.guard`): built and audited, not shown to him yet; they wait for the anatomy work of the knights thread.
+Corrections: bodies give way beside walls (`src/vale/heroes/body_room.gd`, suite `--only=room`), Charge lays its iron on its back by hand, Verdict stands up
+from two planted feet and breaks posture (88 damage, 120 posture, provisional), Earthbreaker no longer lights the night. How: skill `combat-bodies`.
+Checked, with the feet on terrain merged in: 604 tests, `yard_audit` 4400 runs, `body_audit --every=3` 6204 runs, no fault; audit with answers in `audits/m1/2026-12-28-walls-and-fixes-code-qa.md`. Known: beside a wall the wolf can still show up to 0.3 m of a paw or jaw in stone for some ticks; a wolf that runs against a wall holds one foot up (gait).
+Next: anatomy (other thread), then counters, combos (ADR 0017 to write), tree, new skills, three ultimates, interface.
+
 ## Open decisions (need Keanu)
 - "Perfect defence" in his combo list: use the perfect dodge he has, or add a parry.
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.
@@ -134,3 +141,13 @@ Next: his verdict on the six, then phase 3 (combos). The old tree stays until th
 
 ## Metrics
 First weekly entry due at end of M0 week 1 (`docs/production/metrics.md`).
+
+## VAELORN, step 1 of the combat brief: camera, light, change of body (branch `claude/project-thread-py52qx`, 2026-12-28)
+The game's title is VAELORN (window, pause); the region stays the Vale. The Windows build keeps the older builds' save folder:
+make it with `python tools/vale/export_windows.py OUT`, which also sets that up; `tools/vale/windows/` goes beside the game.
+Merged here: guard, walls, Earthbreaker (38ee330) and feet on terrain (b21d89a). New: stone opens round him, closer camera when few
+fight him, light on bodies only, contact shadows, no change into the wolf without room, benchmark by parts.
+Measured (cloud): `sight_audit` in the yard's gap, pictures with under a third of him showing: 33% before, 0% now; `yard_audit` 4400 runs,
+`body_audit --every=3` 6204 runs, 0 faults; 611 tests. Audit: `audits/m1/2026-12-28-camera-light-change-code-qa.md` (its fixes not re-audited).
+Open: limbs through the body (knights' thread, next merge), real frame rate on Keanu's PC, saves surviving the new name on a real Windows,
+`diagnostico.ps1` never run, nobody has played it. Next here: enemies (step 8) with the attack categories of `src/vale/defence`.

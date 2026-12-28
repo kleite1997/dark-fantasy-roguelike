@@ -24,12 +24,17 @@ const LEANING: Array[String] = ["attack", "heavy_attack", "skewer", "drive", "ch
 const ROLLS: Array[Vector2] = [Vector2(0.4, 0.4)]
 const LUNGES: Array[Vector2] = [Vector2(0.75, 0.35)]                        # and the wolf in one
 const ON_FOURS: Array[Vector2] = [Vector2(0.85, 0.3), Vector2(-0.5, 0.3)]   # muzzle and haunches: metres ahead, radius
+const SHOULDERS: float = 0.55       # half as wide as the Hound throws its arms when it breaks out: the change needs this much
+const SHIFTS: float = 0.9          # metres he staggers at most to find that room
+const LOOKS: int = 12              # ticks between two looks for it
 const WAITS: int = 200             # ticks before he can throw it again
 const PULLS: float = 0.9           # metres a tick at most, on his way to who is too heavy to come; walls are looked for first
 const FADES: float = 0.004
 
 
 var forked: bool = false           # this blow of the wolf's is the fork's
+var _goal: Vector3 = Vector3.INF   # where he staggers to while he changes
+var _look: int = 0
 
 
 func become(p_beast: bool) -> void:
@@ -56,6 +61,50 @@ func _ultimate() -> void:
 	if busy():
 		stuck = null
 		snared = null
+
+
+## Nothing begins, and nothing is spent, before there is known to be room: he fights on as a man and it is tried again as he
+## moves. Told once, not every time it is tried.
+func _has_room() -> bool:
+	if not wants_beast():
+		return true
+	_look -= 1
+	if _look > 0:
+		return false
+	_look = LOOKS
+	_goal = room_near()
+	if _goal != Vector3.INF:
+		_look = 0
+		cramped = false
+		return true
+	if not cramped:
+		cramped = true
+		events.append({"e": "cramped", "pos": pos})
+	return false
+
+
+## The nearest place the Hound can stand up in and then turn at least one way on all fours, if he can stagger there without
+## a wall between. INF if there is none.
+func room_near() -> Vector3:
+	var step := float(rules["player"]["step_up"])
+	var at := vale().push_out(pos, SHOULDERS, step, false)
+	if _flat(at, pos) > SHIFTS or not vale().fits(at, SHOULDERS - 0.02, step):
+		return Vector3.INF
+	if _flat(vale().travel(pos, at - pos, float(rules["player"]["radius"]), step, false), at) > 0.05:
+		return Vector3.INF
+	for i: int in 8:
+		var way := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 4.0)
+		if ON_FOURS.all(func(part: Vector2) -> bool: return vale().fits(at + way * (part.x + 0.35), part.y, step)):   # after a first step that way
+			return at
+	return Vector3.INF
+
+
+func _turning(at: int) -> void:
+	if at < swap and wants_beast() and _goal != Vector3.INF:   # slowly: nobody should see him slide, nor stagger off a ledge
+		var to := vale().travel(pos, (_goal - pos).slide(Vector3.UP).limit_length(0.02), float(rules["player"]["radius"]), float(rules["player"]["step_up"]))
+		if vale().floor_at(to, to.y, float(rules["player"]["step_up"])) > pos.y - 0.1:
+			pos = to
+	super(at)
 
 
 ## There is nothing to put away first.

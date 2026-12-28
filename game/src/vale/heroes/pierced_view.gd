@@ -202,6 +202,8 @@ func tell(events: Array[Dictionary]) -> int:
 	for e: Dictionary in events:
 		var tip := sim.terrain.grounded(e["pos"] + e.get("dir", Vector3.ZERO) * 2.3) if e.has("pos") else Vector3.ZERO
 		match e["e"]:
+			"cramped":
+				_embers(e["pos"] + Vector3.UP * 1.1, 8, 2.0)
 			"cracked":
 				var heart: Vector3 = e["pos"] + Vector3.UP * (1.2 - 0.12 * e["n"])
 				if e["beast"]:

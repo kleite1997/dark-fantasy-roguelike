@@ -2,6 +2,7 @@ class_name Gait
 extends RefCounted
 ## Where the feet go. A foot on the ground stays on that spot of the world until it is lifted, whatever the body does above
 ## it; a foot in the air is on its way to where the body will be when it lands. So nobody slides. Two feet or four.
+## It plans on a flat floor at the height he stands at: slopes and steps are put under it afterwards (Footing).
 
 class Foot:
 	var at: Vector3            # the sole, in the world
@@ -40,7 +41,7 @@ var stays: float = 9.0                        # metres behind him a foot may be 
 var trail: float = 0.0                        # and how much of that is because he steps further back than ahead
 var toss: float = 30.0                        # degrees more the heel goes up once the foot is in the air
 var swing: float = 27.0                       # ticks a foot is in the air at the longest: braking, he takes shorter steps, not slower ones
-var ground: Callable                          # (Vector3) -> height; without it the floor is flat
+var _flat: float = 0.0                        # how high that floor was a tick ago
 
 
 func _init(p_beats: Array[float]) -> void:
@@ -55,12 +56,13 @@ func running(speed: float) -> float:
 
 
 func _floor(p: Vector3, flat: float) -> Vector3:
-	p.y = ground.call(p) if ground.is_valid() else flat
+	p.y = flat
 	return p
 
 
 ## Puts the feet down where they are being shown, after a move that placed them itself.
-func set_down(spots: Array) -> void:
+func set_down(spots: Array, flat: float) -> void:
+	_flat = flat
 	for i: int in feet.size():
 		feet[i].at = spots[i]
 		feet[i].from = spots[i]
@@ -82,6 +84,10 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	var speed := vel.length()
 	var flat := here.origin.y
 	landed = maxf(0.0, landed - 0.09)
+	for foot: Foot in feet:      # the floor goes up and down with him
+		foot.at.y += flat - _flat
+		foot.from.y += flat - _flat
+	_flat = flat
 	if first or feet[0].at.distance_to(here.origin) > 3.0:
 		for i: int in feet.size():
 			feet[i].at = _floor(here * (homes[i] as Vector3), flat)

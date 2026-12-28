@@ -9,9 +9,12 @@ const OPEN: Array[Color] = [Color(1.0, 0.92, 0.80), Color(0.72, 0.07, 0.06), Col
 const SPARKS: Array[Color] = [Color(1.0, 0.93, 0.78), Color(1.0, 0.76, 0.42)]
 const BLOOD: Array[Color] = [Color(0.22, 0.008, 0.010), Color(0.13, 0.006, 0.009), Color(0.30, 0.014, 0.014)]
 const BONE: Array[Color] = [Color(0.36, 0.32, 0.27), Color(0.24, 0.21, 0.19)]
+const WOOD: Array[Color] = [Color(0.23, 0.15, 0.10), Color(0.13, 0.085, 0.06)]
 const EARTH: Array[Color] = [Color(0.27, 0.245, 0.23), Color(0.20, 0.18, 0.175)]
 const STONE: Array[Color] = [Color(0.19, 0.175, 0.185), Color(0.12, 0.112, 0.125)]
 const CRACK: Array[Color] = [Color(0.42, 0.10, 0.05), Color(0.05, 0.02, 0.025), Color(0.018, 0.014, 0.018)]
+
+const NIGHT: float = 0.22       # of its daylight colour a band keeps at night: a red line in the dark, not a lamp
 
 var land: ValeTerrain
 var ribbons: ImpactRibbons = ImpactRibbons.new()
@@ -37,6 +40,11 @@ func _init(p_land: ValeTerrain) -> void:
 	_lamp.light_volumetric_fog_energy = 0.4
 	_lamp.visible = false
 	add_child(_lamp)
+
+
+## 0 by day, 1 by night.
+func at_night(k: float) -> void:
+	(ribbons.material_override as ShaderMaterial).set_shader_parameter("dim", lerpf(1.0, NIGHT, k))
 
 
 ## One more place the iron has been: its far end, half its breadth, and where it is held. `fresh`: a new stroke begins here.
@@ -163,6 +171,21 @@ func _crack(at: Vector3, dir: Vector3, far: float) -> void:
 		var k := float(i) / steps
 		var p := spots[i]
 		ribbons.lay(one, p + Vector3.UP * 0.02, side * 0.045 * (1.0 - 0.7 * k), k * far * 0.05)
+
+
+## His pole has taken a blow at `at`. `off`: the way the other's iron leaves it. `blow`: the way that blow was going, level;
+## it is what his `feet` are pushed along the ground by.
+func clash(p: ImpactProfile, at: Vector3, off: Vector3, blow: Vector3, feet: Vector3) -> void:
+	var few := 0.4 + 0.6 * Comfort.impact
+	var hot: Array[Color] = []
+	for c: Color in SPARKS:
+		hot.append(c * (0.35 + 0.65 * Comfort.flashes))
+	spray.throw(ImpactSpray.SPARK, roundi(p.n("sparks.many") * few), at, off, p.n("sparks.cone"), p.n("sparks.speed"), p.n("sparks.size"), p.n("sparks.life"), hot)
+	spray.throw(ImpactSpray.CHIP, roundi(p.n("chips.many") * few), at, (off + Vector3.UP * 0.4).normalized(), 0.8, 3.2, 0.030, 0.8, WOOD)
+	var side := blow.cross(Vector3.UP) * 0.22
+	for i: int in roundi(p.n("dust.many") * few):      # low, from under both feet
+		spray.throw(ImpactSpray.DUST, 1, land.on_top(feet) + Vector3.UP * 0.10 + side * (1.0 if i % 2 == 0 else -1.0), (blow + Vector3.UP * 0.2).normalized(), 0.5, p.n("dust.speed"), p.n("dust.size") * 0.7, p.n("dust.life"), EARTH, 0.08)
+	_light(p, at)
 
 
 ## Iron on something it does not go into. `back`: the way out of it. It throws sparks back, and a wall gives a little dust.

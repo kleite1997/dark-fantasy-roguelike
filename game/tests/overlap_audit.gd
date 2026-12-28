@@ -5,6 +5,7 @@ extends Node
 
 const Body: GDScript = preload("res://tests/body_audit.gd")
 const MOVES: Array[String] = ["stand", "run", "light", "heavy", "third", "dash", "art1", "art2", "art3"]
+const STEP: float = 0.65   # stone up to here above his ground is climbed, not walked into
 const SEEN: float = 0.05   # metres in before anybody would notice
 
 var points: Dictionary = {}   # mesh -> a few of its corners
@@ -38,6 +39,7 @@ func _ready() -> void:
 			var body := 0
 			var iron := 0
 			var deep: Dictionary = {}
+			var told: Dictionary = {}
 			for i: int in range(0, spots.size(), every):
 				var way: Vector3 = spots[i][1]
 				sim._fill()
@@ -71,10 +73,12 @@ func _ready() -> void:
 						var node: MeshInstance3D = rig._parts[id]
 						if not node.is_visible_in_tree():
 							continue
-						var d := _depth(sim.vale(), node)
+						var d := _depth(sim.vale(), node, sim.pos.y)
 						if d > 0.0:
 							deep[id] = maxf(d, deep.get(id, 0.0))
 						if d > SEEN:
+							if d >= deep[id] and OS.get_cmdline_user_args().has("--tell"):
+								told[id] = "%s %.2f spot %d tick %d" % [id, d, i, t]
 							if id == "sword":
 								in_iron = true
 							else:
@@ -85,12 +89,14 @@ func _ready() -> void:
 			worst.sort_custom(func(a: String, b: String) -> bool: return deep[a] > deep[b])
 			print("%-5s %-6s body in stone %5.1f%% of ticks, fork %5.1f%%   deepest: %s" % ["wolf" if night else "man", move, 100.0 * body / ticks, 100.0 * iron / ticks,
 				", ".join(worst.slice(0, 6).map(func(id: String) -> String: return "%s %.2f" % [id, deep[id]]))])
+			for id: String in told:
+				print("      ", told[id])
 		view.free()
 	get_tree().quit()
 
 
 ## How far the deepest corner of it is inside.
-func _depth(map: ValeTerrain, node: MeshInstance3D) -> float:
+func _depth(map: ValeTerrain, node: MeshInstance3D, ground: float) -> float:
 	var mesh := node.mesh
 	if mesh == null or mesh.get_surface_count() == 0:
 		return 0.0
@@ -103,7 +109,7 @@ func _depth(map: ValeTerrain, node: MeshInstance3D) -> float:
 	var out := 0.0
 	for p: Vector3 in points[mesh]:
 		var at := node.global_transform * p
-		if not map.inside(at):
+		if not map.inside(at) or map.floor_at(at, ground, STEP) > at.y:   # a step, or a slab he stands on: a matter for his feet
 			continue
 		var d := 0.02
 		while d < 1.2 and map.inside(at, -d):

@@ -12,11 +12,12 @@ const TREE: String = "res://data/vale/skill_tree.json"
 class Dead:
 	extends HordeSim.Foe
 	var home: Vector3
-	var state: String = "idle"   # idle, hunt, windup, strike, recover, broken, home
+	var state: String = "idle"   # idle, hunt, windup, strike, recover, parried, broken, home
 	var state_t: int = 0
 	var wait: int = 0            # ticks before it dares again
 	var blow: Dictionary = {}
 	var landed: bool = false
+	var stays: int = 0           # ticks it stands open after its blow was turned aside
 	var poise: float = 0.0
 	var max_poise: float = 1.0
 	var side: float = 1.0
@@ -858,7 +859,10 @@ func _think(f: Dead, turns: int) -> Vector2:
 			var reach := float(f.blow["reach"])
 			if not f.landed and dist < reach + 0.35 and _open_way(f.pos, pos, 0.4) and absf(f.pos.y - pos.y) < 1.5 and f.face.dot(dir) > cos(deg_to_rad(float(f.blow["arc"]) * 0.5)):
 				f.landed = true
-				_hurt(f.damage * float(f.blow["mult"]), f.pos, "%s: %s" % [f.kind, f.blow["name"]])
+				if not _meets(f):
+					_hurt(f.damage * float(f.blow["mult"]), f.pos, "%s: %s" % [f.kind, f.blow["name"]])
+				if f.state != "strike":   # it was stopped
+					return Vector2.ZERO
 			if f.state_t >= int(fight["active"]):
 				_to(f, "recover")
 			if dist > f.radius + 0.7:
@@ -872,12 +876,21 @@ func _think(f: Dead, turns: int) -> Vector2:
 				f.wait = rng.randi_range(int(span[0]), int(span[1]))
 				if rng.randf() < 0.4:
 					f.side = -f.side
+		"parried":
+			if f.state_t >= f.stays:
+				_to(f, "hunt")
+				f.wait = 16
 		"broken":
 			if f.state_t >= int(fight["broken"]):
 				f.poise = f.max_poise
 				_to(f, "hunt")
 				f.wait = 20
 	return Vector2.ZERO
+
+
+## Whether something of his stops the blow of `f` before it gets to his body.
+func _meets(_f: Dead) -> bool:
+	return false
 
 
 func _choose(f: Dead, spec: Dictionary, dist: float) -> Dictionary:

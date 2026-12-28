@@ -24,7 +24,13 @@ var shoulders: Vector3 = Vector3(0.35, 0.45, 0.02)
 var neck: Vector3 = Vector3(0, 0.60, 0.13)
 var hip_wide: float = 0.13
 var dashing: float = 0.0             # 0 to 1 through a dodge, 0 when not
+var room: BodyRoom                   # what it does beside walls; null where there are none
+var gives: float = 0.30              # metres its trunk moves off a wall
+var fists: float = 0.09              # metres a hand takes up
+var ankles: Vector3 = Vector3(0, 0.10, 0)   # from its sole
+var toes: float = 0.10               # and how far before its middle a foot ends
 var struck: float = 0.0              # 1 when just hit, falling to 0
+var footing: Footing = Footing.new() # what the ground under him does to his pose
 var hips: Transform3D
 var chest: Transform3D
 var head: Transform3D
@@ -135,6 +141,28 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_parts["head"].global_transform = head
 	_legs(p)
 	_put(p, move if playing else "", t, floor_y)
+
+
+## The places of the trunk that must stay out of walls, [where, radius], the head last.
+func trunk(p: Dictionary) -> Array:
+	var hip := global_transform * Transform3D(_turn(p["hipr"]), p["hip"])
+	var breast := hip * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
+	var top := breast * Transform3D(_turn(p["headr"]), neck)
+	return _knees(p, hip, 0.13) + [[hip.origin, 0.17], [breast * Vector3(shoulders.x, shoulders.y - 0.05, 0), 0.11], [breast * Vector3(-shoulders.x, shoulders.y - 0.05, 0), 0.11], [top * Vector3(0, 0.10, 0.02), 0.15]]
+
+
+## About where its knees will be, once the ground has changed the pose as it did a tick ago.
+func _knees(p: Dictionary, hip: Transform3D, r: float) -> Array:
+	var out: Array = []
+	for s: Array in [["fl", 1.0], ["fr", -1.0]]:
+		var ankle := global_transform * ((p[s[0]] as Vector3) + ankles) + Vector3(0, footing.rises(s[0], global_position.y), 0)
+		out.append([_elbow(hip * Vector3(s[1] * hip_wide, -0.08, 0) + Vector3(0, footing.off, 0), ankle, legs.x, legs.y, global_basis.z), r])
+	return out
+
+
+## What it holds, where there is no room for it (BodyRoom.hold).
+func _yield_pole(_p: Dictionary, _move: String, _t: float) -> void:
+	pass
 
 
 func _dodge(p: Dictionary, k: float) -> void:

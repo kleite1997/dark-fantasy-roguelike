@@ -25,6 +25,7 @@ func _places() -> void:
 		sign_.text = id
 		sign_.font_size = 96
 		sign_.pixel_size = 0.005
+		sign_.visibility_range_begin = 7.0
 		sign_.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		sign_.position = Vector3(5.0, 3.9, -3.0)
 		stand.add_child(sign_)
