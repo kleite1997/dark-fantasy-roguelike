@@ -355,6 +355,7 @@ func _walk(p: Dictionary) -> void:
 	var after := Vector3(0, 0, -prowl.of("behind", run) * off)
 	var homes: Array = [p["fl"] * near_line + after, p["fr"] * near_line + after, PRONE["hl"], PRONE["hr"]]
 	gait.tick(here, going, homes, _time <= 1)
+	gait.keep_apart(here.basis, homes)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at

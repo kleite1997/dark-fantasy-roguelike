@@ -14,6 +14,7 @@ const WAIST: float = 34.0            # the chest of the hips
 const BEHIND: float = 62.0           # the hips of where he goes
 const HIP_IN: float = 28.0           # a foot that stands may be turned so far in against the hips
 const HIP_OUT: float = 45.0          # and so far out; further, he goes round on the ball of it
+const KNOCK: float = 4.0              # how far in a knee may point against the hips, wherever the foot does
 const WOUND: float = 4.0             # degrees past that in one tick, and standing he takes a step instead
 const HEEL: float = 16.0
 const SWINGS: float = 0.42           # how much of its way a foot in the air turns in a tick
@@ -42,7 +43,7 @@ var _at: float = -9.0
 
 
 ## `clock` counts ticks; `yaw` is how the rules have him face, `vel` how he goes. Changes the pose `p`.
-func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: Gait, full: float) -> void:
+func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: Gait, homes: Array, full: float) -> void:
 	var basis := here.basis
 	var yaw := atan2(basis.z.x, basis.z.z)
 	if clock - _at > 1.5 or is_nan(_root):      # he comes out of a blow: all of him faces the same way
@@ -72,9 +73,9 @@ func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: 
 	glance = eyes - chest - was
 	swung = chest - held
 	_turn_feet(by, gait, yaw)
+	gait.keep_apart(basis * Basis(Vector3.UP, deg_to_rad(hips)), homes)
 	for i: int in 2:
-		if gait.feet[i].down:
-			p["fl" if i == 0 else "fr"] = here.affine_inverse() * gait.feet[i].at
+		p["fl" if i == 0 else "fr"] = here.affine_inverse() * gait.feet[i].at
 		_heels[i] = lerpf(_heels[i], minf(HEEL, _grinds[i] * 1.2) if gait.feet[i].down else 0.0, 0.35)
 		var roll := "rl" if i == 0 else "rr"
 		p[roll] = maxf(float(p[roll]), _heels[i]) if _heels[i] > 0.5 else p[roll]
@@ -83,6 +84,8 @@ func lay_on(p: Dictionary, clock: float, here: Transform3D, vel: Vector3, gait: 
 	p["headr"] += Vector3(0, eyes - chest, 0)
 	p["yl"] = float(p.get("yl", 0.0)) + feet.x
 	p["yr"] = float(p.get("yr", 0.0)) + feet.y
+	p["kl"] = maxf(0.0, hips - KNOCK - feet.x)      # his toes may still point in at the other foot; his knees do not knock together
+	p["kr"] = minf(0.0, hips + KNOCK - feet.y)
 	_lean_in(p, basis, vel, full)
 
 
@@ -117,6 +120,7 @@ func _turn_feet(by: float, gait: Gait, yaw: float) -> void:
 		var foot: Gait.Foot = gait.feet[wound]
 		foot.down = false
 		foot.from = foot.at
+		foot.aside = 0.0
 		foot.air = 0.0
 		foot.step = 0.0
 		foot.quick = true

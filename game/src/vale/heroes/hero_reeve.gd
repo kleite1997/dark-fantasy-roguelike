@@ -235,7 +235,8 @@ func _walk(p: Dictionary) -> void:
 	var shift := Vector3(0, 0, -stride.of("behind", run) * set_off)
 	var close := Vector3(lerpf(1.0, stride.of("wide", run), set_off), 1, 1.0 - set_off)   # going, neither foot is the front one
 	gait.trail = -shift.z
-	gait.tick(here, going, [p["fl"] * close + shift, p["fr"] * close + shift], _time <= 1)
+	var homes := [p["fl"] * close + shift, p["fr"] * close + shift]
+	gait.tick(here, going, homes, _time <= 1)
 	var back := here.affine_inverse()
 	p["fl"] = back * gait.feet[0].at
 	p["fr"] = back * gait.feet[1].at
@@ -259,7 +260,7 @@ func _walk(p: Dictionary) -> void:
 	_load.y += (fell - _load.x) * 0.10 - _load.y * 0.30
 	_load.x += _load.y
 	heft = (_load.x - fell) * float(stride.own["heft"]) * k
-	turning.lay_on(p, _time, here, going, gait, gait.span.y)
+	turning.lay_on(p, _time, here, going, gait, homes, gait.span.y)
 	_head_at.y += turning.glance
 	_carry_round(p)
 	_arms_on(p, k, run, ph * TAU)

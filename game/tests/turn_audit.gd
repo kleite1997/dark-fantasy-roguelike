@@ -60,7 +60,7 @@ func _turns(name: String, pace: Array, by: float) -> void:
 		return
 	var worst := {"lean": 0.0, "spins": 0.0, "slide": 0.0, "apart": 99.0, "thigh": 0.0, "shin": 0.0, "head": 0.0, "upper": 0.0}
 	var half := {"head": 0, "chest": 0, "hips": 0}
-	for lead: int in [0, 9, 18, 27]:      # the turn meets another moment of the step each time
+	for lead: int in range(0, 64, 4):      # the turn meets another moment of the step each time
 		var r := _man()
 		var of := r.rig._parts
 		var was := {}

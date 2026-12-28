@@ -19,6 +19,7 @@ class Foot:
 
 const TURNS: float = 11.0      # degrees a foot may turn in a tick
 const BESIDE: float = 0.17     # metres between two feet that pass each other
+const ROUND: float = 0.13      # metres a tick it may be moved aside for that
 const VEERS: float = 0.2      # metres a tick the place a foot is on its way to may move
 const HASTE: float = 1.0 / 9.0 # of its way through the air in a tick, at most
 
@@ -86,15 +87,20 @@ func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		feet[i].roll = move_toward(rolls[i], feet[i].roll, TURNS)
 
 
-## How far out of its way a leg in the air has to go so as not to pass through the other: only when he turned meanwhile, and the
-## foot he stands on is where this one would go by.
-func _round_the_other(here: Transform3D, i: int, homes: Array, at: Vector3) -> float:
-	var other := feet[1 - i]
-	var off := here.basis.inverse() * (at - other.at)
-	var out := signf((homes[i] as Vector3).x)
-	var room := minf(BESIDE, 0.8 * absf((homes[i] as Vector3).x - (homes[1 - i] as Vector3).x))
-	var by := maxf(0.0, room - off.x * out) * (1.0 - smoothstep(0.25, 0.60, absf(off.z)))
-	return out * minf(by, 0.40) * (1.0 if other.down else 0.5)
+## A leg in the air goes round the one he stands on, not through it. Which side is which is up to his hips, and in a turn they are not yet
+## where he faces: so whoever moves him calls this once they are placed. `hips` is their turn in the world.
+func keep_apart(hips: Basis, homes: Array) -> void:
+	for i: int in 2:
+		var foot := feet[i]
+		if foot.down:
+			continue
+		var other := feet[1 - i]
+		var off := hips.inverse() * (foot.at - other.at)
+		var out := signf((homes[i] as Vector3).x)
+		var room := minf(BESIDE, 0.8 * absf((homes[i] as Vector3).x - (homes[1 - i] as Vector3).x))
+		var by := maxf(0.0, room - off.x * out) * (1.0 - smoothstep(0.25, 0.60, absf(off.z)))
+		foot.aside = move_toward(foot.aside, out * minf(by, 0.40) * (1.0 if other.down else 0.5), ROUND)
+		foot.at += hips.x * foot.aside
 
 
 func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
@@ -126,6 +132,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			for foot: Foot in feet:
 				if not foot.down:
 					foot.from = foot.at
+					foot.aside = 0.0
 					foot.step = 0.0
 			var first_down := 0     # and one of them comes down at once
 			for i: int in mini(active, feet.size()):
@@ -151,6 +158,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			if not foot.down:
 				foot.from = foot.at
 				foot.goal = foot.at
+				foot.aside = 0.0
 				foot.air = 0.0
 		var back := 0
 		for i: int in mini(active, feet.size()):
@@ -219,9 +227,6 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		if i > 1:
 			var thrown := pow(sin(PI * smoothstep(0.30, 1.0, u)), 1.5)
 			foot.at += way * fling.x * thrown + Vector3.UP * fling.y * thrown
-		if i < 2:
-			foot.aside = move_toward(foot.aside, _round_the_other(here, i, homes, foot.at), 0.07)
-			foot.at += here.basis.x * foot.aside
 		foot.roll = lerpf(leaves + toss * sin(PI * minf(1.0, u * 1.6)), lands, smoothstep(0.25, 0.85, u))
 	duty = hind
 
@@ -239,6 +244,7 @@ func _shuffle(here: Transform3D, homes: Array, flat: float) -> void:
 			if not busy and foot.at.distance_to(home) > 0.10:
 				foot.down = false
 				foot.from = foot.at
+				foot.aside = 0.0
 				foot.step = 0.0
 				busy = true
 			continue
