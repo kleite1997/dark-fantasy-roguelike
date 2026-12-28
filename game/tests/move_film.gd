@@ -12,7 +12,7 @@ const OF: Dictionary = {      # ticks, how hard the stick is pushed, degrees to 
 	"start_stop": [[14, 0.0, 0], [44, 1.0, 0], [46, 0.0, 0], [44, 0.45, 0], [36, 0.0, 0]],
 	"walk_c": [[110, 0.45, 0]],
 	"leap": [[20, 0.0, 0], [90, 0.0, 0, "heavy"]],
-	"leap_run": [[34, 1.0, 0], [40, 1.0, 0, "heavy"], [34, 1.0, 0]]}
+	"leap_run": [[34, 1.0, 0], [33, 1.0, 0, "heavy"], [46, 1.0, 75]]}
 
 var sim: ArtsSim
 var view: ArtsView

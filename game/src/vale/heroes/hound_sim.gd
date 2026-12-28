@@ -108,7 +108,7 @@ func _act() -> void:
 	if action_t >= AIR.x and action_t < OFF.x:
 		iframes = maxi(iframes, 2)
 	var up := 1.05 if action == "maul" else 0.0
-	var spot := prey.pos - action_face * (prey.radius + 0.42)
+	var spot := prey.pos - action_face * (prey.radius + _short())
 	if action_t >= AIR.x and action_t <= AIR.y:
 		var k := float(action_t - AIR.x) / (AIR.y - AIR.x)
 		_place(_from.lerp(spot, k), _arc(k) + up * k)
@@ -141,6 +141,11 @@ func _act() -> void:
 		if action_t >= OFF.x and action_t <= OFF.y:
 			var k := float(action_t - OFF.x) / (OFF.y - OFF.x)
 			_place(_off - action_face * 2.6 * k, up * (1.0 - k) + 0.8 * sin(k * PI))
+
+
+## Metres before its prey at which it comes down.
+func _short() -> float:
+	return 0.42
 
 
 ## Metres off the ground, `k` of the way there.
