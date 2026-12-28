@@ -141,3 +141,13 @@ Next: anatomy (other thread), then counters, combos (ADR 0017 to write), tree, n
 
 ## Metrics
 First weekly entry due at end of M0 week 1 (`docs/production/metrics.md`).
+
+## VAELORN, step 1 of the combat brief: camera, light, change of body (branch `claude/project-thread-py52qx`, 2026-12-28)
+The game's title is VAELORN (window, pause); the region stays the Vale. The Windows build keeps the older builds' save folder:
+make it with `python tools/vale/export_windows.py OUT`, which also sets that up; `tools/vale/windows/` goes beside the game.
+Merged here: guard, walls, Earthbreaker (38ee330) and feet on terrain (b21d89a). New: stone opens round him, closer camera when few
+fight him, light on bodies only, contact shadows, no change into the wolf without room, benchmark by parts.
+Measured (cloud): `sight_audit` in the yard's gap, pictures with under a third of him showing: 33% before, 0% now; `yard_audit` 4400 runs,
+`body_audit --every=3` 6204 runs, 0 faults; 611 tests. Audit: `audits/m1/2026-12-28-camera-light-change-code-qa.md` (its fixes not re-audited).
+Open: limbs through the body (knights' thread, next merge), real frame rate on Keanu's PC, saves surviving the new name on a real Windows,
+`diagnostico.ps1` never run, nobody has played it. Next here: enemies (step 8) with the attack categories of `src/vale/defence`.
