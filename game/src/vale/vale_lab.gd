@@ -48,11 +48,15 @@ var _after: Array[Callable] = []   # what is said once the change is over
 var _rounds: String = ""    # ValeBench: who comes again when they are down
 var ruled: int = 0          # ValeBench: microseconds the rules have taken
 var worked: int = 0         # and all of this node's work: rules, camera, bodies, effects, sound
+var told: Array[String] = []   # and what has happened since it last looked
+var _start: Vector3            # where this world began
 var _keeps: bool = true   # write the world to disk
 
 
 func _ready() -> void:
 	add_to_group("state_dump")
+	if Args.has("salt"):
+		ValeBench.salt(int(Args.get_value("salt")))
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
 	get_viewport().size_changed.connect(_match_pixels)
 	_match_pixels()
@@ -92,7 +96,7 @@ func _ready() -> void:
 func _match_pixels() -> void:
 	var rows := float(get_viewport().get_visible_rect().size.y)
 	var real := float(get_window().size.y) if get_window().size.y > 0 else rows
-	get_viewport().scaling_3d_scale = clampf(HordeView.ROWS / real, 0.1, 1.0)
+	get_viewport().scaling_3d_scale = clampf(float(Args.get_value("rows", str(HordeView.ROWS))) / real, 0.1, 2.0 if Args.has("rows") else 1.0)
 
 
 func _open(from_save: bool) -> void:
@@ -151,6 +155,7 @@ func _open(from_save: bool) -> void:
 	if Args.has("dropped"):
 		var ahead := Vector3(0, 0, -5.5).rotated(Vector3.UP, deg_to_rad(sim.yaw - 14.0))
 		sim.pile = {"pos": sim.terrain.grounded(sim.pos + ahead), "embers": 47, "relics": []}
+	_start = sim.pos
 	if Args.has("bot") or Args.has("bench"):
 		bot = ValeBot.new()
 		bot.branch = ValeBot.NODES.get(Args.get_value("tree", "reaper"), 0)
@@ -184,9 +189,15 @@ func _open(from_save: bool) -> void:
 		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
 
 
-## One of the fights ValeBench measures: he is whole, the hour is set, and whoever falls is replaced.
-func bench_case(hour: String, who: String) -> void:
+## One of the cases ValeBench measures: he is whole, the hour is set, and whoever falls is replaced. With `route` he starts
+## where a new world does and takes the roads to those places.
+func bench_case(hour: String, who: String, route: PackedStringArray) -> void:
 	_rounds = who
+	bot = ValeBot.new()
+	if not route.is_empty():
+		bot.route.assign(route)
+		sim.pos = _start
+		sim.prev = _start
 	sim.set_hour(hour)
 	if sim is ReeveSim:
 		(sim as ReeveSim).become(hour == "night")
@@ -330,6 +341,8 @@ func _physics_process(_delta: float) -> void:
 	sound.watch()
 	for e: Dictionary in sim.events:
 		_say(e)
+		if Args.has("bench"):
+			told.append(e["e"])
 	sim.events.clear()
 	if hud.screen == "rest" and sim.phase != "rest":
 		hud.screen = "play"
