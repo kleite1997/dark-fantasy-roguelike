@@ -32,15 +32,14 @@ const KEYS: Dictionary = {
 		{"t": 64, "all": true}],
 	# From where the parry left it: the points fall over his shoulder and go in high, the right foot with them. He stays tall.
 	&"riposte": [
-		{"t": 5, "hip": Vector3(0.04, 1.15, 0.02), "hipr": Vector3(4, 20, 0), "chestr": Vector3(6, 24, -4), "headr": Vector3(-4, -42, 0), "hr": Vector3(-0.22, 1.75, 0.36), "way": Vector3(-0.02, 0.24, 0.97), "slip": 0.04, "gap": 0.76, "er": Vector3(-0.9, 0.0, -0.2), "el": Vector3(0.8, 0.5, -0.5), "flat": Vector3(1, 0, 0)},
-		{"t": 8, "hip": Vector3(0.0, 1.13, 0.14), "hipr": Vector3(10, 2, 0), "chestr": Vector3(12, 8, 0), "headr": Vector3(-14, -10, 0), "hr": Vector3(-0.18, 1.71, 0.72), "way": Vector3(0.0, -0.12, 1.0), "slip": 0.1, "gap": 0.7, "hl": Vector3(0.28, 1.15, 0.29)},
-		{"t": 11, "hard": true, "hip": Vector3(-0.02, 1.02, 0.30), "hipr": Vector3(16, -16, 0), "chestr": Vector3(18, -8, 0), "headr": Vector3(-28, 22, 0), "hr": Vector3(-0.12, 1.46, 1.14), "way": Vector3(0.03, -0.20, 0.98), "slip": 0.42, "gap": 0.43, "hl": Vector3(0.29, 1.14, 0.26)},
-		{"t": 18, "hip": Vector3(-0.02, 0.98, 0.33), "chestr": Vector3(20, -10, 0), "hr": Vector3(-0.12, 1.42, 1.15), "way": Vector3(0.03, -0.22, 0.98), "slip": 0.42, "gap": 0.44, "rl": 34.0},
-		{"t": 22, "gap": 0.54, "hl": Vector3(0.26, 1.04, 0.31), "hr": Vector3(-0.08, 1.37, 0.86), "slip": 0.31, "way": Vector3(0.02, 0, 1)},
-		{"t": 27, "hip": Vector3(0.0, 1.06, 0.14), "hipr": Vector3(8, -6, 0), "chestr": Vector3(8, -2, 0), "headr": Vector3(-10, 6, 0), "hr": Vector3(-0.3, 1.46, 0.66), "way": Vector3(-0.16, 0.24, 0.96), "slip": 0.11, "gap": 0.71, "rl": 0.0},
-		{"t": 38, "gap": 0.75, "hr": Vector3(-0.35, 1.52, 0.36), "slip": 0.02, "way": Vector3(-0.58, 0.58, 0.38)},
-		{"t": 42, "hr": Vector3(0.05, 1.32, 0.56), "way": Vector3(-0.92, 0.3, 0.25)},
-		{"t": 44, "all": true}],
+		{"t": 5, "hip": Vector3(0.04, 1.15, 0.02), "hipr": Vector3(4, 24, 0), "chestr": Vector3(4, 28, -2), "headr": Vector3(-4, -48, 0), "hr": Vector3(-0.12, 1.62, 0.42), "way": Vector3(-0.04, 0.24, 0.97), "slip": 0.20, "gap": 0.56, "er": Vector3(-0.9, 0.0, -0.2), "el": Vector3(0.6, -0.6, -0.05), "flat": Vector3(1, 0, 0)},
+		{"t": 8, "hip": Vector3(0.0, 1.12, 0.12), "hipr": Vector3(9, 22, -3), "chestr": Vector3(6, 28, -2), "headr": Vector3(-10, -48, 0), "hr": Vector3(0.0, 1.55, 0.74), "way": Vector3(-0.04, -0.06, 1.0), "slip": 0.28, "gap": 0.52, "er": Vector3(-0.8, -0.5, -0.3), "el": Vector3(0.92, -0.13, 0.01)},
+		{"t": 11, "hard": true, "hip": Vector3(-0.02, 1.03, 0.28), "hipr": Vector3(11, 21, 0), "chestr": Vector3(6, 28, -2), "headr": Vector3(-14, -46, 0), "hr": Vector3(0.08, 1.41, 1.13), "way": Vector3(-0.04, -0.18, 0.98), "slip": 0.44, "gap": 0.41, "er": Vector3(-0.8, -0.4, -0.2), "el": Vector3(0.45, -0.7, -0.05)},
+		{"t": 18, "hip": Vector3(-0.02, 0.99, 0.31), "chestr": Vector3(8, 29, -2), "hr": Vector3(0.08, 1.37, 1.15), "way": Vector3(-0.04, -0.20, 0.98), "slip": 0.44, "gap": 0.42, "rl": 34.0},
+		{"t": 22, "gap": 0.3, "hr": Vector3(0.02, 1.39, 1.16), "slip": 0.43, "way": Vector3(-0.09, -0.06, 0.97)},
+		{"t": 27, "hip": Vector3(0.0, 1.06, 0.14), "hipr": Vector3(8, 14, 0), "chestr": Vector3(6, 18, 0), "headr": Vector3(-10, -30, 0), "hr": Vector3(-0.08, 1.40, 0.78), "way": Vector3(-0.22, 0.24, 0.95), "slip": 0.18, "gap": 0.52, "rl": 0.0},
+		{"t": 36, "hip": Vector3(-0.01, 1.14, 0.05), "hr": Vector3(-0.32, 1.46, 0.58), "way": Vector3(-0.56, 0.60, 0.40), "slip": 0.05, "gap": 0.70, "er": Vector3(-0.9, -0.6, -0.2), "el": Vector3(0.9, -0.3, -0.3)},
+		{"t": 44, "all": true, "hl": Vector3(0.22, 1.11, 0.32), "hr": Vector3(-0.45, 1.58, 0.33), "slip": 0.0}],
 	# Out of a block: the left hand goes out and the right one back. The butt, in the ribs, and all his weight on his left foot.
 	&"shove": [
 		{"t": 5, "hip": Vector3(-0.03, 1.02, -0.06), "hipr": Vector3(10, 10, 0), "chestr": Vector3(14, 12, 0), "headr": Vector3(-10, -20, 0), "hr": Vector3(-0.50, 1.42, 0.18), "way": Vector3(-0.90, 0.36, -0.24)},
