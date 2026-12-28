@@ -29,6 +29,22 @@ are in `game/data/vale/arts/*.tres`. `ArtPose` puts the two together.
    returns straight from contact to guard.
 8. **What follows starts where that one ended** (`AFTER`), never from the guard.
 
+9. **To stand up, both feet first.** The rear foot is set down, then both knees open together and lift the hips. Hips that rise while a foot is
+   in the air look hung from a string.
+10. **Iron never leaves one place for another by itself.** A hand lays it on the back over the shoulder and a hand takes it from there (`CARRIES` in
+   `wolf_reeve.gd`). The hold changes on ticks when the iron is nearly still.
+
+## Beside a wall
+
+`BodyRoom` (`src/vale/heroes/body_room.gd`) does this for every pose of both bodies. Do not write a pose, a parry or an ultimate its own answer.
+
+- Before the joints are solved: trunk shifts, back bows for the head, hands and feet come to this side. After: the pole runs back through the hands, the
+  hands come in, and only then the pole turns.
+- **During a cut the pole may only tilt.** The angle and the tick of the hit stay, so the drawing still meets the foe when the rule says so. The suite
+  `--only=room` proves it, also that open ground changes nothing. A new blow goes into its list.
+- Stone up to 0.65 m above the ground is a step, which the feet climb. Higher is a wall, and the limb goes sideways.
+- It changes the drawing only, never where he stands. A rig calls it after `_last` is stored, or it adds up from tick to tick.
+
 ## The wolf is not a man in a costume
 
 - Head low and ahead of the shoulders, hips high or behind, chest nearly level. Upright only at the top of a movement, for a moment.
