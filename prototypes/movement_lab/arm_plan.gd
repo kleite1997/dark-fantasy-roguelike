@@ -54,14 +54,14 @@ func make(maker: GDScript, move: String, under: Node) -> void:
 		drive.ready()
 		var ticks: Array = []
 		for i: int in 40 + last + TAIL:
-			rig.room.record = {"points": {}, "arms": {}} if i >= 40 else null
+			rig.arms_room.record = {"points": {}, "arms": {}} if i >= 40 else null
 			drive.step()
 			if i >= 40:
-				rig.room.record["parts"] = rig.room.parts.duplicate()
-				rig.room.record["thighs"] = rig.room.thighs.duplicate()
-				rig.room.record["body"] = rig.global_basis
-				ticks.append(rig.room.record)
-		rig.room.record = null
+				rig.arms_room.record["parts"] = rig.arms_room.parts.duplicate()
+				rig.arms_room.record["thighs"] = rig.arms_room.thighs.duplicate()
+				rig.arms_room.record["body"] = rig.global_basis
+				ticks.append(rig.arms_room.record)
+		rig.arms_room.record = null
 		if go == 0:
 			for id: String in ["r", "l"]:
 				moves[move][id] = _hands(rig, ticks, id)
@@ -88,10 +88,10 @@ func _hands(rig: HeroRig, ticks: Array, id: String) -> Array:
 			var one: Dictionary = ticks[i]
 			if not one["points"].has(id):
 				continue
-			rig.room.parts = one["parts"]
-			rig.room.thighs = one["thighs"]
+			rig.arms_room.parts = one["parts"]
+			rig.arms_room.thighs = one["thighs"]
 			var body: Basis = one["body"]
-			line[i + 1] = body.inverse() * (rig.room.need(one["points"][id][0], body * (line[i + 1] as Vector3), one["points"][id][1]) as Vector3)
+			line[i + 1] = body.inverse() * (rig.arms_room.need(one["points"][id][0], body * (line[i + 1] as Vector3), one["points"][id][1]) as Vector3)
 		line = _soft(line, Vector3.ZERO)
 	return line
 
@@ -137,11 +137,11 @@ func _elbows(rig: HeroRig, ticks: Array, side: String) -> Array:
 			var old: Vector3 = Quaternion(before[0], along) * (before[1] as Vector3)
 			carried = old.signed_angle_to(arm[2], along)
 		before = [along, arm[2]]
-		rig.room.parts = one["parts"]
-		rig.room.thighs = one["thighs"]
+		rig.arms_room.parts = one["parts"]
+		rig.arms_room.thighs = one["thighs"]
 		for k: int in ANGLES:
 			var a: float = angle.call(k)
-			var here: float = rig.room._bad(arm[0], arm[0] + along * x + (arm[2] as Vector3).rotated(along, a) * r, arm[1], arm[3]) + ASTRAY * absf(a)
+			var here: float = rig.arms_room._bad(arm[0], arm[0] + along * x + (arm[2] as Vector3).rotated(along, a) * r, arm[1], arm[3]) + ASTRAY * absf(a)
 			var least := INF
 			for j: int in range(maxi(0, k - 4), mini(ANGLES, k + 5)):
 				var turned: float = a - angle.call(j) + carried

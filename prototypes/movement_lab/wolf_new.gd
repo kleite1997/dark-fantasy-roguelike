@@ -18,7 +18,7 @@ const LEAPT: Array = [
 	{"t": 31.0, "all": true}]
 
 var arms_on: bool = true
-var room: RefCounted = _blades()
+var arms_room: RefCounted = _blades()
 
 var plan: RefCounted
 var _known: Dictionary = {}
@@ -42,12 +42,12 @@ func _reach(side: String, s: float, to: Vector3, floor_y: float) -> void:
 		return
 	var began := Time.get_ticks_usec()
 	var rest := Vector3(s * shoulders.x, shoulders.y, shoulders.z)
-	var from := chest * (rest + (room.shift(side, s, chest, rest, to, arms.x + arms.y) as Vector3) * free)
+	var from := chest * (rest + (arms_room.shift(side, s, chest, rest, to, arms.x + arms.y) as Vector3) * free)
 	var pole := global_basis * Vector3(s * 0.45, 0.05, -1.0)
 	var along := (to - from).normalized()
 	var way := (pole - along * pole.dot(along)).normalized()
-	var got: Vector3 = room.turn(side, from, to, arms.x, arms.y, way, chest.basis, float(_known.get(side, 0.0)))
-	room.cost_usec += Time.get_ticks_usec() - began
+	var got: Vector3 = arms_room.turn(side, from, to, arms.x, arms.y, way, chest.basis, float(_known.get(side, 0.0)))
+	arms_room.cost_usec += Time.get_ticks_usec() - began
 	var elbow := _elbow(from, to, arms.x, arms.y, way.slerp(got, free))
 	var hand := elbow + (to - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
@@ -62,22 +62,22 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	var began := Time.get_ticks_usec()
 	_known = plan.at(move, t) if plan != null else {}
 	if arms_on and move not in APPROVED and (prone < 0.35 or moves.has(move)):
-		room.begin(self)
+		arms_room.begin(self)
 		var here := global_transform
 		var thick: float = Room.Volumes.FAT["hand"]
 		for s: Array in [["hr", "r"], ["hl", "l"]]:
 			if (p[s[0]] as Vector3).y < 0.25:      # it stands on this hand
 				continue
-			room.asked(s[1], p[s[0]])
+			arms_room.asked(s[1], p[s[0]])
 			var points: Array = [[here * (p[s[0]] as Vector3), thick]]
 			if s[1] == "r" and armed > 0.6:
 				var out: float = p.get("out", RUNS)
 				var way := (here.basis * (p["aim"] as Vector3)).normalized() if FORKED.has(move) else _way
 				for i: int in 9:
 					points.append([points[0][0] + way * (out + lerpf(0.75, -0.70, i / 8.0)), Room.Volumes.FAT["pole"]])
-			var by := here.basis.inverse() * (room.out(s[1], points, here.basis * (_known.get(s[1], Vector3.ZERO) as Vector3)) as Vector3)
+			var by := here.basis.inverse() * (arms_room.out(s[1], points, here.basis * (_known.get(s[1], Vector3.ZERO) as Vector3)) as Vector3)
 			p[s[0]] += by
 			if s[1] == "r":      # both on the pole: they go together
 				p["hl"] += by * float(p.get("both", 0.0))
-	room.cost_usec += Time.get_ticks_usec() - began
+	arms_room.cost_usec += Time.get_ticks_usec() - began
 	super(p, move, t, floor_y)

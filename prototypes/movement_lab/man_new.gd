@@ -18,7 +18,7 @@ var _heading: Vector3
 var _sunk: float = 0.0
 var _soles: Array = [Vector3.UP, Vector3.UP]
 
-var room: RefCounted = Room.new()
+var arms_room: RefCounted = Room.new()
 var plan: RefCounted      # an ArmPlan for the moves that have one
 var _known: Dictionary = {}
 var _from: Vector3
@@ -35,7 +35,7 @@ func _walk(p: Dictionary) -> void:
 	if _time <= 2:
 		_yaws = Vector3(root, root, root)
 		_heading = going
-	_yaws.x = lerp_angle(_yaws.x, look_to, 0.30)
+	_yaws.x = lerp_angle(_yaws.x, look_to, 0.60)
 	_yaws.y = lerp_angle(_yaws.y, root, 0.22)
 	_yaws.z = lerp_angle(_yaws.z, root, 0.13)
 	var chest_by := clampf(wrapf(_yaws.y - root, -PI, PI), -0.5, 0.5)
@@ -104,7 +104,7 @@ func _reach(s: float, to: Vector3, on: Transform3D, k: float, pole: Vector3, lif
 	var rest := shoulders
 	var x := rest * Vector3(s, 1, 1)
 	_wrist = to.lerp(on.origin, k)
-	var by: Vector3 = room.shift(side, s, chest, x, _wrist, arms.x + arms.y) * (1.0 - clampf(lift, 0.0, 1.0))   # a move that lifts the shoulder itself has said where it is
+	var by: Vector3 = arms_room.shift(side, s, chest, x, _wrist, arms.x + arms.y) * (1.0 - clampf(lift, 0.0, 1.0))   # a move that lifts the shoulder itself has said where it is
 	shoulders += by * Vector3(s, 1, 1)
 	_from = chest * (Vector3(s * shoulders.x, shoulders.y, shoulders.z) + Vector3(s * 0.03, 0.10, -0.08) * lift)
 	var grip := super(s, to, on, k, pole, lift)
@@ -116,8 +116,8 @@ func _bend(side: String, along: Vector3, pole: Vector3) -> Vector3:
 	if not arms_on or _doing in APPROVED:
 		return super(side, along, pole)
 	var began := Time.get_ticks_usec()
-	var got: Vector3 = room.turn(side, _from, _wrist, arms.x, arms.y, super(side, along, pole), chest.basis, float(_known.get(side, 0.0)))
-	room.cost_usec += Time.get_ticks_usec() - began
+	var got: Vector3 = arms_room.turn(side, _from, _wrist, arms.x, arms.y, super(side, along, pole), chest.basis, float(_known.get(side, 0.0)))
+	arms_room.cost_usec += Time.get_ticks_usec() - began
 	return got
 
 
@@ -126,11 +126,11 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 		super(p, move, t, floor_y)
 		return
 	var began := Time.get_ticks_usec()
-	room.begin(self)
+	arms_room.begin(self)
 	var here := global_transform
 	_known = plan.at(move, t) if plan != null else {}
-	room.asked("r", p["hr"])
-	room.asked("l", (p["hl"] as Vector3).lerp(p["hr"] + (p["way"] as Vector3).normalized() * held, p["gl"]))
+	arms_room.asked("r", p["hr"])
+	arms_room.asked("l", (p["hl"] as Vector3).lerp(p["hr"] + (p["way"] as Vector3).normalized() * held, p["gl"]))
 	var thick: float = Room.Volumes.FAT["hand"]
 	var hold: float = p["gr"]
 	var points: Array = [[here * (p["hr"] as Vector3), thick]]
@@ -149,9 +149,9 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 			points.append([other, thick])
 			points.append([other + (_parts["fist_l"] as Node3D).global_position - (_parts["fist_l"] as Node3D).global_transform * PALM, Room.Volumes.FAT["fore"]])
 			ties.append([points[-1][0], chest * shoulders, most])
-	p["hr"] += here.basis.inverse() * (room.out("r", points, here.basis * (_known.get("r", Vector3.ZERO) as Vector3), ties) as Vector3)
+	p["hr"] += here.basis.inverse() * (arms_room.out("r", points, here.basis * (_known.get("r", Vector3.ZERO) as Vector3), ties) as Vector3)
 	var free: float = 1.0 - p["gl"]
 	if free > 0.0:
-		p["hl"] += here.basis.inverse() * (room.out("l", [[here * (p["hl"] as Vector3), thick]], here.basis * (_known.get("l", Vector3.ZERO) as Vector3)) as Vector3) * free
-	room.cost_usec += Time.get_ticks_usec() - began
+		p["hl"] += here.basis.inverse() * (arms_room.out("l", [[here * (p["hl"] as Vector3), thick]], here.basis * (_known.get("l", Vector3.ZERO) as Vector3)) as Vector3) * free
+	arms_room.cost_usec += Time.get_ticks_usec() - began
 	super(p, move, t, floor_y)

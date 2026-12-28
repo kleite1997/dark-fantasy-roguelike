@@ -82,7 +82,7 @@ func _go() -> void:
 				moved[1] = maxf(moved[1], _head(rigs[0]).distance_to(_head(rigs[1])))
 				if rigs[0] is HeroReeve and runs[0]._move != "" and rigs[0].sweeping(runs[0]._move, float(runs[0].doing()[1])):
 					struck = maxf(struck, _head(rigs[0]).distance_to(_head(rigs[1])))
-			usec += rigs[1].room.cost_usec
+			usec += rigs[1].arms_room.cost_usec
 			ticks += int(spec["ticks"])
 			var line := PackedStringArray()
 			var out := {}
