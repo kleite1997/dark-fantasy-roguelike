@@ -3,7 +3,7 @@ extends "res://src/vale/vale_lab.gd"
 ## The rules and the bodies are the game's own; only the camera and the staging are not.
 ##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
 ## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
-##   "foes": [["husk", ahead, aside]], "alive": false, "slow": 1, "plain": false, "at": [x, z, degrees]}
+##   "foes": [["husk", ahead, aside]], "alive": false, "slow": 1, "plain": false, "at": [x, z, degrees], "ahead": metres before him it looks at}
 
 var _reel: Array = []
 var _take: Dictionary = {}
@@ -104,7 +104,7 @@ func _process(delta: float) -> void:
 	var slow := int(_take.get("slow", 1))
 	var between := float(_beat % slow + 1) / slow if _hold == 0 and slow > 1 else 1.0
 	var eye: Array = _take["eye"]
-	_heart = _heart.lerp(view.hero_at(between), 0.12)
+	_heart = _heart.lerp(view.hero_at(between) + sim.facing * float(_take.get("ahead", 0.0)), 0.12)
 	var way := Basis.from_euler(Vector3(deg_to_rad(eye[1]), deg_to_rad(eye[0] + float((_take.get("at", [0, 0, 0]) as Array)[2])), 0))
 	cam.global_basis = way
 	cam.global_position = _heart + Vector3.UP * 1.15 + way.z * float(eye[2])
