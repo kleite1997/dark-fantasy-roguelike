@@ -208,11 +208,14 @@ func _begin(beast: bool, what: String) -> void:
 
 func _pass(beast: bool, a: String, b: String, at: int, own: Dictionary) -> Dictionary:
 	_begin(beast, a)
+	var seen: Array = []      # two looks before the command as well, so the tick it takes effect on is judged
 	for t: int in at:
 		_do(a, t)
+		if t >= at - 3:
+			seen.append(_look())
 	if a == "guard" and b != "guard":
 		sim.guard.release()
-	var seen: Array = [_look()]
+	var early := seen.size() - 1
 	var was := _what()
 	var out := {"much": 0.0, "part": "", "far": 0.0, "at": at, "late": 0, "waits": -1}
 	for t: int in AFTER:
@@ -229,7 +232,7 @@ func _pass(beast: bool, a: String, b: String, at: int, own: Dictionary) -> Dicti
 			var far := _jump(seen, i, part) - maxf(own[a][part], own[b][part])
 			var much: float = far / float(LIMITS[part])
 			if much > out["much"]:
-				out.merge({"much": much, "part": part, "far": far, "late": i}, true)
+				out.merge({"much": much, "part": part, "far": far, "late": i - early}, true)
 	if tells and out["much"] > 1.0:
 		print("   %s to %s at %d: %s %.2f m, %d ticks after, %s" % [a, b, at, out["part"], out["far"], out["late"], _what()])
 	return out
