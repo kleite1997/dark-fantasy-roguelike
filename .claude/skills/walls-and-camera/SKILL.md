@@ -1,0 +1,45 @@
+---
+name: walls-and-camera
+description: >
+  Keeps bodies, blows and the camera out of stone in the Vale, and proves it. Use when someone passes through or sinks
+  into a wall, a blow hits behind one, the camera clips, jumps or shakes too much, when new scenery, moves or bodies are
+  added, or before showing fights against many. Not for walks (`walk-and-skeleton`) or how a hit feels (`game-feel`).
+---
+
+# Walls, crowds and the camera
+
+The Vale has no physics engine: `ValeTerrain` holds the solids and everything asks it. What went wrong before went wrong
+because something moved, struck or drew without asking.
+
+## Rules
+
+1. **Never write `pos` from a move.** Him: `_go` (walking) or `_carry_him` (a move that carries him). Foes: `_carry_foe`. All end in
+   `ValeTerrain.travel`: steps of 0.2 m, slides, never ends where he does not fit. A long step tested only at its end jumps walls.
+2. **Who is hit is `struck(at, reach)`**, measured from where he stands, never from a point ahead of him (it may be behind the wall).
+   The Last Rite passes stone on purpose.
+3. **What is drawn is solid.** New scenery registers in `blocks`, `solids`, `rounds` or `posts`. `wall_audit.gd` lists drawn stone without any.
+4. **A body longer than its circle says so** in `_length()`: [metres ahead, radius] for that pose (gallop, lunge, roll).
+   It is pushed back gently (0.09 m a tick in a blow), so the blow looks shortened by the wall, not cancelled.
+5. **Blocked means slow.** `_go` takes the speed the stone took. Otherwise the legs run on into the wall (they went 0.7 m in).
+6. **Head on into something round**, he is led to one side. Sliding alone leaves him stuck.
+7. **Camera** (`ValeEye`): wide feelers see the wall before the middle does; in fast (45 m/s at most), out late and slowly;
+   thinner than 2.6 m is looked past; nearer than 2.2 m it goes over the shoulder. A cinematic chooses its side once and keeps it.
+8. **Shake** has a direction and tires: a combo must not add up. Multiply by `Comfort.shake`; flashes by theirs.
+9. **Night legibility** is a second light on layer `ValeView.BODIES` only. Do not raise the ambient light: Keanu wants it dark.
+
+## Prove it
+
+Look with F3 (or `--colliders`); `--wall-log` prints whoever stands in stone. From `game/`, with `godot --headless --path .`:
+
+| Question | Run |
+| --- | --- |
+| Is all drawn stone solid? | `--script res://tests/wall_audit.gd -- --list` |
+| Does he pass or stand in a wall? | `--script res://tests/body_audit.gd -- --every=3` (must be 0, exit 1 if not) |
+| Which parts only look inside? | `res://tests/overlap_audit.tscn -- --every=24` |
+| Does the camera clip or jump? | `--script res://tests/eye_audit.gd` |
+| Do 1, 3, 5, 10 foes overlap, or delay a command? | `--script res://tests/crowd_audit.gd` |
+| How fluid is it on a real card? | game with `-- --bench=C:/path/file.txt` |
+
+Keep the two apart when reporting: `body_audit` is passing through, `overlap_audit` is only the picture.
+Add a case to `wall_test.gd` for each new kind of solid or move, then film it: `--stand=x,z,yaw --push=0:1 --do=60:light --colliders`.
+Scripts run with `--script` have no autoloads: anything that builds a view needs a scene (`overlap_audit.tscn`).

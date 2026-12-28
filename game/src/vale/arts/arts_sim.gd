@@ -91,8 +91,10 @@ func _fill() -> void:
 
 
 func _length() -> Array[Vector2]:
-	if action == ART and beast and doing.busy():
-		return ON_FOURS if doing.art.four else UPRIGHT
+	if action == ART and doing.busy():
+		if not beast:
+			return LEANS
+		return ON_FOURS if doing.art.four else LUNGES
 	return super()
 
 

@@ -7,7 +7,8 @@ signal travel_wanted(bell: int)
 signal leave_wanted
 signal restart_wanted
 
-const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night     F  the chain, or a roll by night     Q  ultimate",
+const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night",
+	"F  the chain, or a roll by night     Q  ultimate",
 	"R  drink a phial     Tab  lock on     E  use     M  map     Esc  pause"]
 
 var _note: String = ""
@@ -102,7 +103,7 @@ func _draw_play() -> void:
 		for i: int in HELP.size():
 			var c := PALE
 			c.a = minf(1.0, _help_t)
-			_text(Vector2(w * 0.5, h * 0.80 + i * 22), HELP[i], 16, c, HORIZONTAL_ALIGNMENT_CENTER)
+			_text(Vector2(w * 0.5, h * 0.77 + i * 22), HELP[i], 16, c, HORIZONTAL_ALIGNMENT_CENTER)
 	if _banner_t > 0.0:
 		var c := PALE
 		c.a = minf(1.0, _banner_t * 1.5)
@@ -247,8 +248,24 @@ func _dial(at: Vector2, label: String, bus: String) -> void:
 	_button(Rect2(at + Vector2(146, 0), Vector2(28, 28)), "+", func() -> void: sound.set_level(bus, float(sound.levels[bus]) + 0.1))
 
 
+## How much of what is hard on the eyes: a quarter at a time, and "off".
+func _ease(at: Vector2, label: String, what: String) -> void:
+	_text(at + Vector2(0, 19), label, 15, DIM)
+	var set_to := func(much: float) -> void:
+		Comfort.put(what, much)
+		Comfort.keep()
+		if sound != null:
+			sound.play("tap")
+	_button(Rect2(at + Vector2(112, 0), Vector2(28, 28)), "-", func() -> void: set_to.call(Comfort.level(what) - 0.25))
+	_text(at + Vector2(142, 20), "%d%%" % roundi(Comfort.level(what) * 100.0) if Comfort.level(what) > 0.0 else "off", 16, PALE, HORIZONTAL_ALIGNMENT_CENTER, 52)
+	_button(Rect2(at + Vector2(196, 0), Vector2(28, 28)), "+", func() -> void: set_to.call(Comfort.level(what) + 0.25))
+
+
 func _tree_footer(can_buy: bool, mid: float, y: float) -> void:
 	if not can_buy:
+		_ease(Vector2(28, 8), "Flashes", "flashes")
+		_ease(Vector2(28, 38), "Impact frames", "impact")
+		_ease(Vector2(28, 68), "Camera shake", "shake")
 		if sound != null:
 			_dial(Vector2(size.x - 206, 22), "Sound", "World")
 			_dial(Vector2(size.x - 206, 56), "Music", "Music")
@@ -258,7 +275,7 @@ func _tree_footer(can_buy: bool, mid: float, y: float) -> void:
 				restart_wanted.emit()
 			_sure = true, true, BLOOD.lightened(0.2) if _sure else DIM)
 		for i: int in HELP.size():
-			_text(Vector2(28, y - 14 + i * 20), HELP[i], 13, DIM)
+			_text(Vector2(28, y + 2 + i * 15), HELP[i], 12, DIM)
 		return
 	var v := vale()
 	_button(Rect2(mid - 150, y - 12, 300, 44), "E   Rise", func() -> void: leave_wanted.emit())

@@ -8,6 +8,12 @@ var _glints: MultiMesh
 var _mark: Node3D
 var _mark_at: Vector3
 var _hour_shown: int = -1
+var _back: DirectionalLight3D   # on bodies only, from behind them: a cold edge that parts them from the dark without lighting the place
+
+var _on_layer: bool = false
+
+const BODIES: int = 1 << 9      # the layer of whoever is alive or was
+const BACK: float = 1.0
 
 
 func vale() -> ValeSim:
@@ -31,10 +37,16 @@ func setup(p_sim: HordeSim) -> void:
 	ground.veil.set_shader_parameter("shroud", 1.0)
 	_light.light_energy = 0.12  # the place has light of its own: hers would wash out her shadow
 	for m: ShaderMaterial in _foe_mats:
-		m.set_shader_parameter("thin", Vector3(4.5, 8.5, 0.12))
+		m.set_shader_parameter("thin", Vector3(2.6, 5.6, 0.12))
 		m.set_shader_parameter("shade", Color(0.66, 0.64, 0.72))
 		m.set_shader_parameter("grime", 1.0)
 		m.set_shader_parameter("heat", 1.5)
+	_back = DirectionalLight3D.new()
+	_back.light_color = Color(0.56, 0.72, 0.95)
+	_back.light_cull_mask = BODIES
+	_back.light_volumetric_fog_energy = 0.0
+	_back.light_specular = 0.0
+	add_child(_back)
 	var star := LowPoly.new()
 	for turn: float in [0.0, PI / 2]:
 		star.at = Transform3D(Basis(Vector3.FORWARD, turn), Vector3.ZERO)
@@ -45,6 +57,7 @@ func setup(p_sim: HordeSim) -> void:
 func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
 	_draw_hour()
+	_edge(cam)
 	if not sim.boss_called:
 		ground.veil.set_shader_parameter("open", 0.0)
 	var pile := vale().pile
@@ -58,6 +71,23 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 	_draw_glints(between, cam)
 
 
+## Behind them as the camera sees them, high, and on the moon's side.
+func _edge(cam: Camera3D) -> void:
+	_back.visible = _back.light_energy > 0.02
+	if not _back.visible:
+		return
+	var way := cam.global_rotation.y + PI
+	var moon := (ground as ValeSet).moon_side()
+	_back.global_rotation = Vector3(deg_to_rad(-34.0), way + clampf(angle_difference(way, moon), -0.7, 0.7), 0.0)
+	if _on_layer:
+		return
+	_on_layer = true
+	for node: Node in find_children("*", "GeometryInstance3D", true, false):
+		var mat := (node as GeometryInstance3D).material_override as ShaderMaterial
+		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate"]:
+			(node as GeometryInstance3D).layers |= BODIES
+
+
 ## The light moves in small steps: a few times a second, more often while it is changing hands.
 func _draw_hour() -> void:
 	var now := vale().clock / (3 if vale().hour() in ["dusk", "dawn"] else 30)
@@ -66,6 +96,7 @@ func _draw_hour() -> void:
 	_hour_shown = now
 	var look := ValeHours.at(vale().clock, sim.rules["hours"])
 	(ground as ValeSet).light_as(look)
+	_back.light_energy = BACK * float(look["rim"])
 	for m: ShaderMaterial in _foe_mats:
 		m.set_shader_parameter("heat", look["eyes"])
 
@@ -100,7 +131,7 @@ func _draw_glints(between: float, cam: Camera3D) -> void:
 		var k := 1.0 - f.windup / 18.0
 		var tall: float = {"husk": 1.75, "cur": 1.35, "bearer": 2.3, "warden": 3.2, "sexton": 5.0}[f.kind]
 		var at := f.prev.lerp(f.pos, between) + Vector3.UP * tall + cam.global_basis.z * 0.6
-		_glints.set_instance_transform(n, Transform3D(cam.global_basis.rotated(cam.global_basis.z, k * 1.6).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12)), at))
+		_glints.set_instance_transform(n, Transform3D(cam.global_basis.rotated(cam.global_basis.z, k * 1.6).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
 		_glints.set_instance_color(n, Color(1.0, 0.92, 0.7) if k < 0.6 else Color(1.0, 0.5, 0.3))
 		n += 1
 	_glints.visible_instance_count = n

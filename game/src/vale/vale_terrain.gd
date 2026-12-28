@@ -260,8 +260,9 @@ func clear(a: Vector3, b: Vector3, over: float = CHEST) -> bool:
 	return stopped_at(a, b, over) >= 1.0
 
 
-## How far along the way from a to b, 0 to 1, the first stone stands; 1 when the way is free.
-func stopped_at(a: Vector3, b: Vector3, over: float = CHEST) -> float:
+## How far along the way from a to b, 0 to 1, the first stone stands; 1 when the way is free. Narrower things than `wide`
+## (metres, the longer side) are looked past.
+func stopped_at(a: Vector3, b: Vector3, over: float = CHEST, wide: float = 0.0) -> float:
 	var from := a + Vector3.UP * over
 	var way := b - a
 	var least := 1.0
@@ -270,18 +271,29 @@ func stopped_at(a: Vector3, b: Vector3, over: float = CHEST) -> float:
 		var at := from + way * i / steps
 		for o: Dictionary in _near(at, 0):
 			var box := AABB(Vector3(o["pos"].x - o["half"].x, o["base"], o["pos"].z - o["half"].y), Vector3(o["half"].x * 2.0, o["top"] - o["base"], o["half"].y * 2.0))
-			if box.has_point(from):
+			if maxf(o["half"].x, o["half"].y) * 2.0 < wide or box.has_point(from):
 				continue
 			var hit: Variant = box.intersects_segment(from, from + way)
 			if hit != null:
 				least = minf(least, ((hit as Vector3) - from).length() / maxf(way.length(), 0.001))
 		for o: Dictionary in _near(at, 1):
-			if o["r"] < 0.5 or o["kind"] not in ["pillar", "post"] or minf(at.y, from.y) > o["pos"].y + float(o.get("tall", 2.4)):
+			if o["r"] < 0.5 or o["r"] * 2.0 < wide or o["kind"] not in ["pillar", "post"] or minf(at.y, from.y) > o["pos"].y + float(o.get("tall", 2.4)):
 				continue
 			var k := Geometry2D.segment_intersects_circle(Vector2(from.x, from.z), Vector2(b.x, b.z), Vector2(o["pos"].x, o["pos"].z), o["r"] * 0.85)
 			if k >= 0.0:
 				least = minf(least, k)
 	return least
+
+
+## Whether this very point is inside stone, or closer to it than `skin`.
+func inside(p: Vector3, skin: float = 0.0) -> bool:
+	for b: Dictionary in _near(p, 0):
+		if p.y > b["base"] and p.y < b["top"] + skin and absf(p.x - b["pos"].x) < b["half"].x + skin and absf(p.z - b["pos"].z) < b["half"].y + skin:
+			return true
+	for o: Dictionary in _near(p, 1):
+		if o["kind"] in ["pillar", "post"] and p.y < o["pos"].y + float(o.get("tall", 2.4)) + skin and Vector2(p.x - o["pos"].x, p.z - o["pos"].z).length() < o["r"] + skin:
+			return true
+	return false
 
 
 func _chest(at: Vector3) -> void:

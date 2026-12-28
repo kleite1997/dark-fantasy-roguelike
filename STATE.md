@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-27 by Studio Director (main session)._
+_Last updated: 2026-12-28 by Studio Director (main session)._
 
 ## Current milestone
 M0 Proof of Concept (2.5D tech), with pre-production in parallel. Vision pivoted to tactical action RPG in 2.5D (ADR 0006). See `docs/production/milestones.md`.
@@ -93,9 +93,21 @@ Stable reference of the walks: commit `2f27f05` (the clips Keanu accepted with f
 His blows were shown to Keanu, no verdict yet; numbers estimated by hand.
 Bot with him, seeds 1, 2, 3, 5: four wins, after 1, 0, 0 and 1 deaths (the Pierced: three wins). Straight at the Sexton with no upgrades, 16 tries:
 man 5, wolf 1 (the Pierced: 0 and 0). Repeating one blow does not beat the Sexton or, but for the wolf's roll once in three, a Warden.
+**Impact frames** (branch `claude/project-thread-lzmak4`, 789b3e7; art direction approved by Keanu 2026-12-27, the polish has no verdict yet): `HitImpact`
+with five strengths (normal, heavy, critical, special, finisher), Hunter precise, wolf savage; numbers and method in `.claude/skills/game-feel/references/impact-frames.md`.
+334 tests and `tools/check_poc.py` pass (2026-12-28). The refined change is off unless `--change=refined`; Keanu chooses. Audit and open points: `audits/m1/2026-12-27-impact-frames-code-qa.md`.
+Not run: FPS on a real card, sound by ear.
 Audit: `audits/m1/2026-12-27-reeve-code-qa.md`; what was done about each finding is at its end. HeroReeve still extends `hero_gleaner.gd`,
 and the shroud needs `hero_martyr.gd` and `hero_vigil.gd`: those three cannot be stripped yet.
 Missing: FPS on his PC, a fairness verdict, the sound judged by ear, `/code-review` and the T2 audit before any merge.
+
+Technical polish (2026-12-28, Keanu's brief): one rule moves every body (`ValeTerrain.travel`) and one decides who a blow reaches
+(`ValeSim.struck`), so nobody passes stone; the camera (`vale_eye.gd`) steps in before a wall and its shake tires; bodies get a cold
+edge at night (`ValeView.BODIES`); pause menu dials for flashes, impact frames and shake (`comfort.gd`). Audits, all in `game/tests/`:
+`wall_audit`, `body_audit`, `overlap_audit` (what only the picture shows in stone), `eye_audit`, `crowd_audit` (1, 3, 5, 10 foes).
+`--bench=file` measures frames a second (`bench.gd`). Known: the fork's points still sink into a wall for moments when he strikes
+against it; the wolf's hands and head do when it rolls into one. Skill: `.claude/skills/walls-and-camera`.
+Missing: a person playing it, frames a second on his PC, T2 audit and code review before merge.
 
 ## Arts, combos and ultimates (branch `claude/project-thread-spz2j8`, 2026-12-27)
 Keanu's eight-phase brief for skills, three paths and three ultimates. **Phase 1 (foundation) is built; phase 2 has its first six

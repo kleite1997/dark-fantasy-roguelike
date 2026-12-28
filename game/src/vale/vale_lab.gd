@@ -14,6 +14,7 @@ extends Node3D
 ##   -- --colliders (or F3)   shows what is solid            -- --wall-log                    prints whoever stands in stone
 ##   -- --crowd=husk:5,cur:2   only these, round him, and awake
 ##   -- --alone             nobody else in the Vale
+##   -- --bench=C:/fluid.txt   measures frames a second in six cases, writes them there and closes (ValeBench)
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
@@ -24,7 +25,7 @@ const SEED: int = 5
 var sim: ValeSim
 var view: ValeView
 var hud: ValeHud
-var cam: ChaseEye
+var cam: ValeEye
 var sound: ValeSound
 var bot: ValeBot
 var walls: WallSight
@@ -36,6 +37,11 @@ var _rush: int = int(Args.get_value("rush", "0"))  # films only: extra ticks of 
 var _taught: Dictionary = {}   # which body's buttons have been told
 var turn_far: float = 3.3      # how close the camera comes to see him change
 var turn_side: float = 0.62    # and how far round from his face it stands
+var _leaves: float = INF       # the tick of the change at which the camera goes back behind him
+var _front: float = 0.0        # the side it chose to stand on: kept to the end
+var _room: float = 0.0         # and how far off
+var _after: Array[Callable] = []   # what is said once the change is over
+var _rounds: String = ""    # ValeBench: who comes again when they are down
 var _keeps: bool = true   # write the world to disk
 
 
@@ -45,7 +51,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_match_pixels)
 	_match_pixels()
 	CameraRig.pitch_deg = _pitch
-	cam = ChaseEye.new()
+	cam = ValeEye.new()
 	add_child(cam)
 	cam.make_current()
 	var layer := CanvasLayer.new()
@@ -60,14 +66,19 @@ func _ready() -> void:
 	hud.travel_wanted.connect(func(n: int) -> void: Replay.push_command({"do": "travel", "bell": n}))
 	hud.resume_wanted.connect(func() -> void: hud.screen = "play")
 	hud.restart_wanted.connect(_begin_again)
+	Comfort.recall()
 	sound = ValeSound.new()
 	add_child(sound)
 	walls = WallSight.new()
 	add_child(walls)
 	walls.visible = Args.has("colliders")
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
+	if Args.has("bench"):
+		var bench := ValeBench.new()
+		bench.lab = self
+		add_child(bench)
 
 
 func _match_pixels() -> void:
@@ -129,7 +140,7 @@ func _open(from_save: bool) -> void:
 	if Args.has("dropped"):
 		var ahead := Vector3(0, 0, -5.5).rotated(Vector3.UP, deg_to_rad(sim.yaw - 14.0))
 		sim.pile = {"pos": sim.terrain.grounded(sim.pos + ahead), "embers": 47, "relics": []}
-	if Args.has("bot"):
+	if Args.has("bot") or Args.has("bench"):
 		bot = ValeBot.new()
 		bot.branch = ValeBot.NODES.get(Args.get_value("tree", "reaper"), 0)
 		if Args.has("route"):
@@ -160,6 +171,18 @@ func _open(from_save: bool) -> void:
 	if not Args.has("bot") and not Args.has("at") and not Args.has("stand"):
 		hud.say(sim.vale().place(sim.here_name)["name"])
 		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
+
+
+## One of the fights ValeBench measures: he is whole, the hour is set, and whoever falls is replaced.
+func bench_case(hour: String, who: String) -> void:
+	_rounds = who
+	sim.set_hour(hour)
+	if sim is ReeveSim:
+		(sim as ReeveSim).become(hour == "night")
+	if who != "":
+		sim.pos = sim.terrain.grounded(Vector3(0, 0, 66))
+		sim.prev = sim.pos
+		sim.foes.clear()
 
 
 ## Only these stand round him, and they have seen him.
@@ -256,6 +279,10 @@ func _physics_process(_delta: float) -> void:
 		_hold -= 1
 		_late.append_array(cmds)
 		return
+	if Args.has("bench"):
+		sim.hp = 100.0
+		if _rounds != "" and sim.foes.size() <= 1:
+			_crowd(_rounds)
 	for i: int in _rush:
 		sim._pass_time()
 	sim.step(Replay.move_vector(), _late + cmds)
@@ -311,16 +338,17 @@ func _say(e: Dictionary) -> void:
 		"dusk":
 			hud.note("The light is failing", "Night comes to the Vale", 5.0)
 		"nightfall":
-			hud.say("Night")
-			hud.note("The dead see further in the dark", "Their embers burn brighter")
+			_after.append(func() -> void:
+				hud.say("Night")
+				hud.note("The dead see further in the dark", "Their embers burn brighter"))
 			_save()
 		"dawn":
-			hud.say("A grey morning")
+			_after.append(func() -> void: hud.say("A grey morning"))
 			_save()
 		"howled":
 			if not _taught.has("beast"):
 				_taught["beast"] = true
-				hud.note("Hunt, or it eats you", "Left click  the fork, or claws at a run     Right click  split the ground, or leap     F  roll round the fork", 8.0)
+				_after.append(func() -> void: hud.note("Hunt, or it eats you", "Left click  the fork, or claws at a run     Right click  split the ground, or leap     F  roll round the fork", 8.0))
 		"pointed", "shafted":
 			if not _taught.has("man"):
 				_taught["man"] = true
@@ -344,41 +372,60 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = want
 	var between := Engine.get_physics_interpolation_fraction() if playing and _hold == 0 and sim.phase == "run" else 1.0
 	var by_hand := bot == null and Replay.mode != Replay.Mode.PLAY
-	var far := ChaseEye.DISTANCE * (0.86 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else 1.0)
-	cam.follow(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.terrain, view.shake)
-	if sim.turn_t > 0:
+	var far := ChaseEye.DISTANCE * (0.86 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else _crowded())
+	cam.see(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.vale(), view.shake, view.shake_way)
+	if sim.turn_t == 0:
+		_leaves = INF
+		_front = 0.0
+		_room = 0.0
+		if sim.phase == "run":
+			for said: Callable in _after:
+				said.call()
+			_after.clear()
+	else:
 		_look_at_the_change(view.hero_at(between) + Vector3.UP * 1.25)
 	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
 	walls.draw(sim)
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
 
 
+## A step back for every one of them past the second, up to a quarter more.
+func _crowded() -> float:
+	var many := 0
+	for f: HordeSim.Foe in sim.around(sim.pos, 9.0):
+		if (f as ValeSim.Dead).state not in ["idle", "home"]:
+			many += 1
+	return 1.0 + 0.25 * clampf((many - 2) / 7.0, 0.0, 1.0)
+
+
 ## While his hands are not his own the camera goes round to his face, on the side the light is, and is back before he runs.
 func _look_at_the_change(heart: Vector3) -> void:
 	var at := sim.turn_len - sim.turn_t
-	var leave: float = ((sim as WerewolfSim).howl if sim is WerewolfSim else 60) + 26.0
-	var k := smoothstep(2.0, 20.0, at) * (1.0 - smoothstep(leave, leave + 22.0, at))
+	var late: bool = BodyChange.refined and (sim as WerewolfSim).wants_beast()   # that one ends with the wolf lifting its head
+	var leave: float = (sim as WerewolfSim).howl + (48.0 if late else 26.0)
+	if late and Replay.move_vector().length() > 0.2:   # he wants to go: the camera does not keep him
+		_leaves = minf(_leaves, maxf(at, (sim as WerewolfSim).howl + 26.0))
+	leave = minf(leave, _leaves)
+	var k := smoothstep(2.0, 20.0, at) * (1.0 - smoothstep(leave, minf(leave + (24.0 if late else 22.0), sim.turn_len - 1.0), at))
 	var front := atan2(sim.facing.x, sim.facing.z)
 	var light := deg_to_rad(207.0)
-	var side := turn_side if absf(angle_difference(front + turn_side, light)) < absf(angle_difference(front - turn_side, light)) else -turn_side
-	if not _open_to(heart, front + side):  # a wall there: the other side, or stay behind him
-		side = -side
-		if not _open_to(heart, front + side):
-			return
+	if _front == 0.0:   # chosen once: the side the light is on, else wherever there is room to stand
+		var near := turn_side if absf(angle_difference(front + turn_side, light)) < absf(angle_difference(front - turn_side, light)) else -turn_side
+		for side: float in [near, -near, near * 0.3, -near * 0.3, near * 2.0, -near * 2.0]:
+			var room := ValeEye.room(sim.vale(), heart, Vector3(sin(front + side), 0, cos(front + side)), turn_far)
+			if room > _room + 0.05:
+				_front = side
+				_room = room
+			if room >= turn_far:
+				break
+	if _room < 1.7:
+		return
 	var from := cam.global_basis.get_euler()
 	var far := cam.global_position.distance_to(heart)
-	var turn := Basis.from_euler(Vector3(lerpf(from.x, deg_to_rad(-3.0), k), from.y + angle_difference(from.y, front + side) * k, 0))
+	var turn := Basis.from_euler(Vector3(lerpf(from.x, deg_to_rad(-3.0), k), from.y + angle_difference(from.y, front + _front) * k, 0))
 	cam.global_basis = turn
-	cam.global_position = heart + Vector3.DOWN * 0.15 * k + turn.z * lerpf(far, turn_far, k)
+	cam.global_position = heart + Vector3.DOWN * 0.15 * k + turn.z * lerpf(far, minf(turn_far, _room), k)
 	cam.global_position.y = maxf(cam.global_position.y, sim.terrain.height(cam.global_position.x, cam.global_position.z) + 0.35)
-
-
-func _open_to(heart: Vector3, way: float) -> bool:
-	for i: int in range(1, 9):
-		var p := heart + Vector3(sin(way), 0, cos(way)) * 0.4 * i
-		if sim.terrain.floor_at(p, INF, 0.0) > p.y + 0.6:
-			return false
-	return true
 
 
 func get_state_string() -> String:

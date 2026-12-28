@@ -5,6 +5,7 @@ extends Camera3D
 const DISTANCE: float = 9.4
 
 var _far: float = DISTANCE
+var _time: float = 0.0
 
 
 func _init() -> void:
@@ -25,5 +26,5 @@ func follow(delta: float, feet: Vector3, yaw: float, pitch: float, want: float, 
 	_far = lerpf(_far, reach, minf(1.0, delta * (14.0 if reach < _far else 3.5)))
 	heart.y -= 0.95 * (1.0 - clampf((_far - 2.6) / (DISTANCE * 0.8 - 2.6), 0.0, 1.0))  # up close, look at her and not over her head
 	var s := shake * shake * 0.32
-	var ms := Time.get_ticks_msec() * 0.001 if not Args.has("capture-frames") else Replay.frame / 60.0
-	global_transform = Transform3D(turn, heart + turn.z * _far + turn.x * sin(ms * 71.0) * s + turn.y * sin(ms * 83.0 + 1.0) * s)
+	_time += delta
+	global_transform = Transform3D(turn, heart + turn.z * _far + turn.x * sin(_time * 71.0) * s + turn.y * sin(_time * 83.0 + 1.0) * s)
