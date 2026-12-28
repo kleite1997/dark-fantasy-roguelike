@@ -10,6 +10,7 @@ var hits: int = 0                        # how many this art has hit
 var stopped: bool = false                # stone ended a step of it
 var _struck: Array[Dictionary] = []      # for each blow, foe id -> true
 var _stands: Vector3 = Vector3.INF      # where the last tick of a step left him
+var _fits: Dictionary = {}               # step -> how much of it he walks, if it fits itself to the distance
 var _held: int = 0                       # ticks in a row that stone kept him from getting anywhere
 
 
@@ -29,6 +30,7 @@ func begin(next: Art, enters: int = 0) -> void:
 	stopped = false
 	_stands = Vector3.INF
 	_held = 0
+	_fits.clear()
 	_struck.clear()
 	for b: ArtBlow in next.blows:
 		_struck.append({})
@@ -93,6 +95,9 @@ func _walk(sim: ArtsSim, s: ArtStep) -> void:
 	var much := s.on(tick)
 	if much <= 0.0 or stopped:
 		return
+	if not _fits.has(s):
+		_fits[s] = s.fitted(sim.gap_ahead(s.aims + s.metres * s.fits.y + 0.6))
+	much *= _fits[s]
 	if s.gap >= 0.0:
 		much = minf(much, maxf(0.0, sim.gap_ahead(s.gap + much + 0.6) - s.gap))
 	if much <= 0.001:

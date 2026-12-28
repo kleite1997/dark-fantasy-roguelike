@@ -147,6 +147,11 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	var way := vel / speed
 	if not going:  # the foot that is furthest behind goes first
 		going = true
+		for foot: Foot in feet:   # one that was in the air already goes on from where it is
+			if not foot.down:
+				foot.from = foot.at
+				foot.goal = foot.at
+				foot.air = 0.0
 		var back := 0
 		for i: int in mini(active, feet.size()):
 			if (feet[i].at - here.origin).dot(way) < (feet[back].at - here.origin).dot(way):

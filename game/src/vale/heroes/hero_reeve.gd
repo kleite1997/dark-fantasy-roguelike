@@ -160,6 +160,8 @@ var turning: Turning = Turning.new()
 var _gone: float = 0.0                      # 0 he stands, 1 he is on his way
 var _fore: Vector3                         # the free forearm: how far bent, how fast it goes, where the upper arm was
 var heft: float = 0.0                       # metres his load is above where his hand would have it
+var _quick: float = 0.0                     # how much of a run it is, for all but the feet
+var _borne: float = 0.0                     # the pole on its way from the staff he leans on to what he drags
 var _load: Vector2                          # what he carries, behind his own movement: up and down, and how fast
 
 
@@ -239,6 +241,8 @@ func _walk(p: Dictionary) -> void:
 	p["fr"] = back * gait.feet[1].at
 	p["rl"] = gait.feet[0].roll
 	p["rr"] = gait.feet[1].roll
+	_quick = move_toward(_quick, run, 0.10)   # his feet change pace at once, the rest of him takes a moment
+	run = _quick
 	_gone = move_toward(_gone, set_off, float(stride.own["blend"]))
 	var k := smoothstep(0.0, 1.0, _gone)
 	_run = k
@@ -271,11 +275,10 @@ func _walk(p: Dictionary) -> void:
 ## What he holds comes round with his chest, not with the way he faces: also what is left over from a blow.
 func _carry_round(p: Dictionary) -> void:
 	var by := _turn(Vector3(0, turning.chest, 0))
-	var now := _turn(Vector3(0, turning.swung, 0))
 	for key: String in ["hr", "hl", "way", "flat"]:
 		p[key] = by * (p[key] as Vector3)
-		if _gap_t > 0.0 and _gap.has(key):
-			_gap[key] = now * (_gap[key] as Vector3)
+	if passage.busy():
+		passage.turned(_turn(Vector3(0, turning.swung, 0)), ["hr", "hl", "way", "flat"])
 
 
 ## The free arm by its own curves: shoulder first, elbow after it.
@@ -326,7 +329,7 @@ func sweeping(move: String, t: float) -> bool:
 
 func _dodge(p: Dictionary, k: float) -> void:
 	super(p, k)
-	p["gl"] = lerpf(p["gl"], 0.0, smoothstep(0.0, 0.25, k))
+	p["gl"] = 0.0                              # the passage lets it go, from wherever it was
 	p["slip"] = lerpf(p["slip"], 0.55, sin(k * PI))
 
 
@@ -628,7 +631,8 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	var upright: Array = [p["hr"], p["way"], p["flat"], p["er"]]
 	super(p, k, run, a)
 	var hip: float = (p["hip"] as Vector3).y
-	var fast := smoothstep(0.05, 0.45, run) * k
+	_borne = move_toward(_borne, smoothstep(0.05, 0.45, run), 1.0 / 13.0)
+	var fast := smoothstep(0.0, 1.0, _borne) * k
 	var ph := fposmod(gait.phase + 0.02, 1.0)
 	var far := 0.27 * (gait.length.x + gait.length.y * 1.8)   # half of what he covers while it stands
 	var up := smoothstep(0.54, 1.0, ph)
@@ -656,9 +660,10 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	var quick: Array = holds[stride.own["carry"][1]]
 	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
 	p["hr"] += Vector3.UP * heft * (1.0 - (1.0 - fast) * float(stride.own["carry"][0] == "staff"))
-	p["way"] = (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).lerp((quick[1] as Vector3).normalized(), fast)
-	var over := 4.0 * fast * (1.0 - fast)      # from before him to behind him it goes round his side, not under his hand
-	p["way"] += by * Vector3(-0.30, 0.10, 0) * over
+	var carried := (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).normalized()
+	var beside := by * Vector3(-0.80, 0.55, -0.25).normalized()   # from before him to behind him it goes round his side, at an even pace
+	p["way"] = carried.slerp(beside, minf(1.0, fast * 2.0)) if fast < 0.5 else beside.slerp((quick[1] as Vector3).normalized(), fast * 2.0 - 1.0)
+	var over := 4.0 * fast * (1.0 - fast)
 	p["hr"] += by * Vector3(-0.12, 0.06, 0) * over
 	p["flat"] = (upright[2] as Vector3).lerp(slow[2], k).lerp(quick[2], fast)
 	p["er"] = (upright[3] as Vector3).lerp(slow[3], k).lerp(quick[3], fast)

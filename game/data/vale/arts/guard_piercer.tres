@@ -10,7 +10,7 @@ script = ExtResource("blow")
 shape = 1
 first = 16
 last = 18
-reach = 3.0
+reach = 2.65
 half_width = 0.42
 damage = 38.0
 poise = 46.0
@@ -27,6 +27,8 @@ first = 8
 last = 17
 metres = 1.8
 gap = 1.5
+fits = Vector2(0.45, 1.15)
+aims = 1.8
 
 [sub_resource type="Resource" id="link_1"]
 script = ExtResource("link")

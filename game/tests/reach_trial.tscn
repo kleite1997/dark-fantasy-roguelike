@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/reach_trial.gd" id="1"]
+[node name="ReachTrial" type="Node"]
+script = ExtResource("1")

@@ -163,8 +163,8 @@ var swell: float = 0.0          # 0 to 1: how much of him is already the other
 var worn: Dictionary            # every channel, standing with it in him
 var drawn: Dictionary           # and with it in his hand
 var _last: Dictionary = {}      # what was shown a tick ago
-var _gap: Dictionary = {}       # and how far the new move starts from it
-var _gap_t: float = 0.0
+var _before: Dictionary = {}    # and the tick before that
+var passage := Passage.new()    # from the move he was in into the one he is in
 const GAPS: Array[String] = ["hip", "hipr", "chestr", "headr", "hr", "hl", "way", "slip", "gl", "gr", "gap"]   # what the look ahead minds of it
 var _doing: String = ""
 var grip: Vector3               # where the sword is held
@@ -382,6 +382,11 @@ func _close(side: String, k: float) -> void:
 
 # --- standing and pulling --------------------------------------------------------------------------------
 
+## From which tick of a move its blow counts: until then he has time to come into it.
+func strikes(move: String) -> float:
+	return float((ArtPoses.STROKES[StringName(move)] as Vector2i).x) if ArtPoses.STROKES.has(StringName(move)) else 0.0
+
+
 ## The whole of him, one tick. Whatever starts, starts from where he is: the difference is carried over and melts away.
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_time += 1
@@ -395,21 +400,16 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		p.merge((moves[move] as Keyed).at(t * DRAW_RATE if move == "draw" else t), true)
 	else:
 		_stand(p)
-		_walk(p)
-		if dashing > 0.0:
+		if dashing > 0.0:   # not out of a step that is no longer being taken: the passage has him from there
 			_dodge(p, dashing)
+		else:
+			_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else "worn" if sheathed else "drawn"
-	if doing != _doing or playing and t <= 1.0 and _gap_t <= 0.0:
-		if not _last.is_empty():
-			_gap_t = 1.0
-			for key: String in p:
-				_gap[key] = _last[key] - p[key]
+	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 6.0, 9.0) if playing else 14.0)
 	_doing = doing
-	if _gap_t > 0.0:
-		_gap_t = maxf(0.0, _gap_t - (1.0 / 6.0 if playing else 1.0 / 14.0))
-		var k := _gap_t * _gap_t * (3.0 - 2.0 * _gap_t)
-		for key: String in p:
-			p[key] = p[key] + _gap[key] * k
+	passage.tick(p)
+	_before = _last
 	_last = p.duplicate()
 	if struck > 0.0:
 		p["hip"] += Vector3(0, -0.10, -0.12) * struck
@@ -439,7 +439,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 
 
 func _soon(p: Dictionary, move: String, t: float, n: int) -> Dictionary:
-	return Clearance.soon(moves.get(move), _gap, _gap_t, 6.0 if moves.has(move) else 14.0, GAPS, p, t, n)
+	return Clearance.soon(moves.get(move), passage, GAPS, p, t, n)
 
 
 ## Onto the ground that is there. Whoever moves him has put him at the height of the rules before each tick.
