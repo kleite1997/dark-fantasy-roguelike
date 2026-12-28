@@ -111,6 +111,7 @@ const TWISTED: Array = [
 	{"t": 30, "hard": true, "hip": Vector3(-0.02, 1.22, -0.02), "hipr": Vector3(-6, -24, 0), "chestr": Vector3(-18, -26, -8), "headr": Vector3(4, 44, 0), "hr": Vector3(-0.34, 1.86, 0.30), "way": Vector3(-0.30, 0.94, 0.10), "slip": 0.47, "er": Vector3(-0.9, 0.3, 0.2), "hl": Vector3(0.38, 0.98, 0.44)},
 	{"t": 38, "hr": Vector3(-0.36, 1.84, 0.24), "way": Vector3(-0.36, 0.92, -0.10), "slip": 0.4},
 	{"t": 50, "all": true}]
+const SWIVELS: float = 0.42   # how far an elbow goes round in a tick
 ## The end: he plants it, hangs from it, and stays there.
 const HANGS: Dictionary = {
 	"heat": [[0, 1.7]], "gr": [[0, 1.0]], "cr": [[0, 1.0]], "gl": [[0, 1.0], [8, 0.0], [20, 0.0], [32, 1.0]], "slip": [[0, 0.0], [30, 0.0]], "flat": [[0, Vector3(0.12, 0, 1)]],
@@ -128,6 +129,7 @@ static var STROKES: Dictionary = {"cut_down": Vector2(6, 14.5), "cut_back": Vect
 const FORK: float = 0.80      # from his right hand to the points
 const END: float = 1.24       # and to the other end
 
+var _pointed: Dictionary = {}   # side -> [along the arm, where its elbow points], in his own space
 var _way: String = Args.get_value("way", "hunter")
 var _wrist: Vector3                         # of the arm that is being solved, and its shoulder
 var _joint: Vector3
@@ -437,7 +439,15 @@ func _bend(side: String, along: Vector3, pole: Vector3) -> Vector3:
 		var trunk: Transform3D = _chests[n]
 		var hand: Vector3 = _wrists[n][0 if left else 1]
 		coming.append([trunk * (shoulders * Vector3(1 if left else -1, 1, 1)), hand, trunk.basis * (q["el" if left else "er"] as Vector3), trunk.basis])
-	return clear.elbow(side, _joint, _wrist, arms.x, arms.y, way, chest.basis, coming)
+	way = clear.elbow(side, _joint, _wrist, arms.x, arms.y, way, chest.basis, coming)
+	# an elbow goes round; it does not turn over. Where it was, carried along with the arm:
+	var arm := global_basis.inverse() * along
+	if _pointed.has(side):
+		var was: Vector3 = Quaternion(_pointed[side][0], arm) * (_pointed[side][1] as Vector3)
+		var now := global_basis.inverse() * way
+		way = global_basis * was.rotated(arm, clampf(was.signed_angle_to(now, arm), -SWIVELS, SWIVELS))
+	_pointed[side] = [arm, (global_basis.inverse() * way).normalized()]
+	return way
 
 
 ## Hands and pole out of his own body, now and in a moment (Clearance).

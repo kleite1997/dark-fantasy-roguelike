@@ -14,6 +14,7 @@ const SHAFT: Vector3 = Vector3(0.45, 2.2, 1.7)   # what the shaft does of a blow
 const HOLDS: float = 0.5           # how far it must have stirred before a big one stays on the fork
 ## The wolf up on its hind legs, with the fork in one hand: slower than its claws and much wider. It does not guard and it
 ## does not stop: what hits it hurts it, and it finishes the blow.
+const NEARBY: float = 0.55         # metres: nearer than this his body, arms and the shaft are on them already
 const REAVE: Dictionary = {"length": 28, "hit": 10, "next": 16, "reach": 3.5, "arc": 190, "lunge": 8.0, "damage": 24, "stamina": 7, "knock": 5.0, "poise": 20}
 const HEW: Vector2i = Vector2i(62, 30)            # length, when it lands
 const SPLIT: Vector3 = Vector3(6.2, 1.5, 62.0)    # how far on the ground splits, half how wide, what it does
@@ -32,6 +33,8 @@ const PULLS: float = 0.9           # metres a tick at most, on his way to who is
 const FADES: float = 0.004
 
 
+var true_iron: bool = Args.has("true-iron")   # a blow counts only where its drawn iron comes (IronMap). For Keanu to decide
+var iron: IronMap = IronMap.new()
 var forked: bool = false           # this blow of the wolf's is the fork's
 var _goal: Vector3 = Vector3.INF   # where he staggers to while he changes
 var _look: int = 0
@@ -179,6 +182,19 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 	return super(heavy, stick)
 
 
+## Up to 15 % further towards someone the points would fall short of; never without somebody there.
+func _fits(_gap: float) -> float:
+	return 1.15 if true_iron and around(pos + action_face * 2.4, 1.6).any(func(f: Foe) -> bool: return _ahead(f) < 0.5) else 1.0
+
+
+## Whether he stands where the drawn iron of this swing never comes. Only asked with `true_iron`.
+func _past_iron(move: String, f: Foe) -> bool:
+	if not true_iron or _flat(f.pos, pos) - f.radius < NEARBY:
+		return false
+	var off := rad_to_deg(action_face.signed_angle_to(_dir_to(f), Vector3.UP))
+	return _flat(f.pos, pos) - f.radius > iron.reach(move, off, rad_to_deg(asin(clampf(f.radius / _flat(f.pos, pos), 0.0, 0.9)))) * _reach()
+
+
 func _reap(heavy: bool) -> void:
 	if not beast or not forked:
 		super(heavy)
@@ -188,6 +204,8 @@ func _reap(heavy: bool) -> void:
 	var whole := last and has("third_swing")   # 400 degrees: 360 would miss, by a rounding, who stands exactly behind
 	var n := 0
 	for f: Foe in struck(pos, reach + 1.7):
+		if _past_iron(["reave_a", "reave_b", "reave_c"][clampi(combo - 1, 0, 2)], f):
+			continue
 		if _flat(f.pos, pos) > reach + f.radius or absf(f.pos.y - pos.y) > 2.8 or _ahead(f) > deg_to_rad(400.0 if whole else 80.0 if last else float(REAVE["arc"])) * 0.5 and _flat(f.pos, pos) > 1.0:
 			continue
 		n += 1
@@ -261,6 +279,8 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 	for f: Foe in struck(pos, reach + 1.7):
 		var d := f.pos - pos
 		if _flat(f.pos, pos) > reach + f.radius or absf(d.y) > 2.8 or _ahead(f) > deg_to_rad(arc) * 0.5 and d.length() > 1.0:
+			continue
+		if _past_iron({"verdict": "verdict", "fell": "cut_fall", "cleft": "cut_back" if combo == 2 else "cut_down"}.get(what, ""), f):
 			continue
 		n += 1
 		var points := _flat(f.pos, pos) - f.radius >= POINTS

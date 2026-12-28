@@ -3,7 +3,7 @@ extends "res://src/vale/vale_lab.gd"
 ## The rules and the bodies are the game's own; only the camera and the staging are not.
 ##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
 ## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
-##   "foes": [["husk", ahead, aside]], "alive": false, "wards": he defends himself, "breath": what he has at the start (else always full), "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "lit": a lamp of its own on him, "go": [aside, ahead] he walks with, "from": the tick he sets off, "at": [x, z, degrees], "ahead": metres before him it looks at}
+##   "foes": [["husk", ahead, aside]], "alive": false, "wards": he defends himself, "breath": what he has at the start (else always full), "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "lit": a lamp of its own on him, "go": [aside, ahead] he walks with, "from": the tick he sets off, "ways": {"40": [aside, ahead]} he changes to, "at": [x, z, degrees], "ahead": metres before him it looks at}
 
 var _reel: Array = []
 var _take: Dictionary = {}
@@ -103,6 +103,9 @@ func _physics_process(_delta: float) -> void:
 	if not now.is_empty():
 		var f := sim.foes[int(now[0])] as ValeSim.Dead
 		sim._begin(f, sim.rules["foes"][f.kind]["blows"][int(now[1])])
+	var ways: Dictionary = _take.get("ways", {})
+	if ways.has(str(t)):
+		_take["go"] = ways[str(t)]
 	var go: Array = _take.get("go", [0, 0])
 	sim.step(Vector2(go[0], go[1]) if t >= int(_take.get("from", 0)) else Vector2.ZERO, _wards() if _take.get("wards", false) else [{"do": does[str(t)]}] if does.has(str(t)) else [])
 	_hold = view.tell(sim.events)

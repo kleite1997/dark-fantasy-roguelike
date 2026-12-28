@@ -1,7 +1,8 @@
 extends Node
 ## Every way from one thing he does into another, broken off at several moments, as the game draws it. Finds what a body cannot do:
 ## a hand, elbow, head, hip, foot or iron that is somewhere else from one tick to the next.
-##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--met] [--tell] [--trace]
+##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--met] [--tell] [--trace] [--alone]
+## --alone: also the jumps each move has by itself, which are taken off the others; with --tell how far each part goes in each tick.
 ## --met: his blows count as having met someone, so the ways of ComboWays that ask for it are open.
 ## A jump is a tick in which a part goes much further than in the tick before and in the one after, in his own space (feet: in the
 ## world). A quick blow is quick for several ticks, so it is not one. What the two moves do by themselves is taken off.
@@ -50,6 +51,10 @@ func _body(beast: bool, every: int) -> void:
 	for what: String in (WOLF if beast else MAN):
 		if what in froms or what in tos:
 			own[what] = _alone(beast, what)
+			if Args.has("alone"):
+				for part: String in LIMITS:
+					if own[what][part] > LIMITS[part]:
+						print("%-5s %-8s by itself: %s %.2f m, %.1f times the limit, at tick %d" % [name_, what, part, own[what][part], own[what][part] / LIMITS[part], own[what][part + " at"]])
 	var rows: Array = []
 	var runs := 0
 	var waits := {}
@@ -178,11 +183,18 @@ func _alone(beast: bool, what: String) -> Dictionary:
 	for t: int in int(LONG[what]) + 20:
 		_do(what if t < int(LONG[what]) or what in ["run", "walk"] else "idle", t)
 		seen.append(_look())
+	if Args.has("alone") and tells:
+		print("%s, centimetres a tick" % what)
+		for part: String in ["hips", "chest", "head", "fore_l", "fore_r", "fist_l", "fist_r", "foot_l", "foot_r", "tip"]:
+			print("  %-7s%s" % [part, range(1, seen.size()).map(func(i: int) -> String: return "%4d" % roundi(100.0 * (seen[i][part] as Vector3).distance_to(seen[i - 1][part])) if seen[i]["beast"] == seen[i - 1]["beast"] else "   -").reduce(func(a: String, b: String) -> String: return a + b)])
 	var out := {}
 	for part: String in LIMITS:
 		out[part] = 0.0
 		for i: int in range(2, seen.size() - 1):
-			out[part] = maxf(out[part], _jump(seen, i, part))
+			var far := _jump(seen, i, part)
+			if far > out[part]:
+				out[part] = far
+				out[part + " at"] = i - 1
 	return out
 
 
