@@ -118,6 +118,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 		feet[i].at = _floor(here * (homes[i] as Vector3), flat)
 		feet[i].from = feet[i].at
 		feet[i].down = false      # it carries nothing
+		feet[i].goal = Vector3.INF
 		feet[i].air = 0.0
 		feet[i].roll = 0.0
 	if speed < 0.45:
@@ -203,7 +204,7 @@ func _step(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 			continue
 		var home: Vector3 = here.basis * (homes[i] as Vector3)
 		var land := _floor(here.origin + home + vel * left / 60.0 + way * duty * long * 0.5, flat)
-		if i < 2 and foot.goal.is_finite():      # he may think better of it half-way, but a leg has to be swung there
+		if foot.goal.is_finite():      # he may think better of it half-way, but a leg has to be swung there
 			land = _floor(here.origin + swung * (foot.goal - here.origin), flat).move_toward(land, VEERS)
 		foot.goal = land
 		var k := u * u * (3.0 - 2.0 * u)

@@ -338,6 +338,7 @@ func _walk(p: Dictionary) -> void:
 			hand.from = hand.at
 			hand.down = false
 			hand.air = 0.0
+			hand.goal = Vector3.INF
 	_lets = move_toward(_lets, 0.0, 1.0 / 16.0)
 	var beats: Array = gallop["beats"]
 	gait.beats = [beats[0], lerpf(0.5, beats[1], on), beats[2], beats[3]]
