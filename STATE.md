@@ -112,7 +112,7 @@ His PC (2026-12-28, 1080p, V-Sync off): 355 to 438 FPS on average, slowest 1% ab
 Phases 4 and 5 of the 2026-12-28 brief (collisions, camera, light): the Yard (`src/vale/yard/`, `--yard[=station]`) holds 22 kinds of obstacle and
 `tests/yard_audit.gd` throws every move, in both bodies and while changing, at each (3872 runs, 0 faults). F3 shows solids, F3 again blows, path and states.
 White outlines on bodies were a hard emissive rim; edges now come from the lights behind a body. `tools/vale/contrast.py` measures who can be told
-from what is behind him. Weakest point: the man by day indoors (60 to 66% of his outline parted by light, 77 to 92% counting colour).
+from what is behind him. Weakest point: the man by day indoors (74 to 76% of his outline parted by light, from 50 to 57%; 83 to 95% counting colour).
 
 ## Arts, combos and ultimates (branch `claude/project-thread-spz2j8`, 2026-12-27)
 Keanu's eight-phase brief for skills, three paths and three ultimates. **Phase 1 (foundation) is built; phase 2 has its first six
