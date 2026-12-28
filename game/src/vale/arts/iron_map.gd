@@ -1,0 +1,31 @@
+class_name IronMap
+extends RefCounted
+## How far the drawn iron really goes in each swinging blow, by direction, so that a blow can count for no more than is seen.
+## Measured off the bodies by tests/iron_measure.tscn into data/vale/iron.json: measure again when a pose changes.
+## Off in the game until Keanu decides (ReeveSim.true_iron): it shortens ordinary blows, and that is balance.
+
+const PATH: String = "res://data/vale/iron.json"
+const STEP: float = 15.0        # degrees between two values; the first is straight behind him, and it goes round to his left
+const SPARE: float = 0.10       # metres nobody would see
+
+var far: Dictionary = {}        # move -> Array of metres from his middle
+
+
+func _init(from: Dictionary = {}) -> void:
+	far = from if not from.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(PATH)) if FileAccess.file_exists(PATH) else {}
+
+
+## Metres from his middle the iron gets to someone `off` degrees round (to his left above 0) who is `half` degrees wide to each
+## side. A move that was never measured has no say: INF.
+func reach(move: String, off: float, half: float) -> float:
+	if not far.has(move):
+		return INF
+	var all: Array = far[move]
+	var best := 0.0
+	var a := off - half
+	while a <= off + half + 0.01:
+		var at := fposmod(a + 180.0, 360.0) / STEP
+		var i := int(at)
+		best = maxf(best, lerpf(all[i % all.size()], all[(i + 1) % all.size()], at - i))
+		a += maxf(1.0, half / 4.0)
+	return best + SPARE

@@ -436,6 +436,11 @@ func _swinging() -> bool:
 	return action in ["attack", "heavy_attack"]
 
 
+## How much longer the step of a blow is for whoever is `gap` metres before him.
+func _fits(_gap: float) -> float:
+	return 1.0
+
+
 func _move(stick: Vector2) -> void:
 	var held := facing
 	if _swinging():
@@ -451,7 +456,7 @@ func _move(stick: Vector2) -> void:
 		for f: Foe in around(pos + action_face * 1.0, 2.4):
 			gap = minf(gap, _flat(f.pos, pos) - f.radius)
 		if gap > 1.25:
-			_carry_him(action_face * float(spec["lunge"]) / 60.0)
+			_carry_him(action_face * float(spec["lunge"]) * _fits(gap) / 60.0)
 	super(stick)
 	_step_clear()
 	if _swinging():

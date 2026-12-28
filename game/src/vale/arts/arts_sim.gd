@@ -393,6 +393,8 @@ func reached(b: ArtBlow, tick: int) -> Array[Dead]:
 				on = b.passed(tick, d * b.reach / far, off, slack) or d < 0.1 and tick >= (b.first + b.last) / 2
 			_:
 				on = b.passed(tick, d * b.reach / far, 0.0, 0.0)
+		if on and b.shape != ArtBlow.Shape.WAVE and doing.art != null and _past_iron(String(doing.art.pose), f):
+			continue
 		if on and (b.through_stone != "" or _reaches(from, f)):
 			out.append(f as Dead)
 	return out

@@ -59,6 +59,7 @@ func _throw(beast: bool, what: String, times: int, ticks: int, away: float, turn
 	else:
 		for i: int in 3:
 			sim.kit.wear([&"headsmans_reap", &"guard_piercer", &"iron_verdict"][i], false, i)
+	sim.true_iron = Args.has("true-iron")
 	var view := ArtsView.new("reeve")
 	add_child(view)
 	view.setup(sim)
