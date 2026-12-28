@@ -30,6 +30,7 @@ var fists: float = 0.09              # metres a hand takes up
 var ankles: Vector3 = Vector3(0, 0.10, 0)   # from its sole
 var toes: float = 0.10               # and how far before its middle a foot ends
 var struck: float = 0.0              # 1 when just hit, falling to 0
+var footing: Footing = Footing.new() # what the ground under him does to his pose
 var hips: Transform3D
 var chest: Transform3D
 var head: Transform3D
@@ -147,15 +148,15 @@ func trunk(p: Dictionary) -> Array:
 	var hip := global_transform * Transform3D(_turn(p["hipr"]), p["hip"])
 	var breast := hip * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
 	var top := breast * Transform3D(_turn(p["headr"]), neck)
-	return _knees(p, hip, 0.09) + [[hip.origin, 0.17], [breast * Vector3(shoulders.x, shoulders.y - 0.05, 0), 0.11], [breast * Vector3(-shoulders.x, shoulders.y - 0.05, 0), 0.11], [top * Vector3(0, 0.10, 0.02), 0.15]]
+	return _knees(p, hip, 0.13) + [[hip.origin, 0.17], [breast * Vector3(shoulders.x, shoulders.y - 0.05, 0), 0.11], [breast * Vector3(-shoulders.x, shoulders.y - 0.05, 0), 0.11], [top * Vector3(0, 0.10, 0.02), 0.15]]
 
 
-## About where its knees will be.
+## About where its knees will be, once the ground has changed the pose as it did a tick ago.
 func _knees(p: Dictionary, hip: Transform3D, r: float) -> Array:
 	var out: Array = []
 	for s: Array in [["fl", 1.0], ["fr", -1.0]]:
-		var ankle := global_transform * ((p[s[0]] as Vector3) + ankles)
-		out.append([_elbow(hip * Vector3(s[1] * hip_wide, -0.08, 0), ankle, legs.x, legs.y, global_basis.z), r])
+		var ankle := global_transform * ((p[s[0]] as Vector3) + ankles) + Vector3(0, footing.rises(s[0], global_position.y), 0)
+		out.append([_elbow(hip * Vector3(s[1] * hip_wide, -0.08, 0) + Vector3(0, footing.off, 0), ankle, legs.x, legs.y, global_basis.z), r])
 	return out
 
 

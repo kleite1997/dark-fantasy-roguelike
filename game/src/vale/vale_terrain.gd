@@ -52,6 +52,12 @@ func road_near(at: Vector2) -> Vector2:
 	return best
 
 
+const HEEL: float = 0.30      # of a foot, behind the ankle
+const BROAD: float = 0.05     # metres: half its width
+const CLEAR: float = 0.02     # from a step it does not stand on
+const EDGE: float = 0.06      # metres of it that have to be on a step
+
+
 func _rise(at: Vector2, noise: FastNoiseLite) -> float:
 	var h := 3.5 + noise.get_noise_2d(at.x * 0.55, at.y * 0.55) * 15.0 + noise.get_noise_2d(at.x * 2.0 + 300.0, at.y * 2.0) * 2.5
 	var road := road_near(at)
@@ -293,6 +299,47 @@ func stopped_at(a: Vector3, b: Vector3, over: float = CHEST, wide: float = 0.0) 
 ## The same spot on whatever carries someone who stands at that height: a step, a terrace, or the bare ground.
 func on_top(p: Vector3, step: float = 1.0) -> Vector3:
 	return Vector3(p.x, floor_at(p, p.y, step), p.z)
+
+
+## What a sole finds here: [how high, which way is up, how far it has to move to stand well,
+## how high it has to be to touch nothing]. `forward` goes from the ankle to the
+## tip of the foot. Blocks count at their real size. A foot that has only its edge over a step is moved off it, one with
+## more is moved on, so that none stands on nothing. Tops above `reach` are walls.
+func footing(p: Vector3, forward: Vector3, reach: float) -> Array:
+	var h := height(p.x, p.z)
+	var up := slope(p.x, p.z)
+	var normal := Vector3(-up.x, 1.0, -up.y).normalized()
+	var moves := Vector3.ZERO
+	var over := h
+	var side := Vector3(forward.z, 0, -forward.x).normalized() * BROAD
+	for b: Dictionary in _near(p, 0):
+		if b["top"] > reach or b["top"] <= h:
+			continue
+		var d := Vector3(p.x - b["pos"].x, 0, p.z - b["pos"].z)
+		var on := -CLEAR       # how far the point of the sole that is deepest in lies from the edge
+		var out := Vector3.ZERO
+		for bit: Vector3 in [Vector3.ZERO, forward + side, forward - side, side - forward * HEEL, -side - forward * HEEL]:
+			var q := d + bit
+			var in_x: float = b["half"].x - absf(q.x)
+			var in_z: float = b["half"].y - absf(q.z)
+			if minf(in_x, in_z) > on:
+				on = minf(in_x, in_z)
+				out = Vector3(signf(q.x), 0, 0) if in_x < in_z else Vector3(0, 0, signf(q.z))
+			if bit == Vector3.ZERO and minf(in_x, in_z) > 0.0:
+				on = 9.0
+				break
+		if on <= -CLEAR:
+			continue
+		if on > 0.0:
+			over = maxf(over, b["top"])
+		if on < EDGE:
+			if forward != Vector3.ZERO:
+				moves += out * (on + CLEAR)
+			continue
+		moves -= out * maxf(0.0, EDGE * 1.6 - on)
+		h = b["top"]
+		normal = Vector3.UP
+	return [h, normal, moves, maxf(h, over)]
 
 
 ## Whether this very point is inside stone, or closer to it than `skin`.
