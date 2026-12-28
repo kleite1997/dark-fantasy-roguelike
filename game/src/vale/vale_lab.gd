@@ -13,8 +13,10 @@ extends Node3D
 ##   -- --stand=0,-84,0    where he stands and looks        -- --push=0:1                    the stick held that way
 ##   -- --colliders (or F3)   shows what is solid            -- --wall-log                    prints whoever stands in stone
 ##   -- --crowd=husk:5,cur:2   only these, round him, and awake
+##   -- --yard=stairs       the test yard: one of every wall, step and gap; names in YardTerrain
 ##   -- --alone             nobody else in the Vale
 ##   -- --bench=C:/fluid.txt   measures frames a second in six cases, writes them there and closes (ValeBench)
+##   -- --mask=him|foes     draws only those, on green: for measuring how well they stand out (tools/vale/contrast.py)
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
@@ -72,8 +74,9 @@ func _ready() -> void:
 	walls = WallSight.new()
 	add_child(walls)
 	walls.visible = Args.has("colliders")
+	walls.fight = Args.get_value("colliders") == "fight"
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "yard", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 	if Args.has("bench"):
 		var bench := ValeBench.new()
@@ -96,7 +99,7 @@ func _open(from_save: bool) -> void:
 			if b["id"] == Args.get_value("tree"):
 				for n: Dictionary in b["nodes"]:
 					owned.append(n["id"])
-	sim = ArtsSim.new(int(Args.get_value("seed", str(SEED))), owned)
+	sim = YardSim.new(SEED) if Args.has("yard") else ArtsSim.new(int(Args.get_value("seed", str(SEED))), owned)
 	if from_save and FileAccess.file_exists(SAVE):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if d is Dictionary:
@@ -121,6 +124,9 @@ func _open(from_save: bool) -> void:
 			away = Vector2(0, 1)
 		sim.yaw = rad_to_deg(atan2(away.x, away.y))
 		sim.facing = Vector3(-away.x, 0, -away.y)
+	if sim is YardSim:
+		var station := Args.get_value("yard")
+		(sim as YardSim).stand(station if YardTerrain.STATIONS.has(station) else "thick wall", false)
 	if Args.has("stand"):   # x,z,yaw
 		var o := Args.get_value("stand").split_floats(",")
 		sim.pos = sim.terrain.grounded(Vector3(o[0], 0, o[1]))
@@ -242,7 +248,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_:
 				hud.screen = "play"
 	elif key == KEY_F3:
-		walls.visible = not walls.visible
+		walls.turn_over()
 	elif key == KEY_M and hud.screen in ["play", "map"]:
 		hud.screen = "map" if hud.screen == "play" else "play"
 	elif key == KEY_E and hud.screen == "rest":
@@ -387,6 +393,8 @@ func _process(delta: float) -> void:
 	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
 	walls.draw(sim)
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
+	if Args.has("mask"):
+		view.only_bodies(cam, Args.get_value("mask") == "him")
 
 
 ## A step back for every one of them past the second, up to a quarter more.

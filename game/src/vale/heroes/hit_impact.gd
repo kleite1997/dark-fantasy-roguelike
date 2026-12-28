@@ -47,7 +47,7 @@ func _init() -> void:
 	m.size = Vector2(2, 2)
 	mesh = m
 	_mat.shader = preload("res://assets/shaders/vale_impact.gdshader")
-	_mat.render_priority = 127
+	_mat.render_priority = 126  # one under WallSight
 	material_override = _mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 16000.0

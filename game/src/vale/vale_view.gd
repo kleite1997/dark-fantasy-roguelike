@@ -13,7 +13,7 @@ var _back: DirectionalLight3D   # on bodies only, from behind them: a cold edge 
 var _on_layer: bool = false
 
 const BODIES: int = 1 << 9      # the layer of whoever is alive or was
-const BACK: float = 1.0
+const BACK: float = 0.7
 
 
 func vale() -> ValeSim:
@@ -21,7 +21,7 @@ func vale() -> ValeSim:
 
 
 func _make_set() -> HordeSet:
-	return ValeSet.new()
+	return YardSet.new() if sim.terrain is YardTerrain else ValeSet.new()
 
 
 func _foe_mesh(kind: String) -> ArrayMesh:
@@ -84,8 +84,22 @@ func _edge(cam: Camera3D) -> void:
 	_on_layer = true
 	for node: Node in find_children("*", "GeometryInstance3D", true, false):
 		var mat := (node as GeometryInstance3D).material_override as ShaderMaterial
-		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate"]:
+		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate", "vale_cloth"]:
 			(node as GeometryInstance3D).layers |= BODIES
+
+
+## For measuring: nothing but him, or nothing but the dead, on flat green.
+func only_bodies(cam: Camera3D, him: bool) -> void:
+	const ALONE: int = 1 << 11
+	for node: Node in find_children("*", "GeometryInstance3D", true, false):
+		var mat := (node as GeometryInstance3D).material_override as ShaderMaterial
+		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in (["vale_hero", "vale_plate", "vale_cloth"] if him else ["horde_foe"]):
+			(node as GeometryInstance3D).layers |= ALONE
+	cam.cull_mask = ALONE
+	if cam.environment == null:
+		cam.environment = Environment.new()
+		cam.environment.background_mode = Environment.BG_COLOR
+		cam.environment.background_color = Color.GREEN
 
 
 ## The light moves in small steps: a few times a second, more often while it is changing hands.

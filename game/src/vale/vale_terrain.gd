@@ -81,13 +81,7 @@ func _lay_out(map: Dictionary, rng: RandomNumberGenerator) -> void:
 
 ## Everything ValeSet builds by hand, at the size it is drawn. Added last, so the seed gives the same world as before.
 func _bodies() -> void:
-	var walls: Array[Dictionary] = blocks.filter(func(b: Dictionary) -> bool: return b["kind"] == "wall")
-	for b: Dictionary in walls:
-		for at: float in buttresses(b):
-			var along: bool = b["half"].x >= b["half"].y
-			var thin := minf(b["half"].x, b["half"].y) + 0.5
-			var o: Vector3 = b["pos"] + (Vector3(at, 0, 0) if along else Vector3(0, 0, -at))
-			_solid(o, Vector2(0.375, thin) if along else Vector2(thin, 0.375), b["base"], b["base"] + (b["top"] - b["base"]) * 0.66)
+	_buttressed()
 	# the chapel front: two towers, and the great door between them
 	for x: float in [-6.4, 6.4]:
 		_raised(Vector3(x, 0, -10.4), Vector2(1.85, 1.85), 11.0)
@@ -130,6 +124,17 @@ func _bodies() -> void:
 			for k: float in [0.25, 0.85, 1.45]:
 				var p: Vector3 = o["pos"] + (Vector3(1.0, 0.3, 0.4) + turn * Vector3(0, k, 0)).rotated(Vector3.UP, o["turn"])
 				_post(p, 0.36, 0.7)
+
+
+## The buttresses ValeSet puts against high walls.
+func _buttressed() -> void:
+	var walls: Array[Dictionary] = blocks.filter(func(b: Dictionary) -> bool: return b["kind"] == "wall")
+	for b: Dictionary in walls:
+		for at: float in buttresses(b):
+			var along: bool = b["half"].x >= b["half"].y
+			var thin := minf(b["half"].x, b["half"].y) + 0.5
+			var o: Vector3 = b["pos"] + (Vector3(at, 0, 0) if along else Vector3(0, 0, -at))
+			_solid(o, Vector2(0.375, thin) if along else Vector2(thin, 0.375), b["base"], b["base"] + (b["top"] - b["base"]) * 0.66)
 
 
 ## Where the buttresses of a wall stand along it. ValeSet draws them there.
