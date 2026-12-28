@@ -338,6 +338,7 @@ func _stand_at(bell: int) -> void:
 	last_bell = bell
 	pos = _open_ground(terrain.bells[bell]["pos"] + Vector3(0, 0, 2.6))
 	prev = pos
+	_sound = pos
 	vel = Vector3.ZERO
 
 
@@ -490,6 +491,8 @@ func _step_clear() -> void:
 			pos = _sound
 			vel.y = 0.0
 			on_ground = true
+			return
+		if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
 			return
 	_sound = pos
 

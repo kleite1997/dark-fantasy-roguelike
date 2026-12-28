@@ -2,7 +2,8 @@ class_name WallSight
 extends MeshInstance3D
 ## Shows what is solid: walls and posts near him in teal, the room each body takes up in white, red the moment one stands in
 ## stone. F3 in the game, or --colliders. F3 again (or --colliders=fight) adds what hurts: yellow while a blow is on its way,
-## red while it counts, for him and for them; where his middle has been; and over each head what it is doing. With --wall-log, every tick somebody stands in stone is printed.
+## red while it counts, for him and for them; where his middle has been; and over each head what it is doing. Not drawn:
+## the leap, the maul and the ultimate. With --wall-log, every tick somebody stands in stone is printed.
 
 const FAR: float = 22.0
 const WALL: Color = Color(0.25, 0.95, 0.85)
@@ -85,29 +86,61 @@ func _blows(sim: ValeSim) -> void:
 	_line(sim.pos + Vector3.UP, sim.pos + Vector3.UP + sim.facing * 1.2, PATH)
 	var arts := sim as ArtsSim
 	if arts != null and arts.doing.busy():
+		var by := arts._reach()
 		for b: ArtBlow in arts.doing.art.blows:
 			if arts.doing.tick > b.last:
 				continue
 			var c := BAD if arts.doing.tick >= b.first else COMING
 			match b.shape:
 				ArtBlow.Shape.SWEEP:
-					_arc(sim.pos, sim.action_face, b.reach, deg_to_rad(b.from_deg), deg_to_rad(b.to_deg), c)
+					_arc(sim.pos, sim.action_face, b.reach * by, deg_to_rad(b.from_deg), deg_to_rad(b.to_deg), c)
 				ArtBlow.Shape.LINE:
-					var side := sim.action_face.cross(Vector3.UP) * b.half_width
-					for s: float in [-1.0, 1.0]:
-						_line(sim.pos + side * s + Vector3.UP, sim.pos + side * s + sim.action_face * b.reach + Vector3.UP, c)
-					_line(sim.pos - side + sim.action_face * b.reach + Vector3.UP, sim.pos + side + sim.action_face * b.reach + Vector3.UP, c)
+					_lane(sim.pos, sim.action_face, b.reach * by, b.half_width, c)
 				_:
-					_ring(sim.pos + sim.action_face * b.ahead, b.reach, 0.3, c)
+					_ring(sim.pos + sim.action_face * b.ahead, b.reach * float(sim.stats["area"]), 0.3, c)
 	elif sim.action != "" and sim.action_t <= sim.action_hit + 1:
-		var spec := sim._blow_spec()
-		var half := deg_to_rad(float(spec["arc"])) * 0.5
-		_arc(sim.pos, sim.action_face, float(spec["reach"]), -half, half, BAD if sim.action_t >= sim.action_hit else COMING)
+		_blow(sim as ReeveSim, BAD if sim.action_t >= sim.action_hit else COMING)
+	for z: Dictionary in sim.zones:
+		_ring(z["pos"], z["r"], 0.3, BAD if z["t"] + 1 >= z["len"] else COMING)
 	for o: HordeSim.Foe in sim.foes:
 		var f := o as ValeSim.Dead
 		if f.state in ["windup", "strike"] and f.blow.has("arc"):
 			var half := deg_to_rad(float(f.blow["arc"])) * 0.5
-			_arc(f.pos, Vector3(f.face.x, 0, f.face.y), float(f.blow["reach"]), -half, half, BAD if f.state == "strike" else COMING)
+			_arc(f.pos, Vector3(f.face.x, 0, f.face.y), float(f.blow["reach"]) + 0.35, -half, half, BAD if f.state == "strike" else COMING)
+
+
+## His own blows, as the rules of each count them (_reap, _act and _haul of the sims).
+func _blow(sim: ReeveSim, c: Color) -> void:
+	if sim == null:
+		return
+	var spec := sim._blow_spec()
+	var reach := float(spec["reach"])
+	var arc := float(spec["arc"])
+	match sim.action:
+		"attack" when not sim.beast:
+			arc = 200.0 if sim.combo == 3 else arc
+		"attack" when sim.forked:
+			reach = ReeveSim.REAVE["reach"] * sim._reach()
+			arc = (360.0 if sim.has("third_swing") else 80.0) if sim.combo == 3 else float(ReeveSim.REAVE["arc"])
+		"attack", "heavy_attack":
+			reach *= sim.stats["area"] * sim.stats["scythe_area"]
+		"hew":
+			_lane(sim.pos, sim.action_face, ReeveSim.SPLIT.x, ReeveSim.SPLIT.y, c)
+			return
+		"chain":
+			_lane(sim.pos, sim.action_face, WerewolfSim.CHAIN, 0.1, c)
+			return
+		_:
+			return
+	_arc(sim.pos, sim.action_face, reach, -deg_to_rad(arc) * 0.5, deg_to_rad(arc) * 0.5, c)
+
+
+func _lane(foot: Vector3, way: Vector3, far: float, half: float, c: Color) -> void:
+	var side := way.cross(Vector3.UP) * half
+	var o := foot + Vector3.UP
+	_line(o - side, o - side + way * far, c)
+	_line(o + side, o + side + way * far, c)
+	_line(o - side + way * far, o + side + way * far, c)
 
 
 ## From `a` to `b` radians round `way`, as wide as `r`, at the height of a chest.

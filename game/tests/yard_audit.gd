@@ -4,12 +4,13 @@ extends SceneTree
 ##   stone    ticks his middle stands in stone            beyond   times a tick carried him through it
 ##   jumps    ticks he went further than any move goes    sunk     ticks his feet were under the floor
 ##   stuck    moves that never gave him back his hands    ends     after a change, a body that does not fit
+##   idle     a move that never began, or a throw that broke off: it proves nothing
 ##   godot --headless --path game --script res://tests/yard_audit.gd -- [--only=closet] [--tell]
 ## Fails (exit 1) if any is not zero.
 
 const MOVES: Array[String] = ["run", "jump", "dash", "light", "heavy", "third", "art1", "art2", "art3", "ultimate", "change", "block", "parry", "reel"]
 const GUARDS: Array[String] = ["block", "parry", "reel"]   # struck from behind the way he goes, so that what is there is at his back
-const WHAT: Array[String] = ["stone", "beyond", "jumps", "sunk", "stuck", "ends"]
+const WHAT: Array[String] = ["stone", "beyond", "jumps", "sunk", "stuck", "ends", "idle"]
 const FASTEST: float = 1.3          # metres in one tick: the chain pulls him at 0.9
 const CROSSED: Array[String] = ["passage", "door", "ramp", "stairs", "terraces", "gap", "pillar"]   # he must be able to run past these
 
@@ -42,7 +43,10 @@ func _initialize() -> void:
 						continue
 					for near: bool in [false, true]:
 						runs += 1
-						var got := _throw(sim, station, night, turn, move, near)
+						var got: Dictionary = _throw(sim, station, night, turn, move, near)
+						if not got.has("over"):   # also when a script error ended it
+							got["idle"] = 1
+							got["at"] = "nowhere"
 						for what: String in WHAT:
 							sum[what] += int(got.get(what, 0))
 							bad += int(got.get(what, 0))
@@ -54,7 +58,7 @@ func _initialize() -> void:
 		bad += 1 if past.contains("NOT") else 0
 		print("%-18s %s   the dead in stone %d%s" % [station, "  ".join(WHAT.map(func(w: String) -> String: return "%s %d" % [w, sum[w]])), dead, past])
 	print("%d runs, %d faults, his guard: %s" % [runs, bad, met])
-	quit(1 if bad > 0 else 0)
+	quit(1 if bad > 0 or runs == 0 else 0)
 
 
 ## The Sexton's scoop, the hardest blow a guard can take, from the other side of him than the stone; and what he does about it.
@@ -93,6 +97,7 @@ func _throw(sim: YardSim, station: String, night: bool, turn: float, move: Strin
 		sim.clock = sim._ends()[1 if night else 2] - 2
 	sim.gauge = 100.0
 	var hands_off := 0
+	var began := move in ["run", "jump", "change"]
 	for t: int in 320 if move == "change" else 130:
 		sim.hp = 100.0
 		sim.stamina = 100.0
@@ -108,6 +113,7 @@ func _throw(sim: YardSim, station: String, night: bool, turn: float, move: Strin
 		for e: Dictionary in sim.events:
 			if e["e"] in ["guarded", "parried", "guard_broken", "riposte", "shove"]:
 				met[e["e"]] = int(met.get(e["e"], 0)) + 1
+		began = began or sim.action != "" or sim.dash_t > 0 or sim.dark_t > 0 or sim.busy() or move in GUARDS and sim.guard.held
 		sim.events.clear()
 		var before: Dictionary = out.duplicate()
 		var gone := Vector2(sim.pos.x - sim.prev.x, sim.pos.z - sim.prev.z).length()
@@ -142,6 +148,8 @@ func _throw(sim: YardSim, station: String, night: bool, turn: float, move: Strin
 			if not land.fits(end, part.y - 0.08, 0.6):
 				out["ends"] = 1
 				out["at"] = end - sim.pos
+	if began:
+		out["over"] = true
 	return out
 
 
