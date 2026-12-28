@@ -93,9 +93,9 @@ Stable reference of the walks: commit `2f27f05` (the clips Keanu accepted with f
 His blows were shown to Keanu, no verdict yet; numbers estimated by hand.
 Bot with him, seeds 1, 2, 3, 5: four wins, after 1, 0, 0 and 1 deaths (the Pierced: three wins). Straight at the Sexton with no upgrades, 16 tries:
 man 5, wolf 1 (the Pierced: 0 and 0). Repeating one blow does not beat the Sexton or, but for the wolf's roll once in three, a Warden.
-**Impact frames** (branch `claude/project-thread-lzmak4`, 789b3e7; art direction approved by Keanu 2026-12-27, the polish has no verdict yet): `HitImpact`
-with five strengths (normal, heavy, critical, special, finisher), Hunter precise, wolf savage; numbers and method in `.claude/skills/game-feel/references/impact-frames.md`.
-334 tests and `tools/check_poc.py` pass (2026-12-28). The refined change is off unless `--change=refined`; Keanu chooses. Audit and open points: `audits/m1/2026-12-27-impact-frames-code-qa.md`.
+**Impacts** (branch `claude/project-thread-lzmak4`, phase 3 of Keanu's brief of 2026-12-28, no verdict yet): they live in the world (`src/vale/impact/`):
+wake, wound, sparks, drops, dust, cracks, light; tuned in `data/vale/impacts.json`. Method and numbers: `.claude/skills/game-feel/references/impact-frames.md`.
+Audit with findings fixed: `audits/m1/2026-12-28-impact-stage-code-qa.md`. The refined change is off unless `--change=refined`; Keanu chooses. Not measured: frame time on a real card.
 Not run: FPS on a real card, sound by ear.
 Audit: `audits/m1/2026-12-27-reeve-code-qa.md`; what was done about each finding is at its end. HeroReeve still extends `hero_gleaner.gd`,
 and the shroud needs `hero_martyr.gd` and `hero_vigil.gd`: those three cannot be stripped yet.

@@ -296,6 +296,7 @@ static func _only_the_two(host: Node, check: Callable) -> void:
 	for i: int in 5:
 		view.draw(1.0 / 60.0, 1.0, cam)
 	check.call("the struck stays on the iron while it holds", hangs > 0.2)
+	check.call("and hangs there a moment longer than the world is held", (view._jerks[struck.id] as HeroView.Jerk).hang > 1.9 / 60.0)
 	check.call("who is not in it goes on", view._drawn[walks.id].distance_to(walks.pos) > 0.1)
 	var before: Vector3 = view._drawn[walks.id]
 	walks.prev = walks.pos      # he stops short, in the game

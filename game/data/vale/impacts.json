@@ -46,7 +46,7 @@
 			"set": {}
 		},
 		"wolf": {
-			"times": {"sparks.many": 0.5, "sparks.cone": 1.3, "drops.many": 1.5, "drops.speed": 1.2, "drops.cone": 1.35, "dust.many": 1.5, "chips.many": 1.4, "recoil.lean": 1.2, "recoil.twist": 1.3, "jolt": 1.10, "wake.life": 1.2, "wake.wide": 0.9},
+			"times": {"sparks.many": 0.5, "sparks.cone": 1.3, "drops.many": 1.5, "drops.speed": 1.2, "drops.cone": 1.35, "dust.many": 1.5, "chips.many": 1.4, "recoil.lean": 1.2, "recoil.twist": 1.3, "jolt": 1.10, "wake.life": 1.2, "wake.wide": 0.9, "light.energy": 0.5},
 			"set": {"wound.marks": 3}
 		}
 	},
