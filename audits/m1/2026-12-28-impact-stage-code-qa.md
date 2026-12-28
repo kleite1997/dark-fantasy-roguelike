@@ -68,3 +68,9 @@ The probes ran in a copy under `/tmp/qa`; nothing was added to `game/`.
 
 ## Not checked
 Frame time on a real GPU, or against `70a83cc` (my comparison run was not valid). How it looks: stills only, no judgement of the art. Respawn and travel in a live run. `Comfort.shake` in the camera (not changed here). Save and load (not touched). Old replay fixtures were not played apart from the test suite; hold lengths changed on purpose, so Vale recordings made before this may play differently.
+
+## Answer (by the author, not re-audited)
+Fixed after this report: H1, M1 to M6, L1 to L5, L7. L6: `ground` now follows `Comfort.impact`; 40 % stays on purpose, so that a hit is still seen.
+M5: the howl has its old numbers and strokes back; its ink still comes in over 0.045 s. New tests: wake on the iron, wound on the struck and carried, claws, terrace, dust and cracks
+at a wall, pause, no leap when a bystander stops. Broken on purpose: no wake, wound on the hero, ground past a wall, bare height, pause; each made a test fail. The carried
+wound was not caught at first and its test was made stricter, not broken again. `hang` set to 0 and a hold that depends on drawing were not tried again.

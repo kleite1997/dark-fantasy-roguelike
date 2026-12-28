@@ -4,7 +4,7 @@ extends Node3D
 ## what happens to the ground. How much of each comes from an ImpactProfile. The picture itself is HitImpact's.
 
 const HUNTER: Array[Color] = [Color(0.95, 0.44, 0.34), Color(0.66, 0.05, 0.06), Color(0.16, 0.11, 0.12)]
-const WOLF: Array[Color] = [Color(0.70, 0.20, 0.16, 0.45), Color(0.40, 0.025, 0.04, 0.40), Color(0.08, 0.015, 0.03, 0.35)]   # alpha: how whole the band is to begin with
+const WOLF: Array[Color] = [Color(0.46, 0.075, 0.06, 0.45), Color(0.40, 0.025, 0.04, 0.40), Color(0.08, 0.015, 0.03, 0.35)]   # alpha: how whole the band is to begin with
 const OPEN: Array[Color] = [Color(1.0, 0.92, 0.80), Color(0.72, 0.07, 0.06), Color(0.14, 0.01, 0.02)]
 const SPARKS: Array[Color] = [Color(1.0, 0.93, 0.78), Color(1.0, 0.76, 0.42)]
 const BLOOD: Array[Color] = [Color(0.22, 0.008, 0.010), Color(0.13, 0.006, 0.009), Color(0.30, 0.014, 0.014)]
@@ -187,4 +187,4 @@ func draw(delta: float, where: Dictionary) -> void:
 	_lamp_t += delta
 	var k := minf(1.0, _lamp_t / _lamp_life)
 	_lamp.visible = k < 1.0
-	_lamp.light_energy = _lamp_much * pow(1.0 - k, 2.0)
+	_lamp.light_energy = _lamp_much * pow(1.0 - k, 2.0) * minf(1.0, _lamp_t / 0.04)      # at night a light that is there all at once is a flash

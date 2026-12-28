@@ -1,46 +1,44 @@
-# Impact frames in the Vale: what worked
+# Impacts in the Vale: what worked
 
-Read before changing `heroes/hit_impact.gd`, `assets/shaders/vale_impact.gdshader`, a hold, a shake or a blow's particles.
-Direction approved by Keanu on 2026-12-27; this polish of it still waits for his verdict.
+Read before changing `game/src/vale/impact/`, `heroes/hit_impact.gd`, `data/vale/impacts.json`, a hold, a shake or a blow's
+particles. Keanu's brief of 2026-12-28: nothing may look laid over the game. This version still waits for his verdict.
 
-## What was wrong first, so that it does not come back
-- A whole-screen filter that turns the picture into two flat tones and inverts them reads as a broken screen, not as a hit.
-- An even pale line round the figures reads as a selection outline. Light only the side that faces the contact point.
-- White flash on the struck hides who they are. Keep about 5% of it and tell the hit with a recoil the way of the blow.
-- Too weak is as wrong: thin strokes that begin inside the enemy's silhouette are never seen. Start them past the enemy.
-- The picture is linear in the shader: 50% ink looks like 25%. Judge on stills, not on the number.
+## Who does what
+| File | Part |
+| --- | --- |
+| `data/vale/impacts.json` | every number: a table by strength (1 to 5), then `forms` (man, wolf), then `blows` by art or event. `times` multiplies, `set` replaces, `like` borrows another blow's. Tune here; no code |
+| `impact/impact_profile.gd` | reads it: `ImpactProfile.of(strength, wild, blow)`, `.n("jolt")` |
+| `impact/impact_stage.gd` | what is in the world: `trail` (wake), `wound`, `ground` (cracks, dust), `glance` (iron on stone), the lamp |
+| `impact/impact_ribbons.gd`, `impact_spray.gd` | bands with a birth for each point; sparks, drops, dust, chips, stains, with gravity, walls and floors |
+| `heroes/hit_impact.gd` | how strong a blow may show (`book`), how long the world stops, and the little the picture itself does |
+| `heroes/hero_view.gd` | when: `_leave_wake`, `_open_wounds`, `_landed`, `_take_it`, bystanders |
 
-## The method
-1. One quad over the picture, spatial shader, depth + screen texture. Rebuild the world position and test it against upright
-   cylinders (hero, everyone within 14 m) and a capsule round the weapon: those pixels are never inked. Only the ground
-   and the walls behind them darken. An enemy about to strike must stay as clear as the one who was hit.
-2. The mark sits at the nearest points between the weapon and the enemy's axis, after the rig has moved this tick; the way is
-   that of the weapon's last tips, unless it is already being pulled back.
-3. Whole on its first frame, held a moment, then `(1 - x)^p`, a different `p` for ink, lines, contrast, bending and edge.
-   Strokes also wear thin and fly out fast, then slow. No dither at the end: nothing is left to cut off.
-4. Real time for the look (it goes on while the world is held); fight ticks for rest, crowd and hold. A hold that depends on
-   drawn time breaks replays. `book()` decides at the tick, `strike()` only draws.
+## Rules
+1. Where: the wake is laid from the places the iron, or each clawed hand, really was, tick by tick. The wound is at the nearest points
+   between weapon and body, lies on the body and goes with it. What flies leaves from there, the way the tips were going.
+2. The struck hangs on the iron some ticks longer than the world stops, then lets go, bent and turned by the side it came from.
+   The world stops for 1, 3, 4, 6, 9 ticks. Bystanders go on, drawn up to 0.15 s ahead with an eased offset, and let the
+   game catch up. Never someone winding up or striking: when and where he strikes must be true.
+3. The picture: no strokes, no white. It darkens for special and finisher only (at most 0.48), over 0.045 s. Only the
+   approved change keeps its old strokes and ink (`howled`, `driven`).
+4. Differences: man = crimson single wake, tight sparks, one cut. Wolf = three torn dark red strands, more blood and dust, three
+   gouges. A strength is told by hold, hang, shake, length of the wound and what the ground does, not by more light.
+5. Real time for the look; fight ticks for rest, crowd and hold. A hold that depends on drawn time breaks replays.
+6. Shake decays by its own rate per strength (`settle`). A stronger shake from elsewhere takes its own pace back.
 
-## Five strengths (`HitImpact`)
-| | normal | heavy | critical | special | finisher |
-| --- | --- | --- | --- | --- | --- |
-| seconds | 0.16 | 0.30 | 0.36 | 0.46 | 0.62 |
-| ink, most | 0 | 0.62 | 0.68 | 0.80 | 0.87 |
-| hold, ticks | 2 | 5 | 7 | 8 | 11 |
-| shake | 0.15 | 0.40 | 0.52 | 0.66 | 0.82 |
-| rest, ticks | 0 | 13 | 24 | 48 | 84 |
-
-- The finisher is only for the blow that ends a big one and the ultimate's last cut. A critical adds a second cut across.
-- One that still rests gives way to the next below. Each blow adds to `crowd`; with a full crowd ink, lines and hold go down
-  to about half, so ten enemies are not ten times as loud.
-- One big thing at a time: where there is an impact there is no wall of light, and embers were cut by half or more.
-
-## Two hands
-- Hunter: one clean cut, few straight strokes in a narrow fan, bone and black, 0.9 of the ink, 0.92 of the shake.
-- Wolf: three gouges of unequal length, bent, crooked red and black strokes leaning to one side, 1.25 of the reach.
+## What failed
+- Whole-screen filters, pale outlines, radial strokes, crescents hung in the air at a fixed angle: all read as graphics on glass.
+- Particles thrown in a ring from the middle of the enemy: they tell nothing of the blow.
+- A pale wake: from the normal camera by day it is not seen, and it is not his colour. Wide enough and crimson.
+- A light at full strength on its first frame, at night: +16% of the picture's light in one step. It now rises in 0.04 s.
+- `height()` for where things fall: they sink into terraces. Use `floor_at` / `on_top`. Clouds need the wall check too.
+- Offsets computed from this tick's velocity: they leap when he stops. Ease them. And do not let a pause count as a hold.
+- `ImmediateMesh` for the bands cost twice an `ArrayMesh` built from packed arrays.
 
 ## Checks
-- `tests/impact_test.gd`: curves, order of the five, crowd, same holds at any draw rate, off when Comfort is 0.
-- `tests/sync_test.gd`: on the tick a blow counts the iron is in the enemy, the mark on them, recoil and hold begin.
-- Films: `hero_demo.tscn --hero=reeve --cast=one --strength=1..5 --hour=day|night --near=5.2 --turn=62 --tilt=-10 --x=4 --z=9 --clean`.
-- To film the whole change use `--stand`: he may walk from two thirds of it on, and the bot does, so the end of either version never plays.
+- `run_tests.tscn -- --only=impact,sync,arts`: profiles, curves, walls and terraces, wake on the iron, wound on the struck, pause, holds
+  the same at any draw rate. Break the code on purpose once and see them fail.
+- Films: `arts_show.tscn --reel=`, same reel and eye before and after, step 2; `"plain": true` for the motion alone; also a take beside
+  a pillar, one with ten enemies, one from the normal camera (`"eye": [-12, -16, 6.2]`), and `--no-flash`.
+- Measure light: mean brightness of each frame, largest step between two within a take. Look at the frame that has it.
+- To film the whole change use `--stand`: he may walk from two thirds of it on.
