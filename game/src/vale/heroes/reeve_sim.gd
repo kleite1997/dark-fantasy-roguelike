@@ -19,6 +19,10 @@ const HEW: Vector2i = Vector2i(62, 30)            # length, when it lands
 const SPLIT: Vector3 = Vector3(6.2, 1.5, 62.0)    # how far on the ground splits, half how wide, what it does
 const GALLOPS: float = 4.6                        # faster than this it is on all fours and has only claws
 const UPRIGHT: Array[Vector2] = [Vector2(0.35, 0.35)]                       # its chest hangs ahead of its feet
+const LEANS: Array[Vector2] = [Vector2(0.5, 0.35)]                          # the man with his weight in a blow or a dodge
+const LEANING: Array[String] = ["attack", "heavy_attack", "skewer", "drive", "chain"]
+const ROLLS: Array[Vector2] = [Vector2(0.4, 0.4)]
+const LUNGES: Array[Vector2] = [Vector2(0.75, 0.35)]                        # and the wolf in one
 const ON_FOURS: Array[Vector2] = [Vector2(0.85, 0.3), Vector2(-0.5, 0.3)]   # muzzle and haunches: metres ahead, radius
 const WAITS: int = 200             # ticks before he can throw it again
 const PULLS: float = 0.9           # metres a tick at most, on his way to who is too heavy to come; walls are looked for first
@@ -80,9 +84,13 @@ func feeding() -> bool:
 func _length() -> Array[Vector2]:
 	if turn_t > 0 and wants_beast():   # it finds the room before it needs it
 		return UPRIGHT
-	if not beast or action == "wheel":
-		return []
-	if action == "" and dash_t == 0 and vel.slide(Vector3.UP).length() < GALLOPS or forked and action in ["attack", "hew"]:
+	if not beast:
+		return LEANS if dash_t > 0 or action in LEANING else []
+	if action == "wheel":
+		return ROLLS
+	if forked and action in ["attack", "hew"]:
+		return LUNGES
+	if action == "" and dash_t == 0 and vel.slide(Vector3.UP).length() < GALLOPS:
 		return UPRIGHT
 	return ON_FOURS
 

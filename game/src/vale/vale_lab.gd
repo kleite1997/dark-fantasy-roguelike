@@ -13,6 +13,7 @@ extends Node3D
 ##   -- --colliders (or F3)   shows what is solid            -- --wall-log                    prints whoever stands in stone
 ##   -- --crowd=husk:5,cur:2   only these, round him, and awake
 ##   -- --alone             nobody else in the Vale
+##   -- --bench=C:/fluid.txt   measures frames a second in six cases, writes them there and closes (ValeBench)
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
@@ -39,6 +40,7 @@ var _leaves: float = INF       # the tick of the change at which the camera goes
 var _front: float = 0.0        # the side it chose to stand on: kept to the end
 var _room: float = 0.0         # and how far off
 var _after: Array[Callable] = []   # what is said once the change is over
+var _rounds: String = ""    # ValeBench: who comes again when they are down
 var _keeps: bool = true   # write the world to disk
 
 
@@ -70,8 +72,12 @@ func _ready() -> void:
 	add_child(walls)
 	walls.visible = Args.has("colliders")
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
+	if Args.has("bench"):
+		var bench := ValeBench.new()
+		bench.lab = self
+		add_child(bench)
 
 
 func _match_pixels() -> void:
@@ -125,7 +131,7 @@ func _open(from_save: bool) -> void:
 	if Args.has("dropped"):
 		var ahead := Vector3(0, 0, -5.5).rotated(Vector3.UP, deg_to_rad(sim.yaw - 14.0))
 		sim.pile = {"pos": sim.terrain.grounded(sim.pos + ahead), "embers": 47, "relics": []}
-	if Args.has("bot"):
+	if Args.has("bot") or Args.has("bench"):
 		bot = ValeBot.new()
 		bot.branch = ValeBot.NODES.get(Args.get_value("tree", "reaper"), 0)
 		if Args.has("route"):
@@ -156,6 +162,18 @@ func _open(from_save: bool) -> void:
 	if not Args.has("bot") and not Args.has("at") and not Args.has("stand"):
 		hud.say(sim.vale().place(sim.here_name)["name"])
 		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
+
+
+## One of the fights ValeBench measures: he is whole, the hour is set, and whoever falls is replaced.
+func bench_case(hour: String, who: String) -> void:
+	_rounds = who
+	sim.set_hour(hour)
+	if sim is ReeveSim:
+		(sim as ReeveSim).become(hour == "night")
+	if who != "":
+		sim.pos = sim.terrain.grounded(Vector3(0, 0, 66))
+		sim.prev = sim.pos
+		sim.foes.clear()
 
 
 ## Only these stand round him, and they have seen him.
@@ -252,6 +270,10 @@ func _physics_process(_delta: float) -> void:
 		_hold -= 1
 		_late.append_array(cmds)
 		return
+	if Args.has("bench"):
+		sim.hp = 100.0
+		if _rounds != "" and sim.foes.size() <= 1:
+			_crowd(_rounds)
 	for i: int in _rush:
 		sim._pass_time()
 	sim.step(Replay.move_vector(), _late + cmds)
@@ -370,7 +392,7 @@ func _crowded() -> float:
 ## While his hands are not his own the camera goes round to his face, on the side the light is, and is back before he runs.
 func _look_at_the_change(heart: Vector3) -> void:
 	var at := sim.turn_len - sim.turn_t
-	var late: bool = (BodyChange as Script).get("refined") == true and (sim as WerewolfSim).wants_beast()   # that one ends with the wolf lifting its head
+	var late: bool = BodyChange.refined and (sim as WerewolfSim).wants_beast()   # that one ends with the wolf lifting its head
 	var leave: float = (sim as WerewolfSim).howl + (48.0 if late else 26.0)
 	if late and Replay.move_vector().length() > 0.2:   # he wants to go: the camera does not keep him
 		_leaves = minf(_leaves, maxf(at, (sim as WerewolfSim).howl + 26.0))

@@ -468,8 +468,14 @@ func _length() -> Array[Vector2]:
 
 
 func _go(by: Vector3, r: float, step: float) -> void:
+	var from := pos
 	pos = vale().travel(pos, by, r, step, on_ground)
 	_make_room(step)
+	var went := Vector2(pos.x - from.x, pos.z - from.z)
+	var meant := Vector2(by.x, by.z).length()
+	if meant > 0.0 and went.length() < meant * 0.35:   # stone takes the speed as well, or his legs go on running into it
+		var speed := went / meant * Vector2(vel.x, vel.z).length()
+		vel = Vector3(speed.x, vel.y, speed.y)
 
 
 ## A step down can bring the side of something within reach that was underfoot a moment ago.
@@ -484,7 +490,7 @@ func _make_room(step: float) -> void:
 		var end := pos + facing * part.x
 		var free := vale().push_out(end, part.y, step, false)
 		if not free.is_equal_approx(end):
-			var by := (free - end).limit_length(0.03 if turn_t > 0 else 0.25)   # while his body changes, nobody should see him slide
+			var by := (free - end).limit_length(0.03 if turn_t > 0 else 0.09 if action != "" else 0.25)   # while his body changes, nobody should see him slide
 			pos = vale().travel(pos, by, float(rules["player"]["radius"]), step, false)
 
 

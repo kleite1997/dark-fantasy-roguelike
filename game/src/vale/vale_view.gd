@@ -13,7 +13,7 @@ var _back: DirectionalLight3D   # on bodies only, from behind them: a cold edge 
 var _on_layer: bool = false
 
 const BODIES: int = 1 << 9      # the layer of whoever is alive or was
-const BACK: float = 1.5
+const BACK: float = 1.0
 
 
 func vale() -> ValeSim:
@@ -42,7 +42,7 @@ func setup(p_sim: HordeSim) -> void:
 		m.set_shader_parameter("grime", 1.0)
 		m.set_shader_parameter("heat", 1.5)
 	_back = DirectionalLight3D.new()
-	_back.light_color = Color(0.60, 0.72, 1.0)
+	_back.light_color = Color(0.56, 0.72, 0.95)
 	_back.light_cull_mask = BODIES
 	_back.light_volumetric_fog_energy = 0.0
 	_back.light_specular = 0.0
@@ -84,7 +84,7 @@ func _edge(cam: Camera3D) -> void:
 	_on_layer = true
 	for node: Node in find_children("*", "GeometryInstance3D", true, false):
 		var mat := (node as GeometryInstance3D).material_override as ShaderMaterial
-		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate", "vale_cloth"]:
+		if mat != null and mat.shader != null and mat.shader.resource_path.get_file().get_basename() in ["horde_foe", "vale_hero", "vale_plate"]:
 			(node as GeometryInstance3D).layers |= BODIES
 
 

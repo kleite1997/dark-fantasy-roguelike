@@ -66,7 +66,7 @@ static func _shapes(check: Callable) -> void:
 			thin = thin and at.z > -2.9 and at != Vector3.INF
 			at = _push(_yard(night, [[0.0, -3.0, 5.0, 0.4, 4.0], [3.0, 0.0, 0.4, 5.0, 4.0]]), what, Vector2(0.7, 0.7))
 			corner = corner and at.z > -2.6 and at.x < 2.6
-			at = _push(_yard(night, [], [[0.05, -3.0, 0.6]]), what, Vector2(0, 1), 160)
+			at = _push(_yard(night, [], [[0.05, -3.0, 0.6]]), what, Vector2(0, 1), 200)   # long enough for heavy blows one after the other, which hold him
 			pillar = pillar and at.z < -4.0 and at != Vector3.INF     # he slides round it instead of sticking to it
 			at = _push(_yard(night, [[-0.95, -3.0, 0.3, 3.0, 4.0], [0.95, -3.0, 0.3, 3.0, 4.0]]), what)
 			tight = tight and at != Vector3.INF
