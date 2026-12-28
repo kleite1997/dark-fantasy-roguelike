@@ -43,3 +43,4 @@ Direction approved by Keanu on 2026-12-27; this polish of it still waits for his
 - `tests/impact_test.gd`: curves, order of the five, crowd, same holds at any draw rate, off when Comfort is 0.
 - `tests/sync_test.gd`: on the tick a blow counts the iron is in the enemy, the mark on them, recoil and hold begin.
 - Films: `hero_demo.tscn --hero=reeve --cast=one --strength=1..5 --hour=day|night --near=5.2 --turn=62 --tilt=-10 --x=4 --z=9 --clean`.
+- To film the whole change use `--stand`: he may walk from two thirds of it on, and the bot does, so the end of either version never plays.
