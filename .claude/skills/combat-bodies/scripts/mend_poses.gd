@@ -141,6 +141,7 @@ func _play(id: String) -> Array:
 			_tick(String(from[0]), float(t))
 	var out: Array = []
 	var last := int((rig.moves[id] as Keyed).last)
+	var before: Array = []
 	for t: int in range(1, last + 20):
 		_tick(id if t <= last else "", float(t) if t <= last else 0.0)
 		var limbs := Anatomy.limbs(rig)
@@ -153,6 +154,16 @@ func _play(id: String) -> Array:
 		for one: Array in Anatomy.strained(rig):
 			if not String(one[0]).begins_with("knee"):
 				bad += absf(float(one[1]) - float(one[2])) * (0.0005 if String(one[0]).begins_with("wrist") else 0.0025)
+		var trunk := Anatomy.trunk(rig)
+		if not before.is_empty():      # what is seen between two ticks counts too
+			var half := {}
+			for limb: String in limbs:
+				half[limb] = [(limbs[limb][0] as Vector3).lerp(before[0][limb][0], 0.5), (limbs[limb][1] as Vector3).lerp(before[0][limb][1], 0.5)]
+			var iron: Array = [] if pole.is_empty() or before[2].is_empty() else [(pole[0] as Vector3).lerp(before[2][0], 0.5), (pole[1] as Vector3).lerp(before[2][1], 0.5)]
+			for c: Array in Anatomy.among(half, before[1], iron, 0.03):
+				if not (c[0].get_slice("_", 0) in ["thigh", "shin", "hock"] and c[1].get_slice("_", 0) in ["thigh", "shin", "hock"]):
+					bad += (float(c[2]) - 0.03) * 0.5
+		before = [limbs, trunk, pole]
 		var low := 0.0
 		for p: Vector3 in ([pole[0], pole[1]] if not pole.is_empty() else []):
 			low += maxf(0.0, 0.015 - p.y)
@@ -178,7 +189,7 @@ func _cost(now: Array, was: Array) -> float:
 			for k: int in [2, 3]:
 				for e: int in 2:
 					var rough: float = ((a[k][e] as Vector3) - (now[i - 1][k][e] as Vector3) * 2.0 + now[i - 2][k][e]).length()
-					sum += maxf(0.0, rough - _rough * 1.1) * 0.6
+					sum += maxf(0.0, rough - _rough * 1.05) * 1.5
 	return sum
 
 
@@ -192,12 +203,15 @@ static func _inside(run: Array) -> float:
 func _mend(id: String, source: Array) -> Dictionary:
 	var keys: Array = source[1]
 	_teach(id, keys)
+	Clearance.asked = "off"        # how hard elbows and hands change pace as he was drawn: the measure for every correction
+	var drawn := _play(id)
+	Clearance.asked = "all"
 	var was := _play(id)
 	_rough = 0.0
-	for i: int in range(2, was.size()):
+	for i: int in range(2, drawn.size()):
 		for k: int in [2, 3]:
 			for e: int in 2:
-				_rough = maxf(_rough, ((was[i][k][e] as Vector3) - (was[i - 1][k][e] as Vector3) * 2.0 + was[i - 2][k][e]).length())
+				_rough = maxf(_rough, ((drawn[i][k][e] as Vector3) - (drawn[i - 1][k][e] as Vector3) * 2.0 + drawn[i - 2][k][e]).length())
 	var first := _inside(was)
 	var last: float = (rig.moves[id] as Keyed).last
 	if first < 0.05:
