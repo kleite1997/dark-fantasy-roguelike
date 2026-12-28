@@ -306,6 +306,37 @@ func inside(p: Vector3, skin: float = 0.0) -> bool:
 	return false
 
 
+## The way out of the stone that a ball at `p` is in, sideways, to the side `mid` is on; the deepest of them if there are more.
+## What is no higher than `step` above the feet of `mid` does not count.
+func off_stone(p: Vector3, r: float, mid: Vector3, step: float = 0.0) -> Vector3:
+	var out := Vector3.ZERO
+	var deep := 0.0
+	for b: Dictionary in _near(p, 0):
+		if p.y > b["top"] or p.y < b["base"] or b["top"] <= mid.y + step:
+			continue
+		var h: Vector2 = b["half"]
+		var d := Vector2(p.x - b["pos"].x, p.z - b["pos"].z)
+		if absf(d.x) >= h.x + r or absf(d.y) >= h.y + r:
+			continue
+		var m := Vector2(mid.x - b["pos"].x, mid.z - b["pos"].z)
+		var x := h.x + r - d.x * signf(m.x) if absf(m.x) > h.x else INF   # only faces his middle is in front of
+		var y := h.y + r - d.y * signf(m.y) if absf(m.y) > h.y else INF
+		var least := minf(x, y)
+		if least < INF and least > deep:
+			deep = least
+			out = Vector3(signf(m.x) * x, 0, 0) if x <= y else Vector3(0, 0, signf(m.y) * y)
+	for o: Dictionary in _near(p, 1):
+		if o["kind"] not in ["pillar", "post"] or p.y > o["pos"].y + float(o.get("tall", 2.4)):
+			continue
+		var d := Vector2(p.x - o["pos"].x, p.z - o["pos"].z)
+		var much: float = o["r"] + r - d.length()
+		if much > deep:
+			var way := d.normalized() if d.length() > 0.02 else Vector2(mid.x - o["pos"].x, mid.z - o["pos"].z).normalized()
+			deep = much
+			out = Vector3(way.x, 0, way.y) * much
+	return out
+
+
 func _chest(at: Vector3) -> void:
 	var p := grounded(at)
 	p.y = floor_at_any(p)

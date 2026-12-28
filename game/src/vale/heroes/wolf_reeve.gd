@@ -12,6 +12,7 @@ const BOWED: Dictionary = {"hip": Vector3(0.02, 0.985, -0.13), "hipr": Vector3(1
 	"hl": Vector3(0.48, 0.66, 0.34), "hr": Vector3(-0.54, 0.64, 0.16), "fl": Vector3(0.33, 0, 0.16), "fr": Vector3(-0.38, 0, -0.10)}
 const GRASP: Vector3 = Vector3(0, -0.108, 0.040)   # where in the shut hand the pole lies
 const POINTS: float = 0.80      # from where the hand is on it to the points, as in the man's
+const END: float = 1.24         # and to the other end
 const RUNS: float = 0.46        # how far the pole has run out through its hand while it drags
 ## The fork in one hand, held by its end. It hangs there, and then all of it goes: the iron comes round and drags the body
 ## after it, further than anyone who meant to stay on his feet would let it.
@@ -87,6 +88,7 @@ const GALLOPS: Dictionary = {
 	"lope": {"beats": [0.0, 0.12, 0.38, 0.50], "long": Vector2(1.5, 0.22), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.42, "near": 0.33, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
 	"bound": {"beats": [0.0, 0.09, 0.44, 0.54], "long": Vector2(1.6, 0.27), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.45, "near": 0.40, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
 static var FORKED: Dictionary = {"reave_a": Vector2i(6, 15), "reave_b": Vector2i(6, 15), "reave_c": Vector2i(6, 12), "hew": Vector2i(24, 32)}   # moves made with the fork, and from when to when it cuts
+static var CARRIES: Dictionary = {}   # moves in which its hand lays the iron on its back (z < 0) or takes it from there: from which tick to which it changes hold
 const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
 const LONG: float = 0.40        # and the waist, drawn in while it stands, lets go
 const IN: float = 0.05
@@ -159,6 +161,7 @@ var armed: float = 0.0      # 0 the fork is across its back, 1 it is in its hand
 var fork: Transform3D       # where it is; its points are at -y
 var _hands: Array[Mesh] = []   # the right one open, and shut round the pole
 var _way: Vector3 = Vector3.DOWN
+var _grips: Dictionary = {}    # the pose as it is drawn now: where the pole is held and pointed
 var fury: float = 0.0       # 0 it stalks and has itself in hand, 1 it fights and something else has
 var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
 var _jolt_at: int = 60
@@ -185,6 +188,10 @@ func _measure() -> void:
 	hock = 0.46
 	hock_lean = 31.0
 	arms = Vector2(0.485, 0.425)
+	fists = 0.24
+	toes = 0.20
+	gives = 0.45
+	ankles = Vector3(0, 0.40, -0.24)
 	shoulders = Vector3(0.245, 0.350, 0.010)
 	neck = Vector3(0, 0.455, 0.020)
 	neck_long = 0.250
@@ -237,7 +244,12 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
 	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
 	var free := busy and not FORKED.has(move) or _down or prone > 0.45 or dashing > 0.0
-	armed = move_toward(armed, 0.0 if free or bare else 1.0, 1.0 / (4.0 if busy else 10.0))
+	var armed_was := armed
+	armed = move_toward(armed, 0.0 if free or bare else 1.0, 1.0 / (8.0 if busy else 10.0))
+	if CARRIES.has(move):
+		var when: Vector3 = CARRIES[move]
+		var k := clampf((t - when.x) / (when.y - when.x), 0.0, 1.0)
+		armed = minf(armed_was, 1.0 - k) if when.z < 0.0 else k
 	var shut := armed > 0.55
 	(_parts["fist_r"] as MeshInstance3D).mesh = _hands[1 if shut else 0]
 	for one: Node3D in _digits["_r"]:
@@ -502,6 +514,7 @@ func _rag(lengths: Array, a0: float, a1: float, dye: Color, out: float) -> void:
 
 
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
+	_grips = p
 	super(p, move, t, floor_y)
 	for side: String in ["_l", "_r"]:
 		_hand(side, move)
@@ -509,6 +522,16 @@ func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 		pinned = 1.0 - smoothstep(160.0, 178.0, t)
 	elif not bare:
 		pinned = move_toward(pinned, 0.0, 0.05)
+
+
+func _yield_pole(p: Dictionary, move: String, t: float) -> void:
+	if not FORKED.has(move):
+		return
+	room.cuts = t >= FORKED[move].x and t <= FORKED[move].y
+	var next: Dictionary = (moves[move] as Keyed).at(t + BodyRoom.AHEAD) if t < (moves[move] as Keyed).last - BodyRoom.AHEAD else {}
+	room.hold(self, p, next, "aim", "out", POINTS, END)
+	var both: float = p.get("both", 0.0)   # the other hand goes where the pole goes
+	p["hl"] = (p["hl"] as Vector3).lerp((p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * ArtPose.LOWER, both)
 
 
 func dress(floor_y: float) -> void:
@@ -619,7 +642,7 @@ func _take(floor_y: float) -> void:
 		_parts["sword"].global_transform = back
 		return
 	var here := global_transform.basis.orthonormalized()
-	var out: float = _last.get("out", RUNS)
+	var out: float = _grips.get("out", RUNS)
 	var want := Vector3.ZERO
 	var fist: Node3D = _parts["fist_r"]
 	var wrist := fist.global_position
@@ -628,9 +651,11 @@ func _take(floor_y: float) -> void:
 	var down := clampf((wrist.y - floor_y - 0.17) / (POINTS + out), 0.0, 0.95)
 	want = level * sqrt(1.0 - down * down) + Vector3.DOWN * down
 	var quick := 0.22
-	if FORKED.has(_doing):
-		want = (here * (_last["aim"] as Vector3)).normalized()
+	if FORKED.has(_doing) or CARRIES.has(_doing):
+		want = (here * (_grips["aim"] as Vector3)).normalized()
 		quick = clampf(_at / 5.0, 0.30, 1.0)
+	elif room != null:   # let down, it is dragged round what stands beside it
+		want = room.turned(wrist, want, POINTS + out, END - out)
 	_way = _way.slerp(want, quick).normalized() if _way.dot(want) > -0.98 else want
 	# the hand shuts across the pole, its back turned out
 	var arm: Vector3 = (_parts["fore_r"].global_position - wrist).normalized()
@@ -642,7 +667,7 @@ func _take(floor_y: float) -> void:
 	var flat := here * Vector3(0, 1, 0)
 	var side := _way.cross(flat).normalized()
 	var held := Transform3D(Basis(side, -_way, side.cross(-_way)), fist.global_transform * GRASP + _way * out)
-	fork = Transform3D(Basis(back.basis.get_rotation_quaternion().slerp(held.basis.get_rotation_quaternion(), k)), back.origin.lerp(held.origin, k)).scaled_local(Vector3.ONE * lerpf(0.80, 1.0, k))
+	fork = Transform3D(Basis(back.basis.get_rotation_quaternion().slerp(held.basis.get_rotation_quaternion(), k)), back.origin.lerp(held.origin, k) + (chest.basis.z * -0.16 - chest.basis.x * 0.20) * sin(PI * k) * minf(1.0, back.origin.distance_to(held.origin) * 1.5)).scaled_local(Vector3.ONE * lerpf(0.80, 1.0, k))
 	_parts["sword"].global_transform = fork
 
 
@@ -668,7 +693,9 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
 	if on > 0.0 and from.distance_to(wrist) > most:
 		wrist = from + (wrist - from).normalized() * most
-	var elbow := _elbow(from, wrist, arms.x, arms.y, global_basis * Vector3(s * lerpf(0.45, IN, on), 0.05, -1.0))   # galloping the elbows keep in, between the knees
+	var bends: Vector3 = _grips.get("e" + side[1], Vector3(s * 0.45, 0.05, -1.0))
+	bends.x = lerpf(bends.x, s * IN, on)
+	var elbow := _elbow(from, wrist, arms.x, arms.y, global_basis * bends)   # galloping the elbows keep in, between the knees
 	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
 	_parts["upper" + side].global_transform = _hang(from, elbow, front)

@@ -420,6 +420,9 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_head_v = _head_v * 0.72 + ((p["headr"] as Vector3) - _head_at) * (0.085 if move in ["draw_long", ""] else 0.16)   # the head comes after, and swings past a little
 	_head_at += _head_v
 	p["headr"] = _head_at
+	if room != null:
+		room.fit(self, p)
+		_yield_pole(p, move if playing else "", t)
 	hips = global_transform * Transform3D(_turn(p["hipr"]), p["hip"])
 	chest = hips * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
 	head = chest * Transform3D(_turn(p["headr"]), neck)
