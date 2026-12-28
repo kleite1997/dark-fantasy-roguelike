@@ -259,3 +259,5 @@ Godot examples tested headless on 4.7.2 and 4.8 on 2026-12-14. Unity code needs 
   (see `art_vfx.gd` and the shake in `art_lab.gd`). The camera is 3D: use `h_offset` / `v_offset`.
 - Pixel sprites are not scaled by tweens: squash, stretch and smears are drawn frames.
 - After a change, run `python tools/check_poc.py --godot <path-to-godot>`.
+- The Vale (`game/src/vale/`): read `references/impact-frames.md` before touching impacts, holds, shakes or hit particles. There
+  one place gives all three (`HeroView._landed`); do not set `shake` or `hold` beside it for a blow that hits.
