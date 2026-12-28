@@ -7,7 +7,7 @@ const PATH := "res://assets/audio/vale/%s.ogg"
 const SETTINGS := "user://settings.cfg"
 const EAR := 20  # world sounds at once
 ## Files with takes: name -> how many.
-const TAKES: Dictionary = {"swing": 3, "hit": 3, "hit_iron": 2, "step": 4, "warn_husk": 2, "swipe": 2, "ember": 3}
+const TAKES: Dictionary = {"swing": 3, "hit": 3, "hit_iron": 2, "step": 4, "warn_husk": 2, "swipe": 2, "ember": 3, "guard": 2}
 ## Measured on the filmed fights: music sits about 8 dB under the blows.
 const TRIM: Dictionary = {"World": -5.0, "Music": 5.0}
 const IRON: Array[String] = ["bearer", "warden"]
@@ -267,21 +267,19 @@ func tell(events: Array[Dictionary]) -> void:
 				if e["opens"] and b.mark in [ArtBlow.Mark.CRACK, ArtBlow.Mark.DOWN]:
 					play("slam", null, b.weight - 2.0)
 			"guarded":
-				play("hit_iron", at, 2.0)
+				play("guard", at, clampf(float(e["force"]) * 0.12 - 3.0, -2.0, 4.0))
 			"parried":
-				play("hit_iron", at, 6.0)
-				play("glint", null, 3.0)
+				play("parry", at, 3.0)
 			"guard_broken":
-				play("hit_heavy", null, 4.0)
-				play("broken", at, 4.0)
+				play("guard_break", at, 4.0)
 			"riposte":
-				play("swing_heavy", null, 3.0)
-				if e["hit"]:
-					play("hit_heavy", at, 3.0)
-			"shove":
 				play("swing", null, 4.0)
 				if e["hit"]:
-					play("hit_iron", at, 3.0)
+					play("hit_heavy", null, 3.0)
+			"shove":
+				play("swing", null, 1.0)
+				if e["hit"]:
+					play("guard", null, 3.0)
 			"broke_off":
 				play("broken", at, 3.0)
 			"reaved":

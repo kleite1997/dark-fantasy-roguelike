@@ -128,21 +128,7 @@ func tell(events: Array[Dictionary]) -> int:
 			hold = maxi(hold, _show_blow(e, events))
 		elif e["e"] == "broke_off":
 			stage.glance(e["pos"] + Vector3.UP * 1.3, Vector3.UP, false)
-		elif e["e"] in ["guarded", "parried", "guard_broken"]:
-			hold = maxi(hold, _show_guard(e))
-		elif e["e"] in Guard.ANSWERS and e["hit"]:
-			hold = maxi(hold, _landed(HitImpact.HEAVY if e["e"] == Guard.RIPOSTE else HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.2))
 	return hold
-
-
-## Iron on wood. What is seen of it is small and where it happened; the bodies say the rest.
-func _show_guard(e: Dictionary) -> int:
-	var dir: Vector3 = e["dir"]
-	var hard := clampf(float(e["force"]) / 40.0, 0.25, 1.2)
-	stage.glance(e["pos"], dir if e["e"] == "guarded" else dir.cross(Vector3.UP) * 0.6 + Vector3.UP, false)
-	shake = maxf(shake, (0.16 if e["e"] == "parried" else 0.30 if e["e"] == "guarded" else 0.6) * hard)
-	shake_way = dir
-	return {"parried": 5, "guarded": 2, "guard_broken": 7}[e["e"]]
 
 
 ## Whoever was parried stands open: the arm that struck is thrown up again, and the body goes round after it.

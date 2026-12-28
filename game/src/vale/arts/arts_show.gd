@@ -3,7 +3,7 @@ extends "res://src/vale/vale_lab.gd"
 ## The rules and the bodies are the game's own; only the camera and the staging are not.
 ##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
 ## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
-##   "foes": [["husk", ahead, aside]], "alive": false, "slow": 1, "plain": false, "at": [x, z, degrees], "ahead": metres before him it looks at}
+##   "foes": [["husk", ahead, aside]], "alive": false, "tires": false, "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "at": [x, z, degrees], "ahead": metres before him it looks at}
 
 var _reel: Array = []
 var _take: Dictionary = {}
@@ -87,7 +87,12 @@ func _physics_process(_delta: float) -> void:
 	if not _take.get("alive", false):   # they stay where they were put
 		for f: HordeSim.Foe in sim.foes:
 			(f as ValeSim.Dead).wait = 100000
-	sim.stamina = 100.0
+	if not _take.get("tires", false):
+		sim.stamina = 100.0
+	var now: Array = (_take.get("strikes", {}) as Dictionary).get(str(t), [])
+	if not now.is_empty():
+		var f := sim.foes[int(now[0])] as ValeSim.Dead
+		sim._begin(f, sim.rules["foes"][f.kind]["blows"][int(now[1])])
 	sim.step(Vector2.ZERO, [{"do": does[str(t)]}] if does.has(str(t)) else [])
 	_hold = view.tell(sim.events)
 	sound.tell(sim.events)

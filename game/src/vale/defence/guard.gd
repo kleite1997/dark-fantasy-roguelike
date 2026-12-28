@@ -162,7 +162,7 @@ func _parried(sim: ArtsSim, f: ValeSim.Dead, e: Dictionary, opens: bool) -> void
 	sim._spend(float(p["stamina"]))
 	sim._charge(float(p["gauge"]))
 	sim._start(PARRY, int(p["length"]), int(p["free"]))
-	sim.events.append(e.merged({"e": "parried", "opens": opens}))
+	sim.events.append(e.merged({"e": "parried", "opens": opens, "side": Vector3.UP.cross(sim.action_face)}))   # out past his left shoulder
 	if not opens:   # too heavy to turn aside: he gives way with it and that is all
 		_shoves = (e["dir"] as Vector3) * n("push") * float(e["force"]) * 0.4
 		sim._to(f, "recover")

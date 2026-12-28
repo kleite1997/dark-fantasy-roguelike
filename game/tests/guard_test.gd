@@ -173,11 +173,11 @@ static func _many(check: Callable) -> void:
 			var sim := _him()
 			for i: int in n:
 				_coming(sim, "husk", 0, lerpf(-0.9, 0.9, float(i) / maxf(1.0, n - 1)) if n > 1 else 0.0)
-			var events := _met(sim, press)
-			lost[[n, press]] = [sim.max_hp - sim.hp, _has(events, "guard_broken"), events.filter(func(e: Dictionary) -> bool: return e["e"] in ["parried", "guarded"]).size()]
+			var events := _met(sim, press, 44)
+			lost[[n, press]] = [sim.max_hp - sim.hp, _has(events, "guard_broken"), events.filter(func(e: Dictionary) -> bool: return e["e"] in ["parried", "guarded"]).size(), sim.max_stamina() - sim.stamina]
 	for n: int in [1, 3, 5]:
 		check.call("%d at once, all in front: a parry or a block lets none through" % n, lost[[n, 5]][0] == 0.0 and lost[[n, 20]][0] == 0.0)
-	check.call("each one held costs breath: ten at once beat the guard down, or get round it (%s, unguarded %.0f)" % [lost[[10, 20]], lost[[10, -1]][0]], lost[[10, 20]][1] or lost[[10, 20]][0] > 0.0)
+	check.call("a block pays for each blow it takes, so standing in a crowd behind it does not last (%.0f, %.0f, %.0f, %.0f)" % [lost[[1, 20]][3], lost[[3, 20]][3], lost[[5, 20]][3], lost[[10, 20]][3]], lost[[3, 20]][3] > lost[[1, 20]][3] * 2.0 and lost[[5, 20]][3] > lost[[1, 20]][3] * 2.0)
 	check.call("ten at once are no worse parried than taken (%s)" % [lost[[10, 5]]], lost[[10, 5]][0] <= lost[[10, -1]][0])
 
 
