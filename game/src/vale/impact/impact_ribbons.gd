@@ -15,7 +15,8 @@ class Band:
 	var tones: Array[Color] = []          # fresh, going, gone
 	var pointed: bool = true              # narrow at both ends
 	var bound: int = -1                   # id of whoever carries it
-	var carried: Vector3 = Vector3.ZERO   # how far he has taken it
+	var stood: Vector3 = Vector3.ZERO     # where he was when he got it
+	var carried: Vector3 = Vector3.ZERO   # how far he has taken it since
 
 var bands: Array[Band] = []
 var clock: float = 0.0

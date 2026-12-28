@@ -1,7 +1,7 @@
 shader_type spatial;
 // A blow landing, drawn over the finished picture. Depth tells whose each pixel is: the ones who fight keep their own
 // colours and are lit from where the iron lands, and only what is behind them darkens. Nothing is drawn on it: what flies or
-// glows is in the world (ImpactStage). Each uniform from `ink` on has a curve of its own (HitImpact).
+// glows is in the world (ImpactStage). Only the change, which was approved with them, keeps its strokes (`lines`). Each uniform from `ink` on has a curve of its own (HitImpact).
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never, depth_test_disabled;
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
 uniform sampler2D depth : hint_depth_texture, filter_nearest;
@@ -16,11 +16,17 @@ uniform float ink = 0.0;            // how dark what is behind them gets
 uniform float contrast = 0.0;
 uniform float bend = 0.0;
 uniform float edge = 0.0;           // the light of the blow on whoever is near, on the side it falls from
+uniform vec3 bone : source_color = vec3(0.90, 0.84, 0.74);
+uniform float lines = 0.0;          // strokes out of him all round
+uniform float thin = 0.0;           // 0 as they were made, 1 worn away
+uniform float age = 0.0;            // how far they have flown
 uniform vec4 who[14];                // feet, and how wide
 uniform float tall[14];
 uniform int many = 0;
 uniform vec3 iron_a;
 uniform vec3 iron_b;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + 1.0) * 43758.5453); }
 
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 
@@ -64,8 +70,19 @@ void fragment() {
 		}
 	} else {
 		float hot = smoothstep(0.35, 0.9, max(c.r, max(c.g, c.b)) - min(c.g, c.b) * 0.4);   // fires and the mark of the blade burn through
-		vec3 drawn = mix(night, blood * 0.10, smoothstep(0.04, 0.35, light) * 0.5) + c * 0.22;   // darker, and still the same place
+		float old = step(0.001, lines);
+		vec3 drawn = mix(night, blood * mix(0.10, 0.22, old), smoothstep(0.04, 0.35, light) * 0.5) + c * mix(0.22, 0.07, old);   // darker, and still the same place
 		c = mix(c, drawn, ink * near * (1.0 - 0.75 * hot));
+		if (lines > 0.0) {
+			float a = atan(off.y, off.x) + 0.06 * (hash(vec2(floor(far / reach * 9.0), 3.0)) - 0.5);
+			float lane = floor(a * 8.0);
+			float h = hash(vec2(lane, 1.0));
+			float start = reach * (0.25 + 0.50 * hash(vec2(lane, 5.0)) + age * 0.40);
+			float u = (far - start) / (reach * (0.25 + 0.60 * hash(vec2(lane, 9.0))));
+			float fat = smoothstep(0.0, 0.22, u) * (1.0 - u) * (0.40 + 0.60 * fract(h * 7.0)) * 0.80 * (1.0 - thin);
+			if (h > 0.45 && u > 0.0 && u < 1.0 && abs(fract(a * 8.0) - 0.5) * 2.0 < fat)
+				c = mix(c, h > 0.92 ? bone * 0.75 : (h > 0.68 ? blood : night), lines * (1.0 - smoothstep(reach, reach * 1.9, far)));
+		}
 	}
 	ALBEDO = c;
 }

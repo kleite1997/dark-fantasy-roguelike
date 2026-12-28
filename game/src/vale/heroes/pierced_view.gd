@@ -226,13 +226,13 @@ func tell(events: Array[Dictionary]) -> int:
 				_embers(e["pos"] + Vector3.UP * 1.5, 60, 12.0)
 				_dust(e["pos"], 18, Color(0.13, 0.115, 0.125), 10.0)
 				_slabs(e["pos"], 26)
-				_impact_at(e["pos"] + Vector3.UP * 1.9, HitImpact.LAST)
+				_impact_at(e["pos"] + Vector3.UP * 1.9, HitImpact.LAST, Vector3.ZERO, [], "howled")
 				shake = 0.9
 				hold = maxi(hold, 14)
 			"driven":
 				_wall_ring(e["pos"], 3.2, 24, blade[0], blade[1], blade[2], 1.4)
 				_embers(e["pos"] + Vector3.UP * 0.9, 26, 7.0)
-				_impact_at(e["pos"] + Vector3.UP * 0.9)
+				_impact_at(e["pos"] + Vector3.UP * 0.9, HitImpact.HEAVY, Vector3.ZERO, [], "driven")
 				shake = maxf(shake, 0.7)
 				hold = maxi(hold, 9)
 			"cleft":

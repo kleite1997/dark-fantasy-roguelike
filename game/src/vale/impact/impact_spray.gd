@@ -78,11 +78,11 @@ func throw(kind: int, many: int, at: Vector3, way: Vector3, cone: float, speed: 
 		one.life = life * _dice.randf_range(0.6, 1.25)
 		one.tone = tones[i % tones.size()]
 		one.which = _dice.randf()
-		if land != null and kind != DUST:
+		if land != null:
 			var reach := one.v.slide(Vector3.UP) * one.life      # level: what goes up may come down behind it
 			var free := land.stopped_at(one.p, one.p + reach, 0.0)
 			if free < 1.0:
-				one.far = free * reach.length()
+				one.far = maxf(0.0, free * reach.length() - (one.size if kind == DUST else 0.0))      # a cloud has a breadth
 		_put(kind, one)
 
 
@@ -120,7 +120,7 @@ func _fly(kind: int, one: Bit, delta: float) -> void:
 	one.p += step
 	if land == null or kind == DUST:
 		return
-	var floor_y := land.height(one.p.x, one.p.z)
+	var floor_y := land.floor_at(one.p, one.p.y - step.y, 0.05)      # whatever it was above: a terrace, a step, the ground
 	if one.p.y > floor_y:
 		return
 	one.p.y = floor_y

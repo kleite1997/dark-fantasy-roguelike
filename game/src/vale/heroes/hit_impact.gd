@@ -9,7 +9,7 @@ extends MeshInstance3D
 enum { LIGHT = 1, HEAVY = 2, CRIT = 3, SPECIAL = 4, LAST = 5 }
 
 ## [how much of its life it stays whole, how steeply it goes after]
-const FADE: Dictionary = {"ink": Vector2(0.10, 2.0), "contrast": Vector2(0.12, 2.0), "bend": Vector2(0.02, 3.4), "edge": Vector2(0.06, 3.0)}
+const FADE: Dictionary = {"lines": Vector2(0.26, 1.5), "ink": Vector2(0.10, 2.0), "contrast": Vector2(0.12, 2.0), "bend": Vector2(0.02, 3.4), "edge": Vector2(0.06, 3.0)}
 const MOST: int = 14          # bodies kept clear of the ink; the shader has as many places
 const COMES: float = 0.045     # seconds the dark takes to come: a jump in the light of the whole picture is what hurts the eyes
 
@@ -102,7 +102,8 @@ func draw(delta: float, cam: Camera3D, bodies: Array, iron: Array) -> void:
 	# never larger than the fight looks from here, whatever the distance
 	var near := clampf(6.5 / maxf(1.0, cam.global_position.distance_to(_at)), 0.55, 1.15)
 	var set := {"at": spot / size, "way": way, "wide": _shown.n("screen.wide") * near, "reach": _shown.n("screen.reach") * near,
-		"ink": of("ink", u) * came, "contrast": of("contrast", u) * came, "bend": of("bend", u), "edge": of("edge", u) * Comfort.flashes}
+		"ink": of("ink", u) * came, "contrast": of("contrast", u) * came, "bend": of("bend", u), "edge": of("edge", u) * Comfort.flashes,
+		"lines": of("lines", u), "thin": 1.0 - fade(Vector2(0.12, 1.5), u), "age": 1.0 - pow(1.0 - u, 3.0)}
 	for id: String in set:
 		_mat.set_shader_parameter(id, set[id])
 	var who := PackedVector4Array()

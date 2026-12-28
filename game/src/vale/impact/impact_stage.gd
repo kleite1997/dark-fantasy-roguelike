@@ -57,8 +57,9 @@ func trail(p: ImpactProfile, tip: Vector3, half: Vector3, held: Vector3, wild: b
 
 
 ## Iron or claws have gone into someone at `at`, moving at `vel` metres a second; `out` is the way out of him, towards the
-## one who struck. `share`: how much of it is for this one, when a blow goes through several. `id`: who, -2 if he is gone.
-func wound(p: ImpactProfile, at: Vector3, vel: Vector3, out: Vector3, wild: bool, id: int, share: float, first: bool = true) -> void:
+## one who struck. `share`: how much of it is for this one, when a blow goes through several. `id`: who, -2 if he is gone,
+## and `foot` where he stands. With impacts turned off two fifths of what flies stay: a blow that shows nothing is a riddle.
+func wound(p: ImpactProfile, at: Vector3, vel: Vector3, out: Vector3, wild: bool, id: int, share: float, first: bool = true, foot: Vector3 = Vector3.ZERO) -> void:
 	var way := vel.normalized() if vel.length() > 0.1 else -out
 	out = out.normalized()
 	var heat := 0.35 + 0.65 * Comfort.flashes
@@ -75,11 +76,11 @@ func wound(p: ImpactProfile, at: Vector3, vel: Vector3, out: Vector3, wild: bool
 		spray.throw(ImpactSpray.DUST, roundi(p.n("dust.many") * few), at, way, 0.9, p.n("dust.speed"), p.n("dust.size"), p.n("dust.life"), EARTH, 0.15)
 		_light(p, at + out * 0.35)
 	if id != -2:      # nobody left to wear it
-		_cut(p, at, way, out, wild, id)
+		_cut(p, at, way, out, wild, id, foot)
 
 
 ## The mark itself lies on him, the way the iron went, and goes where he goes.
-func _cut(p: ImpactProfile, at: Vector3, way: Vector3, out: Vector3, wild: bool, id: int) -> void:
+func _cut(p: ImpactProfile, at: Vector3, way: Vector3, out: Vector3, wild: bool, id: int, foot: Vector3) -> void:
 	var along := way.slide(out)
 	if along.length() < 0.35:      # straight in: a short tear, more or less upright
 		along = (Vector3.UP + out.cross(Vector3.UP) * 0.35).slide(out)
@@ -100,6 +101,7 @@ func _cut(p: ImpactProfile, at: Vector3, way: Vector3, out: Vector3, wild: bool,
 			tones.append(c * (0.55 + 0.45 * Comfort.flashes))
 		var one := ribbons.add(tones, p.n("wound.life"))
 		one.bound = id
+		one.stood = foot
 		var bow := 0.10 if wild else 0.03
 		for i: int in 5:
 			var s := i / 4.0 * 2.0 - 1.0
@@ -118,13 +120,16 @@ func _light(p: ImpactProfile, at: Vector3) -> void:
 	_lamp_t = 0.0
 
 
-## Something heavy has gone into the ground at `at`, moving on towards `dir` (nothing: straight down).
-func ground(p: ImpactProfile, at: Vector3, dir: Vector3, far: float = 1.6) -> void:
-	at = land.grounded(at)
+## Something heavy has gone into the ground `ahead` metres before `from`, moving on towards `dir` (nothing: straight down). If
+## a wall stands before that, it is at the foot of the wall.
+func ground(p: ImpactProfile, from: Vector3, dir: Vector3, ahead: float = 0.0, far: float = 1.6) -> void:
+	var free := land.stopped_at(from, from + dir * ahead)
+	var at := land.on_top(from + dir * (ahead if free >= 1.0 else maxf(0.0, ahead * free - 0.35)))
+	var few := 0.4 + 0.6 * Comfort.impact
 	var on := (dir * 0.8 + Vector3.UP).normalized()
-	var chips := p.whole("chips.many") + 3
+	var chips := roundi((p.n("chips.many") + 3) * few)
 	spray.throw(ImpactSpray.CHIP, chips, at + Vector3.UP * 0.05, on, 0.75, 5.5, 0.055, 1.2, STONE, 0.25)
-	var puffs := p.whole("dust.many") + 2
+	var puffs := roundi((p.n("dust.many") + 2) * few)
 	for i: int in puffs:      # it rolls out low, further on ahead than behind
 		var out := Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + _dice.randf()) / puffs)
 		var much := 1.0 + 0.6 * out.dot(dir)
@@ -143,9 +148,18 @@ func _crack(at: Vector3, dir: Vector3, far: float) -> void:
 	one.pointed = false
 	var side := dir.cross(Vector3.UP)
 	var steps := maxi(3, ceili(far / 0.28))
+	var spots: Array[Vector3] = [at]
+	for i: int in range(1, steps + 1):
+		var p := land.on_top(at + dir * far * i / steps + side * _dice.randf_range(-0.10, 0.10))
+		if absf(p.y - spots[-1].y) > 0.35:      # an edge: it ends there
+			break
+		spots.append(p)
+	steps = spots.size() - 1
+	if steps < 2:
+		return
 	for i: int in range(steps, -1, -1):      # laid from its thin end, and born from the other
 		var k := float(i) / steps
-		var p := land.grounded(at + dir * far * k + side * (_dice.randf_range(-0.10, 0.10) if i > 0 else 0.0))
+		var p := spots[i]
 		ribbons.lay(one, p + Vector3.UP * 0.02, side * 0.045 * (1.0 - 0.7 * k), k * far * 0.05)
 
 
@@ -161,11 +175,11 @@ func glance(at: Vector3, back: Vector3, dusty: bool = true) -> void:
 	spray.throw(ImpactSpray.DUST, 2, at + back * 0.10, back, 0.6, 0.9, 0.22, 0.5, EARTH)
 
 
-## `carried`: id -> how far each who wears a wound has been taken since.
-func draw(delta: float, carried: Dictionary) -> void:
+## `where`: id -> where each of them is drawn now; a wound goes with whoever wears it.
+func draw(delta: float, where: Dictionary) -> void:
 	for b: ImpactRibbons.Band in ribbons.bands:
-		if b.bound >= 0 and carried.has(b.bound):
-			b.carried = carried[b.bound]
+		if b.bound >= 0 and where.has(b.bound):
+			b.carried = where[b.bound] - b.stood
 	ribbons.draw(delta)
 	spray.draw(delta)
 	_lamp_t += delta

@@ -113,6 +113,7 @@ func _process(delta: float) -> void:
 	cam.v_offset = view.shake * 0.12 * sin(sim.t * 2.9 + 1.0)
 	sound.follow(delta, _heart, cam, true)
 	view.draw(delta / slow, between, cam)
+	(view as HeroView).stage.visible = not _take.get("plain", false)
 	if _take.get("plain", false):   # the motion alone
 		for f: Dictionary in view._fx:
 			(f["node"] as Node3D).visible = false
