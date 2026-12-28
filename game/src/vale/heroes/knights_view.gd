@@ -40,6 +40,8 @@ func setup(p_sim: HordeSim) -> void:
 	(hound as WolfRig).gait.ground = over
 	if who != "reeve":
 		return
+	man.smears = false      # the stage draws where the iron has been
+	hound.smears = false
 	_shroud_mat = ShaderMaterial.new()
 	_shroud_mat.shader = preload("res://assets/shaders/vale_aura.gdshader")
 	_shroud = MeshInstance3D.new()
@@ -185,8 +187,37 @@ func _rite() -> Array:
 	return r
 
 
+## With the Reeve everything that flies is thrown by the stage, from a place and a way; only the change keeps what it had.
+func _dust(at: Vector3, many: int, tone: Color, speed: float) -> void:
+	if who != "reeve" or sim.turn_t > 0:
+		super(at, many, tone, speed)
+		return
+	for i: int in ceili(many / 3.0):
+		var out := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
+		stage.spray.throw(ImpactSpray.DUST, 1, at + Vector3.UP * 0.12, out + Vector3.UP * 0.25, 0.3, speed * 0.35, 0.10 + 0.035 * speed, 0.5, ImpactStage.EARTH, 0.12)
+
+
+func _embers(at: Vector3, many: int, speed: float) -> void:
+	if who != "reeve" or sim.turn_t > 0:      # where a blow lands the wound throws its own, and the way of the blow
+		super(at, many, speed)
+
+
+func _slabs(at: Vector3, many: int = 16) -> void:
+	if who != "reeve" or sim.turn_t > 0:
+		super(at, many)
+		return
+	stage.spray.throw(ImpactSpray.CHIP, ceili(many * 0.6), at + Vector3.UP * 0.05, Vector3.UP, 0.8, 4.5, 0.045, 1.1, ImpactStage.STONE, 0.3)
+
+
+func _weighs() -> int:
+	var move := _move_now()
+	return HitImpact.SPECIAL if move == "hew" else HitImpact.HEAVY if move == "reave_c" else super()
+
+
 ## A stroke left hanging in the air, leaning `lean` radians about the way it went, so that it shows from behind him too.
 func _hung(at: Vector3, dir: Vector3, r: float, arc: float, heavy: bool, lean: float) -> void:
+	if who == "reeve":      # the wake of his iron is where it really was
+		return
 	_slash({"pos": at, "dir": dir, "r": r, "arc": arc, "heavy": heavy, "tones": blade})
 	(_fx[-1]["node"] as Node3D).basis = Basis(dir.normalized(), lean)
 
@@ -196,7 +227,12 @@ func tell(events: Array[Dictionary]) -> int:
 		return super(events)
 	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed", "hewn", "reaved"]):
 		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
-	var hold := super(events)
+	var broken := events.filter(func(e: Dictionary) -> bool: return e["e"] == "broken")
+	var hold := super(events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken"))
+	for e: Dictionary in broken:      # his feet go: dust round them, and the camera feels it
+		_dust(e["pos"], 12, ImpactStage.EARTH[0], 4.0)
+		shake = maxf(shake, 0.4)
+		hold = maxi(hold, 4)
 	for e: Dictionary in events:
 		match e["e"]:
 			"cleft":  # the mark of it hangs in the air, wider than he is tall
@@ -207,17 +243,16 @@ func tell(events: Array[Dictionary]) -> int:
 			"reaved":  # one mark, as wide as the iron reaches
 				var down: bool = e["combo"] == 3
 				_hung(e["pos"] + Vector3.UP * (0.75 if down else 0.45), e["dir"], e["r"] + 0.9, 1.9 if down else 3.3, true, 1.35 if down else -0.30 if e["combo"] == 2 else 0.34)
-				_embers(e["pos"] + e["dir"] * 1.8 + Vector3.UP, 4 + 3 * mini(e["n"], 4), 6.0)
 				if e["hit"]:
 					hold = maxi(hold, _landed(HitImpact.HEAVY if down else HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.8 + Vector3.UP * 0.9) + 1)
 				if down:
-					_slabs(sim.terrain.grounded(e["pos"] + e["dir"] * 2.2), 8)
+					stage.ground(ImpactProfile.of(HitImpact.HEAVY, true, "reaved"), e["pos"] + e["dir"] * 2.2, e["dir"])
 					shake = maxf(shake, 0.4)
 			"hewn":  # the ground goes, all the way along
 				for i: int in 7:
 					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (1.6 + 0.75 * i))
-					_slabs(at, 5)
-					_embers(at, 2, 7.0)
+					_slabs(at, 3)
+				stage.ground(ImpactProfile.of(HitImpact.SPECIAL, true, "hewn"), e["pos"] + e["dir"] * 1.8, e["dir"], 5.0)
 				_hung(e["pos"] + Vector3.UP * 0.8, e["dir"], 5.2, 2.2, true, 1.45)
 				_dust(e["pos"] + e["dir"] * 2.0, 12, Color(0.13, 0.115, 0.125), 7.0)
 				shake = maxf(shake, 0.6)
@@ -230,25 +265,20 @@ func tell(events: Array[Dictionary]) -> int:
 			"fell":  # it splits the ground on in front of him
 				for i: int in 4:
 					var at: Vector3 = sim.terrain.grounded(e["pos"] + e["dir"] * (2.2 + 0.75 * i))
-					_slabs(at, 4)
-					_embers(at, 2, 5.0)
-			"pointed":
-				_embers(e["pos"] + Vector3.UP * 1.2, 4, 6.0)
+					_slabs(at, 2)
+				stage.ground(ImpactProfile.of(HitImpact.HEAVY, false, "fell"), e["pos"] + e["dir"] * 2.2, e["dir"], 2.8)
 			"shafted":  # wood on bone: dust, no blood
 				_dust(e["pos"] + Vector3.UP, 4, Color(0.42, 0.36, 0.32), 3.0)
 			"snared":
-				_embers(e["pos"] + Vector3.UP * 1.1, 8, 4.0)
+				stage.glance(e["pos"] + Vector3.UP * 1.1, (sim.pos - e["pos"]).slide(Vector3.UP).normalized(), false)
 				shake = maxf(shake, 0.25)
 				hold = maxi(hold, 4)
 			"gored", "stabbed":
-				_embers(e["pos"] + Vector3.UP * 1.1, 10, 8.0)
 				hold = maxi(hold, _landed(HitImpact.HEAVY, e, events, e["pos"] + Vector3.UP * 1.1))
 			"wrenched":
-				_embers(e["pos"] - e["dir"] * 0.7 + Vector3.UP * 1.5, 5 + 4 * e["n"], 7.0)
 				hold = maxi(hold, _landed(HitImpact.SPECIAL if e["n"] == 3 else HitImpact.LIGHT, e, events, e["pos"] + Vector3.UP * 1.4) + e["n"] - 1)
 			"slammed":
-				_slabs(e["pos"], 14)
-				_dust(e["pos"], 12, Color(0.13, 0.115, 0.125), 7.0)
+				stage.ground(ImpactProfile.of(HitImpact.SPECIAL, _wild(), "slammed"), e["pos"], Vector3.ZERO)
 				hold = maxi(hold, _landed(HitImpact.SPECIAL, {}, events, e["pos"] + Vector3.UP * 0.8))
 	return hold
 

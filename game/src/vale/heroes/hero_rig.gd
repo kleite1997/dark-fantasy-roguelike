@@ -37,6 +37,8 @@ var _run: float = 0.0
 var _stride: float = 0.0
 var _trail: Array = []
 var _trail_mat: ShaderMaterial = ShaderMaterial.new()
+var strokes: int = 0          # how many places have been added to the stroke since he was made
+var smears: bool = true       # false: the stroke is only kept, and someone else draws it (ImpactStage)
 var hangs: bool = true        # false: this tick is only caught up on, and cloth and chains, which cost the most, sit it out
 var _smear_mesh: ImmediateMesh = ImmediateMesh.new()
 
@@ -233,6 +235,7 @@ func _wind() -> Vector3:
 ## Adds one place to the stroke: where the far edge is, half its width, and how far in it reaches.
 func _stroke(tip: Vector3, half: Vector3, inner: Vector3, most: int = 7) -> void:
 	_trail.push_front([tip, half, inner])
+	strokes += 1
 	if _trail.size() > most:
 		_trail.pop_back()
 
@@ -259,7 +262,7 @@ func fade(on: bool) -> void:
 		_trail.pop_back()
 	var im := _smear_mesh
 	im.clear_surfaces()
-	if _trail.size() < 3:
+	if _trail.size() < 3 or not smears:
 		return
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var line := _smooth(_trail)

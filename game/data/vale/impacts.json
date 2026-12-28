@@ -1,0 +1,63 @@
+{
+	"levels": {
+		"screen.long": [0.12, 0.22, 0.26, 0.34, 0.48],
+		"screen.wide": [0.10, 0.36, 0.40, 0.55, 0.75],
+		"screen.reach": [0.12, 0.20, 0.24, 0.30, 0.36],
+		"screen.ink": [0.0, 0.0, 0.12, 0.36, 0.48],
+		"screen.contrast": [0.0, 0.20, 0.35, 0.50, 0.65],
+		"screen.bend": [0.0, 0.003, 0.005, 0.008, 0.012],
+		"screen.edge": [0.0, 0.12, 0.22, 0.32, 0.42],
+		"stop": [1, 3, 4, 6, 9],
+		"hang": [1, 2, 3, 3, 4],
+		"rest": [0, 13, 24, 48, 84],
+		"jolt": [0.13, 0.38, 0.48, 0.62, 0.80],
+		"settle": [3.2, 2.9, 2.7, 2.4, 2.2],
+		"sparks.many": [4, 9, 16, 22, 34],
+		"sparks.speed": [6.0, 9.0, 11.0, 13.0, 15.0],
+		"sparks.cone": [0.30, 0.38, 0.50, 0.55, 0.70],
+		"sparks.life": [0.16, 0.24, 0.28, 0.36, 0.50],
+		"sparks.size": [0.013, 0.018, 0.020, 0.023, 0.027],
+		"drops.many": [6, 14, 20, 28, 40],
+		"drops.speed": [3.2, 4.8, 5.6, 6.6, 8.0],
+		"drops.cone": [0.40, 0.45, 0.50, 0.60, 0.75],
+		"drops.size": [0.024, 0.034, 0.038, 0.044, 0.052],
+		"dust.many": [1, 4, 5, 8, 13],
+		"dust.size": [0.22, 0.36, 0.40, 0.55, 0.75],
+		"dust.speed": [0.8, 1.6, 1.8, 2.4, 3.2],
+		"dust.life": [0.35, 0.55, 0.60, 0.80, 1.10],
+		"chips.many": [0, 2, 4, 6, 12],
+		"wound.long": [0.34, 0.62, 0.74, 0.92, 1.20],
+		"wound.wide": [0.020, 0.036, 0.042, 0.052, 0.066],
+		"wound.life": [0.16, 0.28, 0.34, 0.42, 0.60],
+		"wound.marks": [1, 1, 1, 1, 1],
+		"wound.cross": [0, 0, 1, 0, 1],
+		"light.energy": [0.15, 0.7, 1.0, 1.3, 1.9],
+		"light.range": [2.2, 3.2, 3.6, 4.6, 6.0],
+		"light.life": [0.08, 0.12, 0.14, 0.20, 0.30],
+		"recoil.lean": [0.11, 0.24, 0.30, 0.38, 0.50],
+		"recoil.twist": [0.14, 0.30, 0.36, 0.42, 0.55],
+		"wake.life": [0.15, 0.26, 0.28, 0.33, 0.38],
+		"wake.wide": [0.05, 0.10, 0.10, 0.12, 0.15]
+	},
+	"forms": {
+		"man": {
+			"times": {"sparks.many": 1.3, "sparks.cone": 0.5, "drops.many": 0.6, "drops.cone": 0.55, "dust.many": 0.7, "wound.wide": 0.75, "recoil.twist": 0.6, "jolt": 0.92, "screen.ink": 0.85, "wake.wide": 0.7},
+			"set": {}
+		},
+		"wolf": {
+			"times": {"sparks.many": 0.5, "sparks.cone": 1.3, "drops.many": 1.5, "drops.speed": 1.2, "drops.cone": 1.35, "dust.many": 1.5, "chips.many": 1.4, "recoil.lean": 1.2, "recoil.twist": 1.3, "jolt": 1.10, "wake.life": 1.2},
+			"set": {"wound.marks": 3}
+		}
+	},
+	"blows": {
+		"guard_piercer": {"times": {"sparks.cone": 0.45, "sparks.speed": 1.35, "drops.cone": 0.5, "drops.speed": 1.3, "wound.long": 0.45, "wound.wide": 1.5, "recoil.twist": 0.3, "recoil.lean": 1.2}, "set": {}},
+		"headsmans_reap": {"times": {"recoil.twist": 1.6, "drops.cone": 1.2, "wake.life": 1.25}, "set": {}},
+		"iron_verdict": {"times": {"wound.long": 1.3, "chips.many": 1.6, "dust.many": 1.4, "hang": 1.4}, "set": {}},
+		"abyssal_fury": {"times": {"stop": 0.7, "jolt": 0.8, "dust.many": 0.5}, "set": {}},
+		"beast_charge": {"times": {"recoil.lean": 1.3, "dust.many": 1.5, "sparks.many": 0.5}, "set": {}},
+		"earthbreaker": {"times": {"dust.many": 1.8, "chips.many": 2.0, "jolt": 1.1, "wound.long": 1.2}, "set": {}},
+		"pointed": {"times": {"wound.long": 0.5}, "set": {}},
+		"gored": {"times": {"wound.long": 0.5, "sparks.cone": 0.5, "drops.cone": 0.6}, "set": {}},
+		"stabbed": {"times": {"wound.long": 0.5, "sparks.cone": 0.5}, "set": {}}
+	}
+}

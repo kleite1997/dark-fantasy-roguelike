@@ -7,10 +7,28 @@ var _was: int = -1
 var _yaw: float = 0.0
 var _behind: float = 0.0      # ticks the body is still behind the game while it catches up
 var impact: HitImpact
-var _land: Array = []         # the blow that has landed and is still to be shown: [strength, where, way, who it hit]
-var _jerks: Dictionary = {}   # foe id -> [way, how hard, seconds]: how the struck take it
+var stage: ImpactStage        # what is in the world of an impact; `impact` is what the picture does
+var _land: Array = []         # the blow that has landed and is still to be shown: [strength, where, way, who it hit, its profile]
+var _jerks: Dictionary = {}   # foe id -> Jerk: how the struck take it
+var _drawn: Dictionary = {}   # foe id -> where he was last drawn
+var _strokes: int = 0         # places of the stroke already in the wake
+var _stroke_t: int = -9
+var _settle: float = 0.0      # what the last blow takes off the shake, a second, beyond what it loses anyway
+var _ahead: float = 0.0       # seconds those who were not struck are drawn ahead of the game: only the two of a blow stop dead
+var _walks: Dictionary = {}   # foe id -> [his walk at the last tick, what a tick adds to it]
 var _delta: float = 0.0
 var _still: float = 0.0       # seconds the world has been holding its breath
+
+const AHEAD: float = 0.15     # the most of it
+
+
+class Jerk:
+	var way: Vector3
+	var lean: float           # how far he is bent over by it
+	var twist: float          # and turned, away from the side it came in on
+	var hang: float           # seconds he stays on the iron before he goes
+	var from: Vector3         # where he was struck
+	var t: float = 0.0
 
 
 func _make_rig() -> HeroRig:
@@ -41,6 +59,8 @@ func setup(p_sim: HordeSim) -> void:
 	add_child(rig)
 	impact = HitImpact.new()
 	add_child(impact)
+	stage = ImpactStage.new(p_sim.terrain as ValeTerrain)
+	add_child(stage)
 	_yaw = atan2(sim.facing.x, sim.facing.z)
 	if Args.has("near"):  # a closer camera must not thin out everyone
 		for m: ShaderMaterial in _foe_mats:
@@ -50,7 +70,13 @@ func setup(p_sim: HordeSim) -> void:
 
 func draw(delta: float, between: float, cam: Camera3D) -> void:
 	_delta = delta
+	shake = maxf(0.0, shake - delta * _settle)
 	super(delta, between, cam)
+	var carried := {}
+	for id: int in _jerks:
+		if _drawn.has(id):
+			carried[id] = _drawn[id] - (_jerks[id] as Jerk).from
+	stage.draw(delta, carried)
 
 
 func _draw_hero(between: float, cam: Camera3D) -> void:
@@ -74,12 +100,29 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 			rig.hangs = _behind < 2.0   # down to 30 frames a second the cloth misses nothing
 			_dress()
 			_tick_rig(sim.terrain.height(rig.global_position.x, rig.global_position.z))
+			_leave_wake()
 	rig.fade(_smearing())
 	_show_impact(cam)
 
 
 func _tick_rig(floor_y: float) -> void:
 	rig.tick(_move_now(), maxf(0.0, _move_tick() - _behind), Vector2(sim.vel.x, sim.vel.z).length(), floor_y)
+
+
+## How strong the blow he is in the middle of is meant to be: what it leaves in the air hangs on that.
+func _weighs() -> int:
+	return HitImpact.LIGHT if sim.action == "attack" else HitImpact.HEAVY
+
+
+## Where the iron, or the claws, really went this tick.
+func _leave_wake() -> void:
+	if rig.smears or rig.strokes == _strokes or rig._trail.is_empty():
+		return
+	var one: Array = rig._trail[0]
+	var fresh := sim.t - _stroke_t > 2 or rig._trail.size() < 2 or (rig._trail[1][0] as Vector3).distance_to(one[0]) > 2.4
+	stage.trail(ImpactProfile.of(_weighs(), _wild()), one[0], one[1], one[2], _wild(), fresh)
+	_strokes = rig.strokes
+	_stroke_t = sim.t
 
 
 ## Both ends of what he strikes with, or twice the same place if it is his hands.
@@ -95,20 +138,14 @@ func _wild() -> bool:
 func _show_impact(cam: Camera3D) -> void:
 	var iron := _iron()
 	if not _land.is_empty():
-		var at: Vector3 = _land[1]
 		var way: Vector3 = _land[2]
-		if not (_land[3] as Array).is_empty() and iron[0] != iron[1]:   # where the iron is nearest to one of them, on the outside of him
-			var least := INF
-			for hit: Array in _land[3]:
-				var two := Geometry3D.get_closest_points_between_segments(hit[0] + Vector3.UP * 0.3, hit[0] + Vector3.UP * 1.7, iron[0], iron[1])
-				if two[0].distance_to(two[1]) < least:
-					least = two[0].distance_to(two[1])
-					at = two[0] + (two[1] - two[0]).limit_length(0.45)
-			if rig._trail.size() > 2 and way != Vector3.ZERO:   # and the way the points really went
-				var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
-				if went.length() > 0.15 and went.normalized().dot(way) > -0.35:   # not when he is already pulling it back
-					way = went.normalized()
-		impact.strike(_land[0], at, way, _wild())
+		var vel := way * 9.0
+		if rig._trail.size() > 2 and way != Vector3.ZERO:   # the way the points really went
+			var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
+			if went.length() > 0.15 and went.normalized().dot(way) > -0.35:   # not when he is already pulling it back
+				vel = went * 30.0
+				way = went.normalized()
+		impact.strike(_land[0], _open_wounds(_land[3], iron, _land[1], vel, _land[4]), way)
 		_land = []
 	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
 	if impact.level > 0:   # everyone near is kept clear, struck or not: who is about to strike must be seen
@@ -119,15 +156,46 @@ func _show_impact(cam: Camera3D) -> void:
 	impact.draw(_delta, cam, bodies, iron)
 
 
-## Something landed at `at`, going `way` (nothing: it goes out all round). `struck`: [where, foe id] of each it hit.
-func _impact_at(at: Vector3, want: int = HitImpact.HEAVY, way: Vector3 = Vector3.ZERO, struck: Array = []) -> int:
-	want = impact.book(want, sim.t)
+## A wound for each it went through, where the iron is nearest to him and on the outside of him. Says where the first one is.
+func _open_wounds(struck: Array, iron: Array, at: Vector3, vel: Vector3, p: ImpactProfile) -> Vector3:
+	var places: Array = []
+	for hit: Array in struck:
+		var foe := _foe(hit[1])
+		var foot: Vector3 = foe.pos if foe != null else hit[0]
+		var where := Vector3(foot.x, clampf(at.y, foot.y + 0.5, foot.y + 1.7), foot.z)
+		var out := (rig.global_position - foot).slide(Vector3.UP).normalized()
+		var gap := foot.distance_to(rig.global_position)
+		if iron[0] != iron[1]:
+			var two := Geometry3D.get_closest_points_between_segments(foot + Vector3.UP * 0.3, foot + Vector3.UP * (1.7 if foe == null or foe.mass < 2.0 else 2.3), iron[0], iron[1])
+			gap = two[0].distance_to(two[1])
+			where = two[0]
+			var beside := (two[1] - two[0]).slide(Vector3.UP)
+			if beside.length() > 0.05:
+				out = (out + beside.normalized()).normalized()
+		places.append([gap, where + out * (0.30 if foe == null else clampf(foe.radius * 0.75, 0.24, 0.7)), out, int(hit[1]) if foe != null else -2])
+	places.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i: int in mini(places.size(), 4):
+		stage.wound(p, places[i][1], vel, places[i][2], _wild(), places[i][3], impact.due * (1.0 if i == 0 else 0.45), i == 0)
+	return places[0][1] if not places.is_empty() else at
+
+
+func _foe(id: int) -> HordeSim.Foe:
+	for f: HordeSim.Foe in sim.foes:
+		if f.id == id:
+			return f
+	return null
+
+
+## Something landed at `at`, going `way` (nothing: it goes out all round). `struck`: [where, foe id] of each it hit. `blow`:
+## its name among the profiles, if it has one of its own.
+func _impact_at(at: Vector3, want: int = HitImpact.HEAVY, way: Vector3 = Vector3.ZERO, struck: Array = [], blow: String = "") -> int:
+	want = impact.book(want, sim.t, _wild(), blow)
 	if _land.is_empty() or want >= int(_land[0]):
-		_land = [want, at, way, struck]
+		_land = [want, at, way, struck, impact.profile]
 	return want
 
 
-## One blow that hit, whole: what is seen of it, how the camera takes it, and for how many ticks the world stops.
+## One blow that hit, whole: what is seen of it, how the camera and the struck take it, and for how many ticks the world stops.
 func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -> int:
 	var struck: Array = []
 	for one: Dictionary in events:
@@ -140,19 +208,43 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	if Args.has("strength"):   # films only: every blow as if it were of this strength
 		want = int(Args.get_value("strength"))
 	var way: Vector3 = e.get("dir", Vector3.ZERO)
-	want = _impact_at(at, want, way, struck)
-	shake = maxf(shake, HitImpact.JOLT[want] * (1.12 if _wild() else 0.92))
+	_impact_at(at, want, way, struck, str(e.get("id", e.get("e", ""))))
+	var p := impact.profile
+	shake = maxf(shake, p.n("jolt"))
 	shake_way = way
+	_settle = p.n("settle") - 2.2
+	for hit: Array in struck:
+		_take_it(hit[1], p)
 	return impact.stop
 
 
-## The struck go the way of the blow and come back; while the world stands still they tremble under it.
+## The struck are held on the iron a moment longer than the world is, and then go: bent over and turned the way of the blow.
+func _take_it(id: int, p: ImpactProfile) -> void:
+	var f := _foe(id)
+	if f == null or not _jerks.has(id):
+		return
+	var j: Jerk = _jerks[id]
+	var heavy := maxf(1.0, f.mass * 0.45)
+	j.lean = p.n("recoil.lean") / heavy
+	var side := (f.pos - sim.pos).slide(Vector3.UP).normalized().cross(j.way).y      # past him to the left turns him the other way
+	if rig._trail.size() > 2:
+		var went: Vector3 = rig._trail[0][0] - rig._trail[2][0]
+		side = (f.pos - sim.pos).slide(Vector3.UP).normalized().cross(went.normalized()).y
+	j.twist = p.n("recoil.twist") * clampf(side * 1.4, -1.0, 1.0) / heavy
+	j.hang = p.n("hang") / 60.0 / heavy
+
+
+## Only the two of a blow stop dead. The rest of the fight goes on through it, drawn a little ahead, and lets the game catch
+## up; but never someone who is winding up: when he will strike must be true.
 func _draw_foes(between: float) -> void:
 	super(between)
+	_ahead = minf(AHEAD, _still) if _still > 0.02 else maxf(0.0, _ahead - _delta * 0.7)
 	for id: int in _jerks.keys():
-		_jerks[id][2] += _delta if _still < 0.02 else 0.0
-		if _jerks[id][2] > 0.6:
+		var j: Jerk = _jerks[id]
+		j.t += _delta if _still < 0.02 else 0.0
+		if j.t > 0.7:
 			_jerks.erase(id)
+	_drawn.clear()
 	var used := {}
 	for f: HordeSim.Foe in sim.foes:
 		var mm: MultiMesh = _mobs[f.kind]
@@ -160,32 +252,53 @@ func _draw_foes(between: float) -> void:
 		if i >= mm.instance_count:
 			continue
 		used[f.kind] = i + 1
-		if f.flash > 0:
-			var c := mm.get_instance_custom_data(i)
-			c.g *= 0.05 * Comfort.flashes   # a paler moment, not a white cut-out
-			mm.set_instance_custom_data(i, c)
-		if not _jerks.has(f.id):
-			continue
-		var j: Array = _jerks[f.id]
-		var way: Vector3 = j[0]
-		var t: float = j[2]
-		var bent: float = j[1] * exp(-t * 7.0) * cos(t * 17.0)
+		var c := mm.get_instance_custom_data(i)
+		c.g *= 0.05 * Comfort.flashes   # a paler moment, not a white cut-out
 		var was := mm.get_instance_transform(i)
-		var shiver := way * 0.035 * sin(_still * 190.0) * exp(-_still * 9.0) if _still > 0.02 else Vector3.ZERO
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP.cross(way).normalized(), bent) * was.basis, was.origin + shiver))
+		was.origin = f.prev.lerp(f.pos, between)
+		if _jerks.has(f.id):
+			was = _jerked(_jerks[f.id], was)
+		elif _ahead > 0.0 and f.windup == 0 and f.flash == 0:
+			was.origin += ((f.pos - f.prev) * 60.0 * _ahead).limit_length(0.5)
+			c.r += float(_walks[f.id][1]) * 60.0 * _ahead if _walks.has(f.id) else 0.0
+		mm.set_instance_custom_data(i, c)
+		mm.set_instance_transform(i, was)
+		_drawn[f.id] = was.origin
+
+
+func _jerked(j: Jerk, was: Transform3D) -> Transform3D:
+	var t := maxf(0.0, j.t - j.hang)
+	var give := 1.0 - pow(1.0 - minf(1.0, (j.t + _still * 0.6) / 0.05), 2.0)      # he folds round it at once
+	var bent := j.lean * give * exp(-t * 6.0) * cos(t * 13.0)
+	var turned := j.twist * give * exp(-t * 5.0) * cos(t * 9.0)
+	var at := was.origin
+	if j.from.distance_to(at) < 3.0:
+		at = j.from.lerp(at, smoothstep(0.0, 0.09, t))
+	if _still > 0.02:
+		at += j.way * 0.03 * sin(_still * 190.0) * exp(-_still * 9.0)
+	return Transform3D(Basis(Vector3.UP.cross(j.way).normalized(), bent) * Basis(Vector3.UP, turned) * was.basis, at)
 
 
 func _feel(events: Array[Dictionary]) -> void:
+	var walks := {}
+	for f: HordeSim.Foe in sim.foes:
+		walks[f.id] = [f.walk, clampf(f.walk - float(_walks[f.id][0]), 0.0, 0.5) if _walks.has(f.id) else 0.0]
+	_walks = walks
 	for e: Dictionary in events:
 		if e["e"] != "hit":
 			continue
-		for f: HordeSim.Foe in sim.foes:
-			if f.id == e["id"]:
-				var way := f.push.slide(Vector3.UP)
-				way = way.normalized() if way.length() > 0.3 else (f.pos - sim.pos).slide(Vector3.UP).normalized()
-				if way != Vector3.ZERO:
-					_jerks[f.id] = [way, clampf(0.10 + float(e["n"]) * 0.006, 0.12, 0.55) / maxf(1.0, f.mass * 0.45), 0.0]
-				break
+		var f := _foe(e["id"])
+		if f == null:
+			continue
+		var way := f.push.slide(Vector3.UP)
+		way = way.normalized() if way.length() > 0.3 else (f.pos - sim.pos).slide(Vector3.UP).normalized()
+		if way == Vector3.ZERO:
+			continue
+		var j := Jerk.new()
+		j.way = way
+		j.from = _drawn.get(f.id, f.pos)
+		j.lean = clampf(0.10 + float(e["n"]) * 0.004, 0.12, 0.35) / maxf(1.0, f.mass * 0.45)
+		_jerks[f.id] = j
 
 
 func _slabs(at: Vector3, many: int = 16) -> void:
@@ -209,4 +322,7 @@ func tell(events: Array[Dictionary]) -> int:
 			if e["e"] in ["grave_set", "taken", "grave_home", "grave_down", "grave_shut", "lid_stops", "all_torn", "toll", "seventh", "lost_count", "leapt", "mauled", "fed", "sewn", "hauled", "worn", "shed", "stone", "gored", "slammed", "snared", "wrenched", "cracked", "changed", "howled"]:
 				print("EV F%d L%d %s %s" % [Engine.get_process_frames(), sim.t, e["e"], str((e["falls"] as Array).size() if e.has("falls") else e.get("n", e.get("hit", "")))])
 	_feel(events)
-	return super(events)
+	for e: Dictionary in events:
+		if e["e"] == "stone":
+			stage.glance(e["pos"], e["dir"])
+	return super(events.filter(func(e: Dictionary) -> bool: return e["e"] != "stone"))
