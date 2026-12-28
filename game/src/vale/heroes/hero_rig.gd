@@ -25,6 +25,7 @@ var neck: Vector3 = Vector3(0, 0.60, 0.13)
 var hip_wide: float = 0.13
 var dashing: float = 0.0             # 0 to 1 through a dodge, 0 when not
 var struck: float = 0.0              # 1 when just hit, falling to 0
+var footing: Footing = Footing.new() # what the ground under him does to his pose
 var hips: Transform3D
 var chest: Transform3D
 var head: Transform3D

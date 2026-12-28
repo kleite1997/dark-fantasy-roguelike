@@ -414,6 +414,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		p["hip"] += Vector3(0, -0.10, -0.12) * struck
 		p["chestr"] += Vector3(-34, 16, 8) * struck
 		p["headr"] += Vector3(26, -20, 0) * struck
+	_settle(p)
 	if _time <= 1:
 		_head_at = p["headr"]
 		_head_v = Vector3.ZERO
@@ -431,6 +432,11 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if sweeping(move, t):
 		var wide := 0.12 if move == "verdict" else 0.07
 		_stroke(sword * Vector3(0, -long, 0), sword.basis.x * wide, sword * Vector3(0, -0.10, 0), 14 if move == "verdict" else 11)
+
+
+## Onto the ground that is there. Whoever moves him has put him at the height of the rules before each tick.
+func _settle(_p: Dictionary) -> void:
+	pass
 
 
 func sweeping(move: String, t: float) -> bool:

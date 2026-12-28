@@ -222,6 +222,18 @@ func _walks_on() -> Array:
 	return ["fl", "fr", "hl", "hr"]
 
 
+func _on_hands() -> Dictionary:
+	var out := {}
+	var pose := moves.get(_doing) as ArtPose
+	for hand: String in ["hl", "hr"]:
+		out[hand] = 1.0 if _leans and _doing == "" else pose.rests(hand, _at) if pose != null else 0.0
+	return out
+
+
+func _flat_out() -> float:
+	return smoothstep(0.0, 1.0, prone) if _leans and _doing == "" else 0.0
+
+
 # --- on the move ---------------------------------------------------------------------------------------
 
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
@@ -662,7 +674,7 @@ func _facing_back(y: Vector3) -> Basis:
 func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else 0.0
 	var roll: float = _last.get("rh" + side[1], 0.0)
-	var palm := global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
+	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, 0, 0)) * Vector3(0, -0.34, 0.94)
 	var from := chest * Vector3(s * shoulders.x, shoulders.y, shoulders.z)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again

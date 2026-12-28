@@ -33,11 +33,13 @@ func setup(p_sim: HordeSim) -> void:
 	super(p_sim)
 	blade = [Color(1.0, 0.90, 0.92), Color(0.74, 0.08, 0.22), Color(0.17, 0.04, 0.17)] if who != "gleaner" else [Color(1.0, 0.95, 0.84), Color(0.80, 0.34, 0.10), Color(0.22, 0.07, 0.05)]
 	blood = blade
-	var over := func(p: Vector3) -> float: return sim.terrain.height(p.x, p.z)
 	change = BodyChange.new(man, hound)
 	change.weapon = _carry
-	(man as KnightRig).gait.ground = over
-	(hound as WolfRig).gait.ground = over
+	var land := sim.terrain as ValeTerrain
+	var step: float = sim.rules["player"]["step_up"]
+	for one: HeroRig in [man, hound]:
+		one.footing.ground = func(p: Vector3, forward: Vector3, feet: float) -> Array: return land.footing(p, forward, feet + step)
+		one.footing.under = func(p: Vector3) -> float: return land.floor_at(p, p.y, step)
 	if who != "reeve":
 		return
 	man.smears = false      # the stage draws where the iron has been

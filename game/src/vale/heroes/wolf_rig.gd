@@ -49,6 +49,8 @@ func _cloak() -> void:
 func _build() -> void:
 	_mat.shader = preload("res://assets/shaders/vale_plate.gdshader")
 	_measure()
+	footing.long = claws_at
+	footing.bends = 36.0
 	rest = BASE.merged(stand, true)
 	if four:
 		gait = Gait.new([0.0, 0.5, 0.25, 0.75])
@@ -91,7 +93,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var feet := _walks_on()
 	if playing or dashing > 0.0:
 		if not _last.is_empty():
-			gait.set_down(feet.map(func(f: String) -> Vector3: return global_transform * (_last[f] as Vector3)))
+			gait.set_down(feet.map(func(f: String) -> Vector3: return global_transform * (_last[f] as Vector3)), global_position.y)
 		_run = 0.0
 		if not playing:
 			_dodge(p, dashing)
@@ -115,6 +117,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		p["hip"] += Vector3(0, -0.12, -0.14) * struck
 		p["chestr"] += Vector3(-14, 18, 10) * struck
 		p["look"] += Vector3(-24, -26, 14) * struck
+	_settle(p)
 	var here := global_transform
 	hips = here * Transform3D(_turn(p["hipr"]), p["hip"])
 	chest = hips * Transform3D(_turn(p["chestr"]), Vector3(0, spine, 0))
@@ -137,6 +140,21 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_put(p, move, t, floor_y)
 	if not bare and hangs:
 		dress(floor_y)
+
+
+## Onto the ground that is there. Whoever moves it has put it at the height of the rules before each tick.
+func _settle(p: Dictionary) -> void:
+	global_position.y = footing.settle(global_transform, p, ["fl", "fr"], _on_hands(), (legs.x + legs.y) * 0.90 + hock * 0.9, Vector3(hip_wide, -0.04, 0.02), 0.0, [7.0 + float(p.get("yl", 0.0)), -7.0 + float(p.get("yr", 0.0))], _flat_out())
+
+
+## Which hands are on the ground, and how firmly.
+func _on_hands() -> Dictionary:
+	return {"hl": 1.0, "hr": 1.0} if four else {}
+
+
+## 1 when it goes on all four.
+func _flat_out() -> float:
+	return 1.0 if four else 0.0
 
 
 func _walks_on() -> Array:
@@ -234,7 +252,7 @@ func _legs(p: Dictionary) -> void:
 	for s: Array in [["_l", 1.0, "fl", "rl"], ["_r", -1.0, "fr", "rr"]]:
 		var from := hips * Vector3(s[1] * hip_wide, -0.04, 0.02)
 		var sole := here * (p[s[2]] as Vector3)
-		var turned := here.basis * _turn(Vector3(0, s[1] * 7.0 + float(p.get("y" + s[0][1], 0.0)), 0))
+		var turned := footing.tilt(s[2]) * here.basis * _turn(Vector3(0, s[1] * 7.0 + float(p.get("y" + s[0][1], 0.0)), 0))
 		var foot: Gait.Foot = gait.feet[0 if s[1] > 0.0 else 1]
 		var tilt: float = minf(0.0, p[s[3]]) + maxf(0.0, p[s[3]]) * lerpf(0.10, 0.90, smoothstep(0.0, 0.45, foot.air if not foot.down else 0.0))
 		var tip := Vector3(0, 0, claws_at)   # the points of its toes stay where they are; the rest of the foot turns up over them
