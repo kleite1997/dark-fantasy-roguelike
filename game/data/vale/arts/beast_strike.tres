@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Art" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="Art" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
 [ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
@@ -7,27 +7,31 @@
 
 [sub_resource type="Resource" id="blow_1"]
 script = ExtResource("blow")
-shape = 0
-first = 8
-last = 13
-from_deg = -85.0
-to_deg = 75.0
-reach = 3.7
+shape = 1
+first = 10
+last = 11
+reach = 2.4
+half_width = 0.95
 damage = 74.0
 poise = 58.0
 push = 10.0
 lift = 4.0
 weight = 3
 mark = 1
-tilt = -0.35
-angles = PackedFloat32Array(-85, -40, 0, 18, 42, 75)
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
 first = 1
-last = 12
-metres = 1.6
-gap = 0.9
+last = 10
+metres = 1.9
+gap = 0.8
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("step")
+first = 11
+last = 24
+metres = 0.9
+gap = 0.8
 ease_out = true
 
 [sub_resource type="Resource" id="link_1"]
@@ -63,5 +67,5 @@ stamina = 0.0
 voice = &""
 bites = &"swing_heavy"
 blows = Array[ExtResource("blow")]([SubResource("blow_1")])
-steps = Array[ExtResource("step")]([SubResource("step_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1"), SubResource("step_2")])
 links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2")])

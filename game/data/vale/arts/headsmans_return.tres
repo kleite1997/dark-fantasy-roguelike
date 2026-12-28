@@ -19,13 +19,13 @@ push = 7.0
 points_only = true
 weight = 2
 mark = 1
-angles = PackedFloat32Array(100, 81, 71, 53, 20, -6, -30, -62, -80, -89, -100)
+angles = PackedFloat32Array(100, 60, 38, 15, -2, -21, -46, -63, -74, -86, -100)
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
-first = 9
-last = 17
-metres = 1.0
+first = 4
+last = 15
+metres = 0.85
 gap = 0.9
 
 [sub_resource type="Resource" id="link_1"]

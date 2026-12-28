@@ -1,7 +1,7 @@
 extends Node
 ## What the picture shows in stone while the rules have him outside it: every part of the drawn body and the fork, thrown at walls.
 ## This is not going through a wall (body_audit.gd counts that); it is a hand or a point that sinks in for a moment.
-##   godot --headless --path game res://tests/overlap_audit.tscn -- [--every=12]
+##   godot --headless --path game res://tests/overlap_audit.tscn -- [--every=12] [--moves=art1,art2]
 
 const Body: GDScript = preload("res://tests/body_audit.gd")
 const MOVES: Array[String] = ["stand", "run", "light", "heavy", "third", "dash", "art1", "art2", "art3"]
@@ -13,6 +13,7 @@ var points: Dictionary = {}   # mesh -> a few of its corners
 func _ready() -> void:
 	await get_tree().process_frame
 	var every := 12
+	var only := Args.get_value("moves").split(",", false)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--every="):
 			every = int(a.get_slice("=", 1))
@@ -32,7 +33,7 @@ func _ready() -> void:
 		finder.set("map", sim.vale())
 		var spots: Array = finder.call("_spots")
 		finder.free()
-		for move: String in MOVES:
+		for move: String in (only if not only.is_empty() else PackedStringArray(MOVES)):
 			var ticks := 0
 			var body := 0
 			var iron := 0
@@ -40,6 +41,7 @@ func _ready() -> void:
 			for i: int in range(0, spots.size(), every):
 				var way: Vector3 = spots[i][1]
 				sim._fill()
+				sim.set_hour("night" if night else "day")   # or the day ends on the way, and he is measured as he stands and turns
 				sim._start("", 0, 0)
 				sim.dash_t = 0
 				sim.dash_wait = 0

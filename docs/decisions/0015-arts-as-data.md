@@ -36,4 +36,10 @@ Rules that hold for all of them:
 - In a normal game no art can be learnt yet. `--arts=all` gives them all, for trying out. Keys 1, 2, 3.
 - Rejected: one script for each art (freedom, but walls and saves would have to be got right each time); `AnimationPlayer`
   tracks (the bodies are solved in code and have no clips).
-- Open: Keanu's "perfect defence" combo. The man has no guard, only the perfect dodge.
+- Decided by Keanu, 2026-12-28: "perfect defence" is a new parry with the pole for the man. Built with the combos.
+
+## Amendment, 2026-12-28 (quality rework)
+- Feet are not keyed in the body's space any more. `ArtPoses.WALKS` says when each foot steps and where to; between steps `ArtPose.stand`
+  holds it in the world. The wolf's hands do the same when they carry it. The drawn body only; the rules do not read it.
+- The rules for poses and the tool that measures them: `.claude/skills/combat-bodies`, `game/tests/pose_audit.tscn`.
+- `beast_halt` is what the charge ends in when stone stops it. It has no blow.

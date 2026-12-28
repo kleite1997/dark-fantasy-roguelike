@@ -7,6 +7,7 @@ extends Resource
 @export var metres: float = 1.5
 @export var gap: float = 1.2           ## stops this far from whoever is ahead (from his near side); below 0: goes on through
 @export var ease_out: bool = false     ## most of it at the beginning, as after a push
+@export var gathers: int = 0           ## ticks it takes to get up to speed, from standing: nothing this heavy starts at a run
 
 
 ## Metres on this tick.
@@ -14,6 +15,8 @@ func on(tick: int) -> float:
 	if tick < first or tick > last:
 		return 0.0
 	var n := last - first + 1
+	if gathers > 0:
+		return metres * minf(1.0, float(tick - first + 1) / (gathers + 1)) / (n - gathers * 0.5)
 	if not ease_out:
 		return metres / n
 	var a := float(tick - first) / n

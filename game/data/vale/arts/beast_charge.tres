@@ -6,38 +6,39 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
-first = 11
-last = 14
-metres = 0.5
+first = 14
+last = 18
+metres = 0.7
 gap = 0.8
+gathers = 3
 
 [sub_resource type="Resource" id="link_1"]
 script = ExtResource("link")
 to = &"beast_run"
 by = 2
 when = 4
-first = 14
+first = 18
 
 [resource]
 script = ExtResource("art")
 id = &"beast_charge"
 name = "Beast's Charge"
-text = "Down on its hands, and gone. It ends at the first one in its way, or at stone, and either way it ends in iron."
+text = "Down on its hands, and gone. It ends in the first one in its way, with all of it at once. Stone it only runs into."
 path = 1
 form = 1
 pose = &"beast_crouch"
 four = true
-length = 30
-tracks = 14
-feint = 6
-dodges = 24
-frees = 26
+length = 34
+tracks = 16
+feint = 7
+dodges = 28
+frees = 30
 stamina = 20.0
 whet = 4
 voice = &""
 bites = &""
 needs = Array[StringName]([&"abyssal_fury"])
-grades = PackedStringArray("A run on all fours that ends in one upward blow.", "While it runs, small blows do not turn it.")
+grades = PackedStringArray("A run on all fours that ends in a leap, both hands open.", "While it runs, small blows do not turn it.")
 costs = PackedInt32Array(45, 60)
 steps = Array[ExtResource("step")]([SubResource("step_1")])
 links = Array[ExtResource("link")]([SubResource("link_1")])

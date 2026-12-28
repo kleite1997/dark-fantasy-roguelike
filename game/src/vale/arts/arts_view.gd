@@ -65,10 +65,16 @@ func _dress() -> void:
 	var one := art()
 	var runs := one != null and one.four and one.pose == &""
 	(hound as ArtsWolf).charges = runs
+	if runs:   # an art carries him; his legs must know how fast, or they would run on the spot while he slides
+		rig.set("going", (sim.pos - sim.prev).slide(Vector3.UP) * 60.0)
 	if runs and sim.t % 2 == 0:   # it throws the ground behind it
 		_dust(sim.pos - sim.action_face * 0.5, 2, Color(0.13, 0.115, 0.125), 4.0)
 	if one != null and one.pose != &"":
 		var pose := rig.moves[String(one.pose)] as ArtPose
+		var were := {}
+		for i: int in 2:
+			were["fl" if i == 0 else "fr"] = rig.get("gait").feet[i].at
+		pose.stand(rig.global_transform, maxf(0.0, _move_tick() - _behind), were)
 		pose.short = move_toward(pose.short if sim.action_t > 1 else 0.0, _in_the_way(pose), DRAWS)
 
 
@@ -85,6 +91,14 @@ func _in_the_way(pose: ArtPose) -> float:
 		most = maxf(most, way.length() * tip * (1.0 - (sim as ValeSim).vale().stopped_at(hand, hand + way * tip)))
 	pose.short = held
 	return most
+
+
+## What strikes. If it is not the fork, it is all that is between its two hands.
+func _iron() -> Array:
+	var one := art()
+	if one == null or not rig is WolfReeve or one.blows.is_empty() or WolfReeve.FORKED.has(String(one.pose)):
+		return super()
+	return ["_r", "_l"].map(func(s: String) -> Vector3: return (rig._parts["fist" + s] as Node3D).global_transform * Vector3(0, -0.30, 0.06))
 
 
 func tell(events: Array[Dictionary]) -> int:

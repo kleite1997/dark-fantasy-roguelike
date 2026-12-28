@@ -23,9 +23,9 @@ mark = 1
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
-first = 12
+first = 8
 last = 17
-metres = 1.9
+metres = 1.8
 gap = 1.5
 
 [sub_resource type="Resource" id="link_1"]

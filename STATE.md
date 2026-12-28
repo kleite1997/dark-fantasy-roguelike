@@ -113,6 +113,8 @@ Missing: a person playing it, frames a second on his PC, T2 audit and code revie
 Keanu's eight-phase brief for skills, three paths and three ultimates. **Phase 1 (foundation) is built; phase 2 has its first six
 arts playable but not judged by him.** Architecture and rules: ADR 0015. Code `game/src/vale/arts/`, data `game/data/vale/arts/`.
 Man: Headsman's Reap (three grades), Guard Piercer, Iron Verdict. Wolf: Abyssal Fury (three blows), Beast's Charge, Earthbreaker.
+**Rework, 2026-12-28 (Keanu's quality brief, phases 1 and 2):** all six redrawn: planted feet, held grips, distinct silhouettes, the wolf fights as an animal.
+How and why: skill `combat-bodies`; measure with `game/tests/pose_audit.tscn`. His review of phases 1 to 5 comes before combos, the parry, the tree and ultimates.
 Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `--hour=night` for the wolf). A normal game cannot learn them yet.
 Film: `res://scenes/arts_show.tscn -- --reel=/abs/reel.json --alone --near` (format in `arts_show.gd`). Tests: `--only=arts`; walls: `body_audit.gd`.
 Next: his verdict on the six, then phase 3 (combos). The old tree stays until the new screen exists (phase 5).

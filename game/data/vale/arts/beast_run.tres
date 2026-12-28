@@ -7,9 +7,10 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
 first = 1
-last = 44
+last = 48
 metres = 10.0
 gap = 1.0
+gathers = 12
 
 [sub_resource type="Resource" id="link_1"]
 script = ExtResource("link")
@@ -21,7 +22,7 @@ first = 4
 
 [sub_resource type="Resource" id="link_2"]
 script = ExtResource("link")
-to = &"beast_strike"
+to = &"beast_halt"
 by = 2
 when = 5
 first = 2
@@ -31,7 +32,7 @@ script = ExtResource("link")
 to = &"beast_strike"
 by = 2
 when = 4
-first = 44
+first = 48
 
 [resource]
 script = ExtResource("art")

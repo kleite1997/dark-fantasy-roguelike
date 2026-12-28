@@ -19,13 +19,13 @@ points_only = true
 to_broken = 2.0
 weight = 4
 mark = 2
-angles = PackedFloat32Array(-70, -35, -18, -2, 9, 27, 85)
+angles = PackedFloat32Array(-70, -33, -15, -1, 10, 25, 85)
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")
-first = 28
-last = 34
-metres = 1.1
+first = 24
+last = 33
+metres = 0.75
 gap = 0.8
 
 [resource]

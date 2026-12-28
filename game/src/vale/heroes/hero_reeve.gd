@@ -171,7 +171,7 @@ func _measure() -> void:
 			"hr": Vector3(-0.485, 1.115, 0.05), "hl": Vector3(0.485, 1.115, 0.05), "er": Vector3(-0.15, 0.2, -1.0), "el": Vector3(0.15, 0.2, -1.0)}, true)
 
 	for one: Dictionary in [stand, guard]:
-		one["slip"] = 0.0
+		one.merge({"slip": 0.0, "gap": 0.76, "yl": 0.0, "yr": 0.0})
 
 
 ## Which of WAYS he goes by.
@@ -320,7 +320,7 @@ func _close(side: String, k: float) -> void:
 func _put(p: Dictionary, move: String, t: float, floor_y: float) -> void:
 	var out: float = p.get("slip", 0.0)
 	long = FORK + out
-	held = -minf(0.76, END - out - 0.14)
+	held = -minf(p.get("gap", 0.76), END - out - (0.14 if p.get("gap", 0.76) == 0.76 else 0.05))   # a move that says where the other hand goes may use all of it
 	super(p, move, t, floor_y)
 	_parts["sword"].global_transform = sword.translated_local(Vector3(0, -out, 0))
 
