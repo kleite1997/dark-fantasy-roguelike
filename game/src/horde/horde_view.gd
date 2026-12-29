@@ -31,6 +31,7 @@ var _fx: Array[Dictionary] = []       # {node, mat, t, len, kind, ...}
 var _zone_nodes: Dictionary = {}      # zone -> MeshInstance3D
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _time: float = 0.0
+var flow: float = 1.0              # how fast time goes for everything but him
 var _light: OmniLight3D
 
 
@@ -114,16 +115,18 @@ func hero_at(between: float) -> Vector3:
 
 
 func draw(delta: float, between: float, cam: Camera3D) -> void:
-	_time += delta
+	_time += delta * flow
 	shake = maxf(0.0, shake - delta * 2.2)
 	_draw_hero(between, cam)
 	_draw_foes(between)
 	_draw_small(between)
 	_draw_zones()
 	_step_fx(delta)
-	_step_bits(delta)
+	_step_bits(delta * flow)
 	ground.refresh(_time)
-	(ground.get_node("Ashes") as Node3D).position = hero_at(between) + Vector3.UP * 3.0
+	if flow > 0.0:   # what hangs in the air does not go with him
+		(ground.get_node("Ashes") as Node3D).position = hero_at(between) + Vector3.UP * 3.0
+	(ground.get_node("Ashes") as CPUParticles3D).speed_scale = flow
 	for n: Dictionary in numbers:
 		n["t"] += delta
 	numbers = numbers.filter(func(n: Dictionary) -> bool: return n["t"] < 0.6)

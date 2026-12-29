@@ -164,10 +164,10 @@ func _process(delta: float) -> void:
 	var slow := int(_take.get("slow", 1))
 	var between := float(_beat % slow + 1) / slow if _hold == 0 and slow > 1 else 1.0
 	var eye: Array = _take["eye"]
-	_heart = _heart.lerp(view.hero_at(between) + sim.facing * float(_take.get("ahead", 0.0)), 0.12)
+	_heart = _heart.lerp((view as ArtsView).looks_at(between) + sim.facing * float(_take.get("ahead", 0.0)), 0.12)
 	var way := Basis.from_euler(Vector3(deg_to_rad(eye[1]), deg_to_rad(eye[0] + float((_take.get("at", [0, 0, 0]) as Array)[2])), 0))
 	cam.global_basis = way
-	cam.global_position = _heart + Vector3.UP * 1.15 + way.z * float(eye[2])
+	cam.global_position = _heart + Vector3.UP * 1.15 + way.z * float(eye[2]) * ((view as ArtsView).leans_in() / ArtsView.NEARER if ArtsSim.sin == "e" else 1.0)
 	cam.global_position.y = maxf(cam.global_position.y, sim.terrain.height(cam.global_position.x, cam.global_position.z) + 0.4)
 	cam.h_offset = view.shake * 0.12 * sin(sim.t * 2.1)
 	cam.v_offset = view.shake * 0.12 * sin(sim.t * 2.9 + 1.0)
@@ -178,4 +178,3 @@ func _process(delta: float) -> void:
 		(view as ArtsView).motion_only()
 	else:
 		(view as HeroView).stage.visible = true
-		(view as HeroView).impact.visible = true

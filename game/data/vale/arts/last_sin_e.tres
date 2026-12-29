@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="Art" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 62
+last = 66
+from_deg = -95.9
+to_deg = -1.4
+angles = PackedFloat32Array(-95, -73, -49, -23, -1)
+reach = 2.5
+damage = 64.0
+poise = 30.0
+push = 1.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 0
+first = 66
+last = 71
+from_deg = -1.4
+to_deg = 86.6
+angles = PackedFloat32Array(-1, 23, 49, 64, 74, 86)
+reach = 2.6
+damage = 64.0
+poise = 30.0
+push = 1.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 56
+last = 65
+metres = 2.2
+gap = 1.0
+fits = Vector2(0.2, 1.15)
+aims = 1.1
+
+[resource]
+script = ExtResource("art")
+id = &"last_sin_e"
+path = 2
+name = "The Last Sin"
+part_of = &"last_sin"
+ultimate = true
+pose = &"last_sin_e"
+length = 100
+stamina = 0.0
+whet = 1
+tires = 1
+form = 0
+becomes = 66
+tracks = 12
+feint = 12
+dodges = 99
+frees = 99
+firm = Vector2i(12, 99)
+bears = 999.0
+bites = &"sin_cut"
+hushed = Vector2i(14, 50)
+heard = {5: &"sin_grip", 8: &"sin_breath_1", 22: &"sin_breath_2", 38: &"sin_breath_3", 50: &"sin_low", 60: &"sin_tears"}
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

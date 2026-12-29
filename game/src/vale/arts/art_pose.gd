@@ -12,6 +12,7 @@ const LETS: float = 0.86            # metres from under his hip at which a stand
 var walks: Array = []               # [foot, tick it lifts, tick it lands, where in his own space, how high]
 var leans: Array = []               # the wolf's hands on the ground: [hand, tick it goes, tick it is down, where, until when]
 var heaves: Vector2 = Vector2.ZERO  # from when to when it stands there and gets its breath back
+var shakes: Vector4 = Vector4.ZERO   # from when it shakes, when at its worst, when it begins to hold still, when it does
 var _taken: Array = []              # out of another blow: [on which tick, how he stood]
 var _down: Dictionary = {}          # hand -> where it is on the ground
 var _stood: Dictionary = {}         # foot -> where it is in the world
@@ -136,7 +137,24 @@ func at(t: float) -> Dictionary:
 		p["hip"] += Vector3(0, 0.016 * b, 0) * much
 		p["neckr"] += Vector3(4.0 * b, 0, 0) * much
 		p["jaw"] += (7.0 + 7.0 * b) * much
+	if t > shakes.x and t < shakes.w:
+		_tremble(p, t, lerpf(0.35, 1.0, smoothstep(shakes.x, shakes.y, t)) * smoothstep(shakes.x, shakes.x + 6.0, t) * (1.0 - smoothstep(shakes.z, shakes.w, t)))
 	var both: float = p.get("both", 0.0)
 	if both > 0.0:
 		p["hl"] = (p["hl"] as Vector3).lerp((p["hr"] as Vector3) - (p["aim"] as Vector3).normalized() * LOWER, both)
 	return p
+
+
+## Too much strength with nowhere to go: the hands tremble all the time, the trunk is gripped now and then, the breath tears at it. The
+## head is not in it. The same on the same tick, always.
+func _tremble(p: Dictionary, t: float, much: float) -> void:
+	var grips := pow(maxf(0.0, sin(t * 0.19 + 0.8 * sin(t * 0.071))), 3.0)   # a spasm, and then not
+	var fine := sin(t * 2.3) * 0.6 + sin(t * 3.7 + 1.0) * 0.4
+	var other := sin(t * 2.9 + 2.0) * 0.6 + sin(t * 1.9) * 0.4
+	var breath := sin(t * 0.42)
+	p["chestr"] += Vector3(-6.0 * breath + 5.0 * grips, 5.0 * grips * other, 3.0 * grips * fine) * much
+	p["hipr"] += Vector3(2.0 * breath, 0, 2.2 * grips * other) * much
+	p["hip"] += Vector3(0.010 * grips * fine, 0.020 * breath - 0.03 * grips, 0) * much
+	p["hr"] += Vector3(0.016 * fine, 0.014 * other + 0.05 * grips, 0.012 * fine) * much
+	p["neckr"] += Vector3(6.0 * breath - 5.0 * grips, -5.0 * grips * other, 0) * much   # what the back does, the neck takes up
+	p["jaw"] += (9.0 + 9.0 * breath) * much

@@ -459,7 +459,7 @@ func _picture(delta: float) -> void:
 	var between := Engine.get_physics_interpolation_fraction() if playing and _hold == 0 and sim.phase == "run" else 1.0
 	var by_hand := bot == null and Replay.mode != Replay.Mode.PLAY
 	var far := ChaseEye.DISTANCE * ((view as ArtsView).leans_in() if view is ArtsView else 1.0) * (0.74 if sim.busy() else 1.3 if sim.boss != null and not sim.boss.dead else _crowded())
-	cam.see(delta, view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.vale(), view.shake, view.shake_way)
+	cam.see(delta, (view as ArtsView).looks_at(between) if view is ArtsView else view.hero_at(between), _yaw if by_hand else sim.yaw, _pitch if by_hand else sim.pitch, far, sim.vale(), view.shake, view.shake_way)
 	if sim.turn_t == 0:
 		_leaves = INF
 		_front = 0.0

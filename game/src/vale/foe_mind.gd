@@ -275,6 +275,8 @@ func throws(sim: ValeSim, f: ValeSim.Dead) -> void:
 func _fly(sim: ValeSim) -> void:
 	for s: Dictionary in thrown:
 		s["prev"] = s["pos"]
+		if sim.is_held(s["pos"]):
+			continue
 		s["t"] += 1
 		var to: Vector3 = s["pos"] + (s["vel"] as Vector3) / 60.0
 		var land := sim.vale()

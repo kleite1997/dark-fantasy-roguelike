@@ -460,6 +460,34 @@ def sin():
     save("vestige_gone", hall(mix((band(white(1.6), 200, 1200) * env(1.6, 0.2, 0.5), 0, 0.7), (unit(ring[::-1]), 0.1, 0.12)), 2.2, 0.5, 1500), 0.35)
 
 
+def second():
+    """The second that is held: it goes low, he tears, the iron has no echo, a body falls; and the one bell, stopped by a hand."""
+    global rng
+    rng = np.random.default_rng(276)
+    dull = lambda x, hz: shaped(x, lambda f: 1 / (1 + (f / hz) ** 4))
+    x = mix((tone([98, 60, 41, 36], 1.7) * env(1.7, 0.9, 0.4, 1.5), 0, 1.0), (tone([147, 88, 61, 54], 1.7) * env(1.7, 0.8, 0.3, 1.5), 0, 0.35), (swept(1.5, [2400, 900, 260, 110], 0.7) * env(1.5, 0.12, 0.45), 0, 0.5))
+    save("sin_low", dull(x, 900), 0.5)
+    wet = mix(*[(band(white(0.12), 700, 3400) * env(0.12, 0.004, 0.02), 0.035 * i + 0.01 * rng.random(), rng.uniform(0.4, 1.0)) for i in range(9)])
+    bone = mix(*[(click(hz, 0.07, 0.008), at, 0.9) for hz, at in ((900, 0.05), (640, 0.13), (1300, 0.20), (480, 0.27))])
+    gut = voice([70, 120, 88], 0.75, [(420, 640, 220, 1.0), (1100, 1500, 360, 0.6), (2600, 2400, 700, 0.3)], 0.7, 0.9, 3.0) * env(0.75, 0.10, 0.22)
+    save("sin_tears", hall(mix((unit(wet), 0, 0.55), (unit(bone), 0, 0.6), (gut, 0.06, 0.9), (thump(120, 38, 0.4, 0.10), 0.10, 0.9)), 0.5, 0.12), 0.75)
+    save("sin_cut", mix((swept(0.26, [400, 2600, 900], 0.5) * env(0.26, 0.055, 0.045, 1.4), 0, 1.0), (tone([190, 72], 0.26) * env(0.26, 0.05, 0.05), 0, 0.5)), 0.6)       # quite dry: nothing gives it back
+    save("sin_meets", dull(mix((thump(150, 52, 0.22, 0.05), 0, 1.0), (band(white(0.18), 250, 1300) * env(0.18, 0.002, 0.03), 0, 0.5)), 1500), 0.55)
+    claws = mix(*[(dragged(0.35, 900, 3600, 30), 0.03 * i, 0.4) for i in range(3)])
+    save("sin_falls", hall(mix((thump(96, 34, 0.5, 0.12), 0, 1.0), (unit(claws), 0.05, 0.4), (debris(0.6, 14, 500, 2600, 0.16), 0.03, 0.4)), 0.5, 0.12), 0.65)
+    throat = [(520, 330, 220, 1.0), (980, 760, 300, 0.7), (2300, 1900, 700, 0.35)]
+    roar = mix((voice([64, 118, 104, 58], 1.7, throat, 0.6, 0.8, 4.0) * env(1.7, 0.10, 0.55), 0, 1.0), (voice([33, 60, 52, 30], 1.7, throat, 0.4, 0.9, 4.0) * env(1.7, 0.08, 0.6), 0, 0.7))
+    save("sin_roar", hall(roar, 2.4, 0.4, 2000), 0.8)
+    ring = bell(131, 2.0, 0.8, 0.35)
+    n = len(ring)
+    at = np.arange(n) / SR
+    ring = ring * np.where(at < 0.34, 1.0, np.exp(-(at - 0.34) / 0.028))      # the hand
+    hand = mix((thump(170, 90, 0.10, 0.02), 0, 1.0), (band(white(0.08), 300, 1500) * env(0.08, 0.002, 0.012), 0, 0.5))
+    low = mix((push(thump(92, 27, 1.8, 0.42), 2.2), 0, 1.0), (dull(white(1.2), 190) * env(1.2, 0.004, 0.30) * 6, 0, 0.5))
+    crack = mix((debris(0.9, 46, 500, 5200, 0.14), 0, 0.7), (band(white(0.5), 900, 6000) * env(0.5, 0.001, 0.05), 0, 0.6))
+    save("sin_returns", mix((unit(low), 0, 1.0), (hall(unit(crack), 1.8, 0.35), 0.0, 0.42), (unit(ring), 0.035, 0.62), (unit(hand), 0.37, 0.30)), 0.95)
+
+
 def feed():
     """The Devourer gets it down: teeth, the throat closing twice, and a low note that is not contentment."""
     global rng
@@ -472,6 +500,6 @@ def feed():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles, sin, feed):
+    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles, sin, second, feed):
         if len(sys.argv) < 2 or part.__name__ in sys.argv[1:]:
             part()

@@ -13,7 +13,7 @@ const TRIM: Dictionary = {"World": -5.0, "Music": 5.0}
 const IRON: Array[String] = ["bearer", "warden"]
 ## Louder or softer than recorded, in dB.
 const GAIN: Dictionary = {"glint": 1.0, "step": -9.0, "jump": -6.0, "swing": -5.0, "ember": -7.0, "wake_husk": -4.0, "wake_cur": -4.0, "swipe": -4.0,
-	"lid_step": -10.0, "lid_down": -4.0, "lid_stops": -1.0, "prayer": -6.0, "sin_breath_1": 13.0, "sin_breath_2": 13.0, "sin_breath_3": 14.0, "sin_bell": 15.0, "sin_grip": 12.0, "vestige": -7.0, "vestige_cut": -3.0, "candles_lit": -5.0, "warn_ground": -2.0, "hit": -2.0, "hit_iron": -3.0, "place": -4.0}
+	"lid_step": -10.0, "lid_down": -4.0, "lid_stops": -1.0, "prayer": -6.0, "sin_breath_1": 13.0, "sin_breath_2": 13.0, "sin_breath_3": 14.0, "sin_bell": 15.0, "sin_grip": 12.0, "sin_low": 6.0, "sin_cut": -2.0, "sin_meets": -5.0, "sin_falls": 4.0, "sin_roar": 9.0, "sin_returns": 3.0, "vestige": -7.0, "vestige_cut": -3.0, "candles_lit": -5.0, "warn_ground": -2.0, "hit": -2.0, "hit_iron": -3.0, "place": -4.0}
 
 var sim: ValeSim
 var levels: Dictionary = {"World": 0.8, "Music": 0.6}
@@ -328,6 +328,12 @@ func tell(events: Array[Dictionary]) -> void:
 				play("swallow", at)
 			"vestige":
 				play("vestige", at)
+			"held_blow":
+				play("sin_meets", at)
+			"second":
+				if e["what"] == "lets_go":
+					_hush = 0
+					play("sin_returns", null, 0.0, 0.0, 0.0)
 			"vestige_strikes":
 				play("vestige_cut", at)
 			"vigil_over":
@@ -417,8 +423,16 @@ func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 	elif _hot > 0.0:
 		want["music_walk"] = -20.0
 		want["music_fight"] = -11.0
+	var stands := (sim as ArtsSim).second if sim is ArtsSim and ArtsSim.sin == "e" else null
+	var none := stands != null and stands.holds()
+	if none:      # one after another they are no longer there: the wind first, the fires last
+		for layer: String in want:
+			if stands.t > (2 if layer.begins_with("loop") else 12):
+				want[layer] = -60.0
+	for f: AudioStreamPlayer3D in _fires:
+		f.volume_db = move_toward(f.volume_db, -60.0 if none and stands.t > 20 else 0.0, delta * (110.0 if none else 60.0))
 	for layer: String in want:
 		var p: AudioStreamPlayer = _layers[layer]
 		var to: float = want[layer] - (8.0 if quiet and not layer.begins_with("loop") else 0.0)
 		var now := db_to_linear(p.volume_db)  # moves evenly to the ear; a fight arrives faster than it leaves
-		p.volume_db = linear_to_db(maxf(0.001, move_toward(now, db_to_linear(to), delta * (0.35 if db_to_linear(to) > now else 0.12))))
+		p.volume_db = linear_to_db(maxf(0.001, move_toward(now, db_to_linear(to), delta * (0.35 if db_to_linear(to) > now else 0.45 if none else 0.12))))

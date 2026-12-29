@@ -1,14 +1,15 @@
 shader_type spatial;
 // Tattered oxblood banner with the closed-eye-and-flame sigil, waving in the wind (vertex displacement).
 render_mode cull_disabled;
+global uniform float held;   // seconds it has stood still (SecondView)
 
 uniform vec4 cloth : source_color = vec4(0.32, 0.07, 0.1, 1.0);
 uniform vec4 trim : source_color = vec4(0.72, 0.56, 0.25, 1.0);
 
 void vertex() {
 	float hang = 1.0 - UV.y;  // 0 at the top bar
-	VERTEX.z += sin(TIME * 1.6 + VERTEX.y * 2.2 + VERTEX.x * 1.3) * 0.08 * (1.0 - hang) ;
-	VERTEX.x += sin(TIME * 1.1 + VERTEX.y * 1.7) * 0.03 * (1.0 - hang);
+	VERTEX.z += sin((TIME - held) * 1.6 + VERTEX.y * 2.2 + VERTEX.x * 1.3) * 0.08 * (1.0 - hang) ;
+	VERTEX.x += sin((TIME - held) * 1.1 + VERTEX.y * 1.7) * 0.03 * (1.0 - hang);
 }
 
 void fragment() {

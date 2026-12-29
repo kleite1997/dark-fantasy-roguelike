@@ -1,6 +1,7 @@
 shader_type spatial;
 // Low drifting mist over the battlefield: two scrolling value-noise layers, additive-free alpha blend.
 render_mode blend_mix, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+global uniform float held;   // seconds it has stood still (SecondView)
 
 uniform vec4 color : source_color = vec4(0.55, 0.58, 0.75, 1.0);
 uniform float density = 0.22;
@@ -19,7 +20,7 @@ float fbm(vec2 p) {
 
 void fragment() {
 	vec2 p = UV * 8.0;
-	float n = fbm(p + vec2(TIME * 0.05, TIME * 0.02)) * fbm(p * 0.6 - vec2(TIME * 0.03, 0.0) + 3.1);
+	float n = fbm(p + vec2((TIME - held) * 0.05, (TIME - held) * 0.02)) * fbm(p * 0.6 - vec2((TIME - held) * 0.03, 0.0) + 3.1);
 	float edge = smoothstep(0.0, 0.18, UV.x) * smoothstep(0.0, 0.18, UV.y) * smoothstep(0.0, 0.18, 1.0 - UV.x) * smoothstep(0.0, 0.18, 1.0 - UV.y);
 	ALBEDO = color.rgb;
 	ALPHA = clamp(n * 2.2 - 0.25, 0.0, 1.0) * density * edge;

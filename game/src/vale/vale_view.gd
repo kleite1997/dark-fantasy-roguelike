@@ -132,7 +132,7 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 			_specks.clear()
 	super(delta, between, cam)
 	if parts != null:
-		parts.draw(delta)
+		parts.draw(delta * flow)
 	_draw_hour()
 	_draw_nails(between)
 	_edge(cam)

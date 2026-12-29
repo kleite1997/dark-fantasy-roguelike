@@ -92,6 +92,11 @@
   "vigil": {
     "comment": "The Last Sin, on trial. ticks: how long it lasts; most: Vestiges at once; when the last stroke lands they are made again after waits, one every apart ticks. Each does damage and poise to whoever stands in its arc, no foe more than each times, all together no more than budget. high: metres up or down that still count; crack: how far that of the heavy stroke goes.",
     "ticks": 270, "most": 5, "waits": 12, "apart": 6, "damage": 46, "poise": 30, "push": 1.5, "each": 3, "budget": 420, "high": 1.6, "crack": 3.4},
+  "second": {
+    "comment": "The Last Sin, fifth way, on trial. It begins to hold on that tick, reaches radius metres after spreads ticks. strokes: how many after the first, for one and for many. speed: metres a tick at most; late: ticks he may be longer on his way than drawn. beyond, before, round: metres from a foe's side he ends past it, before it, and goes round it. Each stroke does damage and poise, all of them on one foe no more damage than most, all within so many ticks. fells: mass that goes down whatever is left of its stance.",
+    "begins": 14, "spreads": 24, "radius": 9.0, "high": 4.0, "climbs": 1.6, "goes_on": 72, "longest": 640, "strokes": [8, 11],
+    "speed": 0.52, "late": 16, "lands": 16, "beyond": 1.7, "before": 1.05, "round": 0.45,
+    "damage": 84, "poise": 30, "most": 430, "within": 7, "push": 9.0, "roars": 5.0, "wave": 4.5, "fells": 2.5, "lift": 6.0, "safe": 40},
   "fight": {"attackers": 2, "leash": 34.0, "pack": 11.0, "active": 9, "broken": 105, "poise_back": 0.12, "awake": 62.0, "turn": 0.09},
   "death": {"drops_embers": true, "drops_unbound_relics": true, "second_death_loses_pile": true},
   "hours": {"day": 300, "dusk": 20, "night": 180, "dawn": 20, "first": 170, "night_sight": 1.35, "night_embers": 1.5},

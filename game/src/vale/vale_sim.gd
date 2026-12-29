@@ -765,6 +765,11 @@ func _shielded(f: Dead, from: Vector3 = Vector3.ZERO) -> Dictionary:
 	return {} if minds == null or _pierces() else minds.past_shield(self, f, from)
 
 
+## Whether whatever is there spends no time now.
+func is_held(_at: Vector3) -> bool:
+	return false
+
+
 func _pierces() -> bool:
 	return false
 

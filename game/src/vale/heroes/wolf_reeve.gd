@@ -104,6 +104,7 @@ static var STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2,
 const GALLOPS: Dictionary = {
 	"lope": {"beats": [0.0, 0.12, 0.38, 0.50], "long": Vector2(1.5, 0.22), "curl": 20.0, "rock": 7.0, "leap": 0.055, "reach": 0.42, "near": 0.33, "nod": 11.0, "fling": Vector2(0.16, 0.16)},
 	"bound": {"beats": [0.0, 0.09, 0.44, 0.54], "long": Vector2(1.6, 0.27), "curl": 30.0, "rock": 10.0, "leap": 0.10, "reach": 0.45, "near": 0.40, "nod": 15.0, "fling": Vector2(0.26, 0.26)}}
+static var SPINS: Array[String] = ["wheel"]   # moves in which it turns round on itself
 static var FORKED: Dictionary = {"reave_a": Vector2i(6, 15), "reave_b": Vector2i(6, 15), "reave_c": Vector2i(6, 12), "hew": Vector2i(24, 32)}   # moves made with the fork, and from when to when it cuts
 static var CARRIES: Dictionary = {}   # moves in which its hand lays the iron on its back (z < 0) or takes it from there: from which tick to which it changes hold
 const OUT: float = 0.18         # galloping, the knees pass outside the arms by so much
@@ -349,7 +350,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if busy or dashing > 0.0:
 		_lets = 0.0
 		_leans = false
-	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move == "wheel" else wrapf(_spun, -180.0, 180.0) * 0.72
+	_spun = float((moves[move] as Keyed).at(t)["spin"]) if move in SPINS else wrapf(_spun, -180.0, 180.0) * 0.72
 	if absf(_spun) > 0.1:
 		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(_spun))
 	super(move, t, speed, floor_y)

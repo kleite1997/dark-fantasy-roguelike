@@ -30,13 +30,18 @@ var guard: Guard:                                  # made when first asked for: 
 			guard = Guard.new(rules["player"]["guard"])
 		return guard
 var ways: ComboWays = ComboWays.new()
-## Which Last Sin: "" the one in the game, or one of those shown to Keanu for him to choose: a, b, c, d. None is in the game until he has.
+## Which Last Sin: "" the one in the game, or one of those shown to Keanu for him to choose: a, b, c, d, e. None is in the game until he has.
 static var sin: String = _asked()
 var vigil: Vigil:
 	get:
 		if vigil == null:
 			vigil = Vigil.new(rules["vigil"])
 		return vigil
+var second: BrokenSecond:
+	get:
+		if second == null:
+			second = BrokenSecond.new(rules["second"])
+		return second
 var met: bool = false              # what he is doing has struck someone
 var dodged_ago: int = 999          # ticks since a dodge ended, since one was made at the last moment, since he has this body
 var slipped_ago: int = 999
@@ -77,6 +82,11 @@ func _throw_up() -> void:
 		if not flung.has(f.id) or f.dead:
 			continue
 		var was := flung[f.id].x
+		if is_held(f.pos):   # what holds everything holds him up there too
+			still[f.id] = flung[f.id]
+			f.prev.y += was
+			f.pos.y += was
+			continue
 		var high := was + flung[f.id].y / 60.0
 		f.prev.y += was
 		if high > 0.0:
@@ -92,7 +102,10 @@ func step(stick: Vector2, cmds: Array) -> void:
 	_throw_up()
 	if action != ART and doing.busy():
 		doing.stop()
-	if sin != "":
+	if sin == "e":
+		if phase == "dead":
+			second.falls(self)
+	elif sin != "":
 		_keeps_watch()
 
 
@@ -154,6 +167,7 @@ func _fill() -> void:
 	guard.forget()
 	if sin != "":
 		vigil.end(self)   # rested, or on his way somewhere: it is behind him
+		second.forget()
 	met = false
 	dodged_ago = 999
 	slipped_ago = 999
@@ -246,6 +260,8 @@ func _full() -> bool:
 
 ## The first blow of an ultimate goes: only now is it paid for. Who is stopped before that has lost nothing but time.
 func spends_gauge() -> void:
+	if sin == "e" and second.holds() and doing.art.id != BrokenSecond.FIRST:   # it is all one
+		return
 	gauge = 0.0
 	events.append({"e": "spent", "id": doing.art.id, "pos": pos})
 
@@ -561,7 +577,16 @@ func _enter(next: Art, enters: int, asked: bool = true) -> void:
 func _act() -> void:
 	super()
 	guard.act(self)
+	_does()
+	if sin == "e":
+		second.tick(self)
+
+
+func _does() -> void:
 	if action != ART or not doing.busy():
+		return
+	if sin == "e" and second.carries(self):   # still on his way there: the body keeps what it is in the middle of
+		action_t -= 1
 		return
 	doing.run(self)
 	if doing.busy() and doing.art.vigil > 0 and doing.tick == doing.art.vigil:
@@ -819,9 +844,66 @@ func gains(b: ArtBlow) -> void:
 		blunt.clear()
 
 
+## In what The Last Sin holds: the next stroke of it, that way and no other.
+func enters_held(next: Art, way: Vector3) -> void:
+	_enter(next, 0)
+	faces_held(way)
+
+
+func faces_held(way: Vector3) -> void:
+	if way == Vector3.ZERO:
+		return
+	_bound = way
+	_way = way
+	action_face = way
+	facing = way
+
+
+func is_held(at: Vector3) -> bool:
+	return sin == "e" and second.held(at)
+
+
+## Who is held does nothing and is nowhere else; everyone else goes on.
+func _foes_step() -> void:
+	if sin != "e" or not second.holds():
+		super()
+		return
+	var all := foes
+	foes = []
+	for f: Foe in all:
+		if is_held(f.pos):
+			f.prev = f.pos
+		else:
+			foes.append(f)
+	super()
+	foes = all.filter(func(f: Foe) -> bool: return not f.dead)
+
+
+func _zones_step() -> void:
+	if sin != "e" or not second.holds():
+		super()
+		return
+	var still := zones.filter(func(z: Dictionary) -> bool: return is_held((z["foe"] as Foe).pos))
+	zones = zones.filter(func(z: Dictionary) -> bool: return not is_held((z["foe"] as Foe).pos))
+	super()
+	zones.append_array(still)
+
+
+func _gems_step() -> void:
+	if sin != "e" or not second.holds():
+		super()
+		return
+	for g: Dictionary in gems:
+		g["prev"] = g["pos"]
+
+
 ## One of them, hit. The Hound that stirs in the man and the heat of the wolf count as in any other blow.
 func land(b: ArtBlow, f: Dead) -> void:
 	var dir := _dir_to(f) if b.shape != ArtBlow.Shape.LINE else action_face
+	if sin == "e" and doing.art != null and kit.book.root(doing.art).id == &"last_sin":
+		if second.holds() and b.shape != ArtBlow.Shape.WAVE:
+			second.writes(self, b, f, dir if b.shape == ArtBlow.Shape.LINE else _along(b, dir))
+		return
 	var by := Vector3.ONE
 	if b.points_only and not beast and _flat(f.pos, pos) - f.radius < SHAFT_AT:
 		by = SHAFT
@@ -867,8 +949,15 @@ func land(b: ArtBlow, f: Dead) -> void:
 		echo += ECHOES.y
 
 
+## The way the iron goes as it passes somebody that way from him.
+func _along(b: ArtBlow, dir: Vector3) -> Vector3:
+	return dir.rotated(Vector3.UP, 1.2 * signf(b.to_deg - b.from_deg))
+
+
 ## Whether this is the blow an ultimate was for.
 func ends_it(b: ArtBlow) -> bool:
+	if sin == "e" and doing.art != null and kit.book.root(doing.art).id == &"last_sin":
+		return action == ART and doing.art.id == BrokenSecond.LAST
 	return action == ART and doing.art != null and doing.art.ultimate and doing.art.vigil == 0 and b == doing.art.blows[-1]
 
 
@@ -905,6 +994,8 @@ func stone_ahead() -> bool:
 
 
 func tell_blow(b: ArtBlow, which: int, now: int, first: bool) -> void:
+	if sin == "e" and doing.art.id == BrokenSecond.LAST and doing.tick == b.first and second.holds():
+		second.lets_go(self)
 	if ends_it(b) and doing.tick == b.first and minds != null:   # whoever saw it and still stands gives ground
 		minds.awe(self)
 	if sin != "" and ends_it(b) and doing.tick == b.first and vigil.open():
@@ -931,13 +1022,13 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment] + " gauge=%.2f blunt=%s knows=%s" % [gauge, blunt, knows] + ("" if sin == "" else " vigil=%d:%d:%d:%.1f" % [vigil.left, vigil.marks.size(), vigil.again.size(), vigil.budget])
+	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment] + " gauge=%.2f blunt=%s knows=%s" % [gauge, blunt, knows] + ("" if sin == "" else " vigil=%d:%d:%d:%.1f" % [vigil.left, vigil.marks.size(), vigil.again.size(), vigil.budget] + (second.state_string() if sin == "e" else ""))
 
 
 ## Which of the ways on trial was asked for; a letter that is none of them is said, and the game stays as it is.
 static func _asked() -> String:
 	var way := Args.get_value("sin")
-	if way in ["", "a", "b", "c", "d"]:
+	if way in ["", "a", "b", "c", "d", "e"]:
 		return way
-	push_warning("--sin=%s is not one of a, b, c, d: the Last Sin stays as it is" % way)
+	push_warning("--sin=%s is not one of a, b, c, d, e: the Last Sin stays as it is" % way)
 	return ""
