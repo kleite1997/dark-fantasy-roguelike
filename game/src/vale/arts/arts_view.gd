@@ -323,7 +323,10 @@ func _thrown_down(mm: MultiMesh, i: int, d: ValeSim.Dead) -> void:
 	var one: Array = _lies[d.id]
 	var down := d.state == "broken"
 	if down and float(one[0]) < 1.0:
-		one[2] = minf(one[2], lerpf(0.30, OVER, (sim as ValeSim).vale().stopped_at(d.pos, d.pos + (one[1] as Vector3) * TALL)))
+		var ground := (sim as ValeSim).vale()
+		var there := d.pos + (one[1] as Vector3) * TALL
+		var rise := ground.floor_at(there, d.pos.y, 1.0) - d.pos.y      # up a slope he lies less far over, down one further
+		one[2] = minf(OVER - atan2(clampf(rise, -1.0, 1.0), TALL), lerpf(0.30, OVER, ground.stopped_at(d.pos, there)))
 	one[0] = move_toward(float(one[0]), 1.0 if down else 0.0, 0.085 if down else 0.028)
 	if not down and float(one[0]) <= 0.0:
 		_lies.erase(d.id)
