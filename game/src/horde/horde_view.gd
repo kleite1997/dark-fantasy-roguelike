@@ -21,6 +21,7 @@ var _hero_right: bool = true
 var _hero_back: bool = false
 var _mobs: Dictionary = {}            # kind -> MultiMesh
 var _foe_mats: Array[ShaderMaterial] = []
+var _drawn_at: Dictionary = {}        # foe id -> where its body was drawn, for the parts drawn by themselves
 var _gems: MultiMesh
 var _wisps: MultiMesh
 var _censers: MultiMesh
@@ -168,6 +169,14 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 	hero.visible = sim.iframes == 0 or sim.busy() or sim.dash_t > 0 or sim.phase != "run" or sim.hurt_t > 0 or (sim.t / 3) % 2 == 0
 
 
+func _lifts(_f: HordeSim.Foe) -> float:
+	return 1.0
+
+
+func _stance(f: HordeSim.Foe) -> Basis:
+	return Basis(Vector3.RIGHT, -f.lean)
+
+
 func _draw_foes(between: float) -> void:
 	var used := {}
 	for f: HordeSim.Foe in sim.foes:
@@ -181,9 +190,10 @@ func _draw_foes(between: float) -> void:
 			wind = 1.0 - f.windup / float(f.windup_len)
 			wind = sin(minf(wind * 1.25, 1.0) * PI * 0.5) if wind < 0.88 else lerpf(1.0, -0.6, (wind - 0.88) / 0.12)
 		var size := 1.0 + (0.12 if f.mass < 5.0 else 0.03) * (f.flash / 6.0)
-		var basis := (Basis(Vector3.UP, atan2(f.face.x, f.face.y)) * Basis(Vector3.RIGHT, -f.lean)).scaled(Vector3(size, 2.0 - size, size))
+		var basis := (Basis(Vector3.UP, atan2(f.face.x, f.face.y)) * _stance(f)).scaled(Vector3(size, 2.0 - size, size))
 		mm.set_instance_transform(i, Transform3D(basis, f.prev.lerp(f.pos, between)))
-		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0 * (1.0 if f.mass < 5.0 else 0.3), f.rise / 30.0, wind))
+		_drawn_at[f.id] = mm.get_instance_transform(i)
+		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0 * (1.0 if f.mass < 5.0 else 0.3), f.rise / 30.0, wind * _lifts(f)))
 	for kind: String in _mobs:
 		(_mobs[kind] as MultiMesh).visible_instance_count = used.get(kind, 0)
 

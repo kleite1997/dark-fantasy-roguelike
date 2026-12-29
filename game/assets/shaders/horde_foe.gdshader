@@ -1,6 +1,6 @@
 shader_type spatial;
 // The dead, drawn many at a time. Limbs swing by angles written in the mesh: UV = (swing, pivot height),
-// UV2.x = how far the part lifts before a blow. Per foe: INSTANCE_CUSTOM = (walk, flash, sunk in the ground, windup).
+// UV2.x = how far the part lifts before a blow, UV2.y = how high above the ground it is, if it is drawn by itself. Per foe: INSTANCE_CUSTOM = (walk, flash, sunk in the ground, windup).
 render_mode specular_disabled, cull_back;
 uniform vec3 shade : source_color = vec3(1.0);  // takes the light of a darker place
 uniform float grime = 0.0;  // rot, soot and old blood over the flat colours
@@ -31,7 +31,7 @@ float bayer(vec2 f) {  // 4x4 ordered dither, 0 to 1
 }
 
 void vertex() {
-	part = VERTEX;
+	part = VERTEX + vec3(0.0, UV2.y, 0.0);
 	float a = sin(INSTANCE_CUSTOM.x) * UV.x - INSTANCE_CUSTOM.w * UV2.x;
 	mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 	vec2 p = turn * vec2(VERTEX.y - UV.y, VERTEX.z);

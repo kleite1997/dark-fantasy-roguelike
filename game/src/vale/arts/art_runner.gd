@@ -116,6 +116,8 @@ func _walk(sim: ArtsSim, s: ArtStep) -> void:
 	if not _fits.has(s):
 		_fits[s] = s.fitted(sim.gap_ahead(s.aims + s.metres * s.fits.y + 0.6)) if s.side == 0.0 else 1.0
 	much *= _fits[s]
+	if art.next_prey:
+		much *= sim.gathers_in()
 	if s.gap >= 0.0 and s.side == 0.0:
 		much = minf(much, maxf(0.0, sim.gap_ahead(s.gap + much + 0.6) - s.gap))
 	if much <= 0.001:

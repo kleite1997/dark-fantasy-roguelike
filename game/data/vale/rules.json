@@ -51,7 +51,7 @@
       "blows": [{"name": "over the lid", "category": "parryable", "from": 2.7, "windup": 40, "lunge": 5.0, "reach": 2.3, "arc": 90, "recover": 62, "mult": 1.0},
         {"name": "shove", "category": "blockable", "from": 4.4, "windup": 46, "lunge": 13.0, "reach": 1.8, "arc": 80, "recover": 70, "mult": 0.8}]},
     "mourner": {"hp": 62, "speed": 3.3, "damage": 16, "radius": 0.42, "xp": 7, "mass": 0.9, "poise": 24, "sight": 21.0, "wait": [60, 130],
-      "blows": [{"name": "grave nail", "category": "missile", "from": 17.0, "windup": 56, "throw": 13.0, "recover": 64, "mult": 1.0},
+      "blows": [{"name": "grave nail", "category": "missile", "from": 17.0, "windup": 74, "throw": 13.0, "recover": 64, "mult": 1.0},
         {"name": "sleeve", "category": "parryable", "from": 2.3, "windup": 34, "lunge": 4.0, "reach": 2.0, "arc": 120, "recover": 60, "mult": 0.7}]},
     "warden": {"hp": 1250, "speed": 3.7, "damage": 30, "radius": 1.0, "xp": 70, "mass": 9.0, "poise": 230, "sight": 17.0, "wait": [6, 34], "name": "Warden",
       "blows": [
@@ -68,10 +68,10 @@
       "half": {"call": 4, "windup": 0.82}}
   },
   "minds": {
-    "comment": "What the dead do between blows (FoeMind). Ticks at 60 a second, hand-estimated. breath: least ticks between the beginnings of two blows. apart: and between their landings. patience: how long a flanker waits for his back. opening: wait left to the nearest greedy one when he drinks or has struck and is not back on his feet (left: ticks still missing), once in so many. lull: ticks between two rushes. circle: FoeCircle, where each stands. keeps: metres a thrower keeps from him.",
+    "comment": "What the dead do between blows (FoeMind). Ticks at 60 a second, hand-estimated. breath: least ticks between the beginnings of two blows. apart: and between their landings. patience: how long a flanker waits for his back. opening: wait left to the nearest greedy one when he drinks or has struck and is not back on his feet (left: ticks still missing), once in so many. lull: ticks between two rushes. circle: FoeCircle, where each stands. shield: arc narrows with his footing, through grows as it wears (wears: damage stopped), gap: ticks a heavy blow leaves it knocked aside, brace: ticks it is set down before a blow of his, and until the next. candles: out: ticks they stay dark after she is hurt, and she cannot heat a nail; rite: of so many ticks she stands still for the last. keeps: metres a thrower keeps from him.",
     "breath": 18, "startled": 14, "apart": 14, "throwers": 1, "patience": 110, "opening": {"wait": 6, "left": 20, "every": 200},
     "lull": [8, 44],
-    "circle": {"fades": 50, "clear": 4.6, "far": {"press": 2.5, "flank": 3.4, "roam": 5.0}, "hurry": {"press": 0.6, "flank": 0.95, "roam": 0.6, "guard": 1.0}},
+    "circle": {"fades": 50, "clear": 4.6, "beast": 0.9, "watch": 0.4, "far": {"press": 2.5, "flank": 3.4, "roam": 5.0}, "hurry": {"press": 0.6, "flank": 0.95, "roam": 0.8, "guard": 1.0}},
     "menace": {"every": 260, "ticks": 40},
     "parry": {"breath": 34, "r": 6.0, "ticks": 34},
     "fall": {"r": 7.0, "ticks": 46},
@@ -82,8 +82,8 @@
       "husk": {"ring": 4.2, "menaces": true, "greedy": true, "fears": true, "fades": true},
       "cur": {"ring": 5.4, "across": 0.8, "flanks": true, "greedy": true, "fears": true, "fades": true},
       "bearer": {"ring": 4.2, "front": true},
-      "lid": {"ring": 2.9, "across": 0.25, "front": true, "guards": true, "shield": {"arc": 130, "through": 0.15, "poise": 0.35, "heavy": 40}},
-      "mourner": {"keeps": [8.0, 13.0], "fears": true},
+      "lid": {"ring": 2.9, "across": 0.25, "front": true, "guards": true, "march": true, "shield": {"arc": [80, 130], "through": [0.15, 0.27, 0.42], "wears": [130, 300], "poise": 0.35, "heavy": 40, "gap": 26, "brace": [34, 80]}},
+      "mourner": {"keeps": [8.0, 13.0], "fears": true, "candles": {"out": 170, "pressed": 5.5, "rite": [210, 80]}},
       "warden": {"ring": 4.2},
       "sexton": {"ring": 4.2}
     }

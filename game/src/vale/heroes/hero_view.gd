@@ -378,6 +378,7 @@ func _draw_foes(between: float) -> void:
 		mm.set_instance_custom_data(i, c)
 		mm.set_instance_transform(i, was)
 		_drawn[f.id] = was.origin
+		_drawn_at[f.id] = was
 	_leads = leads
 
 

@@ -385,8 +385,62 @@ def defence():
     save("guard_break", push(x, 2.8), 0.9)
 
 
+# --- the one behind a coffin lid, and the one under the candles ------------------------------------------
+
+def dragged(sec, lo, hi, chatter):
+    """Wood over stone: it catches and lets go."""
+    n = int(SR * sec)
+    catch = np.clip(unit(band(rng.standard_normal(n), 5, chatter)) * 1.6, 0, 1) ** 1.5
+    return unit(band(white(sec), lo, hi) * catch[:n])
+
+
+def choir(hz, sec, mouth, breath, wide=0.012):
+    """Women who have wept too long: three throats that do not quite agree."""
+    return unit(sum(voice([h * (1 + wide * k) for h in hz], sec, mouth, breath, 0.10, 1.1) * g for k, g in ((0, 1.0), (1, 0.6), (-1.4, 0.5))))
+
+
+def lid_and_candles():
+    hollow = [118, 171, 236, 342]   # a box with nobody in it any more
+    say = [(230, 300, 60, 1), (610, 540, 100, 0.5), (1500, 1300, 200, 0.15)]
+    x = mix((voice([58, 74, 46], 1.0, say, 0.8, 0.9, 2.2) * env(1.0, 0.3, 0.22), 0, 0.8), (dragged(0.8, 260, 1500, 26) * env(0.8, 0.25, 0.2), 0.05, 0.6), (modes(hollow, [0.2, 0.16, 0.1, 0.06], [1, 0.7, 0.5, 0.3], 0.5), 0.72, 0.9))
+    save("wake_lid", hall(x, 1.1, 0.25), 0.62)
+    x = mix((voice([50, 64, 86], 0.62, say, 0.9, 1.0, 2.6) * env(0.62, 0.42, 0.07, 1.5), 0, 1), (dragged(0.5, 300, 1900, 34) * env(0.5, 0.36, 0.06), 0.04, 0.5))
+    save("warn_lid", hall(x, 0.8, 0.18), 0.62)
+    # he is gone at once; the lid takes its time, and comes down flat
+    x = mix((voice([70, 52, 30], 0.7, say, 1.1, 0.8, 2.0) * env(0.7, 0.03, 0.2), 0, 0.6), (thump(105, 40, 0.6, 0.14), 0.58, 1.3), (modes(hollow, [0.30, 0.24, 0.16, 0.1], [1, 0.8, 0.6, 0.4], 0.8), 0.58, 1.0),
+            (click(900, 0.08, 0.014), 0.58, 0.9), (modes(hollow, [0.12, 0.1, 0.07, 0.05], [1, 0.8, 0.6, 0.4], 0.4), 0.80, 0.35), (debris(0.5, 16, 500, 2600, 0.14), 0.60, 0.6))
+    save("fall_lid", hall(push(x, 2.0), 1.3, 0.28), 0.8)
+    for i in range(3):   # stopped by it: planks, and the room behind them
+        x = mix((thump(165 - 14 * i, 62, 0.22, 0.05), 0, 1.0), (modes([h * (1 + 0.05 * i) for h in hollow], [0.16, 0.12, 0.08, 0.05], [1, 0.8, 0.6, 0.5], 0.5), 0, 1.0), (click(1250 + 260 * i, 0.06, 0.008), 0, 0.9), (debris(0.16, 6, 700, 2600, 0.05), 0.01, 0.5))
+        save(f"lid_stops_{i + 1}", push(x, 2.0), 0.75)
+    x = mix((debris(0.35, 24, 500, 4200, 0.07), 0, 1.0), (swept(0.24, [500, 2400, 900], 0.5) * env(0.24, 0.004, 0.05), 0, 0.7), (thump(150, 50, 0.3, 0.07), 0, 1.0), (modes(hollow, [0.2] * 4, [0.8, 0.8, 0.6, 0.5], 0.5), 0.01, 0.6))
+    save("lid_splits", hall(push(x, 2.4), 0.8, 0.2), 0.85)
+    x = mix((thump(92, 40, 0.4, 0.09), 0, 1.2), (modes(hollow, [0.10, 0.08, 0.05, 0.03], [1, 0.7, 0.4, 0.3], 0.3), 0, 0.6), (debris(0.2, 7, 400, 1500, 0.06), 0.01, 0.4))
+    save("lid_down", x, 0.6)
+    for i in range(3):   # a step under it: a foot, and then its edge along the ground
+        x = mix((thump(88 + 6 * i, 44, 0.2, 0.05), 0, 1.0), (dragged(0.34, 240, 1300 + 200 * i, 30) * env(0.34, 0.08, 0.09), 0.06, 0.45))
+        save(f"lid_step_{i + 1}", x, 0.45)
+
+    oo, ah = [(330, 340, 60, 1), (760, 800, 90, 0.5), (2600, 2600, 260, 0.10)], [(400, 720, 90, 1), (860, 1180, 120, 0.7), (2700, 2800, 280, 0.16)]
+    x = choir([220, 233, 207], 1.9, oo, 0.5) * env(1.9, 0.7, 0.42)
+    save("wake_mourner", hall(x, 2.6, 0.5), 0.5)
+    sizzle = unit(band(white(0.8), 3200, 9000)) * (0.4 + 0.6 * np.clip(unit(band(white(0.8), 8, 60)), 0, 1)) * env(0.8, 0.5, 0.09, 1.6)
+    x = mix((choir([207, 220, 233, 277], 1.12, ah, 0.4) * env(1.12, 0.86, 0.06, 1.3), 0, 0.8), (sizzle, 0.32, 0.40), (modes([1410, 2230, 3620], [0.2, 0.14, 0.1], [0.5, 0.4, 0.3], 0.3), 0.20, 0.10))
+    save("warn_mourner", hall(x, 1.6, 0.35), 0.55)
+    x = mix((choir([233, 311, 175, 98], 1.3, ah, 0.9, 0.03) * env(1.3, 0.05, 0.38), 0, 0.9), (debris(0.5, 12, 1500, 5200, 0.16), 0.12, 0.35), (swept(0.6, [3800, 1500, 500], 0.6) * env(0.6, 0.01, 0.16), 0.05, 0.35))
+    save("fall_mourner", hall(x, 2.2, 0.45), 0.62)
+    x = mix((swept(0.55, [5200, 2400, 900], 0.5) * env(0.55, 0.012, 0.13), 0, 1.0), (choir([330, 262, 196], 0.45, oo, 1.4) * env(0.45, 0.02, 0.12), 0, 0.5))
+    save("candles_out", hall(x, 1.0, 0.25), 0.5)
+    x = mix(*[(swept(0.16, [900, 2600, 1500], 0.6) * env(0.16, 0.03, 0.03), 0.09 * i, 0.5 + 0.08 * i) for i in range(5)])
+    save("candles_lit", hall(x, 1.0, 0.3), 0.30)
+    x = mix((swept(0.30, [700, 3200, 1200], 0.4) * env(0.30, 0.03, 0.06), 0, 1.0), (modes([1730, 2890, 4210], [0.16, 0.1, 0.07], [0.6, 0.4, 0.3], 0.35), 0.01, 0.35))
+    save("nail_thrown", x, 0.55)
+    say = [choir([196 * r, 196 * r * 1.01], 0.17, ah if i % 3 == 0 else oo, 1.6) * env(0.17, 0.04, 0.04) for i, r in enumerate([1, 1, 1.06, 1, 1, 0.94, 1, 0.89])]
+    save("prayer", hall(mix(*[(v, 0.15 * i + 0.03 * (i % 3), 0.8) for i, v in enumerate(say)]), 1.9, 0.45), 0.30)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for part in (her, warnings, dead, fate, loops, night, defence):
+    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles):
         if len(sys.argv) < 2 or part.__name__ in sys.argv[1:]:
             part()

@@ -99,6 +99,7 @@ func _one(g: String, on: bool, night: bool, seeds: int) -> void:
 				break
 			var at: Array[float] = []
 			var off: Array[float] = []
+			var stood: Array[Vector3] = []
 			for o: HordeSim.Foe in sim.foes:
 				var f := o as ValeSim.Dead
 				var to := f.pos - sim.pos
@@ -114,6 +115,7 @@ func _one(g: String, on: bool, night: bool, seeds: int) -> void:
 				was[f.id] = f.state
 				if f.state == "hunt" and to.length() < 12.0:
 					at.append(atan2(to.x, to.z))
+					stood.append(f.pos)
 					off.append(Vector2(to.x, to.z).length())
 					still += 1 if f.pos.distance_to(f.prev) < 0.002 else 0
 			waits += at.size()
@@ -122,7 +124,7 @@ func _one(g: String, on: bool, night: bool, seeds: int) -> void:
 				wides += 1
 			for i: int in at.size():
 				for k: int in at.size():
-					if i != k and absf(wrapf(at[i] - at[k], -PI, PI)) < 0.35:
+					if i != k and stood[i].distance_to(stood[k]) < 1.9:
 						heaped += 1
 						break
 			if sim.foes.is_empty():

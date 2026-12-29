@@ -9,7 +9,9 @@ static func run(check: Callable) -> void:
 	_fears(check)
 	_warden(check)
 	_lid(check)
+	_weight(check)
 	_nails(check)
+	_candles(check)
 	_waits(check)
 	_same(check)
 	_found(check)
@@ -212,6 +214,86 @@ static func _lid(check: Callable) -> void:
 	check.call("minds: the Guard Piercer goes through it %s" % [pierced], not pierced[2] and pierced[0] == back[0])
 
 
+## The lid wears, hangs lower as he loses his footing, can be knocked aside, and is set down before a blow.
+static func _weight(check: Callable) -> void:
+	var sim := _him()
+	var f := _foe(sim, "lid", 2.0)
+	var through: Array[float] = []
+	var said := 0
+	for i: int in 14:
+		f.hp = f.max_hp
+		through.append(sim.minds.past_shield(sim, f)["through"])
+		sim._strike(f, 25.0, Vector3.ZERO, "light")
+		said += _all(sim.events, "split").size()
+		sim.events.clear()
+	check.call("minds: the lid wears in steps and lets more through %s" % [through], said == 2 and through[0] < through[7] and through[7] < through[13] and through[13] < 0.5)
+	f.face = Vector2(-sim.facing.x, -sim.facing.z).rotated(deg_to_rad(52.0))
+	f.poise = f.max_poise
+	var firm := not sim.minds.past_shield(sim, f).is_empty()
+	f.poise = 10.0
+	check.call("minds: what covers his side while he stands firm does not when he reels", firm and sim.minds.past_shield(sim, f).is_empty())
+	f.face = Vector2(-sim.facing.x, -sim.facing.z)
+	f.poise = f.max_poise
+	sim._shake(f, 45.0)
+	var open := sim.minds.past_shield(sim, f).is_empty()
+	var ticks := 0
+	while f.gap > 0 and ticks < 200:
+		sim.minds.ways.tick(sim, f)
+		ticks += 1
+	check.call("minds: a heavy blow knocks it aside, for %d ticks" % ticks, open and ticks > 12 and ticks < 45 and not sim.minds.past_shield(sim, f).is_empty())
+	sim = _him()
+	f = _foe(sim, "lid", 3.2)
+	f.wait = 400
+	var at := f.pos
+	var set_down := 0
+	var held := true
+	for t: int in 200:
+		sim.hp = sim.max_hp
+		sim.step(Vector2.ZERO, [{"do": "light"}] if t % 30 == 0 else [])
+		set_down += _all(sim.events, "set_down").size()
+		sim.events.clear()
+		held = held and f.brace < 60
+	check.call("minds: he sets it down before a blow, and not all the time (%d)" % set_down, set_down >= 1 and set_down <= 3 and held)
+
+
+## Hurt, she has no light to heat a nail in; pressed, she goes behind somebody; her nail and another's blow do not arrive together.
+static func _candles(check: Callable) -> void:
+	var sim := _him()
+	var f := _foe(sim, "mourner", 9.0)
+	sim._begin(f, sim.rules["foes"]["mourner"]["blows"][0])
+	sim._strike(f, 5.0, Vector3.ZERO, "light")
+	var dark := f.out
+	f.wait = 0
+	var events := _go(sim, dark - 2)
+	check.call("minds: hurt, she lets go of the nail she was heating and has none until her candles burn again", dark > 100 and _all(events, "threw").is_empty() and f.state != "windup")
+	events = _go(sim, 400)
+	check.call("minds: then she throws again", not _all(events, "threw").is_empty())
+	sim = _him()
+	f = _foe(sim, "mourner", 4.0)
+	f.wait = 9999
+	var lid := _foe(sim, "lid", 6.5, 40.0)
+	lid.wait = 9999
+	_go(sim, 150)
+	var mine := (f.pos - sim.pos).slide(Vector3.UP)
+	var his := (lid.pos - sim.pos).slide(Vector3.UP)
+	check.call("minds: pressed, she gets behind the lid (%.1f m, %.1f m, %.0f degrees)" % [mine.length(), his.length(), rad_to_deg(mine.angle_to(his))], mine.length() > his.length() + 1.0 and mine.angle_to(his) < 0.9)
+	sim = _him()
+	f = _foe(sim, "mourner", 9.0)
+	var husk := _foe(sim, "husk", 2.4, 90.0)
+	sim._begin(f, sim.rules["foes"]["mourner"]["blows"][0])
+	var lands := f.windup + sim.minds.ways.flight(sim, f.pos, f.blow)
+	for i: int in 200:
+		if absi(lands - int(sim.rules["foes"]["husk"]["blows"][0]["windup"])) < 3:
+			break
+		lands -= 1
+		f.windup -= 1
+		if f.windup == 0:
+			sim._to(f, "recover")
+			sim.minds.throws(sim, f)
+		sim.minds._fly(sim)
+	check.call("minds: a blow that would land with a nail waits", sim.minds._together(sim, husk, sim.rules["foes"]["husk"]["blows"][0]))
+
+
 static func _nails(check: Callable) -> void:
 	var throw := func(cmds: Dictionary, wall: bool, side: float) -> Array:
 		var sim := _him() if not wall else WallTest._yard(false, [[Vector2(-3, -4.0), Vector2(3, -4.0)]], [], ArtsSim.new(5)) as ArtsSim
@@ -226,7 +308,7 @@ static func _nails(check: Callable) -> void:
 			out.append_array(sim.events)
 			sim.events.clear()
 			hp = minf(hp, sim.hp)
-			if t > 60 and sim.minds.thrown.is_empty():
+			if t > 90 and sim.minds.thrown.is_empty():
 				break
 		return [sim.max_hp - hp, out, f, sim]
 	var plain: Array = throw.call({}, false, 0.0)

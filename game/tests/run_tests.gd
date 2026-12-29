@@ -5,6 +5,15 @@ extends Node
 
 var _failures: int = 0
 var _passed: int = 0
+var _done: bool = false
+
+
+## A script that does not load ends `_ready` in the middle, and the run would wait for ever.
+func _process(_delta: float) -> void:
+	if not _done:
+		_done = true
+		print("FAIL  a script error stopped the tests, see above")
+		get_tree().quit(1)
 
 
 func _ready() -> void:
@@ -74,6 +83,7 @@ func _ready() -> void:
 
 
 func _finish() -> void:
+	_done = true
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 

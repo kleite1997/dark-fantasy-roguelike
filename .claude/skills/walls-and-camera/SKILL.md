@@ -51,7 +51,7 @@ Look with F3 (or `--colliders`), F3 again (or `--colliders=fight`) for blows (ye
 | Do 1, 3, 5, 10 foes overlap, or delay a command? | `--script res://tests/crowd_audit.gd` |
 | Can he and the foes be told from what is behind them? | same still with `--mask=him` or `--mask=foes`, then `python3 tools/vale/contrast.py STILL MASK`; new masks after any change of camera or pose, old ones lie |
 | How much of him is really seen, counted in the picture? | `res://tests/sight_audit.tscn` with a picture (its head tells how); compare two versions by copying it into a worktree of the old one |
-| How fluid is it on a real card? | game with `-- --bench=C:/path/file.txt` |
+| How fluid is it? | skill `performance-profiling` |
 
 The yard is a playable place: `res://scenes/vale.tscn -- --yard=stairs`. A new kind of obstacle is a new line in `YardTerrain.STATIONS`.
 

@@ -239,7 +239,7 @@ static func _sound(check: Callable) -> void:
 		"hurt", "jump", "land", "perfect", "dropped", "recovered", "sealed", "won", "dodge", "drink", "death", "wake", "bell_rest", "ember", "rite", "rite_cut", "rite_last", "place", "bought", "tap",
 		"dusk", "nightfall", "dawn", "loop_night", "loop_wind", "loop_fire", "music_walk", "music_fight", "music_sexton"]
 	for kind: String in ValeSim.new(1).rules["foes"]:
-		names.append_array(["warn_" + ValeSound.voice(kind), "wake_" + ValeSound.voice(kind), "fall_" + ValeSound.voice(kind)])
+		names.append_array(["warn_" + kind, "wake_" + kind, "fall_" + kind])
 	var missing: Array[String] = []
 	for n: String in names:
 		for i: int in int(ValeSound.TAKES.get(n, 1)):
