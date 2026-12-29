@@ -167,6 +167,7 @@ var _before: Dictionary = {}    # and the tick before that
 var passage := Passage.new()    # from the move he was in into the one he is in
 const GAPS: Array[String] = ["hip", "hipr", "chestr", "headr", "hr", "hl", "way", "slip", "gl", "gr", "gap"]   # what the look ahead minds of it
 var _doing: String = ""
+var _doing_t: float = 0.0          # how far into it he was shown last
 var grip: Vector3               # where the sword is held
 var heat: float = 1.7
 var _held: Dictionary = {}      # part -> the way it was turned a tick ago
@@ -400,7 +401,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_stride += (0.115 + 0.075 * _run) * minf(1.0, _run * 3.0)
 	var still: Dictionary = worn if sheathed else drawn
 	var p := still.duplicate()
-	if playing and move != _doing:
+	var anew := playing and (move != _doing or t < _doing_t - 2.0)   # the same one again is begun like any other
+	if anew:
 		_take_up(move, t, _doing, _last, _blow_of(move))
 	if playing:
 		p.merge((moves[move] as Keyed).at(t * DRAW_RATE if move == "draw" else t), true)
@@ -411,11 +413,12 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		else:
 			_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else "worn" if sheathed else "drawn"
-	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
+	if (doing != _doing or anew or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
 		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 6.0, 9.0) if playing else 14.0, playing and (moves[move] as Keyed).taken_up())
 		if not playing:      # a move has its own way in, drawn
 			passage.look_over(func(_n: float) -> Dictionary: return p)
 	_doing = doing
+	_doing_t = t if playing else 0.0
 	passage.tick(p)
 	_before = _last
 	_last = p.duplicate()

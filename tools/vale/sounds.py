@@ -460,8 +460,18 @@ def sin():
     save("vestige_gone", hall(mix((band(white(1.6), 200, 1200) * env(1.6, 0.2, 0.5), 0, 0.7), (unit(ring[::-1]), 0.1, 0.12)), 2.2, 0.5, 1500), 0.35)
 
 
+def feed():
+    """The Devourer gets it down: teeth, the throat closing twice, and a low note that is not contentment."""
+    global rng
+    rng = np.random.default_rng(271)
+    low = [(300, 260, 120, 1.0), (620, 480, 200, 0.4)]
+    gulp = lambda top: unit(tone(np.geomspace(top, top * 0.45, 20), 0.16) * env(0.16, 0.03, 0.04))
+    x = mix((debris(0.25, 9, 700, 2600, 0.09), 0, 0.45), (gulp(210), 0.34, 0.8), (gulp(170), 0.58, 0.7), (band(white(0.4), 200, 900) * env(0.4, 0.08, 0.10), 0.30, 0.30), (voice([62, 55], 0.9, low, 0.5, 0.7, 2.2) * env(0.9, 0.2, 0.25), 0.70, 0.55))
+    save("swallow", hall(x, 0.7, 0.18), 0.5)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles, sin):
+    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles, sin, feed):
         if len(sys.argv) < 2 or part.__name__ in sys.argv[1:]:
             part()

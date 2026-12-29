@@ -120,7 +120,12 @@ func tell(events: Array[Dictionary]) -> void:
 						one.gone = 0
 			"vigil_over":
 				for one: Trace in _all:
-					if one.nth >= 0 and one.again < 0 and one.gone < 0:
+					if one.nth >= 0 and one.late > 0:   # it was not even whole yet
+						one.nth = -1
+						one.late = 0
+						one.node.visible = false
+					if one.nth >= 0 and one.gone < 0:
+						one.again = -1
 						one.gone = 0
 
 

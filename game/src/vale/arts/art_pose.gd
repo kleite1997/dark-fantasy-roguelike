@@ -6,11 +6,13 @@ extends Keyed
 
 const LOWER: float = 0.46           # metres down the pole from the wolf's right hand to its left
 const BALL: Vector3 = Vector3(0, 0, 0.13)   # from the ankle
+const REACHES: float = 0.17         # metres a tick: no faster does a hand go down to the ground out of another blow
 const LETS: float = 0.86            # metres from under his hip at which a standing foot is dragged along
 
 var walks: Array = []               # [foot, tick it lifts, tick it lands, where in his own space, how high]
 var leans: Array = []               # the wolf's hands on the ground: [hand, tick it goes, tick it is down, where, until when]
 var heaves: Vector2 = Vector2.ZERO  # from when to when it stands there and gets its breath back
+var _taken: Array = []              # out of another blow: [on which tick, how he stood]
 var _down: Dictionary = {}          # hand -> where it is on the ground
 var _stood: Dictionary = {}         # foot -> where it is in the world
 var _from: Dictionary = {}          # and where it left the ground
@@ -30,6 +32,25 @@ func _init(moved: Keyed, from: Dictionary = {}, steps: Array = []) -> void:
 	for channel: String in from:
 		if _tracks.has(channel) and _tracks[channel][0][0] <= 0.0:
 			_tracks[channel][0] = [0.0, from[channel], false]
+
+
+func take_up(t: float, pose: Dictionary, by: Array, blow: float) -> void:
+	super(t, pose, by, blow)
+	_taken = [t, pose]
+
+
+func begin_fresh() -> void:
+	super()
+	_taken = []
+
+
+## From when to when a hand is on its way to the ground: longer, if it was far from there when he began.
+func _goes(w: Array) -> Vector2:
+	if _taken.is_empty() or float(w[1]) > float(_taken[0]) + 4.0 or not (_taken[1] as Dictionary).has(w[0]):
+		return Vector2(w[1], w[2])
+	var far := (_taken[1][w[0]] as Vector3).distance_to(w[3])
+	var from: float = _taken[0]
+	return Vector2(from, clampf(from + far / REACHES, w[2], maxf(w[2], float(w[4]) - 1.0)))
 
 
 ## Before the body is drawn on tick `t`: where it is, and where its feet (and hands, if it stands on them) were shown last.
@@ -83,13 +104,14 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 	var keyed := super.at(t)
 	for w: Array in leans:   # a hand that carries him keeps its place as a foot does, and comes away softly
 		var id: String = "%s%d" % [w[0], w[1]]
-		if t <= w[1] or t > float(w[4]) + 6.0:
+		var goes := _goes(w)
+		if t <= goes.x or t > float(w[4]) + 6.0:
 			_down.erase(id)
 			continue
 		var there := here * (w[3] as Vector3)
-		if t >= w[2] and not _down.has(id):
+		if t >= goes.y and not _down.has(id):
 			_down[id] = there
-		var k := smoothstep(float(w[1]), float(w[2]), t) * (1.0 - smoothstep(float(w[4]), float(w[4]) + 6.0, t))
+		var k := smoothstep(goes.x, goes.y, t) * (1.0 - smoothstep(float(w[4]), float(w[4]) + 6.0, t))
 		_shown[w[0]] = (keyed[w[0]] as Vector3).lerp(back * (_down.get(id, there) as Vector3), k)
 
 
@@ -97,8 +119,9 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 func rests(hand: String, t: float) -> float:
 	var out := 0.0
 	for w: Array in leans:
-		if w[0] == hand and t > w[1] and t <= float(w[4]) + 6.0:
-			out = maxf(out, smoothstep(float(w[1]), float(w[2]), t) * (1.0 - smoothstep(float(w[4]), float(w[4]) + 6.0, t)))
+		var goes := _goes(w)
+		if w[0] == hand and t > goes.x and t <= float(w[4]) + 6.0:
+			out = maxf(out, smoothstep(goes.x, goes.y, t) * (1.0 - smoothstep(float(w[4]), float(w[4]) + 6.0, t)))
 	return out
 
 

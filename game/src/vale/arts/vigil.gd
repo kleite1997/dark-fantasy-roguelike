@@ -30,10 +30,16 @@ func begin(sim: ArtsSim) -> void:
 
 
 func end(sim: ArtsSim) -> void:
-	if left > 0 or not marks.is_empty():
+	if left > 0 or not marks.is_empty() or not again.is_empty():
 		sim.events.append({"e": "vigil_over", "pos": sim.pos})
 	left = 0
 	marks.clear()
+	again.clear()
+
+
+## He was stopped between his first stroke and the vigil itself: there is none, and nothing of it stays.
+func _broken_off(sim: ArtsSim) -> bool:
+	return left == 0 and not marks.is_empty() and not (sim.action == ArtsSim.ART and sim.doing.busy() and sim.doing.art.vigil > 0)
 
 
 ## What he has just done stays there, whether it met anyone or not. The oldest makes room.
@@ -56,6 +62,8 @@ func release() -> void:
 
 
 func tick(sim: ArtsSim) -> void:
+	if _broken_off(sim):
+		end(sim)
 	if left > 0 and not (sim.action == ArtsSim.ART and sim.doing.busy() and sim.doing.art.ultimate):
 		left -= 1
 		if left == 0 or not sim.beast or sim.phase == "dead":
@@ -100,7 +108,17 @@ func _strike(sim: ArtsSim, one: Dictionary) -> void:
 			continue
 		_took[f.id] = int(_took.get(f.id, 0)) + 1
 		var more := float(sim.rules["player"]["broken_bonus"]) if (f as ValeSim.Dead).state == "broken" else 1.0   # as every blow: it counts too
-		var much := minf(float(spec["damage"]), budget / more)
-		budget -= much * more
+		var much := minf(float(spec["damage"]), budget / (more * _at_best(sim)))
+		if much < 1.0:
+			budget = 0.0
+			return
+		var had := f.hp
 		sim._strike(f, much, to.normalized() * float(spec["push"]), "vestige")
+		budget -= had - f.hp   # what it really did: luck and whatever he has learnt are in it
 		sim._shake(f as ValeSim.Dead, float(spec["poise"]))
+
+
+## How many times over a blow of his can count besides, at the very most.
+func _at_best(sim: ArtsSim) -> float:
+	var p: Dictionary = sim.rules["player"]
+	return float(p["crit_mult"]) * (float(sim.stats["damage"]) + (float(sim.rules["ultimate"]["pact"]["damage"]) if sim.dark_t > 0 else 0.0)) * (1.4 if sim.has("executioner") else 1.0)

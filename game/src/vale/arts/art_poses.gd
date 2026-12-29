@@ -119,7 +119,7 @@ const ON_IT: Dictionary = {
 		{"t": 52.0, "all": true}],
 	# From where that one ended, over its left side: it lets go of the ground with everything at once, and the iron rips upwards.
 	&"abyssal_rise": [
-		{"t": 5.0, "hip": Vector3(0.14, 0.56, 0.02), "hipr": Vector3(48, 40, 8), "chestr": Vector3(48, 52, 14), "neckr": Vector3(108, -48, 0), "look": Vector3(16, -22, 0), "jaw": 4.0, "hr": Vector3(0.67, 0.58, 0.41), "aim": Vector3(0.34, -0.07, -0.94), "out": 0.73, "hl": Vector3(0.5, 0.4, 0.45)},
+		{"t": 5.0, "hip": Vector3(0.14, 0.56, 0.02), "hipr": Vector3(48, 40, 8), "chestr": Vector3(48, 52, 14), "neckr": Vector3(108, -48, 0), "look": Vector3(16, -22, 0), "jaw": 4.0, "hr": Vector3(0.67, 0.58, 0.41), "aim": Vector3(0.34, -0.07, -0.94), "out": 0.73, "er": Vector3(-0.1, 1.0, -0.8), "hl": Vector3(0.5, 0.4, 0.45)},
 		{"t": 9.0, "hip": Vector3(0.06, 0.84, 0.18), "hipr": Vector3(28, 12, 2), "chestr": Vector3(34, 44, 8), "hr": Vector3(0.34, 0.74, 0.65), "aim": Vector3(0.70, -0.30, 0.62), "jaw": 34.0, "rr": 30.0, "out": 0.64, "el": Vector3(1.44, -0.15, -1.21), "hl": Vector3(0.71, 0.53, 0.04)},
 		{"t": 11.0, "hip": Vector3(0.0, 1.06, 0.26), "hipr": Vector3(12, -8, 0), "chestr": Vector3(18, 4, 0), "neckr": Vector3(66, 0, 0), "look": Vector3(10, 0, 0), "hr": Vector3(-0.06, 1.12, 1.02), "aim": Vector3(0.02, 0.10, 1.0), "hl": Vector3(0.78, 0.72, -0.24), "out": 0.61},
 		{"t": 14.0, "hip": Vector3(-0.06, 1.17, 0.18), "hipr": Vector3(2, -22, -4), "chestr": Vector3(2, -30, -10), "neckr": Vector3(44, 34, 0), "look": Vector3(4, 14, 0), "jaw": 52.0, "hr": Vector3(-0.46, 1.90, 0.52), "aim": Vector3(-0.26, 0.92, 0.28), "hl": Vector3(0.92, 0.94, -0.10), "rr": 20.0, "rl": 30.0},

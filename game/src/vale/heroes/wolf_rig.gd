@@ -38,6 +38,7 @@ var _last: Dictionary = {}
 var _before: Dictionary = {}
 var passage := Passage.new()
 var _doing: String = ""
+var _doing_t: float = 0.0          # how far into it he was shown last
 var _faced: Basis                   # how he was turned a tick ago
 
 
@@ -100,7 +101,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		going = global_basis.z * speed
 	var playing := moves.has(move)
 	var p := rest.duplicate()
-	if playing and move != _doing:
+	var anew := playing and (move != _doing or t < _doing_t - 2.0)   # the same one again is begun like any other
+	if anew:
 		_take_up(move, t, _doing, _last, _blow_of(move))
 	if playing:
 		p.merge((moves[move] as Keyed).at(t), true)
@@ -117,7 +119,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var doing := move if playing else "dash" if dashing > 0.0 else _between()
 	var spun := global_basis.inverse() * _faced
 	_faced = global_basis
-	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
+	if (doing != _doing or anew or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
 		for foot: String in Passage.FEET:   # they stand on the ground: he has turned over them since. Hands go with him, a dodge lifts them at once
 			_last[foot] = spun * (_last[foot] as Vector3)
 		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else _takes(doing), playing and (moves[move] as Keyed).taken_up())
@@ -126,6 +128,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	elif passage.busy() and (playing or dashing > 0.0):
 		passage.turned(spun, Passage.FEET)
 	_doing = doing
+	_doing_t = t if playing else 0.0
 	passage.tick(p)
 	_before = _last
 	_last = p.duplicate()

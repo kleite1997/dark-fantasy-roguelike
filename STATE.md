@@ -148,7 +148,7 @@ The old tree was replaced on 2026-12-29 (ADR 0019).
 **2026-12-28, step 2 and the corrections he asked for first.** Guard and parry with the pole (Left Ctrl or mouse side button, 10 ticks = 167 ms, ADR 0016,
 `src/vale/defence/`, `data/vale/rules.json player.guard`): built and audited, not shown to him yet; they wait for the anatomy work of the knights thread.
 Corrections: bodies give way beside walls (`src/vale/heroes/body_room.gd`, suite `--only=room`), Charge lays its iron on its back by hand, Verdict stands up
-from two planted feet and breaks posture (88 damage, 120 posture, provisional), Earthbreaker no longer lights the night. How: skill `combat-bodies`.
+from two planted feet and breaks posture (118 damage since ADR 0022, 120 posture, provisional), Earthbreaker no longer lights the night. How: skill `combat-bodies`.
 Checked, with the feet on terrain merged in: 604 tests, `yard_audit` 4400 runs, `body_audit --every=3` 6204 runs, no fault; audit with answers in `audits/m1/2026-12-28-walls-and-fixes-code-qa.md`. Known: beside a wall the wolf can still show up to 0.3 m of a paw or jaw in stone for some ticks; a wolf that runs against a wall holds one foot up (gait).
 Next: anatomy (other thread), then counters, combos (ADR 0017 to write), tree, new skills, three ultimates, interface.
 
@@ -163,7 +163,13 @@ times the passage limit (Last Sin struck as the wolf). The wolf's wheel now woun
 Audited and answered: `audits/m1/2026-12-29-paths-ultimates-code-qa.md`; `check_poc.py` passes (989 tests, all replays). Balance is open: in 12 minutes the
 bot beat the region 2 times in 12 with the new paths and 5 in 8 with the old tree, whose percentages are gone. Numbers wait for him to play.
 
+**2026-12-29, evening** (ADR 0022). Combos go from where one blow left him into the next (`data/vale/combos.json`, `keyed.gd take_up`). The Last Sin has four
+ways on trial, `--sin=a|b|c|d`; the one in the game is unchanged until Keanu picks. Films: project files `arts/ultimo_pecado/`. Hunter's Requiem stops after the
+third stroke and is signed on the stone; Soul Devourer hunts on one hand and is seen to feed (`morsels.gd`); damage of both unchanged
+(`arts/requiem_e_devorador/`). 23 arts do more damage, provisional. Not done: sounds by ear, Windows, balance played by a person.
+
 ## Open decisions (need Keanu)
+- The Last Sin: a, b, c or the combination d (asked 2026-12-29).
 - "Perfect defence" in his combo list: use the perfect dodge he has, or add a parry.
 - Fate of the tactical combat, party and gacha now that the direction is an open-world action RPG.
 - Seris geometry: confirm the ChatGPT prompt named no existing game (ADR 0005 gate 3).

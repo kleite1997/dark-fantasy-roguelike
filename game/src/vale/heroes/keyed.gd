@@ -4,6 +4,7 @@ extends RefCounted
 ## smooth curve. A key marked `hard` is a collision: things arrive at full speed and stop dead.
 
 const SOONEST: float = 5.0    # ticks in which a body can get from one drawn extreme to another
+const HASTE: float = 0.115          # metres a tick a hand goes at most, on the whole, to be there in time
 
 var last: float = 0.0
 var _tracks: Dictionary = {}  # channel -> Array of [t, value, hard]
@@ -57,6 +58,9 @@ func take_up(t: float, pose: Dictionary, by: Array, blow: float) -> void:
 	_joined = {}
 	var free := t + SOONEST
 	if blow > 0.0:
+		for hand: String in ["hr", "hl"]:   # far from there, he goes to a later one: no hand is thrown across him to be in time
+			if _tracks.has("way") and pose.has(hand):   # the wolf throws itself: only the man takes the time
+				free = maxf(free, t + minf(16.0, ((_sample(_tracks[hand], free) as Vector3).distance_to(pose[hand])) / HASTE))
 		free = minf(free, maxf(t + 1.0, blow - 1.0))   # nothing of the blow itself is ever left out
 	for channel: String in _tracks:
 		if not pose.has(channel) or channel in Passage.FEET:   # feet stand on the ground
