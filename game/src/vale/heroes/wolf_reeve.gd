@@ -68,9 +68,10 @@ const HEW: Array = [
 	{"t": 62.0, "all": true}]
 ## Up on two legs, from over the shoulder, with all of its weight behind it.
 const RAKE: Array = [
-	{"t": 2.0, "hip": Vector3(-0.05, 1.07, -0.08), "hipr": Vector3(2, -26, 0), "chestr": Vector3(14, -42, -12), "neckr": Vector3(62, 34, 0), "look": Vector3(22, 12, 0), "jaw": 16.0, "hr": Vector3(-0.84, 1.80, -0.30), "hl": Vector3(0.46, 0.95, 0.58)},
-	{"t": 5.0, "hip": Vector3(0.04, 0.84, 0.34), "hipr": Vector3(24, 24, 0), "chestr": Vector3(38, 42, 10), "neckr": Vector3(74, -30, 0), "look": Vector3(18, -10, 0), "jaw": 32.0, "hr": Vector3(0.40, 0.74, 1.08), "hl": Vector3(0.66, 0.95, -0.30), "fr": Vector3(-0.32, 0, 0.64), "fl": Vector3(0.38, 0, -0.36)},
-	{"t": 8.0, "hr": Vector3(0.62, 0.54, 0.74), "chestr": Vector3(40, 50, 10)},
+	{"t": 2.0, "hip": Vector3(-0.03, 0.92, -0.14), "hipr": Vector3(34, -10, 0), "chestr": Vector3(18, -20, -8), "neckr": Vector3(70, 16, 0), "look": Vector3(16, 8, 0), "jaw": 16.0, "hr": Vector3(-0.72, 0.98, 0.22), "hl": Vector3(0.42, 0.62, 0.56), "er": Vector3(-0.8, 0.25, -0.5)},
+	{"t": 3.4, "chestr": Vector3(23, 4, 0), "hr": Vector3(-0.42, 0.92, 0.74)},
+	{"t": 5.0, "hip": Vector3(0.04, 0.86, 0.20), "hipr": Vector3(38, 18, 0), "chestr": Vector3(28, 32, 8), "neckr": Vector3(76, -22, 0), "look": Vector3(16, -8, 0), "jaw": 32.0, "hr": Vector3(0.24, 0.70, 1.08), "hl": Vector3(0.56, 0.72, 0.10), "fr": Vector3(-0.32, 0, 0.44), "fl": Vector3(0.38, 0, -0.36), "er": Vector3(-0.8, 0.25, -0.5)},
+	{"t": 8.0, "hr": Vector3(0.58, 0.54, 0.80), "chestr": Vector3(30, 38, 8)},
 	{"t": 15.0, "all": true}]
 const POUNCE: Array = [
 	{"t": 4.0, "hip": Vector3(0, 0.62, -0.28), "hipr": Vector3(44, 0, 0), "chestr": Vector3(36, 0, 0), "neckr": Vector3(84, 0, 0), "look": Vector3(14, 0, 0), "hr": Vector3(-0.36, 0.20, 0.42), "hl": Vector3(0.36, 0.20, 0.42), "fl": Vector3(0.36, 0, -0.10), "fr": Vector3(-0.36, 0, -0.26)},
