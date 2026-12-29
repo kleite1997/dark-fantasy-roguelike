@@ -127,6 +127,11 @@ tires = 1
 keeps_face = false
 firm = Vector2i(12, 160)
 bears = 26.0
+heard = {
+118: &"sin_breath_2",
+126: &"sin_bell",
+203: &"sin_grip"
+}
 breaths = Array[Vector2i]([Vector2i(50, 60), Vector2i(86, 93), Vector2i(112, 140)])
 hushed = Vector2i(166, 190)
 grades = PackedStringArray("With a full gauge. In, up, down, and then a long low one through all of them. Between two strokes he looks again where he is going, or leaves it with a dodge. Small blows do not stop him; great ones do, and nothing protects him. Stopped before the first stroke, the gauge stays full.", "If the last stroke meets someone, all his arts are sharp again.")

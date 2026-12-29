@@ -15,6 +15,7 @@ var _rings: Array[Dictionary] = []  # shocks on their way out along the ground
 
 
 var vestiges: Vestiges             # only when one of the new ways of the Last Sin is on trial
+var morsels: Morsels                # what the Devourer takes out of them
 var _cursed: float = 0.0            # how far the marks of the Curse have run over him
 
 
@@ -43,6 +44,9 @@ func setup(p_sim: HordeSim) -> void:
 
 func _warm() -> void:
 	super()
+	morsels = Morsels.new()   # drawn once while loading, too small to be seen
+	add_child(morsels)
+	morsels.position = Vector3.ZERO
 	if ArtsSim.sin == "":
 		return
 	vestiges = Vestiges.new()
@@ -313,6 +317,9 @@ func tell(events: Array[Dictionary]) -> int:
 	for e: Dictionary in events:
 		if e["e"] == "art_blow":
 			hold = maxi(hold, _show_blow(e, events))
+		elif e["e"] == "devoured" and morsels != null and rig is WolfReeve:
+			var teeth := _jaws()
+			morsels.take((teeth[0] as Vector3).lerp(teeth[1], 0.5) + sim.action_face * 0.35)
 		elif e["e"] == "felled":
 			if e["back"] != Vector3.ZERO:
 				_lies[e["id"]] = [0.0, (e["back"] as Vector3).slide(Vector3.UP).normalized(), FLAT_OUT]
@@ -427,6 +434,7 @@ func _show_blow(e: Dictionary, events: Array[Dictionary]) -> int:
 ## The shock on the ground: slabs come up where it is now, but not beyond a wall.
 func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
+	_swallow(clampi(sim.t - _rings_t, 0, 6))
 	for i: int in clampi(sim.t - _rings_t, 0, 6):   # by the game's ticks, however many went by since the last picture
 		_ripple()
 		if vestiges != null:
@@ -435,6 +443,15 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 		vestiges.dim = lerpf(1.0, 0.5, (sim as ValeSim).night_k())
 		vestiges.draw(hero_at(between), between)
 	_rings_t = sim.t
+
+
+func _swallow(ticks: int) -> void:
+	if morsels == null:
+		return
+	if art() == null or not rig is WolfReeve:
+		morsels.let_go()
+	morsels.dim = lerpf(1.0, 0.6, (sim as ValeSim).night_k())
+	morsels.draw(ticks, (hound._parts["head"] as Node3D).global_transform.orthonormalized() * Vector3(0, -0.05, 0.10), (hound._parts["chest"] as Node3D).global_transform.orthonormalized())
 
 
 func _ripple() -> void:
@@ -472,4 +489,6 @@ func motion_only() -> void:
 	stage.visible = false
 	if vestiges != null:
 		vestiges.visible = false
+	if morsels != null:
+		morsels.visible = false
 	rig._smear_mesh.clear_surfaces()

@@ -324,6 +324,8 @@ func tell(events: Array[Dictionary]) -> void:
 					play("guard", null, 3.0)
 			"broke_off":
 				play("broken", at, 3.0)
+			"devoured":
+				play("swallow", at)
 			"vestige":
 				play("vestige", at)
 			"vestige_strikes":
