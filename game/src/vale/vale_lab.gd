@@ -284,7 +284,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key == KEY_E and hud.screen == "rest":
 		Replay.push_command({"do": "leave"})
 	elif hud.screen == "play":
-		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock", KEY_1: "art1", KEY_2: "art2", KEY_3: "art3", KEY_CTRL: "guard"}.get(key, "")
+		var what: String = {KEY_SPACE: "jump", KEY_SHIFT: "dash", KEY_Q: "ultimate", KEY_E: "use", KEY_F: "third", KEY_R: "heal", KEY_TAB: "lock", KEY_1: "art1", KEY_2: "art2", KEY_3: "art3", KEY_C: "change", KEY_CTRL: "guard"}.get(key, "")
 		if what != "":
 			Replay.push_command({"do": what})
 
@@ -305,8 +305,8 @@ func _physics_process(_delta: float) -> void:
 		Replay.inject({"move": [stick.x, stick.y], "pressed": [], "held": [], "cmds": b["cmds"]})
 	elif bot == null and Replay.mode != Replay.Mode.PLAY and hud.screen in ["play", "rest"]:
 		_follow_lock()
-		if sim is ArtsSim and not Args.has("do") and (sim as ArtsSim).guard.held != _guards():
-			Replay.push_command({"do": "unguard"} if not _guards() else {"do": "guard", "late": true})
+		if sim is ArtsSim and not Args.has("do") and (sim as ArtsSim).guard.held != (_guards() and not (sim as ArtsSim).beast):
+			Replay.push_command({"do": "unguard"} if (sim as ArtsSim).guard.held else {"do": "guard", "late": true})
 		if _yaw != sim.yaw or _pitch != sim.pitch:
 			Replay.push_command({"look": [snappedf(_yaw, 0.01), snappedf(_pitch, 0.01)]})
 	if (Args.has("do") or Args.has("push")) and _hold == 0:  # --do=60:light,85:light,120:heavy   what he does by himself, and when

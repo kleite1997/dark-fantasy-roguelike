@@ -91,6 +91,8 @@ func _met(sim: ArtsSim, l: ArtLink) -> bool:
 ## One tick of it, after the clock of the action has moved on.
 func run(sim: ArtsSim) -> void:
 	tick += 1
+	if tick == art.becomes and art.becomes > 0:
+		sim.changes_over()
 	if tick <= art.tracks:
 		sim.turn_to_aim()
 	for s: ArtStep in art.steps:

@@ -15,6 +15,11 @@ const INSTINCT: Vector2i = Vector2i(120, 600)   # it lasts so long after each bl
 const CALM: int = 300              # and does not wake again for so long
 const SHAKES_OFF: float = 18.0     # blows weaker than this do not reach him in it; one of `WAKES` ends it
 const WAKES: float = 26.0
+const BORROWS: int = 480            # ticks that a body lasts which the hour does not give him
+const ROOM: float = 0.25           # metres he may be off the place where the wolf fits; more, and nothing begins
+const ECHOES: Vector2i = Vector2i(300, 120)   # the Echo's ticks after he is a man again, and more for each claw that meets someone
+const KNOWS: int = 420             # ticks that someone struck by one body is remembered, for the other
+const DEBT: int = 300              # the Last Fragment: ticks to bring someone down
 const SHAFT_AT: float = 1.0         # as ReeveSim.POINTS
 
 var kit: ArtKit = ArtKit.new()
@@ -33,6 +38,12 @@ var _slips: int = 0
 var instinct: int = 0              # ticks of Carnivore's Instinct left
 var _instinct_t: int = 0           # how long it has lasted; below 0: how long until it can wake
 var _pressed: Vector2i = Vector2i.ZERO   # blows landed one after another, ticks until they are forgotten
+var borrowed: int = 0              # ticks left of a body the hour does not give him
+var echo: int = 0                  # ticks in which there is still something of the wolf in the man
+var fragment: bool = true          # the Last Fragment has not been used since he last rested
+var debt: int = 0                  # ticks he has to bring someone down
+var knows: Dictionary[int, Vector2i] = {}   # foe id -> until which tick the man and the wolf have struck him
+var _kept: int = 0                 # how far he was in his blows when the change began
 var blunt: Dictionary[StringName, Vector2i] = {}   # art -> blows still to land, ticks still to wait
 var _slot: int = 0                                 # the button he wants
 var _stick: Vector2
@@ -82,7 +93,15 @@ func _command(c: Dictionary) -> void:
 				_want_t = 14
 				_slot = slot
 		"guard":
-			guard.press(bool(c.get("late", false)))
+			if not beast:
+				guard.press(bool(c.get("late", false)))
+			elif not c.get("late", false) and not held_by_turn():
+				_want = "guard"
+				_want_t = 8
+		"change":
+			if not held_by_turn():
+				_want = "change"
+				_want_t = 14
 		"unguard":
 			guard.release()
 		"ultimate":
@@ -126,6 +145,11 @@ func _fill() -> void:
 		instinct = 0
 		_instinct_t = 0
 		_pressed = Vector2i.ZERO
+	borrowed = 0
+	echo = 0
+	debt = 0
+	fragment = true
+	knows.clear()
 
 
 func _length() -> Array[Vector2]:
@@ -157,7 +181,7 @@ func _wants(stick: Vector2) -> void:
 	if _want == ART:
 		if _begin_art():
 			_want = ""
-	elif _want == "dash" and _by_a_way("dash"):
+	elif _want in ["dash", "guard", "change"] and _by_a_way(_want):
 		_want = ""
 	elif action == ART and doing.busy() and (_want == "dash" and doing.may_dodge() and dash_wait <= 0 and stamina > 0.0):
 		action = ""
@@ -172,6 +196,9 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 	if action == ART:
 		if not doing.busy() or not doing.may_strike() or stamina <= 0.0:
 			return false
+		if doing.art.becomes > 0 and kit.grade(&"flesh_memory") > 0:   # the other body goes on where this one was
+			combo = _kept
+			combo_t = 60
 		action = ""
 	var what := guard.answer(self, heavy)
 	if what != "":
@@ -240,6 +267,9 @@ func _by_a_way(button: String) -> bool:
 	var way := ways.open(self, button)
 	if way.is_empty():
 		return false
+	if (way["to"] as Art).becomes > 0 and not beast and not _fits_here():
+		_want = ""   # told once
+		return false
 	var root := kit.book.root(way["to"])
 	if _goes_on(root):   # a further stage of what he is doing: what it asks is breath, and that there are stages left
 		if stamina <= 0.0 or not doing.has_more(self, way["to"]):
@@ -293,7 +323,113 @@ func _start(anim: String, length: int, hit_at: int) -> void:
 func become(p_beast: bool) -> void:
 	if p_beast != beast:
 		changed_ago = 0
+		if not p_beast and kit.grade(&"echo_of_the_beast") > 0:
+			echo = ECHOES.x
 	super(p_beast)
+
+
+# --- the other body ------------------------------------------------------------------------------------------
+
+## The hour says which body he has. One he has called holds for a while against it.
+func wants_beast() -> bool:
+	return beast if borrowed > 0 else super()
+
+
+## Whether the wolf could stand up where he is now. If not, nothing begins and nothing is spent.
+func _fits_here() -> bool:
+	var at := room_near()
+	if at != Vector3.INF and _flat(at, pos) < ROOM:
+		return true
+	events.append({"e": "cramped", "pos": pos})
+	return false
+
+
+## In the middle of an art: from this tick on it is the other one who does it.
+func changes_over() -> void:
+	var to := not beast
+	var holds := kit.grade(&"flesh_memory") > 1
+	var open := guard.foe if holds and guard.opening > 0 else null
+	var slipped := slipped_ago
+	borrowed = 0 if to == is_night() else BORROWS
+	become(to)
+	forked = beast and not doing.art.four
+	if holds:   # who stood open to the one stands open to the other
+		slipped_ago = mini(slipped, 0 if slipped < 40 else slipped)
+		if open != null and open.state == "parried":
+			open.stays += 30
+	events.append({"e": "other_body", "pos": pos, "beast": beast})
+
+
+func _pass_time() -> void:
+	super()
+	echo = maxi(0, echo - 1)
+	if debt > 0:
+		debt -= 1
+		if debt == 0 and phase == "run":   # nobody fell: what had been put off happens
+			iframes = 0
+			_pays()
+	if borrowed <= 0:
+		return
+	if beast == is_night():   # the hour has come round to him
+		borrowed = 0
+		return
+	borrowed = maxi(1, borrowed - 1)
+	if borrowed == 1 and _may_be_taken():
+		borrowed = 0
+		_enter(kit.book.art(&"taken_back_man" if beast else &"taken_back_wolf"), 0)
+
+
+## It does not tear him out of a blow; it waits for the end of one.
+func _may_be_taken() -> bool:
+	if phase != "run" or busy() or dash_t > 0 or heal_t > 0 or not on_ground or turn_t > 0:
+		return false
+	if not (action == "" or action == ART and doing.busy() and doing.may_strike() or _swinging() and action_t >= int(_blow_spec()["next"])):
+		return false
+	return beast or t % 12 == 0 and _fits_here()
+
+
+func _pays() -> void:
+	hp = 0.0
+	phase = "dead"
+	events.append({"e": "dead", "pos": pos})
+	_down_t = 0
+	zones.clear()
+	_drop()
+
+
+## A blow that would have ended him: once between two rests the other body takes it, and then it wants someone in his place.
+func _last_fragment(from: Vector3) -> void:
+	fragment = false
+	debt = DEBT
+	hp = 1.0
+	hurt_t = 0
+	events.append({"e": "fragment", "pos": pos})
+	var next := kit.book.art(&"taken_back_man" if beast else &"taken_back_wolf")
+	if kit.grade(&"last_fragment") > 1:   # and it strikes back
+		next = kit.book.art(&"metamorphosis_man" if beast else &"offensive_metamorphosis")
+		facing = (from - pos).slide(Vector3.UP).normalized() if _flat(from, pos) > 0.1 else facing
+	if beast or _fits_here():
+		_enter(next, 0)
+
+
+## Which bodies have struck him lately: x the man, y the wolf.
+func known_by_both(f: Dead) -> bool:
+	var by: Vector2i = knows.get(f.id, Vector2i.ZERO)
+	return by.x > t and by.y > t
+
+
+## Convergence: whoever both of them have struck has no stance left against the blow in which the one becomes the other.
+func _converges(f: Dead) -> void:
+	knows.erase(f.id)
+	if f.dead:
+		return
+	events.append({"e": "converged", "pos": f.pos, "id": f.id})
+	_shake(f, f.poise + 1.0)
+	blunt.erase(&"offensive_metamorphosis")
+	if kit.grade(&"convergence") > 1:
+		for id: StringName in blunt.keys():
+			if id not in doing.chain:
+				blunt.erase(id)
 
 
 func _enter(next: Art, enters: int) -> void:
@@ -309,6 +445,8 @@ func _enter(next: Art, enters: int) -> void:
 		action_face = middle if middle != Vector3.ZERO else _busy_with(next)
 	facing = action_face
 	forked = beast and not next.four
+	if next.becomes > 0:
+		_kept = combo
 	combo = 0
 	stuck = null
 	snared = null
@@ -364,6 +502,12 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 			blunt[id] -= Vector2i(1, 0)
 	var lived := not f.dead
 	super(f, dmg, push, source)
+	if GAUGE.has(source) and lived:
+		var by: Vector2i = knows.get(f.id, Vector2i.ZERO)
+		knows[f.id] = Vector2i(by.x, t + KNOWS) if beast else Vector2i(t + KNOWS, by.y)
+		if f.dead:
+			knows.erase(f.id)
+			debt = 0
 	if beast and GAUGE.has(source) and lived:
 		_presses(f.dead)
 
@@ -415,8 +559,16 @@ func _hurt(amount: float, from: Vector3, source: String) -> bool:
 	var at := action_t
 	var ends := action_len
 	var lands := action_hit
+	var spared := phase == "run" and fragment and turn_t == 0 and kit.grade(&"last_fragment") > 0 and amount * float(stats["frail"]) >= hp
+	var had := hp
+	if spared:
+		hp = amount * float(stats["frail"]) + 1.0
 	if not super(amount, from, source):
+		hp = had if spared else hp
 		return false
+	if spared:
+		_last_fragment(from)
+		return true
 	if instinct > 0 and (amount >= WAKES or phase != "run"):
 		_calms()
 	if firm and phase == "run":
@@ -541,6 +693,14 @@ func land(b: ArtBlow, f: Dead) -> void:
 		f.wait = maxi(f.wait, 40)
 		zones = zones.filter(func(z: Dictionary) -> bool: return z["foe"] != f)
 		events.append({"e": "broke_off", "pos": f.pos, "kind": f.kind})
+	if winding and not f.dead and b.opens > 0 and (f.mass <= b.stops_mass or b.opens_big > 0 and _grade() > 1):
+		if f.mass > b.stops_mass:
+			f.windup = 0
+			zones = zones.filter(func(z: Dictionary) -> bool: return z["foe"] != f)
+			events.append({"e": "broke_off", "pos": f.pos, "kind": f.kind})
+		f.stays = b.opens if f.mass <= b.stops_mass else b.opens_big
+		_to(f, "parried")
+	var both := known_by_both(f)   # before this blow, which counts too
 	_strike(f, much, dir * b.push * by.y, "heavy" if b.weight > 1 else "light")
 	if b.lift > 0.0 and _grade() >= b.lift_grade and f.mass <= LIFTS and not f.dead:
 		_off_the_ground(f, b.lift / maxf(1.0, f.mass))
@@ -549,6 +709,10 @@ func land(b: ArtBlow, f: Dead) -> void:
 	_shake(f, maxf(b.poise * by.z * (b.to_winding if winding else 1.0) * (b.to_big if f.mass > 2.0 else 1.0), f.poise + 1.0 if f.mass <= b.fells_mass else 0.0))
 	if beast:
 		_warm(0.10)
+	if doing.art.becomes > 0 and kit.grade(&"convergence") > 0 and both:
+		_converges(f)
+	if doing.art.id == &"echo_claw" and _grade() > 1:
+		echo += ECHOES.y
 
 
 ## In the air nobody strikes.
@@ -597,4 +761,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x]
+	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment]

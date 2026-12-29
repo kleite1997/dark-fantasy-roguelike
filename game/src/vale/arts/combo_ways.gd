@@ -11,6 +11,7 @@ extends RefCounted
 ##   form     "man", "wolf" or "either"
 ##   stick    "any", "still", "ahead", "back", "side", "left", "right", or a list: where he leans, seen from the way he faces
 ##   hit      the blow must have met someone
+##   echo     true: only while there is still something of the wolf in the man
 ##   foe      there must be one before him who is "broken" or "open", within `near` metres; the art goes for him
 ##   beat     [first, last]: taken within these ticks, it costs him no breath, if he has `beat_grade` of it
 ##   grade    of the art it leads to, 1 if not said. What he has not learnt is never open
@@ -18,7 +19,7 @@ extends RefCounted
 ##   to       "worn" or the id of an art; enters: the tick of it he comes in at, for one art or for each by its id
 
 const FILE: String = "res://data/vale/combos.json"
-const KEYS: Array[String] = ["after", "first", "last", "button", "form", "stick", "hit", "needs", "to", "enters", "note", "foe", "near", "beat", "beat_grade", "grade"]
+const KEYS: Array[String] = ["after", "first", "last", "button", "form", "stick", "hit", "needs", "to", "enters", "note", "foe", "near", "beat", "beat_grade", "grade", "echo"]
 const STICKS: Array[String] = ["any", "still", "ahead", "back", "side", "left", "right"]
 const FOES: Array[String] = ["broken", "open"]
 const OVER: Array[String] = ["dodge", "slip", "change"]
@@ -47,6 +48,8 @@ func open(sim: ArtsSim, button: String) -> Dictionary:
 		if w.get("hit", false) and not sim.met and sim.instinct <= 0:
 			continue
 		if not _leans_so(w.get("stick", "any"), sim):
+			continue
+		if w.get("echo", false) and sim.echo <= 0:
 			continue
 		if w.has("needs") and sim.kit.grade(StringName(str(w["needs"]))) < 1:
 			continue
@@ -146,7 +149,7 @@ func faults(book: ArtBook) -> Array[String]:
 				out.append("%s: after what?" % line)
 		if w.has("foe") and (w["foe"] not in FOES or not w.has("near")):
 			out.append("%s: which foe, and how near?" % line)
-		if w["button"] not in ["art", "light", "heavy", "dash"] or w["button"] != "art" and w["to"] == "worn":
+		if w["button"] not in ["art", "light", "heavy", "dash", "guard", "change"] or w["button"] != "art" and w["to"] == "worn":
 			out.append("%s: which button?" % line)
 		if _all(w.get("stick", "any")).any(func(s: String) -> bool: return s not in STICKS) or w.get("form", "either") not in ["man", "wolf", "either"]:
 			out.append("%s: no such stick or body" % line)

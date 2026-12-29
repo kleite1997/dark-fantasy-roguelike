@@ -89,6 +89,76 @@ func _dress() -> void:
 		pose.stand(rig.global_transform, maxf(0.0, _move_tick() - _behind), were)
 
 
+## In an art in which the one becomes the other: [how far the change is, to the wolf?], in the ticks of the long one, whose order
+## the parts keep. Empty outside it. The Echo is only an arm of it, there and back.
+const QUICK: Vector2 = Vector2(8, 9)    # ticks before and after the one on which the other body has it
+const LONG_ONE: Vector2 = Vector2(20, 124)
+const ARM: Vector4 = Vector4(2, 9, 20, 28)  # the Echo's arm: it goes, is there, begins to go back, is his again
+
+func _between_two() -> Array:
+	var one := art()
+	if one == null:
+		return []
+	var at := maxf(0.0, _move_tick() - _behind)
+	if one.id == &"echo_claw":
+		var far := smoothstep(ARM.x, ARM.y, at) * (1.0 - smoothstep(ARM.z, ARM.w, at))
+		return [lerpf(-16.0, 24.0, far), true] if far > 0.0 else []
+	if one.becomes == 0 or at < one.becomes - QUICK.x or at > one.becomes + QUICK.y:
+		return []
+	return [remap(at, one.becomes - QUICK.x, one.becomes + QUICK.y, LONG_ONE.x, LONG_ONE.y), one.form != Art.Form.BEAST]
+
+
+func _changing() -> bool:
+	return super() or not _between_two().is_empty()
+
+
+func _tick_rig(floor_y: float) -> void:
+	var now := _between_two()
+	if now.is_empty():
+		change.move = ""
+		change.by = {}
+		super(floor_y)
+		return
+	var other: HeroRig = man if rig == hound else hound
+	other.global_transform = rig.global_transform
+	var at := maxf(0.0, _move_tick() - _behind)
+	if change.move == "":   # the other one has not been anywhere yet
+		other._time = 0
+		other._trail.clear()
+		if other is WolfReeve:   # as it stands, whatever it was doing when it was last seen
+			(other as WolfReeve).prone = 0.0
+			(other as WolfReeve).armed = 1.0
+		for i: int in 2:
+			other.get("gait").feet[i].at = rig.get("gait").feet[i].at
+	change.move = _move_now()
+	change.move_t = at
+	change.by = {"arm_l": 0.0} if art().id == &"echo_claw" else {}
+	var pose := other.moves.get(_move_now()) as ArtPose
+	if pose != null:
+		pose.stand(other.global_transform, at, {"fl": rig.get("gait").feet[0].at, "fr": rig.get("gait").feet[1].at})
+	change.step(now[0], now[1], floor_y)
+
+
+## In a blow the iron never leaves the hand: it goes with the hand that has it now.
+func _carry(at: float, to_wolf: bool) -> void:
+	if change.move == "":
+		super(at, to_wolf)
+		return
+	var has: HeroRig = hound if change.is_wolf("arm_r") else man
+	var poles := [man, hound].map(func(one: HeroRig) -> Transform3D: return (one._parts["sword"] as Node3D).global_transform)
+	var offs := [man, hound].map(func(one: HeroRig) -> Vector3: return (one._parts["sword"] as Node3D).global_position - (change.fist_was[one] as Transform3D).origin)
+	var k := change._k("arm_r", 12.0, 14.0)
+	var way := (poles[0] as Transform3D).basis.get_rotation_quaternion().slerp((poles[1] as Transform3D).basis.get_rotation_quaternion(), k)
+	for i: int in 2:   # both hold it the same way, and the hand turns with it
+		var one: HeroRig = [man, hound][i]
+		var pole := one._parts["sword"] as Node3D
+		var fist := one._parts["fist_r"] as Node3D
+		var hand := (change.fist_was[one] as Transform3D).basis
+		pole.visible = one == has
+		pole.global_transform = Transform3D(Basis(way).scaled(Vector3.ONE) * Basis.from_scale((poles[i] as Transform3D).basis.get_scale()), fist.global_position + (offs[0] as Vector3).lerp(offs[1], k))
+		fist.global_basis = Basis(way * (poles[i] as Transform3D).basis.get_rotation_quaternion().inverse()) * hand
+
+
 func _tears() -> bool:
 	var one := art()
 	if one == null:
@@ -99,6 +169,9 @@ func _tears() -> bool:
 ## What strikes. If it is not the fork, it is all that is between its two hands.
 func _iron() -> Array:
 	var one := art()
+	if one != null and one.pose == &"echo_claw" and rig is HeroReeve:   # the claw at the end of his left arm
+		var claw := ((hound if change.is_wolf("arm_l") else man)._parts["fist_l"] as Node3D).global_transform
+		return [claw.origin, claw * Vector3(0, -0.34, 0.06)]
 	if one == null or not rig is WolfReeve or one.blows.is_empty() or WolfReeve.FORKED.has(String(one.pose)):
 		return super()
 	if one.pose in WolfPoses.BITES:

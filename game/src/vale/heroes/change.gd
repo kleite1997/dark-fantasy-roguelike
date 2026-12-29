@@ -12,6 +12,11 @@ static var refined: bool = Args.get_value("change") == "refined"   # the approve
 var man: KnightRig
 var wolf: WolfRig
 var weapon: Callable           # (k of the wolf, tick, to the wolf?) -> void: what becomes of what he carried
+## In the middle of a blow both bodies carry on with it, and the parts go in their own order: the move, its tick, group -> tick.
+var move: String = ""
+var move_t: float = 0.0
+var by: Dictionary = {}
+var fist_was: Dictionary = {}  # rig -> where its right hand was before the two were put together
 var _at: float
 var _to_wolf: bool
 
@@ -23,7 +28,7 @@ func _init(p_man: KnightRig, p_wolf: WolfRig) -> void:
 
 ## Ticks since this part gave way; below 0 it has not yet.
 func since(group: String) -> float:
-	return _at - float((BY_NIGHT if _to_wolf else BY_DAY)[group])
+	return _at - float((BY_NIGHT if _to_wolf else BY_DAY)[group] if by.is_empty() else by.get(group, 9999.0))
 
 
 ## How much of the wolf's place a group has taken, 0 to 1.
@@ -76,9 +81,11 @@ func step(at: float, to_wolf: bool, floor_y: float) -> void:
 	man.bare = true
 	wolf.bare = true
 	wolf.global_transform = man.global_transform
-	man.sheathed = true
-	man.tick("turn" if to_wolf else "wake", at, 0.0, floor_y)
-	wolf.tick("rise" if to_wolf else "fold", at, 0.0, floor_y)
+	man.sheathed = move == ""
+	man.tick(move if move != "" else "turn" if to_wolf else "wake", at if move == "" else move_t, 0.0, floor_y)
+	wolf.tick(move if move != "" else "rise" if to_wolf else "fold", at if move == "" else move_t, 0.0, floor_y)
+	for rig: HeroRig in [man, wolf]:
+		fist_was[rig] = rig._parts["fist_r"].global_transform
 	if refined and wolf is WolfReeve:
 		(wolf as WolfReeve).lash = 0.55 * _after("trunk") * sin(since("trunk") * 0.45) if to_wolf else 0.35 * _pang("trunk") * sin(at * 0.8)
 		(wolf as WolfReeve).pinned = maxf(_pang("trunk"), 1.0 - 0.6 * smoothstep(8.0, 24.0, since("head"))) if to_wolf else _pang("head")

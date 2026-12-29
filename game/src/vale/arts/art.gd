@@ -38,6 +38,7 @@ enum Form { MAN, BEAST, EITHER }
 @export var turns: float = 0.075                  ## radians a tick he does so
 @export var keeps_face: bool = false              ## his face stays on the one he is busy with, wherever the stick points
 @export var next_prey: bool = false               ## goes for another one than the last, if there is one
+@export var becomes: int = 0                      ## the tick on which he has the other body; 0: never. What follows it is done with that one
 @export var gathers: bool = false                 ## turns towards the middle of all he can reach, and not to one
 @export var feint: int = 6                        ## until then a dodge breaks it off
 @export var dodges: int = 40                      ## and again from here
@@ -91,6 +92,8 @@ func faults(book: ArtBook) -> Array[String]:
 			out.append("a blow nobody can see coming")
 		if not b.angles.is_empty() and b.angles.size() != b.last - b.first + 1:
 			out.append("angles do not match the ticks")
+	if becomes > 0 and (becomes < 8 or becomes >= length):
+		out.append("a change nobody can see coming")
 	for s: ArtStep in steps:
 		if s.last < s.first or s.last >= length:
 			out.append("a step outside it")

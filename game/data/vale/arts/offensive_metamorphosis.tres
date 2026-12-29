@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 18
+last = 25
+from_deg = -80.0
+to_deg = 51.0
+angles = PackedFloat32Array(-80, -54, -24, -5, 10, 28, 42, 51)
+reach = 2.5
+damage = 42.0
+poise = 40.0
+push = 6.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 9
+last = 20
+metres = 1.5
+gap = 0.7
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[resource]
+script = ExtResource("art")
+id = &"offensive_metamorphosis"
+path = 2
+form = 2
+name = "Offensive Metamorphosis"
+pose = &"offensive_metamorphosis"
+called = true
+keeps_face = true
+needs = Array[StringName]([])
+voice = &""
+bites = &"swing_heavy"
+becomes = 14
+text = "One of them begins the blow and the other one lands it. Nobody they have struck like this has said which."
+grades = PackedStringArray("Right after a blow that has met someone: the change of body, and the blow goes on through it. The body that the hour does not give him lasts eight seconds, or until he strikes his way back. Nothing protects him meanwhile, and the wolf needs room to stand.", "After a parry or a dodge at the last moment too, or out of nothing.")
+costs = PackedInt32Array(45, 65)
+length = 62
+tracks = 16
+turns = 0.1
+feint = 5
+dodges = 36
+frees = 42
+stamina = 16.0
+whet = 5
+tires = 720
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

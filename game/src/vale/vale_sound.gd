@@ -271,6 +271,8 @@ func tell(events: Array[Dictionary]) -> void:
 			"instinct":
 				if e["on"]:
 					play("howl", at, -9.0)
+			"other_body":
+				play("howl" if e["beast"] else "parry", at, -7.0)
 			"in_time":
 				play("glint", at, -8.0)
 			"parried":

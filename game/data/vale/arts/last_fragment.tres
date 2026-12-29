@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+
+[resource]
+script = ExtResource("art")
+id = &"last_fragment"
+path = 2
+form = 2
+name = "Last Fragment"
+passive = true
+needs = Array[StringName]([&"echo_of_the_beast"])
+text = "Something in him does not agree to it. It has not said what it wants for that."
+grades = PackedStringArray("Once between two rests, the blow that would have ended him does not: he is left with next to nothing, in the other body. Within five seconds someone has to fall. If nobody does, he does.", "The change is a blow, at the one who did it.")
+costs = PackedInt32Array(70, 90)

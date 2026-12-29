@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Writes what mend_poses.gd found into the pose tables. Only the numbers it changed; a key it added gets a line of its own.
 
-    python3 apply_poses.py game /tmp/mended.0.json [/tmp/mended.1.json ...]
+    python3 apply_poses.py game [--who=wolf] /tmp/mended.0.json [/tmp/mended.1.json ...]
+
+A move that both bodies know (curse_poses.gd) stands there twice, the man's first: say --who=wolf for the second.
 """
 import json, re, sys
 
-FILES = ["src/vale/heroes/hero_reeve.gd", "src/vale/heroes/wolf_reeve.gd", "src/vale/arts/art_poses.gd", "src/vale/arts/hunter_poses.gd", "src/vale/arts/wolf_poses.gd", "src/vale/defence/guard_poses.gd"]
+FILES = ["src/vale/heroes/hero_reeve.gd", "src/vale/heroes/wolf_reeve.gd", "src/vale/arts/art_poses.gd", "src/vale/arts/hunter_poses.gd", "src/vale/arts/wolf_poses.gd", "src/vale/arts/curse_poses.gd", "src/vale/defence/guard_poses.gd"]
 
 
 def written(value):
@@ -18,11 +20,12 @@ def written(value):
     return text if "." in text else text + ".0"
 
 
-def table(lines, name):
+def table(lines, name, wolf=False):
     """First and last line of the keys of a move."""
     head = re.compile(r'^(const %s: Array = \[|\t&"%s": \[)\s*$' % (name, name))
+    after = next((i for i, line in enumerate(lines) if line.startswith("const WOLF: Dictionary")), 0) if wolf else 0
     for i, line in enumerate(lines):
-        if head.match(line):
+        if i >= after and head.match(line):
             end = i + 1
             while not re.search(r"\}\]", lines[end]):
                 end += 1
@@ -36,18 +39,18 @@ def at(line):
 
 
 def main():
-    game, plans = sys.argv[1], {}
-    for path in sys.argv[2:]:
+    game, plans, wolf = sys.argv[1], {}, "--who=wolf" in sys.argv
+    for path in [a for a in sys.argv[2:] if not a.startswith("--")]:
         plans.update({k: v for k, v in json.load(open(path)).items() if v})
     for path in FILES:
         lines = open(f"{game}/{path}").read().split("\n")
         touched = 0
         for plan in plans.values():
-            where = table(lines, plan["in"])
+            where = table(lines, plan["in"], wolf)
             if where is None:
                 continue
             for key in sorted(plan["keys"], key=lambda k: k["t"]):
-                first, last = table(lines, plan["in"])
+                first, last = table(lines, plan["in"], wolf)
                 rows = [i for i in range(first, last + 1) if at(lines[i]) is not None]
                 if key["new"]:
                     body = ", ".join(f'"{c}": {written(v)}' for c, v in key["set"].items())
