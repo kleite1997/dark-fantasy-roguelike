@@ -9,6 +9,7 @@ const SIGNS: Dictionary = {"parryable": [Color(1.0, 0.95, 0.78), 1.0, 1.0, true]
 const BONE_CUT: Array = [Color(1.0, 0.93, 0.82), Color(0.80, 0.30, 0.22), Color(0.30, 0.10, 0.10)]
 
 var _glints: MultiMesh
+var hot: ShaderMaterial        # what still glows
 var _nails: MultiMesh           # FoeMind.thrown
 var _mark: Node3D
 var _mark_at: Vector3
@@ -55,7 +56,7 @@ func setup(p_sim: HordeSim) -> void:
 		m.set_shader_parameter("shade", Color(0.66, 0.64, 0.72))
 		m.set_shader_parameter("grime", 1.0)
 		m.set_shader_parameter("heat", 1.5)
-	var hot := ShaderMaterial.new()
+	hot = ShaderMaterial.new()
 	hot.shader = FOE
 	hot.set_shader_parameter("heat", 0.7)
 	hot.set_shader_parameter("her_depth", 0.0)   # a body between the camera and him thins out; what is thrown at him must not
@@ -293,12 +294,6 @@ func tell(events: Array[Dictionary]) -> int:
 			"reap":
 				if e["hit"]:
 					hold = maxi(hold, 5 if e["heavy"] else 2)
-			"shielded":
-				_dust(e["pos"], 10, Color(1.0, 0.78, 0.42), 3.2)
-				_dust(e["pos"], 6, Color(0.30, 0.21, 0.15), 2.0)
-				hold = maxi(hold, 2)
-			"nail_ends":
-				_dust(e["pos"], 7, Color(1.0, 0.6, 0.25), 2.4)
 			"stone":
 				_dust(e["pos"] + e["dir"] * 0.15, 9, Color(1.0, 0.78, 0.42), 3.0)
 				_dust(e["pos"] + e["dir"] * 0.15, 7, Color(0.42, 0.40, 0.42), 1.6)

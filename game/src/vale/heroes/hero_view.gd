@@ -24,6 +24,8 @@ var _delta: float = 0.0
 var _still: float = 0.0       # seconds the world has been holding its breath
 
 const AHEAD: float = 0.15     # the most of it
+const NAILS: int = 8          # as many stay where they struck, for so many seconds
+const COOLS: float = 2.6
 const THROWN: float = 0.3     # how much of being thrown back a tick gives: a head has weight, it is not elsewhere on the next tick
 const EASES: float = 5.0      # metres a second between where the game has someone and where he is drawn
 
@@ -35,6 +37,11 @@ class Jerk:
 	var hang: float           # seconds he stays on the iron before he goes
 	var from: Vector3         # where he was struck
 	var t: float = 0.0
+
+
+var _boards: Dictionary = {}   # foe id -> what was told of a blow his shield stopped, until it is shown
+var _stuck: Array = []         # nails that have ended in stone: [where, which way, seconds]
+var _spent: MultiMesh
 
 
 func _make_rig() -> HeroRig:
@@ -67,6 +74,7 @@ func setup(p_sim: HordeSim) -> void:
 	add_child(impact)
 	stage = ImpactStage.new(p_sim.terrain as ValeTerrain)
 	add_child(stage)
+	_spent = _many(ValeFoes.nail(false), hot, NAILS, true)
 	_yaw = atan2(sim.facing.x, sim.facing.z)
 	if Args.has("near"):  # a closer camera must not thin out everyone
 		for m: ShaderMaterial in _foe_mats:
@@ -84,6 +92,21 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 	_breath = maxf(0.0, _breath - delta)
 	stage.at_night((sim as ValeSim).night_k())
 	stage.draw(delta, _drawn)
+	_draw_spent(delta)
+
+
+## A nail that met stone stands in it a while, and then drops out of sight along its own length.
+func _draw_spent(delta: float) -> void:
+	_stuck = _stuck.filter(func(one: Array) -> bool: return one[2] < COOLS)
+	for i: int in _stuck.size():
+		var one: Array = _stuck[i]
+		one[2] += delta
+		var shakes := 0.10 * exp(-float(one[2]) * 9.0) * sin(float(one[2]) * 95.0)      # it quivers where it went in
+		var on := Basis.looking_at(-(one[1] as Vector3), Vector3.UP if absf((one[1] as Vector3).y) < 0.95 else Vector3.RIGHT)
+		_spent.set_instance_transform(i, Transform3D((on * Basis(Vector3.RIGHT, shakes)).scaled(Vector3.ONE * 1.5), (one[0] as Vector3) + (one[1] as Vector3) * 0.9 * smoothstep(COOLS - 0.5, COOLS, one[2])))
+		_spent.set_instance_color(i, Color.WHITE * lerpf(1.0, 0.3, minf(1.0, float(one[2]) / 1.8)))      # it cools
+		_spent.set_instance_custom_data(i, Color(0, 0, 0, 0))
+	_spent.visible_instance_count = _stuck.size()
 
 
 var _stood: float = 0.0             # how high the rules had him when he was last drawn
@@ -197,6 +220,11 @@ func _show_impact(cam: Camera3D) -> void:
 				way = went.normalized()
 		impact.strike(_land[0], _open_wounds(_land[3], iron, _land[1], vel, _land[4]), way)
 		_land = []
+	for id: int in _boards:      # stopped, and no blow of his own told of it
+		var e: Dictionary = _boards[id]
+		if not e.has("shown"):
+			stage.board(ImpactProfile.of(HitImpact.LIGHT, _wild(), "shielded"), e["pos"], -(e["dir"] as Vector3) * 6.0, e["dir"], (e["pos"] as Vector3) - (e["dir"] as Vector3) * 0.4, id, 1.0)
+	_boards.clear()
 	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
 	if impact.level > 0:   # everyone near is kept clear, struck or not: who is about to strike must be seen
 		var near := sim.around(sim.pos, 14.0)
@@ -209,7 +237,16 @@ func _show_impact(cam: Camera3D) -> void:
 ## A wound for each it went through, where the iron is nearest to him and on the outside of him. Says where the first one is.
 func _open_wounds(struck: Array, iron: Array, at: Vector3, vel: Vector3, p: ImpactProfile) -> Vector3:
 	var places: Array = []
+	var stopped := Vector3.INF
 	for hit: Array in struck:
+		if _boards.has(hit[1]):
+			var on := _on_the_board(_boards[hit[1]], iron)
+			if _boards[hit[1]].has("shown"):
+				continue
+			_boards[hit[1]]["shown"] = true
+			stage.board(p, on[0], vel, on[1], on[2], hit[1], impact.due)
+			stopped = on[0] if stopped == Vector3.INF else stopped
+			continue
 		var foe := _foe(hit[1])
 		var foot: Vector3 = foe.pos if foe != null else hit[0]
 		var where := Vector3(foot.x, clampf(at.y, foot.y + 0.5, foot.y + 1.7), foot.z)
@@ -226,7 +263,21 @@ func _open_wounds(struck: Array, iron: Array, at: Vector3, vel: Vector3, p: Impa
 	places.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for i: int in mini(places.size(), 4):
 		stage.wound(p, places[i][1], vel, places[i][2], _wild(), places[i][3], impact.due * (1.0 if i == 0 else 0.45), i == 0, places[i][4])
-	return places[0][1] if not places.is_empty() else at
+	return places[0][1] if not places.is_empty() else stopped if stopped != Vector3.INF else at
+
+
+## Where on what he holds before him the iron came nearest: [there, the way it faces, his feet].
+func _on_the_board(e: Dictionary, iron: Array) -> Array:
+	var face: Vector3 = e["dir"]
+	var at: Vector3 = e["pos"]
+	var foe := _foe(e["id"])
+	var foot := foe.pos if foe != null else at - face * 0.75 + Vector3.DOWN * 1.15
+	var near: Vector3 = iron[1]
+	if iron[0] != iron[1]:
+		near = Geometry3D.get_closest_points_between_segments(at + Vector3.DOWN * 0.75, at + Vector3.UP * 0.35, iron[0], iron[1])[1]
+	var side := face.cross(Vector3.UP)
+	var off := near - at
+	return [at + side * clampf(off.dot(side), -0.34, 0.34) + Vector3.UP * clampf(off.y, -0.75, 0.35), face, foot]
 
 
 func _foe(id: int) -> HordeSim.Foe:
@@ -258,7 +309,8 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	if Args.has("strength"):   # films only: every blow as if it were of this strength
 		want = int(Args.get_value("strength"))
 	var way: Vector3 = e.get("dir", Vector3.ZERO)
-	_impact_at(at, want, way, struck, str(e.get("id", e.get("e", ""))))
+	var shut := not struck.is_empty() and struck.all(func(hit: Array) -> bool: return _boards.has(hit[1]))
+	_impact_at(at, want, way, struck, "shielded" if shut else str(e.get("id", e.get("e", ""))))
 	var p := impact.profile
 	shake = maxf(shake, p.n("jolt"))
 	shake_way = way
@@ -266,7 +318,7 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	_eased = shake
 	_breath = (impact.stop + 3) / 60.0
 	for hit: Array in struck:
-		_take_it(hit[1], p)
+		_take_it(hit[1], ImpactProfile.of(want, _wild(), "shielded") if _boards.has(hit[1]) else p)
 	return impact.stop
 
 
@@ -390,7 +442,22 @@ func tell(events: Array[Dictionary]) -> int:
 			if e["e"] in ["grave_set", "taken", "grave_home", "grave_down", "grave_shut", "lid_stops", "all_torn", "toll", "seventh", "lost_count", "leapt", "mauled", "fed", "sewn", "hauled", "worn", "shed", "stone", "gored", "slammed", "snared", "wrenched", "cracked", "changed", "howled"]:
 				print("EV F%d L%d %s %s" % [Engine.get_process_frames(), sim.t, e["e"], str((e["falls"] as Array).size() if e.has("falls") else e.get("n", e.get("hit", "")))])
 	_feel(events)
+	var least := 0
 	for e: Dictionary in events:
-		if e["e"] == "stone":
-			stage.glance(e["pos"], e["dir"])
-	return super(events.filter(func(e: Dictionary) -> bool: return e["e"] != "stone"))
+		match e["e"]:
+			"stone":
+				stage.glance(e["pos"], e["dir"])
+			"shielded":
+				_boards[e["id"]] = e
+				least = 2
+			"threw":
+				stage.let_go(e["pos"], e["dir"])
+			"nail_ends":
+				_stuck.append([stage.nail_in(e["pos"], e["dir"]), e["dir"], 0.0])
+				if _stuck.size() > NAILS:
+					_stuck.pop_front()
+			"nail_home":
+				if not events.any(func(one: Dictionary) -> bool: return one["e"] == "shielded" and one["id"] == e["id"]):
+					var f := _foe(e["id"])
+					stage.wound(ImpactProfile.of(HitImpact.HEAVY, false, "nail_home"), e["pos"], (e["dir"] as Vector3) * 14.0, -(e["dir"] as Vector3), false, e["id"] if f != null else -2, 1.0, true, f.pos if f != null else e["pos"])
+	return maxi(least, super(events.filter(func(e: Dictionary) -> bool: return e["e"] != "stone")))

@@ -3,6 +3,7 @@ extends PiercedView
 ## One of the new knights in the Vale, man by day and wolf by night: walking, running, the change (BodyChange). Only the Reeve
 ## (ReeveSim) has blows of his own; the others stand there in a fight.
 
+const NEAR: float = 6.0         # metres: from further off it was thrown
 var _held_up: float = 0.0       # how far something in his way keeps him from going where he wants
 var who: String
 var change: BodyChange
@@ -333,7 +334,7 @@ func _met(e: Dictionary, want: int) -> int:
 	_breath = (impact.stop + 3) / 60.0
 	if what != "guard_broken":
 		var f := _foe(e["id"])
-		if f != null:
+		if f != null and f.pos.distance_to(sim.pos) < NEAR:      # who threw it does not feel it
 			_begin_jerk(f, (side * 0.8 - blow * 0.6).normalized() if what == "parried" else -blow, 0.0)
 			_take_it(f.id, p)
 	return impact.stop

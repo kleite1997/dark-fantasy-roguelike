@@ -290,8 +290,8 @@ static func _mourner(m: LowPoly) -> void:
 			_bone(m, hand + Vector3(0, 0.02, 0.0), hand + Vector3(0, 0.10, 0.46), 0.022, 0.0, 4)
 
 
-## The nail she throws: long, square, its head still hot.
-static func nail() -> ArrayMesh:
+## The nail she throws: long, square, its head still hot. `flies`: with the glow it draws after it.
+static func nail(flies: bool = true) -> ArrayMesh:
 	var m := LowPoly.new()
 	m.paint = EDGE
 	_bone(m, Vector3(0, 0, 0.05), Vector3(0, 0, 0.42), 0.045, 0.0, 4)
@@ -299,7 +299,8 @@ static func nail() -> ArrayMesh:
 	m.stone(Vector3(0, 0, -0.02), Vector3(0.09, 0.09, 0.1), 0.1, 3)
 	for a: float in [0.0, PI / 2.0]:
 		m.box(Vector3.ZERO, Vector3(0.24, 0.028, 0.028), Vector3(0, 0, a), 0.0)
-	_bone(m, Vector3(0, 0, -0.08), Vector3(0, 0, -1.0), 0.055, 0.0, 4)
+	if flies:
+		_bone(m, Vector3(0, 0, -0.08), Vector3(0, 0, -1.0), 0.055, 0.0, 4)
 	return m.mesh()
 
 

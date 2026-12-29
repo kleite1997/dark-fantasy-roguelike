@@ -12,7 +12,7 @@ const HELD: Dictionary = {
 ## Moves the solver does not touch, and why.
 const LEFT_ALONE: Dictionary = {"man": [], "wolf": []}
 ## [the wolf?, what he was doing, what comes, on which tick of it, how many limits of tests/transition_audit.gd he may jump].
-const PASSES: Array = [[false, "idle", "hurt", 2, 1.0], [false, "art2", "hurt", 34, 1.0], [false, "run", "hurt", 10, 1.0], [true, "idle", "hurt", 2, 1.0], [true, "run", "hurt", 10, 1.0], [true, "turn", "dash", 2, 2.5]]
+const PASSES: Array = [[false, "idle", "hurt", 2, 1.0], [false, "art2", "hurt", 34, 1.0], [false, "run", "hurt", 10, 1.0], [true, "idle", "hurt", 2, 1.0], [true, "run", "hurt", 10, 1.0], [true, "turn", "dash", 2, 2.5], [true, "run", "jump", 10, 1.0]]
 
 
 static func run(host: Node, check: Callable) -> void:

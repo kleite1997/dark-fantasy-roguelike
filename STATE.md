@@ -95,6 +95,7 @@ Bot with him, seeds 1, 2, 3, 5: four wins, after 1, 0, 0 and 1 deaths (the Pierc
 man 5, wolf 1 (the Pierced: 0 and 0). Repeating one blow does not beat the Sexton or, but for the wolf's roll once in three, a Warden.
 **Impacts** (branch `claude/project-thread-lzmak4`, phase 3 of Keanu's brief of 2026-12-28, no verdict yet): they live in the world (`src/vale/impact/`):
 wake, wound, sparks, drops, dust, cracks, light; tuned in `data/vale/impacts.json`. Method and numbers: `.claude/skills/game-feel/references/impact-frames.md`.
+2026-12-29: also for the new enemies (blow on the lid, nail thrown, stuck, sent back), and the wolf's run to leap no longer jumps a hand; neither audited nor judged.
 Audit with findings fixed: `audits/m1/2026-12-28-impact-stage-code-qa.md`. The refined change is off unless `--change=refined`; Keanu chooses. Not measured: frame time on a real card.
 **Bodies that do not pass through themselves** (same branch, 2026-12-28; steps 1 to 3 of Keanu's movement brief, not judged by him yet): `anatomy.gd` measures, `clearance.gd`
 mends, move by move (`admits`), F4 shows it in the game. Limb-ticks inside the body in everything they do: man 7203 without it, 1872 with it; wolf 4339 and 1533. Riposte redrawn as a thrust
