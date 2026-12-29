@@ -39,6 +39,18 @@ second. Keanu's rule: it is never switched on for everything; a movement is let 
 - Making a plan takes about half a second: make it at build time and store it.
 - First ticks of a blow are often the worst: guard and first pose are mixed in a straight line. Look there first.
 
+## Between moves, and keys that cross
+
+- Most of the worst crossings come when a blow is cut off by a dash. `Passage` handles that: with `trunk` set, hands are blended round the
+  ribs instead of straight through them, and a hand that lets go lets go at once (half on the pole it is dragged through him).
+  `look_over` takes the pole round on the way back to rest. Off where it was measured worse: beside a wall (`room.presses()`), and for
+  the moves in `HeroReeve.STRAIGHT`. Set `trunk` only when a passage begins; changing it half way makes the hands jump. The wolf has none of it.
+- Keys that cross: `tests/pose_mend.tscn` looks for keys near the drawn ones that cross less, and `tools/vale/mend_keys.py` writes them in.
+  **It judges a move alone.** After it, measure chained blows, blows beside walls and the interrupted ones, and take back each move that got worse:
+  2026-12-29 seven of about thirty went back. Never keep a key because of its own number only, and look at the film.
+- `Burden` (trunk that goes on after a blow, breath) lies over the poses. It is let in only once the blow has landed and never beside a wall
+  for the wolf: anywhere else it made new crossings.
+
 ## Limits
 
 | | Hunter (published norms for people, AAOS) | Wolf |

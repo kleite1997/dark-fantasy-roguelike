@@ -8,6 +8,12 @@ night edge, way round walls (ADR 0021, with its corrections). Every Vale suite p
 Not done: Windows run and sound by ear for this code, a person playing it, open points at the end of ADR 0021.
 Next: joint build once the leap (Keanu chooses one of three), anatomy, combos and ultimates arrive from their threads.
 
+### Bodies and impacts (branch `claude/project-thread-lzmak4`, 2026-12-29, on top of 62075b7)
+A hand that lets go of the pole lets go at once and passes round the ribs (`Passage.trunk`); better keys for 18 blows of the man and 8 of the wolf
+(`pose_mend`, `mend_keys.py`); blows end on the lid where it is drawn, and the wake with them; wood, metal, stone and iron answer differently
+(`Matter`); trunk that goes on after a blow, and breath, small in the man and large in the wolf (`Burden`). All checks pass in the cloud.
+Not done: independent audit (T2), Windows, sound by ear, Keanu's verdict. Open: KI-010, KI-011, KI-018.
+
 ## Current milestone
 M0 Proof of Concept (2.5D tech), with pre-production in parallel. Vision pivoted to tactical action RPG in 2.5D (ADR 0006). See `docs/production/milestones.md`.
 
