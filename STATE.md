@@ -6,7 +6,9 @@ _Last updated: 2026-12-29 by Studio Director (main session)._
 VAELORN, dark fantasy action RPG: `godot --path game` opens it. Newest code 62075b7: rushes and roles, weight of the lid, candles,
 night edge, way round walls (ADR 0021, with its corrections). Every Vale suite passes; the test runner now fails on any script error.
 Not done: Windows run and sound by ear for this code, a person playing it, open points at the end of ADR 0021.
-Next: joint build once the leap (B, ready), anatomy, combos and ultimates arrive from their threads.
+Joined 2026-12-29: leap B, bodies and impacts, combos and arts (ADR 0022), the wolf's low wind-up at a gallop, blows that stop on the lid
+(`tests/board_audit.tscn`; the measured path of each swing is in `iron.json`, measure again when a pose changes). Next: Keanu's verdicts
+(The Last Sin's four ways behind `--sin=`, arts' damage, the group of enemies), then his PC: this build was never run on Windows.
 
 ### Bodies and impacts (branch `claude/project-thread-lzmak4`, 2026-12-29, on top of 62075b7)
 A hand that lets go of the pole lets go at once and passes round the ribs (`Passage.trunk`); better keys for 18 blows of the man and 8 of the wolf
