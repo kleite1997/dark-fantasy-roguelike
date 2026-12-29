@@ -172,6 +172,13 @@ engine's own counters with software drawing; not measured on the PC yet. A new e
 speck there. The 3.2 s frame while loading remains. A life bar beside the camera no longer gets coordinates in the millions
 ("triangulation failed").
 
+**Joint version 01153ad (2026-12-29).** The movement version below plus option C, the newer arts, the ultimates, the page of the paths
+(arts thread, ADR 0018, 0019) and the body fixes of 91833a6. Checked: 1013 tests; walls and yard 0 faults; crowds overlap 1.5% at most;
+`blow_audit`, hits with over 15 cm of air: man light 14 to 0, heavy 24 to 1, Verdict 6 to 0, wolf light 18 to 2 (KI-013 closed). The page of
+the paths took about 8 s of frames the first time it opened in the cloud, 1.4 s now that it is prepared while loading (`page_stop.tscn`).
+The bot now fights against the tower's corners for longer, where the camera stands in stone that is not drawn (2.3% against 0.3%).
+Not checked: ramps and stairs with the newer arts, Windows, a person playing. Next: enemies.
+
 **Joint version of the movement brief, steps 1 to 10 (8073cfe, 2026-12-29).** Holds the anatomy layer (51a9ea7), shared turns and the low
 leap, the reworked blows, parry and combos (b6b580c). Not in it: the eight new arts, the Curse and `true_iron` as the rule (04ce99f). Also:
 sounds are read while loading, an old turn is not kept through a change of body, `--bold` makes the bot parry, answer and use arts for films.
