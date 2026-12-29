@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 11
+last = 13
+reach = 2.5
+half_width = 0.35
+damage = 20.0
+poise = 12.0
+push = 1.0
+most = 1
+stops_mass = 1.6
+opens = 52
+opens_big = 38
+weight = 1
+mark = 1
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 5
+last = 11
+metres = 0.9
+gap = 0.8
+fits = Vector2(0.0, 1.15)
+aims = 1.6
+
+[resource]
+script = ExtResource("art")
+id = &"human_vestige"
+path = 2
+form = 1
+name = "Human Vestige"
+pose = &"human_vestige"
+called = true
+keeps_face = true
+needs = Array[StringName]([&"offensive_metamorphosis"])
+voice = &""
+bites = &"swing"
+text = "For the length of one breath the head is still, and both hands are on the pole."
+grades = PackedStringArray("As the wolf, the guard button: one straight thrust, held by the man. It does little, except to someone who is winding up a blow: him it stops, and leaves open.", "The great ones too, for a shorter while.")
+costs = PackedInt32Array(45, 60)
+length = 44
+tracks = 10
+turns = 0.12
+feint = 4
+dodges = 24
+frees = 27
+stamina = 12.0
+whet = 2
+tires = 300
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

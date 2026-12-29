@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="Art" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 10
+last = 11
+reach = 2.0
+half_width = 0.45
+damage = 10.0
+poise = 0.0
+push = 0.0
+most = 1
+stops_mass = 9.0
+weight = 1
+mark = 0
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 1
+first = 19
+last = 20
+reach = 1.9
+half_width = 0.7
+damage = 16.0
+poise = 95.0
+push = -2.5
+most = 1
+fells_mass = 1.6
+weight = 2
+mark = 1
+tilt = 0.9
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 3
+last = 10
+metres = 0.8
+gap = 1.1
+fits = Vector2(0.0, 1.15)
+aims = 1.2
+
+[resource]
+script = ExtResource("art")
+id = &"judgement"
+path = 0
+form = 0
+voice = &""
+bites = &"swing_heavy"
+name = "Judgement"
+pose = &"judgement"
+called = true
+keeps_face = true
+needs = Array[StringName]([&"predators_step"])
+text = "He lets the fork fall over the neck of whoever he has just parried, and turns it. It draws little blood. It puts them on their knees."
+grades = PackedStringArray("After a perfect parry, heavy: he takes one foe between the points and wrenches him off his feet. Up to his own size and a half they are broken at once, the great ones lose much of their footing.", "A dodge at the last moment opens it as well.")
+costs = PackedInt32Array(40, 55)
+length = 54
+tracks = 8
+feint = 0
+dodges = 32
+frees = 36
+stamina = 18.0
+whet = 3
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

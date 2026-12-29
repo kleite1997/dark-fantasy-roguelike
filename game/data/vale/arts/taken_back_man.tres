@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+
+[resource]
+script = ExtResource("art")
+id = &"taken_back_man"
+path = 2
+form = 1
+name = "Taken back, the man"
+part_of = &"offensive_metamorphosis"
+pose = &"taken_back_man"
+becomes = 18
+voice = &""
+bites = &""
+length = 44
+tracks = 0
+feint = 0
+dodges = 34
+frees = 36
+stamina = 0.0

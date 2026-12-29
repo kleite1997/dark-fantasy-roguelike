@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="Art" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 5
+last = 10
+from_deg = 14.0
+to_deg = 70.0
+angles = PackedFloat32Array(14, 25, 31, 37, 47, 70)
+reach = 1.5
+damage = 34.0
+poise = 24.0
+push = 4.0
+weight = 2
+mark = 0
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 1
+last = 15
+metres = 3.0
+gap = -1.0
+side = -20.0
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"hunt_run"
+by = 0
+when = 0
+first = 14
+last = 36
+
+[resource]
+script = ExtResource("art")
+id = &"hunt_rake"
+path = 1
+form = 1
+voice = &""
+bites = &"swipe"
+name = "Wild Hunt, in passing"
+part_of = &"wild_hunt"
+pose = &"hunt_rake"
+four = true
+closes = true
+keeps_face = true
+length = 44
+tracks = 5
+feint = 0
+dodges = 22
+frees = 27
+stamina = 0.0
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1")])

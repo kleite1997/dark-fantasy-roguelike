@@ -6,10 +6,11 @@ signal wait_wanted
 signal travel_wanted(bell: int)
 signal leave_wanted
 signal restart_wanted
+signal art_wanted(command: Dictionary)   # to learn one, or to put it on a button
 
 const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night",
 	"Left Ctrl or side button  hold to block, press just before a blow lands to parry",
-	"F  the chain, or a roll by night     Q  ultimate",
+	"1 2 3  the arts you have learnt     C  the other body, once learnt     F  the chain, or a roll by night     Q  ultimate",
 	"R  drink a phial     Tab  lock on     E  use     M  map     Esc  pause"]
 
 var _note: String = ""
@@ -22,6 +23,7 @@ var _help_t: float = 14.0
 
 
 var sound: ValeSound
+var page: ArtPage                # the three paths, for whoever has arts
 
 
 func vale() -> ValeSim:
@@ -50,6 +52,8 @@ func _draw() -> void:
 	_spots.clear()
 	if sim == null:
 		return
+	if page != null and not _on_page():
+		page.shut()
 	match screen:
 		"rest":
 			_draw_tree(true)
@@ -240,6 +244,82 @@ func _draw_down() -> void:
 		_text(size * Vector2(0.5, 0.46) + Vector2(0, 40), "What you carried waits where you fell", 20, Color(TEAL, c.a), HORIZONTAL_ALIGNMENT_CENTER)
 
 
+## Whether the page of the arts is what is open.
+func _on_page() -> bool:
+	return screen in ["rest", "paused"] and sim is ArtsSim
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and page != null:   # its buttons hold it, and it holds them
+		page.lets_go()
+
+
+func _draw_tree(can_buy: bool) -> void:
+	if not sim is ArtsSim:
+		super(can_buy)
+		return
+	if page == null:
+		page = ArtPage.new(self)
+	page.draw(get_process_delta_time(), can_buy)
+	_text(Vector2(size.x * 0.5, 50), _tree_title(can_buy), 32, PALE, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(Vector2(size.x * 0.5, 76), "%d embers" % tree.embers, 19, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	_tree_footer(can_buy, size.x * 0.5, size.y - 56.0)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _on_page() and page != null and event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and page.click((event as InputEventMouseButton).position):
+		accept_event()
+		return
+	super(event)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not _on_page() or page == null:
+		return
+	var back: bool = event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index in [JOY_BUTTON_B, JOY_BUTTON_START]
+	if back:
+		(leave_wanted if screen == "rest" else resume_wanted).emit()
+	if back or page.take(event, screen == "rest"):
+		get_viewport().set_input_as_handled()
+
+
+## What is on 1, 2 and 3, and how far each is from being sharp again; then the ultimate he has learnt, or the Last Rite.
+func _draw_ultimate(at: Vector2) -> void:
+	var his := sim as ArtsSim
+	if his == null:
+		super(at)
+		return
+	for i: int in ArtKit.SLOTS:
+		var one := his.kit.at(his.beast, i)
+		if one == null:
+			continue
+		var spot := at + Vector2(78 + i * 52, 14)
+		var why := his.why_not(one)
+		var tone := PALE if why in ["", "air"] else DIM.darkened(0.45)
+		draw_circle(spot, 21, Color(0.02, 0.015, 0.02, 0.88))
+		draw_arc(spot, 20, 0, TAU, 30, Color(0.47, 0.39, 0.27, 0.9 if why == "" else 0.45), 1.5, true)
+		if his.blunt.has(one.id):   # each blow of his own that lands closes one part of the ring
+			var whole := maxi(1, one.whet)
+			var left := clampi(his.blunt[one.id].x, 0, whole)
+			for part: int in whole - left:
+				draw_arc(spot, 20, -PI / 2 + TAU * part / whole + 0.10, -PI / 2 + TAU * (part + 1) / whole - 0.10, 14, BLOOD.lightened(0.15), 3.0, true)
+		ArtSigns.draw(self, one.id, spot, 12.0, tone, 1.5)
+		_text(spot + Vector2(0, 35), str(i + 1), 13, tone, HORIZONTAL_ALIGNMENT_CENTER)
+	var great := his.kit.at(his.beast, ArtKit.SLOTS)
+	if great == null:
+		super(at)
+		return
+	var full := clampf(sim.gauge / float(sim.rules["ultimate"]["gauge"]), 0.0, 1.0)
+	var ready := full >= 1.0
+	var c := Color(1.0, 0.86, 0.5) if ready else GOLD.darkened(0.2)
+	if ready:
+		draw_arc(at, 47 + 2 * sin(Time.get_ticks_msec() * 0.005), 0, TAU, 40, Color(BLOOD.lightened(0.3), 0.6), 3, true)
+	draw_circle(at, 42, Color(0.02, 0.015, 0.02, 0.9))
+	draw_arc(at, 37, -PI / 2, -PI / 2 + TAU * full, 48, BLOOD.lightened(0.15) if not ready else c, 5, true)
+	ArtSigns.draw(self, great.id, at, 21.0, PALE if ready else DIM.darkened(0.2), 2.0)
+	_text(at + Vector2(-262, 18), ("Q   %s" % great.name) if ready else "%s %d%%" % [great.name, int(full * 100)], 17 if ready else 15, c if ready else DIM, HORIZONTAL_ALIGNMENT_RIGHT, 200)
+
+
 # --- bells, pause, map ----------------------------------------------------------------------------
 
 func _tree_title(can_buy: bool) -> String:
@@ -285,7 +365,7 @@ func _tree_footer(can_buy: bool, mid: float, y: float) -> void:
 		return
 	var v := vale()
 	_button(Rect2(mid - 150, y - 12, 300, 44), "E   Rise", func() -> void: leave_wanted.emit())
-	_button(Rect2(mid + 180, y - 6, 150, 32), "Take all back", func() -> void: refund_wanted.emit(), not tree.owned.is_empty())
+	_button(Rect2(mid + 180, y - 6, 150, 32), "Take all back", func() -> void: refund_wanted.emit(), not ((sim as ArtsSim).kit.known.is_empty() if sim is ArtsSim else tree.owned.is_empty()))
 	_button(Rect2(mid + 340, y - 6, 170, 32), "Wait for morning" if v.is_night() or v.hour() == "dawn" else "Wait for night", func() -> void: wait_wanted.emit())
 	var x := 24.0
 	_text(Vector2(x, y - 24), "Walk the bell road to", 14, DIM)

@@ -27,6 +27,8 @@ first = 24
 last = 33
 metres = 0.75
 gap = 0.8
+fits = Vector2(1, 1.15)
+aims = 2.4
 
 [resource]
 script = ExtResource("art")

@@ -7,8 +7,8 @@ extends RefCounted
 ## Move -> [metres a limb or the pole may be inside him at worst, ticks times limbs of that, how far in front of him the pole
 ## reaches while it cuts, 0 for no blow]. In open ground, as measured on 2026-12-28 with a little room.
 const HELD: Dictionary = {
-	"man": {"walk": [0.0, 0, 0.0], "ready": [0.0, 0, 0.0], "headsmans_reap": [0.10, 10, 2.38], "riposte": [0.10, 8, 2.30], "drive": [0.13, 22, 1.73], "guard_piercer": [0.11, 36, 2.57], "cut_down": [0.14, 15, 2.29]},
-	"wolf": {"idle": [0.0, 0, 0.0], "reave_a": [0.10, 20, 0.0], "hew": [0.09, 12, 0.0], "earthbreaker": [0.09, 30, 0.0]}}
+	"man": {"walk": [0.0, 0, 0.0], "ready": [0.0, 0, 0.0], "headsmans_reap": [0.10, 10, 2.38], "riposte": [0.10, 8, 2.30], "drive": [0.13, 22, 1.73], "guard_piercer": [0.11, 36, 2.57], "cut_down": [0.14, 15, 2.29], "hunters_requiem": [0.15, 34, 0.0], "last_sin": [0.12, 60, 0.0]},
+	"wolf": {"idle": [0.0, 0, 0.0], "reave_a": [0.10, 20, 0.0], "hew": [0.09, 12, 0.0], "earthbreaker": [0.09, 30, 0.0], "soul_devourer": [0.11, 34, 0.0], "last_sin": [0.12, 55, 0.0]}}
 ## Moves the solver does not touch, and why.
 const LEFT_ALONE: Dictionary = {"man": [], "wolf": []}
 

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 20
+last = 22
+reach = 2.4
+half_width = 0.35
+damage = 58.0
+poise = 36.0
+push = 3.0
+most = 1
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 8
+last = 20
+metres = 1.4
+gap = 0.8
+fits = Vector2(0.0, 1.15)
+aims = 1.4
+
+[resource]
+script = ExtResource("art")
+id = &"metamorphosis_man"
+path = 2
+form = 1
+name = "Offensive Metamorphosis, the man"
+part_of = &"offensive_metamorphosis"
+pose = &"metamorphosis_man"
+keeps_face = true
+voice = &""
+bites = &"swing_heavy"
+becomes = 14
+length = 58
+tracks = 18
+turns = 0.1
+feint = 5
+dodges = 36
+frees = 40
+stamina = 14.0
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

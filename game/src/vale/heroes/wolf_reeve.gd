@@ -94,7 +94,7 @@ const SINKS: Array = [
 	{"t": 80.0, "hard": true, "hip": Vector3(0.04, 0.27, -0.32), "hipr": Vector3(74, 0, 14), "chestr": Vector3(14, 0, 10), "neckr": Vector3(98, 14, 0), "look": Vector3(74, 20, 34), "jaw": 16.0, "hr": Vector3(-0.66, 0.10, 0.62), "hl": Vector3(0.52, 0.10, 0.92), "fl": Vector3(0.54, 0, -0.60), "fr": Vector3(-0.46, 0, -0.90)},
 	{"t": 130.0, "hip": Vector3(0.04, 0.24, -0.32), "look": Vector3(80, 22, 40), "jaw": 20.0}, {"t": 400.0, "hip": Vector3(0.04, 0.24, -0.32)}]
 ## Which hand leaves a mark in the air, from which tick to which.
-const STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 12, 17], ["_l", 12, 17]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
+static var STROKES: Dictionary = {"claw_a": [["_r", 2, 8]], "claw_b": [["_l", 2, 8]], "leap": [["_r", 12, 17], ["_l", 12, 17]], "maul": [["_r", 20, 24], ["_l", 28, 32], ["_r", 36, 40]], "wheel": [["_r", 8, 31]]}
 ## Two ways to gallop. `beats`: when in the stride each foot lands (hind left, hind right, left hand, right hand). `long`: metres a
 ## stride, still and per metre a second. `curl`: degrees the back rounds as the hind legs come under and hollows as they push.
 ## `rock`: degrees it pitches, up over the hind legs and down over the hands. `leap`: metres it rises when nothing touches the ground.

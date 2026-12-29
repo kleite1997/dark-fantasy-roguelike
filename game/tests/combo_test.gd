@@ -14,6 +14,8 @@ static func run(check: Callable) -> void:
 	_words(check)
 	_limits(check)
 	_iron(check)
+	_helps(check)
+	_goes_round(check)
 
 
 static func _sim(beast: bool) -> ArtsSim:
@@ -141,7 +143,7 @@ static func _limits(check: Callable) -> void:
 	check.call("combos: hammering every button leaves him free in the end (%s)" % ", ".join(seen.keys()), sim.action == "" and not sim.doing.busy() and seen.size() >= 6)
 
 
-## The iron's own reach (IronMap), kept off until Keanu decides.
+## The iron's own reach (IronMap).
 static func _iron(check: Callable) -> void:
 	var map := IronMap.new({"swing": range(24).map(func(i: int) -> float: return 2.0 if absi(i - 12) <= 3 else 0.0)})
 	check.call("iron: it reaches where it swings and nowhere else", map.reach("swing", 0.0, 8.0) > 1.99 and map.reach("swing", 180.0, 8.0) < 0.5 and map.reach("swing", -170.0, 8.0) < 0.5)
@@ -153,3 +155,72 @@ static func _iron(check: Callable) -> void:
 			ArtsTest._dummy(sim, away + 0.45)
 			var hit := not ArtsTest._named(ArtsTest._go(sim, 20, {0: "light"}), "hit").is_empty()
 			check.call("iron: someone %.1f m off is %s when a blow counts %s" % [away, "hit" if hit else "not hit", "only its iron" if honest else "as it always has"], hit == (away < 3.0 or not honest))
+
+
+## Help with the aim and with the step: a little, and only for who is nearly there already (Keanu, 2026-12-28).
+static func _helps(check: Callable) -> void:
+	for beast: bool in [false, true]:
+		var who := "wolf" if beast else "man"
+		var turns: Array = []
+		for off: float in [15.0, 30.0, 50.0, 100.0]:
+			for button: String in ["light", "heavy", "art1"]:
+				var sim := _sim(beast)
+				var face := sim.facing
+				var f := ArtsTest._dummy(sim, 2.0)
+				f.pos = sim.pos + sim.facing.rotated(Vector3.UP, deg_to_rad(off)) * 2.2
+				ArtsTest._go(sim, 1)
+				sim.facing = face
+				var most := 0.0
+				var seen := {0: button}
+				for t: int in 40:
+					ArtsTest._go(sim, 1, seen if t == 0 else {})
+					if sim.action in ["attack", "heavy_attack", "art"]:
+						most = maxf(most, rad_to_deg(face.angle_to(sim.action_face)))
+				turns.append(snappedf(most, 0.1))
+		check.call("aim: no blow of the %s turns him more than 20 degrees by itself %s" % [who, turns], turns.max() <= 20.5 and turns[0] > 10.0 and turns.slice(6).max() < 1.0)
+	var went: Array[float] = []
+	for away: float in [1.6, 3.1, 3.33, 3.4, 5.0]:
+		var sim := _sim(false)
+		var f := ArtsTest._dummy(sim, 1.0)
+		f.pos = sim.pos + sim.facing * (away + f.radius)
+		ArtsTest._go(sim, 1)
+		var from := sim.pos
+		for t: int in 20:
+			f.pos = from + sim.facing * (away + f.radius)
+			ArtsTest._go(sim, 1, {0: "light"} if t == 0 else {})
+		went.append(snappedf(sim._flat(sim.pos, from), 0.001))
+	check.call("step: as it always was for who is in reach or far too far, longer by need for who is just out of it, by 15 %% at most %s" % [went], went[4] <= went[1] + 0.001 and went[3] > went[1] and went[3] > went[2] and went[2] > went[1] and went[3] <= went[1] * 1.151)
+	var ticks := {}
+	var sim := _sim(false)
+	var them: Array = [[1.4, -30.0], [1.5, 5.0], [1.4, 50.0], [1.2, 85.0]].map(func(a: Array) -> ValeSim.Dead:
+		var f := ArtsTest._dummy(sim, 1.0)
+		f.pos = sim.pos + sim.facing.rotated(Vector3.UP, deg_to_rad(a[1])) * (a[0] + 0.6)
+		return f)
+	for t: int in 60:
+		ArtsTest._go(sim, 1, {0: "heavy"} if t == 0 else {})
+		for i: int in 4:
+			if them[i].hp < them[i].max_hp and not ticks.has(i):
+				ticks[i] = sim.action_t
+	check.call("heavy: each is struck when the iron comes past him %s" % [ticks], ticks.size() >= 3 and ticks.get(0, 99) <= ticks.get(1, 0) and ticks.get(2, 0) > ticks.get(0, 99))
+
+
+## No blow carries him into the body of somebody: from close, from the right distance, from far, light ones and heavy ones.
+static func _goes_round(check: Callable) -> void:
+	for beast: bool in [false, true]:
+		var worst := {}
+		for kind: String in ["husk", "warden"]:
+			for away: float in [1.0, 1.5, 2.2, 3.0]:
+				for button: String in ["light", "heavy", "art1", "art2", "art3"]:
+					var sim := _sim(beast)
+					var f := ArtsTest._dummy(sim, away, 0.0, kind)
+					f.pos = sim.pos + sim.facing * (away + f.radius)
+					var stands := f.pos
+					ArtsTest._go(sim, 1)
+					for t: int in 90:
+						ArtsTest._go(sim, 1, {0: button} if t in [0, 24, 48] and (button == "light" or t == 0) else {})
+						var gap := sim._flat(f.pos, sim.pos) - f.radius
+						if gap < float(worst.get(button, [INF])[0]):
+							worst[button] = [snappedf(gap, 0.01), kind, away, t]
+						f.pos = stands
+						f.prev = stands
+		check.call("aim: no blow of the %s carries him into anybody %s" % ["wolf" if beast else "man", worst], worst.values().all(func(w: Array) -> bool: return w[0] >= 0.40))

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+
+[resource]
+script = ExtResource("art")
+id = &"echo_of_the_beast"
+path = 2
+form = 0
+passive = true
+name = "Echo of the Beast"
+needs = Array[StringName]([&"offensive_metamorphosis"])
+voice = &""
+bites = &"swipe"
+text = "He has it back, all of it, and shuts the hand to be sure. The hand is slow to believe him."
+grades = PackedStringArray("For five seconds after he is a man again: light, straight out of a dodge, is a claw.", "Each claw that meets someone keeps the echo for two seconds more.")
+costs = PackedInt32Array(40, 55)

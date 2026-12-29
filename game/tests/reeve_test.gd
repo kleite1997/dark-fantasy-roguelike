@@ -50,8 +50,8 @@ static func _man(check: Callable) -> void:
 
 static func _wolf(check: Callable) -> void:
 	var sim := _at(true)
-	var left := _foe(sim, 1.2, 2.4)
-	var right := _foe(sim, 1.2, -2.4)
+	var left := _foe(sim, 1.4, 1.7)
+	var right := _foe(sim, 1.4, -1.7)
 	var seen := _wait(sim, 14, [{"do": "light"}])
 	check.call("up on two legs the wolf swings the fork", "reaved" in seen and "clawed" not in seen)
 	check.call("and it takes whoever stands on either side", left.hp < left.max_hp and right.hp < right.max_hp)

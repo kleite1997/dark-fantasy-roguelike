@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+
+[resource]
+script = ExtResource("art")
+id = &"convergence"
+path = 2
+form = 2
+name = "Convergence"
+passive = true
+needs = Array[StringName]([&"flesh_memory", &"human_vestige"])
+text = "There is a moment in which both of them want the same thing."
+grades = PackedStringArray("Whoever the man and the wolf have both struck within seven seconds has no stance left against the blow that changes the one into the other. That blow can be used again at once.", "And every other art he had used is his again.")
+costs = PackedInt32Array(80, 110)

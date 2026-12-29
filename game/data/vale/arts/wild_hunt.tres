@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="Art" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 2
+last = 52
+metres = 10.6
+gap = 0.9
+gathers = 8
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"hunt_rake"
+by = 2
+when = 3
+near = 2.0
+first = 5
+
+[sub_resource type="Resource" id="link_2"]
+script = ExtResource("link")
+to = &"beast_halt"
+by = 2
+when = 5
+first = 4
+
+[sub_resource type="Resource" id="link_3"]
+script = ExtResource("link")
+to = &"hunt_rake"
+by = 2
+when = 4
+first = 52
+
+[resource]
+script = ExtResource("art")
+id = &"wild_hunt"
+path = 1
+form = 1
+voice = &""
+bites = &""
+name = "Wild Hunt"
+pose = &""
+four = true
+needs = Array[StringName]([&"beast_charge"])
+keeps_face = true
+stages = PackedInt32Array(6, 8)
+text = "Down on its hands and after them, one and then another, past each of them and round to the next. Who runs is only hunted sooner."
+grades = PackedStringArray("Runs down whoever is nearest and rakes him in passing. Press again as it turns: the next one, or him again. Twice more.", "Three times more.")
+costs = PackedInt32Array(50, 70)
+length = 60
+tracks = 60
+turns = 0.055
+feint = 6
+dodges = 12
+frees = 12
+stamina = 16.0
+whet = 4
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2"), SubResource("link_3")])

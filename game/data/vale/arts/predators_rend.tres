@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 8
+last = 13
+from_deg = 49.0
+to_deg = -15.0
+angles = PackedFloat32Array(49, 33, 23, 15, -5, -15)
+reach = 1.45
+damage = 32.0
+poise = 20.0
+push = 1.5
+weight = 1
+mark = 0
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 2
+last = 10
+metres = 1.0
+gap = 0.6
+fits = Vector2(0.2, 1.15)
+aims = 0.7
+
+[resource]
+script = ExtResource("art")
+id = &"predators_rend"
+path = 1
+form = 1
+voice = &""
+bites = &"swipe"
+name = "Predator's Rend"
+pose = &"predators_rend"
+called = true
+stages = PackedInt32Array(1, 2)
+keeps_face = true
+needs = Array[StringName]([&"abyssal_fury"])
+text = "Someone has missed, and has not got his balance back. The hand that holds nothing is the one that gets there first."
+grades = PackedStringArray("Light, close to a foe who is getting over a blow of his own, who was parried or is broken: the free claw, faster than any other blow.", "If the claw met him, light again: the jaws.")
+costs = PackedInt32Array(35, 50)
+length = 33
+tracks = 8
+turns = 0.14
+feint = 0
+dodges = 18
+frees = 20
+stamina = 7.0
+whet = 2
+tires = 360
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

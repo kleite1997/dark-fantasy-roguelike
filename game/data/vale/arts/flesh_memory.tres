@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+
+[resource]
+script = ExtResource("art")
+id = &"flesh_memory"
+path = 2
+form = 2
+name = "Flesh Memory"
+passive = true
+needs = Array[StringName]([&"offensive_metamorphosis"])
+text = "The hands are not the same hands. They still know where they were."
+grades = PackedStringArray("The new body goes on where the old one was in its blows: whoever changes after the second strikes the third.", "Whoever stood open to the one stands open to the other, and for longer.")
+costs = PackedInt32Array(40, 60)

@@ -70,7 +70,7 @@ func _sources() -> Dictionary:
 	var own: Dictionary = {"cut_down": "REAP", "cut_back": "REAP_BACK", "cut_fall": "FELL", "verdict": "WHIRL", "chain": "THROWN", "skewer": "LIFTED", "drive": "TWISTED"} if who == "man" else {"claw_a": "RAKE", "leap": "POUNCE", "wheel": "REEL", "reave_a": "REAVE_A", "reave_b": "REAVE_B", "reave_c": "REAVE_C", "hew": "HEW", "die": "SINKS"}
 	for id: String in own:
 		out[id] = [own[id], (maps[own[id]] as Array).duplicate(true)]
-	var table: Dictionary = arts.get_script_constant_map()["MAN" if who == "man" else "WOLF"]
+	var table: Dictionary = arts.MAN if who == "man" else arts.WOLF
 	for id: StringName in table:
 		out[String(id)] = [String(id), (table[id] as Array).duplicate(true)]
 	if who == "man":
@@ -102,7 +102,7 @@ func _teach(id: String, keys: Array) -> void:
 
 
 func _before(id: String) -> Array:
-	for table: Dictionary in [load("res://tests/anatomy_audit.gd").get_script_constant_map()["FOLLOWS"], arts.get_script_constant_map()["AFTER"], guards.get_script_constant_map()["AFTER"]]:
+	for table: Dictionary in [load("res://tests/anatomy_audit.gd").get_script_constant_map()["FOLLOWS"], arts.AFTER, guards.get_script_constant_map()["AFTER"]]:
 		if table.has(StringName(id)):
 			return table[StringName(id)]
 	return []

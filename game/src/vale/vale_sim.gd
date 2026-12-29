@@ -1097,7 +1097,7 @@ func recall(d: Dictionary) -> void:
 	_bag = (rules["relics"] as Array).filter(func(r: Dictionary) -> bool: return not out.any(func(o: Dictionary) -> bool: return o["id"] == r["id"]))
 	_rebuild()
 	_fill()
-	_stand_at(int(d["last_bell"]))
+	_stand_at(clampi(int(d["last_bell"]), 0, terrain.bells.size() - 1))
 
 
 func state_string() -> String:

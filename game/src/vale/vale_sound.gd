@@ -106,7 +106,7 @@ func open(p_sim: ValeSim, hearth: Array[Vector3]) -> void:
 	sim = p_sim
 	_hearth = hearth
 	_windups.clear()
-	_owned = sim.tree.owned.size()
+	_owned = _learnt()
 	_step_at = sim.pos
 	_hot = 0.0
 	_hush = 0
@@ -174,9 +174,9 @@ func _free(from: Array) -> Node:
 ## Once per tick of the world: things that have no event of their own.
 func watch() -> void:
 	_hush = maxi(0, _hush - 1)
-	if sim.tree.owned.size() > _owned:
+	if _learnt() > _owned:
 		play("bought")
-	_owned = sim.tree.owned.size()
+	_owned = _learnt()
 	var seen := {}
 	for o: HordeSim.Foe in sim.foes:
 		var f := o as ValeSim.Dead
@@ -277,6 +277,13 @@ func tell(events: Array[Dictionary]) -> void:
 					play("slam", null, b.weight - 2.0)
 			"guarded":
 				play("guard", at, clampf(float(e["force"]) * 0.12 - 3.0, -2.0, 4.0))
+			"instinct":
+				if e["on"]:
+					play("wake_cur", at, -5.0)
+			"other_body":
+				play("wake_cur" if e["beast"] else "parry", at, -5.0)
+			"in_time":
+				play("glint", at, -8.0)
 			"parried":
 				play("parry", at, 3.0)
 			"guard_broken":
@@ -335,6 +342,15 @@ func tell(events: Array[Dictionary]) -> void:
 				play("rite_last", null, 3.0 * float(e["k"]))
 
 
+## How much he has bought or learnt.
+func _learnt() -> int:
+	var out := sim.tree.owned.size()
+	if sim is ArtsSim:
+		for g: int in (sim as ArtsSim).kit.known.values():
+			out += g
+	return out
+
+
 ## Every drawn frame: where the ears are, which fires are near, and which music is on top.
 func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 	_ear.global_transform = Transform3D(cam.global_basis, heart.lerp(cam.global_position, 0.25))
@@ -349,8 +365,9 @@ func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 		elif f.playing:
 			f.stop()
 	var bus := AudioServer.get_bus_index("Master")
-	var still := _hush > 0 and not quiet and sim.phase == "run"
-	AudioServer.set_bus_volume_db(bus, move_toward(AudioServer.get_bus_volume_db(bus), -20.0 if still else 0.0, delta * (120.0 if still else 1200.0)))
+	var hushed := (sim as ArtsSim).hushed() if sim is ArtsSim else false
+	var still := (_hush > 0 or hushed) and not quiet and sim.phase == "run"
+	AudioServer.set_bus_volume_db(bus, move_toward(AudioServer.get_bus_volume_db(bus), -20.0 if still else 0.0, delta * (60.0 if hushed else 120.0 if still else 1200.0)))
 	var boss := sim.boss != null and not sim.boss.dead and sim.boss_called
 	_hot = 3.5 if sim.hunted() and sim.phase == "run" else maxf(0.0, _hot - delta)
 	var down := sim.phase == "dead"

@@ -21,17 +21,26 @@ enum Mark { NONE, ARC, DOWN, CRACK, WAVE }   # what is left hanging in the air o
 @export var damage: float = 20.0
 @export var poise: float = 14.0
 @export var push: float = 4.0
+@export var most: int = 0                   ## no more of them than this, the nearest first; 0: everyone
+@export var fells_mass: float = 0.0         ## breaks the stance of anyone up to this heavy, whatever is left of it
 @export var lift: float = 0.0
 @export var lift_grade: int = 1             ## grade of the art from which it lifts
 @export var points_only: bool = false       ## the man's rule: who has come in under the points only gets the shaft
 @export var stops_mass: float = 0.0         ## breaks off the blow of anyone up to this heavy who is winding up
+@export var opens: int = 0                  ## and leaves him standing open for so many ticks, as a parry does
+@export var opens_big: int = 0              ## from the second grade the great ones too
 @export var to_winding: float = 1.0         ## times the poise it takes from someone in the middle of his own blow
+@export var to_big: float = 1.0             ## times the poise it takes from the great ones, who are too heavy to be thrown about
 @export var to_broken: float = 1.0          ## times the damage to someone already broken
 @export var broken_grade: int = 1           ## and the grade from which it does
+@export var mends: float = 0.0              ## life it gives him back, once, if it meets someone
+@export var sharpens: bool = false          ## once it has met someone, all his arts can be used again
+@export var gives_grade: int = 2            ## the grade from which it does either
 ## Stone stops every blow. Only what is not iron may say otherwise, and it must say why.
 @export var through_stone: String = ""
 
 @export_group("How it is shown")
+@export var by: StringName                  ## what strikes, if it is not what strikes in the rest of the art: "iron", "claw_l", "jaws"
 @export var weight: int = 1                 ## strength of the impact, as in HitImpact
 @export var mark: Mark = Mark.ARC
 @export var tilt: float = 0.0               ## radians the mark leans about the way of the blow
@@ -48,7 +57,7 @@ func angle_at(tick: int) -> float:
 func passed(tick: int, dist: float, off: float, slack: float) -> bool:
 	match shape:
 		Shape.SWEEP:
-			var a := angle_at(first)
+			var a := angle_at(maxi(first, tick - 1))   # only where the iron is: who comes into its reach after it has gone by is not struck
 			var b := angle_at(tick)
 			return dist <= reach and off >= minf(a, b) - slack and off <= maxf(a, b) + slack
 		Shape.LINE:

@@ -2,17 +2,24 @@ class_name IronMap
 extends RefCounted
 ## How far the drawn iron really goes in each swinging blow, by direction, so that a blow can count for no more than is seen.
 ## Measured off the bodies by tests/iron_measure.tscn into data/vale/iron.json: measure again when a pose changes.
-## Off in the game until Keanu decides (ReeveSim.true_iron): it shortens ordinary blows, and that is balance.
+## Keanu decided on 2026-12-28 that a blow counts only where its weapon touches (ReeveSim.true_iron).
 
 const PATH: String = "res://data/vale/iron.json"
 const STEP: float = 15.0        # degrees between two values; the first is straight behind him, and it goes round to his left
-const SPARE: float = 0.10       # metres nobody would see
+const SPARE: float = 0.0        # metres of air that would still count
 
 var far: Dictionary = {}        # move -> Array of metres from his middle
 
 
 func _init(from: Dictionary = {}) -> void:
 	far = from if not from.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(PATH)) if FileAccess.file_exists(PATH) else {}
+
+
+## The tick on which the iron comes past the direction `off`, for a move that goes round far enough for that to matter; -1 if it
+## was not measured. "<move>_when" in iron.json.
+func when(move: String, off: float) -> int:
+	var all: Array = far.get(move + "_when", [])
+	return -1 if all.is_empty() else int(all[roundi(fposmod(off + 180.0, 360.0) / STEP) % all.size()])
 
 
 ## Metres from his middle the iron gets to someone `off` degrees round (to his left above 0) who is `half` degrees wide to each

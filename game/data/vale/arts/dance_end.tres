@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 18
+last = 23
+from_deg = -50.0
+to_deg = 48.0
+angles = PackedFloat32Array(-50, -25, -4, 13, 32, 48)
+reach = 1.85
+damage = 46.0
+poise = 42.0
+push = 6.0
+points_only = true
+weight = 2
+mark = 1
+tilt = -0.8
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 8
+last = 19
+metres = 1.2
+gap = 1.0
+fits = Vector2(0.3, 1.15)
+aims = 1.1
+
+[resource]
+script = ExtResource("art")
+id = &"dance_end"
+path = 0
+form = 0
+voice = &""
+bites = &"swing_heavy"
+part_of = &"dance_of_blades"
+keeps_face = true
+length = 66
+feint = 9
+dodges = 42
+frees = 50
+stamina = 16.0
+tracks = 14
+name = "Dance of Blades"
+pose = &"dance_end"
+closes = true
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

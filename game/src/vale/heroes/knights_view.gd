@@ -245,7 +245,7 @@ func _hung(at: Vector3, dir: Vector3, r: float, arc: float, heavy: bool, lean: f
 func tell(events: Array[Dictionary]) -> int:
 	if who != "reeve":
 		return super(events)
-	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed", "hewn", "reaved", "riposte"]):
+	if events.any(func(e: Dictionary) -> bool: return e["e"] in ["gored", "slammed", "wrenched", "snared", "stabbed", "pointed", "reaped_on", "hewn", "reaved", "riposte"]):
 		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
 	var broken := events.filter(func(e: Dictionary) -> bool: return e["e"] == "broken")
 	var hold := super(events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken"))
@@ -260,6 +260,9 @@ func tell(events: Array[Dictionary]) -> int:
 			"verdict":
 				for i: int in 2:
 					_hung(e["pos"] + Vector3.UP * (0.45 + 0.35 * i), e["dir"].rotated(Vector3.UP, PI * i), e["r"] + 0.9, 3.4, true, 0.16)
+			"reaped_on":   # the first one stops it, the rest it goes on through
+				var stops := _landed(HitImpact.HEAVY if e["first"] else HitImpact.LIGHT, e, events, e["pos"] + e["dir"] * 1.6 + Vector3.UP * 1.1)
+				hold = maxi(hold, stops + 1 if e["first"] else mini(stops, 2))
 			"reaved":  # one mark, as wide as the iron reaches
 				var down: bool = e["combo"] == 3
 				_hung(e["pos"] + Vector3.UP * (0.75 if down else 0.45), e["dir"], e["r"] + 0.9, 1.9 if down else 3.3, true, 1.35 if down else -0.30 if e["combo"] == 2 else 0.34)

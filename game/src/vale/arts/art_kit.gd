@@ -7,6 +7,7 @@ const SLOTS: int = 3
 
 var book: ArtBook = ArtBook.open()
 var known: Dictionary[StringName, int] = {}
+var crown: Dictionary = {"man": &"", "beast": &""}   # the ultimate of each body
 var worn: Dictionary = {"man": [&"", &"", &""], "beast": [&"", &"", &""]}
 
 
@@ -38,9 +39,12 @@ func learn(id: StringName, embers: int) -> int:
 		return 0
 	var cost := book.art(id).costs[grade(id)]
 	known[id] = grade(id) + 1
-	if known[id] == 1 and not book.art(id).passive:   # new: worn at once if there is room
+	if known[id] == 1 and not book.art(id).passive and not book.art(id).called:   # new: worn at once if there is room
 		for side: String in _sides(book.art(id)):
-			if id not in worn[side] and &"" in worn[side]:
+			if book.art(id).ultimate:
+				if crown[side] == &"":
+					crown[side] = id
+			elif id not in worn[side] and &"" in worn[side]:
 				worn[side][worn[side].find(&"")] = id
 	return cost
 
@@ -52,7 +56,10 @@ func grant(id: StringName) -> void:
 		return
 	known[id] = one.most()
 	for side: String in _sides(one):
-		if not one.passive and id not in worn[side] and &"" in worn[side]:
+		if one.ultimate:
+			if crown[side] == &"":
+				crown[side] = id
+		elif not one.passive and not one.called and id not in worn[side] and &"" in worn[side]:
 			worn[side][worn[side].find(&"")] = id
 
 
@@ -65,6 +72,7 @@ func unlearn() -> int:
 	known.clear()
 	for side: String in worn:
 		worn[side] = [&"", &"", &""]
+		crown[side] = &""
 	return back
 
 
@@ -80,7 +88,10 @@ func _sides(one: Art) -> Array[String]:
 ## Puts it on that button; if it was on another one, they change places.
 func wear(id: StringName, beast: bool, slot: int) -> bool:
 	var one := book.art(id)
-	if slot < 0 or slot >= SLOTS or one == null or grade(id) == 0 or one.passive or not one.fits(beast):
+	if one != null and one.ultimate and grade(id) > 0 and one.fits(beast):
+		crown["beast" if beast else "man"] = id
+		return true
+	if slot < 0 or slot >= SLOTS or one == null or grade(id) == 0 or one.passive or one.called or one.ultimate or not one.fits(beast):
 		return false
 	var row: Array = worn["beast" if beast else "man"]
 	var was := row.find(id)
@@ -90,12 +101,15 @@ func wear(id: StringName, beast: bool, slot: int) -> bool:
 	return true
 
 
+## What is on that button; the one after the last is the ultimate's.
 func at(beast: bool, slot: int) -> Art:
+	if slot == SLOTS:
+		return book.art(crown["beast" if beast else "man"])
 	return book.art(worn["beast" if beast else "man"][slot]) if slot >= 0 and slot < SLOTS else null
 
 
 func keep() -> Dictionary:
-	return {"known": known.duplicate(), "worn": worn.duplicate(true)}
+	return {"known": known.duplicate(), "worn": worn.duplicate(true), "crown": crown.duplicate()}
 
 
 ## Forgets what no longer exists and never trusts a file: not its types, not its grades, not that he had what an art needs.
@@ -116,6 +130,9 @@ func recall(d: Dictionary) -> void:
 	var rows: Dictionary = d["worn"] if d.get("worn") is Dictionary else {}
 	for side: String in worn:
 		worn[side] = [&"", &"", &""]
+		var top: Variant = (d["crown"] as Dictionary).get(side) if d.get("crown") is Dictionary else null
+		var one := book.art(StringName(top)) if top is String or top is StringName else null
+		crown[side] = one.id if one != null and one.ultimate and grade(one.id) > 0 and one.fits(side == "beast") else &""
 		var row: Array = rows[side] if rows.get(side) is Array else []
 		for i: int in mini(SLOTS, row.size()):
 			if row[i] is String or row[i] is StringName:

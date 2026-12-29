@@ -91,6 +91,8 @@ func wound(p: ImpactProfile, at: Vector3, vel: Vector3, out: Vector3, wild: bool
 
 ## The mark itself lies on him, the way the iron went, and goes where he goes.
 func _cut(p: ImpactProfile, at: Vector3, way: Vector3, out: Vector3, wild: bool, id: int, foot: Vector3) -> void:
+	if out.length() < 0.5:   # he stands in him: there is no side it came from
+		out = -way.normalized() if way.length() > 0.01 else Vector3.BACK
 	var along := way.slide(out)
 	if along.length() < 0.35:      # straight in: a short tear, more or less upright
 		along = (Vector3.UP + out.cross(Vector3.UP) * 0.35).slide(out)

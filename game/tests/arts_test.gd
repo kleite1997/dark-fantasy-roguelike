@@ -23,14 +23,14 @@ static func run(host: Node, check: Callable) -> void:
 
 
 static func _roots() -> Array[Art]:
-	return ArtBook.open().learnt()
+	return ArtBook.open().learnt().filter(func(one: Art) -> bool: return not one.called and not one.passive and not one.ultimate)   # those with a button
 
 
 ## He, in one of his bodies, on empty ground, knowing everything, with this art on the first button.
 static func _with(id: StringName, walls: Array = []) -> ArtsSim:
 	var one := ArtBook.open().art(id)
 	var sim := WallTest._yard(one.form == Art.Form.BEAST, walls, [], ArtsSim.new(5)) as ArtsSim
-	for other: Art in _roots():
+	for other: Art in ArtBook.open().learnt():
 		sim.kit.grant(other.id)
 	sim.kit.wear(id, sim.beast, 0)
 	return sim
@@ -63,7 +63,7 @@ static func _began(events: Array[Dictionary]) -> Array:
 
 static func _book(check: Callable) -> void:
 	var book := ArtBook.open()
-	check.call("the arts are read: six to learn, thirteen bodies of them", _roots().size() == 6 and book.arts.size() == 13)
+	check.call("the arts are read: twenty-three to learn, nine of them on a button", book.learnt().size() == 23 and _roots().size() == 9)
 	check.call("nothing is wrong with any of them %s" % [book.faults()], book.faults().is_empty())
 	var shown := true
 	var heard := true
@@ -142,14 +142,14 @@ static func _audited(check: Callable) -> void:   # what the audit of 2026-12-28 
 static func _lands(check: Callable) -> void:
 	for one: Art in _roots():
 		var sim := _with(one.id)
-		var f := _dummy(sim, 3.0)
+		var f := _dummy(sim, 2.5)
 		var far := _dummy(sim, 14.0, 6.0)
 		var seen := _go(sim, 110, {2: "art1"})
 		check.call("%s hits who is before him" % one.name, f.hp < f.max_hp and _named(seen, "art_blow").any(func(e: Dictionary) -> bool: return e["hit"]))
 		check.call("%s does not hit who is not there" % one.name, is_equal_approx(far.hp, far.max_hp))
 		check.call("%s ends" % one.name, sim.action == "" and not sim.doing.busy())
 	var sweep := _with(&"headsmans_reap")
-	var row: Array[ValeSim.Dead] = [_dummy(sweep, 0.4, -2.2), _dummy(sweep, 2.2), _dummy(sweep, 0.4, 2.2)]
+	var row: Array[ValeSim.Dead] = [_dummy(sweep, 1.3, -1.5), _dummy(sweep, 1.9), _dummy(sweep, 1.3, 1.5)]
 	var when: Array[int] = [-1, -1, -1]
 	for t: int in 60:
 		_go(sweep, 1, {0: "art1"} if t == 0 else {})
@@ -284,9 +284,10 @@ static func _stopped(check: Callable) -> void:
 	check.call("and not once the iron is on its way", _named(stuck, "dash").is_empty())
 	var rite := _with(&"headsmans_reap")
 	rite.gauge = 100.0
+	rite.kit.crown["man"] = &""
 	_dummy(rite, 2.6)
 	_go(rite, 260, {2: "art1", 60: "ultimate"})
-	check.call("the Last Rite comes after an art as it always did", rite.gauge < 100.0 and not rite.doing.busy())
+	check.call("the Last Rite comes after an art as it always did, for who has learnt nothing in its place", rite.gauge < 100.0 and not rite.doing.busy())
 	var dusk := _with(&"headsmans_reap")
 	dusk.set_hour("day")
 	dusk.clock += int(dusk.until_turn() * 60.0) - 20
@@ -350,13 +351,13 @@ static func _drawn(host: Node, check: Callable) -> void:
 	for one: Art in ArtBook.open().arts.values():
 		if one.blows.is_empty():
 			continue
-		var sim := _with(ArtBook.open().root(one).id)
+		var sim := _with(one.id)
 		var view := ArtsView.new("reeve")
 		host.add_child(view)
 		view.setup(sim)
 		cam.global_position = sim.pos + Vector3(4, 2.5, 4)
 		cam.look_at(sim.pos + Vector3.UP)
-		var f := _dummy(sim, 2.9)
+		var f := _dummy(sim, 1.85 if ArtBook.open().root(one).called or ArtBook.open().root(one).passive or one.steps.any(func(s: ArtStep) -> bool: return s.side != 0.0) else 2.9)
 		var stands := f.pos
 		var gap := INF
 		var before := INF
