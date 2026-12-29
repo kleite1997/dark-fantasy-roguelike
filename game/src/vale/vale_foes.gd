@@ -294,9 +294,12 @@ static func _mourner(m: LowPoly) -> void:
 static func nail() -> ArrayMesh:
 	var m := LowPoly.new()
 	m.paint = EDGE
-	_bone(m, Vector3(0, 0, -0.24), Vector3(0, 0, 0.36), 0.036, 0.0, 4)
-	m.paint = EMBER
-	m.stone(Vector3(0, 0, -0.25), Vector3(0.085, 0.085, 0.06), 0.1, 3)
+	_bone(m, Vector3(0, 0, 0.05), Vector3(0, 0, 0.42), 0.045, 0.0, 4)
+	m.paint = EMBER   # held in her candles until it glows, and it draws that glow after it: seen end on, it is this that he sees coming
+	m.stone(Vector3(0, 0, -0.02), Vector3(0.09, 0.09, 0.1), 0.1, 3)
+	for a: float in [0.0, PI / 2.0]:
+		m.box(Vector3.ZERO, Vector3(0.24, 0.028, 0.028), Vector3(0, 0, a), 0.0)
+	_bone(m, Vector3(0, 0, -0.08), Vector3(0, 0, -1.0), 0.055, 0.0, 4)
 	return m.mesh()
 
 

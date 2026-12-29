@@ -34,4 +34,5 @@ description: >
 - `--only=minds` for the rules. New state goes in `FoeMind.state_string`, and `forget()` clears it.
 - `tests/minds_audit.gd -- --seeds=10 --who=husk:3,cur:2` plays the same fights with and without the minds. Look at blows within 12 ticks,
   life lost a minute, from behind, still. Fights last seconds: under ten seeds the numbers swing by half. It is a bot, not a person.
+- Whatever is thrown must be seen coming: film one and look frame by frame. `horde_foe.gdshader` thins out what stands before him (`her_depth`), nails too until 2026-12-29.
 - `tests/foe_sheet.tscn` for looks; `vale.tscn -- --bot --bold --crowd=lid:2,mourner:1 [--old-minds] [--hour=night]` to watch, and read the log for script errors.

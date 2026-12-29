@@ -57,7 +57,8 @@ func setup(p_sim: HordeSim) -> void:
 		m.set_shader_parameter("heat", 1.5)
 	var hot := ShaderMaterial.new()
 	hot.shader = FOE
-	hot.set_shader_parameter("heat", 1.5)
+	hot.set_shader_parameter("heat", 0.7)
+	hot.set_shader_parameter("her_depth", 0.0)   # a body between the camera and him thins out; what is thrown at him must not
 	_nails = _many(ValeFoes.nail(), hot, 12, true)
 	_back = DirectionalLight3D.new()
 	_back.light_color = Color(0.56, 0.72, 0.95)
