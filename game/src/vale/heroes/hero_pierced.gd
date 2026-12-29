@@ -387,6 +387,10 @@ func strikes(move: String) -> float:
 	return float((ArtPoses.STROKES[StringName(move)] as Vector2i).x) if ArtPoses.STROKES.has(StringName(move)) else 0.0
 
 
+func _blow_of(move: String) -> float:
+	return strikes(move)
+
+
 ## The whole of him, one tick. Whatever starts, starts from where he is: the difference is carried over and melts away.
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_time += 1
@@ -396,6 +400,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_stride += (0.115 + 0.075 * _run) * minf(1.0, _run * 3.0)
 	var still: Dictionary = worn if sheathed else drawn
 	var p := still.duplicate()
+	if playing and move != _doing:
+		_take_up(move, t, _doing, _last, _blow_of(move))
 	if playing:
 		p.merge((moves[move] as Keyed).at(t * DRAW_RATE if move == "draw" else t), true)
 	else:
@@ -406,7 +412,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 			_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else "worn" if sheathed else "drawn"
 	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
-		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 6.0, 9.0) if playing else 14.0)
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 6.0, 9.0) if playing else 14.0, playing and (moves[move] as Keyed).taken_up())
 	_doing = doing
 	passage.tick(p)
 	_before = _last

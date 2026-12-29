@@ -50,6 +50,15 @@ var hangs: bool = true        # false: this tick is only caught up on, and cloth
 var _smear_mesh: ImmediateMesh = ImmediateMesh.new()
 
 
+## A blow that comes out of another movement starts from where that left him (Keyed.take_up). `was`: what he was doing, `blow`: the
+## tick from which the new one's iron counts, 0 if it is no blow.
+func _take_up(move: String, t: float, was: String, pose: Dictionary, blow: float) -> void:
+	var one: Keyed = moves[move]
+	one.begin_fresh()
+	if blow > 0.0 and not pose.is_empty() and (was == "dash" or moves.has(was)):
+		one.take_up(t, pose, ArtPoses.between(was, move, t), blow)
+
+
 func _ready() -> void:
 	_mat.shader = preload("res://assets/shaders/vale_hero.gdshader")
 	_cloth = Strands.new(_mat)
