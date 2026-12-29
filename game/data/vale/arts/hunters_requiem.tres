@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="Art" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 40
+last = 41
+reach = 2.4
+half_width = 0.3
+damage = 52.0
+poise = 30.0
+push = 1.0
+weight = 1
+mark = 0
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 0
+first = 72
+last = 76
+from_deg = -48.0
+to_deg = 32.0
+angles = PackedFloat32Array(-48, -25, -3, 12, 32)
+reach = 1.85
+damage = 52.0
+poise = 36.0
+push = 2.0
+weight = 2
+mark = 1
+tilt = -0.8
+
+[sub_resource type="Resource" id="blow_3"]
+script = ExtResource("blow")
+shape = 0
+first = 98
+last = 105
+from_deg = 52.0
+to_deg = -60.0
+angles = PackedFloat32Array(54, 33, 15, 1, -17, -41, -56, -63)
+reach = 1.85
+damage = 56.0
+poise = 40.0
+push = 1.5
+weight = 2
+mark = 1
+tilt = 0.6
+
+[sub_resource type="Resource" id="blow_4"]
+script = ExtResource("blow")
+shape = 0
+first = 147
+last = 157
+from_deg = -88.0
+to_deg = 80.0
+angles = PackedFloat32Array(-88, -63, -35, -16, -2, 14, 34, 49, 57, 64, 80)
+reach = 2.5
+damage = 168.0
+poise = 140.0
+push = 7.0
+weight = 4
+mark = 1
+to_broken = 1.35
+sharpens = true
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 30
+last = 40
+metres = 1.0
+gap = 1.0
+fits = Vector2(0.0, 1.15)
+aims = 1.25
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("step")
+first = 63
+last = 74
+metres = 1.2
+gap = 1.0
+fits = Vector2(0.3, 1.15)
+aims = 1.1
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("step")
+first = 93
+last = 101
+metres = 1.0
+gap = 1.0
+fits = Vector2(0.3, 1.15)
+aims = 1.1
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("step")
+first = 142
+last = 153
+metres = 2.0
+gap = 0.9
+fits = Vector2(0.5, 1.15)
+aims = 1.3
+
+[resource]
+script = ExtResource("art")
+id = &"hunters_requiem"
+path = 0
+form = 0
+name = "The Hunter's Requiem"
+text = "He bows his head first. Nobody has found out for whom. When he lifts it he has four things to say, and he does not raise his voice."
+ultimate = true
+pose = &"hunters_requiem"
+voice = &"bell_rest"
+bites = &"swing"
+needs = Array[StringName]([&"iron_verdict"])
+length = 226
+tracks = 36
+feint = 30
+dodges = 170
+frees = 192
+stamina = 0.0
+whet = 1
+tires = 1
+keeps_face = false
+firm = Vector2i(12, 160)
+bears = 26.0
+breaths = Array[Vector2i]([Vector2i(50, 60), Vector2i(86, 93), Vector2i(112, 140)])
+hushed = Vector2i(166, 190)
+grades = PackedStringArray("With a full gauge. In, up, down, and then a long low one through all of them. Between two strokes he looks again where he is going, or leaves it with a dodge. Small blows do not stop him; great ones do, and nothing protects him. Stopped before the first stroke, the gauge stays full.", "If the last stroke meets someone, all his arts are sharp again.")
+costs = PackedInt32Array(120, 90)
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2"), SubResource("blow_3"), SubResource("blow_4")])
+steps = Array[ExtResource("step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4")])

@@ -4,7 +4,8 @@ extends Node
 ## blows count for all round him on one tick, the arts on the tick the iron gets there), and out to where each direction is really reached.
 ##   godot --headless --path game res://tests/blow_audit.tscn [-- --who=man,wolf --only=art1,light --turned=0,40 --tell]
 
-const DOES: Array = [["light", 3, 62], ["heavy", 1, 50], ["third", 1, 40], ["riposte", 1, 30], ["shove", 1, 24], ["art1", 1, 50], ["art2", 1, 60], ["art3", 1, 70]]
+const DOES: Array = [["light", 3, 62], ["heavy", 1, 50], ["third", 1, 40], ["riposte", 1, 30], ["shove", 1, 24], ["art1", 1, 50], ["art2", 1, 60], ["art3", 1, 70], ["requiem", 1, 200], ["devourer", 1, 170], ["sin", 1, 230]]
+const CROWNS: Dictionary = {"requiem": &"hunters_requiem", "devourer": &"soul_devourer", "sin": &"last_sin"}   # only when asked for by name
 const NEAR: Dictionary = {"light": 5, "heavy": 16, "third": 14}   # ticks before and after the one it counts on; the arts: 2
 const SEEN: float = 0.15     # metres of air between the two that anybody would notice
 
@@ -21,9 +22,9 @@ func _ready() -> void:
 		if not who.is_empty() and ("wolf" if beast else "man") not in who:
 			continue
 		for one: Array in DOES:
-			if beast and one[0] in ["riposte", "shove"]:
+			if beast and one[0] in ["riposte", "shove"] or CROWNS.has(one[0]) and beast != (one[0] == "devourer"):
 				continue
-			if only.is_empty() or one[0] in only:
+			if only.is_empty() and not CROWNS.has(one[0]) or one[0] in only:
 				_try(beast, one[0], one[1], one[2])
 	get_tree().quit()
 
@@ -80,6 +81,9 @@ func _throw(beast: bool, what: String, times: int, ticks: int, away: float, turn
 	var air: Array = []        # each tick: metres between him and the iron
 	var struck: Array = []
 	var pressed := 0
+	if CROWNS.has(what):
+		sim.kit.wear(CROWNS[what], beast, 0)
+		sim.gauge = 100.0
 	for t: int in ticks:
 		f.pos = stands
 		f.prev = stands
@@ -87,7 +91,7 @@ func _throw(beast: bool, what: String, times: int, ticks: int, away: float, turn
 		sim.stamina = 100.0
 		var asked := {}
 		if pressed < times and t % 15 == 0:
-			asked = {0: what}
+			asked = {0: "ultimate" if CROWNS.has(what) else what}
 			pressed += 1
 		if what in ["riposte", "shove"]:
 			asked = {}

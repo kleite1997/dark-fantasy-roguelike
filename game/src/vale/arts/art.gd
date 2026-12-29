@@ -19,6 +19,7 @@ enum Form { MAN, BEAST, EITHER }
 @export var costs: PackedInt32Array               ## embers for each
 @export var passive: bool = false
 @export var called: bool = false                  ## never on a button: only a way (ComboWays) leads to it, when the fight offers it
+@export var ultimate: bool = false                ## asks for a full gauge and nothing else, and has a place of its own in each body
 @export var crest: bool = false                   ## a specialisation: only one of these on each path
 
 @export_group("Using it")
@@ -42,6 +43,8 @@ enum Form { MAN, BEAST, EITHER }
 @export var gathers: bool = false                 ## turns towards the middle of all he can reach, and not to one
 @export var feint: int = 6                        ## until then a dodge breaks it off
 @export var dodges: int = 40                      ## and again from here
+@export var breaths: Array[Vector2i] = []         ## between blows, from when to when he looks again where he is going, and may leave it with a dodge
+@export var hushed: Vector2i = Vector2i(-1, -1)   ## between these nothing flies, burns or trembles: only the body is seen
 @export var frees: int = 48                       ## from here any other blow may follow
 @export var firm: Vector2i = Vector2i(-1, -1)     ## between these, blows weaker than `bears` do not break it off
 @export var bears: float = 0.0
@@ -92,6 +95,11 @@ func faults(book: ArtBook) -> Array[String]:
 			out.append("a blow nobody can see coming")
 		if not b.angles.is_empty() and b.angles.size() != b.last - b.first + 1:
 			out.append("angles do not match the ticks")
+	for w: Vector2i in breaths:
+		if w.y < w.x or w.x <= feint or w.y >= dodges or blows.any(func(b: ArtBlow) -> bool: return b.first <= w.y and b.last >= w.x):
+			out.append("a breath that is none")
+	if ultimate and (blows.is_empty() or called or passive):
+		out.append("an ultimate that cannot be used")
 	if becomes > 0 and (becomes < 8 or becomes >= length):
 		out.append("a change nobody can see coming")
 	for s: ArtStep in steps:

@@ -45,7 +45,7 @@ func stop() -> void:
 
 
 func may_dodge() -> bool:
-	return tick < art.feint or tick >= art.dodges
+	return tick < art.feint or tick >= art.dodges or art.breaths.any(func(w: Vector2i) -> bool: return tick >= w.x and tick <= w.y)
 
 
 func may_strike() -> bool:
@@ -95,6 +95,13 @@ func run(sim: ArtsSim) -> void:
 		sim.changes_over()
 	if tick <= art.tracks:
 		sim.turn_to_aim()
+	for w: Vector2i in art.breaths:
+		if tick == w.x:
+			sim.looks_again()
+		if tick >= w.x and tick <= w.y:
+			sim.turn_to_aim()
+	if art.ultimate and tick == art.blows[0].first:   # until here it has cost him nothing
+		sim.spends_gauge()
 	for s: ArtStep in art.steps:
 		_walk(sim, s)
 	for i: int in art.blows.size():
@@ -134,6 +141,8 @@ func _strike(sim: ArtsSim, b: ArtBlow, i: int) -> void:
 		now += 1
 		sim.land(b, f)
 	hits += now
+	if now > 0 and _struck[i].size() == now:
+		sim.gains(b)
 	if tick == b.first and b.shape != ArtBlow.Shape.WAVE:
 		sim.scrape(b)
 	if tick == b.first or now > 0:

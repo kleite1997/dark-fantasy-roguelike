@@ -1,0 +1,154 @@
+[gd_resource type="Resource" script_class="Art" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 46
+last = 51
+from_deg = -90.0
+to_deg = 60.0
+angles = PackedFloat32Array(-90, -52, -10, 14, 38, 60)
+reach = 2.5
+damage = 50.0
+poise = 34.0
+push = 2.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 0
+first = 66
+last = 69
+from_deg = 55.0
+to_deg = -4.0
+angles = PackedFloat32Array(55, 38, 16, -4)
+reach = 2.4
+damage = 46.0
+poise = 34.0
+push = 1.0
+weight = 2
+mark = 1
+tilt = -1.0
+
+[sub_resource type="Resource" id="blow_3"]
+script = ExtResource("blow")
+shape = 0
+first = 86
+last = 91
+from_deg = 49.0
+to_deg = -15.0
+angles = PackedFloat32Array(49, 33, 23, 15, -5, -15)
+reach = 1.45
+damage = 40.0
+poise = 24.0
+push = 0.5
+weight = 1
+mark = 0
+by = &"claw_l"
+
+[sub_resource type="Resource" id="blow_4"]
+script = ExtResource("blow")
+shape = 1
+first = 113
+last = 114
+reach = 2.4
+half_width = 0.5
+damage = 80.0
+poise = 70.0
+push = 0.5
+weight = 3
+mark = 3
+
+[sub_resource type="Resource" id="blow_5"]
+script = ExtResource("blow")
+shape = 1
+first = 128
+last = 129
+reach = 1.45
+half_width = 0.45
+damage = 150.0
+poise = 60.0
+push = 0.0
+most = 1
+weight = 4
+mark = 0
+mends = 45.0
+by = &"jaws"
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 43
+last = 50
+metres = 1.6
+gap = 0.9
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("step")
+first = 64
+last = 70
+metres = 1.1
+gap = 0.9
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("step")
+first = 81
+last = 89
+metres = 1.0
+gap = 0.6
+fits = Vector2(0.2, 1.15)
+aims = 0.7
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("step")
+first = 105
+last = 113
+metres = 1.3
+gap = 1.0
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("step")
+first = 121
+last = 129
+metres = 0.9
+gap = 0.5
+fits = Vector2(0.0, 1.15)
+aims = 0.55
+
+[resource]
+script = ExtResource("art")
+id = &"soul_devourer"
+path = 1
+form = 1
+name = "Soul Devourer"
+text = "It has had blood, and marrow, and it is still hungry. There is one thing left in them that it has not tasted."
+ultimate = true
+pose = &"soul_devourer"
+voice = &"warn_ground"
+bites = &"swing_heavy"
+needs = Array[StringName]([&"earthbreaker"])
+length = 232
+tracks = 42
+feint = 34
+dodges = 180
+frees = 196
+stamina = 0.0
+whet = 1
+tires = 1
+firm = Vector2i(14, 142)
+bears = 30.0
+breaths = Array[Vector2i]([Vector2i(55, 62), Vector2i(78, 84), Vector2i(96, 103), Vector2i(117, 122)])
+grades = PackedStringArray("With a full gauge. It goes down, and then through them: the iron, the iron, the claw, all of its weight, and the jaws. Small blows do not stop it. Afterwards it hangs over what is left for a long breath, and there anyone can have it.", "If the jaws meet someone, it lives on what it took.")
+costs = PackedInt32Array(120, 90)
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2"), SubResource("blow_3"), SubResource("blow_4"), SubResource("blow_5")])
+steps = Array[ExtResource("step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])

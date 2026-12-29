@@ -6,12 +6,12 @@ extends RefCounted
 ## The man, see HeroReeve: hr where his right hand is, `way` where the points go, `slip` how far the pole has run out, + is his left.
 ## The wolf, see WolfReeve: `aim` where the points go, `out` how far the pole has run out, `both` its other hand on the pole.
 
-static var WOLF: Dictionary = ON_IT.merged(WolfPoses.WOLF).merged(CursePoses.WOLF)
-static var HEAVES: Dictionary = PANTS.merged(WolfPoses.HEAVES)
-static var MAN: Dictionary = SIX.merged(HunterPoses.MAN).merged(CursePoses.MAN)
-static var WALKS: Dictionary = STEPS.merged(HunterPoses.WALKS).merged(WolfPoses.WALKS).merged(CursePoses.WALKS)
+static var WOLF: Dictionary = ON_IT.merged(WolfPoses.WOLF).merged(CursePoses.WOLF).merged(UltimatePoses.WOLF)
+static var HEAVES: Dictionary = PANTS.merged(WolfPoses.HEAVES).merged(UltimatePoses.HEAVES)
+static var MAN: Dictionary = SIX.merged(HunterPoses.MAN).merged(CursePoses.MAN).merged(UltimatePoses.MAN)
+static var WALKS: Dictionary = STEPS.merged(HunterPoses.WALKS).merged(WolfPoses.WALKS).merged(CursePoses.WALKS).merged(UltimatePoses.WALKS)
 static var AFTER: Dictionary = FROM.merged(HunterPoses.AFTER).merged(WolfPoses.AFTER)
-static var STROKES: Dictionary = CUTS.merged(HunterPoses.STROKES).merged(WolfPoses.STROKES).merged(CursePoses.STROKES)
+static var STROKES: Dictionary = CUTS.merged(HunterPoses.STROKES).merged(WolfPoses.STROKES).merged(CursePoses.STROKES).merged(UltimatePoses.STROKES)
 
 const SIX: Dictionary = {
 	# He sits back on his right leg and turns away from them; the pole runs out behind him. The left foot goes, the hips go after
@@ -219,6 +219,7 @@ static func teach(rig: HeroRig) -> void:
 		WolfReeve.CARRIES.merge({"beast_crouch": Vector3(8, 11, -1), "beast_strike": Vector3(35, 38, 1), "beast_halt": Vector3(23, 26, 1)})
 		WolfReeve.CARRIES.merge(WolfPoses.CARRIES)
 		WolfReeve.CARRIES.merge(CursePoses.CARRIES)
+		WolfReeve.CARRIES.merge(UltimatePoses.CARRIES)
 		WolfReeve.STROKES.merge(WolfPoses.CLAWS)
 		for id: StringName in WOLF:
 			rig.moves[String(id)] = ArtPose.new(Keyed.new(rig.rest, WOLF[id]), _left(rig, id), WALKS.get(id, []))

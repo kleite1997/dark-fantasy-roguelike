@@ -3,6 +3,9 @@ extends KnightsView
 ## Shows the arts: which pose the body is in, what each stroke leaves behind it, and how strong the impact is. It reads all of
 ## it from the art (Art, ArtBlow); there is nothing here about any one of them.
 
+## How dark it gets round him in an ultimate. The Devourer's is the darkest, and even there who is about to strike is seen.
+const DARK: Dictionary = {&"hunters_requiem": 0.30, &"soul_devourer": 0.62, &"last_sin": 0.42}
+const NEARER: float = 0.86         # the camera's distance in one: closer, never led away from the player
 const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
 
 var _kneels: Dictionary = {}       # foe id -> how far down he is
@@ -48,8 +51,32 @@ func _weighs() -> int:
 	return most
 
 
+## The blow of an ultimate that is going on now, or is nearest to it: what strikes is not the same all through it.
+func _stroke() -> ArtBlow:
+	var best: ArtBlow = null
+	var least := INF
+	for b: ArtBlow in art().blows:
+		var off := maxf(b.first - sim.action_t, sim.action_t - b.last)
+		if off < least:
+			best = b
+			least = off
+	return best
+
+
+## Between these ticks of an ultimate there is only the body: nothing burns, flies or trembles round it.
+func _hushed() -> bool:
+	return arts() != null and arts().hushed()
+
+
+func leans_in() -> float:
+	return NEARER if art() != null and art().ultimate else 1.0
+
+
 func _smearing() -> bool:
 	var one := art()
+	if one != null and one.ultimate:
+		var b := _stroke()
+		return b.by == &"" and sim.action_t >= b.first - 2 and sim.action_t <= b.last + 2
 	if one == null:
 		var when: Vector2 = GuardPoses.STROKES.get(StringName(_move_now()), Vector2(-2, -1))
 		return super() or sim.action_t >= when.x and sim.action_t <= when.y
@@ -62,13 +89,20 @@ func _burning() -> float:
 	var hunts := 0.45 * minf(1.0, arts().instinct / 30.0) if arts() != null else 0.0
 	if one == null or one.blows.is_empty():
 		return maxf(hunts, super())
-	var b := one.blows[0]
+	if _hushed():
+		return 0.0
+	var b := _stroke() if one.ultimate else one.blows[0]
 	return maxf(maxf(hunts, super()), 0.22 * b.weight * smoothstep(0.0, b.first, sim.action_t) * (1.0 - smoothstep(b.last + 4.0, b.last + 24.0, sim.action_t)))
 
 
 func _dress() -> void:
 	super()
 	var one := art()
+	if one != null and one.ultimate:
+		_hush_to = float(DARK.get(one.id, 0.3)) * (1.0 - smoothstep(one.hushed.y if one.hushed.y > 0 else one.blows[-1].last, one.dodges + 10.0, sim.action_t))
+		if _hushed():
+			man.aura = 0.0
+			shake = 0.0
 	var runs := one != null and one.four and one.pose == &""
 	(hound as ArtsWolf).charges = runs
 	if runs:   # an art carries him; his legs must know how fast, or they would run on the spot while he slides
@@ -93,6 +127,7 @@ func _dress() -> void:
 ## the parts keep. Empty outside it. The Echo is only an arm of it, there and back.
 const QUICK: Vector2 = Vector2(8, 9)    # ticks before and after the one on which the other body has it
 const LONG_ONE: Vector2 = Vector2(20, 124)
+const SHARED: Vector4 = Vector4(138, 156, 226, 242)   # the Last Sin: his head and his left arm come back into it, are there, go, are gone
 const ARM: Vector4 = Vector4(2, 9, 20, 28)  # the Echo's arm: it goes, is there, begins to go back, is his again
 
 func _between_two() -> Array:
@@ -103,6 +138,8 @@ func _between_two() -> Array:
 	if one.id == &"echo_claw":
 		var far := smoothstep(ARM.x, ARM.y, at) * (1.0 - smoothstep(ARM.z, ARM.w, at))
 		return [lerpf(-16.0, 24.0, far), true] if far > 0.0 else []
+	if one.ultimate and one.becomes > 0 and at > SHARED.x and at < SHARED.w:
+		return [at, true]
 	if one.becomes == 0 or at < one.becomes - QUICK.x or at > one.becomes + QUICK.y:
 		return []
 	return [remap(at, one.becomes - QUICK.x, one.becomes + QUICK.y, LONG_ONE.x, LONG_ONE.y), one.form != Art.Form.BEAST]
@@ -132,11 +169,18 @@ func _tick_rig(floor_y: float) -> void:
 			other.get("gait").feet[i].at = rig.get("gait").feet[i].at
 	change.move = _move_now()
 	change.move_t = at
-	change.by = {"arm_l": 0.0} if art().id == &"echo_claw" else {}
+	change.by = {"arm_l": 0.0} if art().id == &"echo_claw" else _share(at) if art().ultimate and art().becomes > 0 and at > SHARED.x else {}
 	var pose := other.moves.get(_move_now()) as ArtPose
 	if pose != null:
 		pose.stand(other.global_transform, at, {"fl": rig.get("gait").feet[0].at, "fr": rig.get("gait").feet[1].at})
 	change.step(now[0], now[1], floor_y)
+
+
+## What of him is in it at the end of the Last Sin. Each part is told since when it is the wolf's: long since, or not yet.
+func _share(at: float) -> Dictionary:
+	var his := smoothstep(SHARED.x, SHARED.y, at) * (1.0 - smoothstep(SHARED.z, SHARED.w, at))
+	var since := at - lerpf(40.0, -40.0, his)
+	return {"arm_r": -999.0, "leg_r": -999.0, "leg_l": -999.0, "trunk": -999.0, "arm_l": since, "head": since}
 
 
 ## In a blow the iron never leaves the hand: it goes with the hand that has it now.
@@ -163,7 +207,7 @@ func _tears() -> bool:
 	var one := art()
 	if one == null:
 		return super()
-	return one.blows.any(func(b: ArtBlow) -> bool: return sim.action_t >= b.first - 6 and sim.action_t <= b.last + 3)
+	return not one.ultimate and one.blows.any(func(b: ArtBlow) -> bool: return sim.action_t >= b.first - 6 and sim.action_t <= b.last + 3)
 
 
 ## What strikes. If it is not the fork, it is all that is between its two hands.
@@ -172,15 +216,24 @@ func _iron() -> Array:
 	if one != null and one.pose == &"echo_claw" and rig is HeroReeve:   # the claw at the end of his left arm
 		var claw := ((hound if change.is_wolf("arm_l") else man)._parts["fist_l"] as Node3D).global_transform
 		return [claw.origin, claw * Vector3(0, -0.34, 0.06)]
+	if one != null and one.ultimate and rig is WolfReeve and _stroke().by != &"":
+		if _stroke().by == &"jaws":
+			return _jaws()
+		var hand := (rig._parts["fist_l"] as Node3D).global_transform
+		return [hand.origin, hand * Vector3(0, -0.34, 0.06)]
 	if one == null or not rig is WolfReeve or one.blows.is_empty() or WolfReeve.FORKED.has(String(one.pose)):
 		return super()
 	if one.pose in WolfPoses.BITES:
-		var head := (rig._parts["head"] as Node3D).global_transform.orthonormalized()
-		return [head * Vector3(-0.05, 0, 0.30), head * Vector3(0.05, 0, 0.30)]
+		return _jaws()
 	if _hands().size() == 1:
 		var hand := (rig._parts["fist" + _hands()[0]] as Node3D).global_transform
 		return [hand.origin, hand * Vector3(0, -0.34, 0.06)]
 	return _hands().map(func(s: String) -> Vector3: return (rig._parts["fist" + s] as Node3D).global_transform * Vector3(0, -0.30, 0.06))
+
+
+func _jaws() -> Array:
+	var head := (rig._parts["head"] as Node3D).global_transform.orthonormalized()
+	return [head * Vector3(-0.05, 0, 0.30), head * Vector3(0.05, 0, 0.30)]
 
 
 ## The hands that strike in this move: both, unless it says which.

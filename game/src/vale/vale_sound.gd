@@ -347,8 +347,9 @@ func follow(delta: float, heart: Vector3, cam: Camera3D, quiet: bool) -> void:
 		elif f.playing:
 			f.stop()
 	var bus := AudioServer.get_bus_index("Master")
-	var still := _hush > 0 and not quiet and sim.phase == "run"
-	AudioServer.set_bus_volume_db(bus, move_toward(AudioServer.get_bus_volume_db(bus), -20.0 if still else 0.0, delta * (120.0 if still else 1200.0)))
+	var hushed := (sim as ArtsSim).hushed() if sim is ArtsSim else false
+	var still := (_hush > 0 or hushed) and not quiet and sim.phase == "run"
+	AudioServer.set_bus_volume_db(bus, move_toward(AudioServer.get_bus_volume_db(bus), -20.0 if still else 0.0, delta * (60.0 if hushed else 120.0 if still else 1200.0)))
 	var boss := sim.boss != null and not sim.boss.dead and sim.boss_called
 	_hot = 3.5 if sim.hunted() and sim.phase == "run" else maxf(0.0, _hot - delta)
 	var down := sim.phase == "dead"

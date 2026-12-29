@@ -105,6 +105,11 @@ func _command(c: Dictionary) -> void:
 				_want_t = 14
 		"unguard":
 			guard.release()
+		"ultimate" when kit.at(beast, ArtKit.SLOTS) != null:   # the one he has learnt, in the place of the Last Rite
+			if not held_by_turn() and _full():
+				_want = ART
+				_want_t = 14
+				_slot = ArtKit.SLOTS
 		"ultimate":
 			if action not in Guard.DOES or guard.lets_go(self):
 				super(c)
@@ -169,6 +174,8 @@ func why_not(one: Art) -> String:
 		return "empty"
 	if not one.fits(beast):
 		return "form"
+	if one.ultimate:
+		return "gauge" if not _full() else "air" if one.on_ground and not on_ground else ""
 	if blunt.has(one.id):
 		return "blunt"
 	if stamina <= 0.0:
@@ -176,6 +183,22 @@ func why_not(one: Art) -> String:
 	if one.on_ground and not on_ground:
 		return "air"
 	return ""
+
+
+func _full() -> bool:
+	return gauge >= float(rules["ultimate"]["gauge"])
+
+
+## The first blow of an ultimate goes: only now is it paid for. Who is stopped before that has lost nothing but time.
+func spends_gauge() -> void:
+	gauge = 0.0
+	events.append({"e": "spent", "id": doing.art.id, "pos": pos})
+
+
+## An ultimate does not fill the next one.
+func _charge(much: float) -> void:
+	if not (action == ART and doing.busy() and doing.art.ultimate):
+		super(much)
 
 
 func _wants(stick: Vector2) -> void:
@@ -255,6 +278,8 @@ func _begin_art() -> bool:
 		return false
 	if why_not(one) != "":
 		return false
+	if one.becomes > 0 and not beast and not _fits_here():
+		return true   # told once, and nothing is spent
 	if action != ART:
 		doing.stop()
 	_enter(one, 0)
@@ -438,7 +463,8 @@ func _enter(next: Art, enters: int) -> void:
 	var goes_on := _goes_on(kit.book.root(next))
 	if root not in doing.chain:
 		doing.chain.append(root)
-		blunt[root] = Vector2i(next.whet, next.tires)
+		if not next.ultimate:
+			blunt[root] = Vector2i(next.whet, next.tires)
 	if next.next_prey:
 		busy_on = _another(busy_on)
 	_way = stick_to_world(_stick).normalized() if _stick.length() > 0.2 and not (next.keeps_face and action == ART) else facing
@@ -594,6 +620,17 @@ func _meant() -> Vector3:
 	return _way if action == ART and doing.busy() or not true_iron else super()
 
 
+## In the middle of an ultimate, the ticks in which there is only the body: whoever draws and whoever plays the sounds is quiet.
+func hushed() -> bool:
+	return action == ART and turn_t == 0 and doing.art != null and doing.art.hushed.y > 0 and action_t >= doing.art.hushed.x and action_t <= doing.art.hushed.y
+
+
+## Between two blows of a long one he may choose again where the next goes: with the stick, else he keeps to the way he has.
+func looks_again() -> void:
+	_way = stick_to_world(_stick).normalized() if _stick.length() > 0.2 else action_face
+	busy_on = null
+
+
 func turn_to_aim() -> void:
 	var want := _middle(4.6) if doing.art.gathers else Vector3.ZERO
 	if want == Vector3.ZERO:
@@ -685,6 +722,17 @@ func reached(b: ArtBlow, tick: int) -> Array[Dead]:
 		if on and (b.through_stone != "" or _reaches(from, f)):
 			out.append(f as Dead)
 	return out
+
+
+## The first one a blow meets: what it gives him.
+func gains(b: ArtBlow) -> void:
+	if _grade() < b.gives_grade:
+		return
+	if b.mends > 0.0 and phase == "run":
+		hp = minf(max_hp, hp + b.mends)
+		events.append({"e": "devoured", "pos": pos, "much": b.mends})
+	if b.sharpens:
+		blunt.clear()
 
 
 ## One of them, hit. The Hound that stirs in the man and the heat of the wolf count as in any other blow.

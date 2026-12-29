@@ -33,10 +33,14 @@ enum Mark { NONE, ARC, DOWN, CRACK, WAVE }   # what is left hanging in the air o
 @export var to_big: float = 1.0             ## times the poise it takes from the great ones, who are too heavy to be thrown about
 @export var to_broken: float = 1.0          ## times the damage to someone already broken
 @export var broken_grade: int = 1           ## and the grade from which it does
+@export var mends: float = 0.0              ## life it gives him back, once, if it meets someone
+@export var sharpens: bool = false          ## once it has met someone, all his arts can be used again
+@export var gives_grade: int = 2            ## the grade from which it does either
 ## Stone stops every blow. Only what is not iron may say otherwise, and it must say why.
 @export var through_stone: String = ""
 
 @export_group("How it is shown")
+@export var by: StringName                  ## what strikes, if it is not what strikes in the rest of the art: "iron", "claw_l", "jaws"
 @export var weight: int = 1                 ## strength of the impact, as in HitImpact
 @export var mark: Mark = Mark.ARC
 @export var tilt: float = 0.0               ## radians the mark leans about the way of the blow

@@ -205,7 +205,7 @@ static func _walls(check: Callable, them_all: Array[StringName] = NEW, wears: St
 				sim.facing = sim.facing.rotated(Vector3.UP, turn)
 				sim.action_face = sim.facing
 				sim._enter(sim.kit.book.art(id), 0)
-				for t: int in 70:
+				for t: int in (sim.doing.art.length if sim.doing.art.ultimate else 70):
 					sim.step(Vector2.ZERO, [])
 					sim.events.clear()
 					if not sim.vale().fits(sim.pos, 0.3, 0.65):
@@ -219,7 +219,7 @@ static func _walls(check: Callable, them_all: Array[StringName] = NEW, wears: St
 		var sim := ArtsTest._with(wears, [[0.0, -1.1, 5.0, 0.1, 4.0]])
 		var f := ArtsTest._dummy(sim, 1.75)
 		sim._enter(sim.kit.book.art(id), 0)
-		ArtsTest._go(sim, 60)
+		ArtsTest._go(sim, sim.doing.art.length if sim.doing.art.ultimate else 60)
 		if f.hp < f.max_hp:
 			through.append(String(id))
 	check.call("%s: and nobody is struck through a wall %s" % [says, through], through.is_empty())
@@ -268,6 +268,6 @@ static func _broken_off(check: Callable, them_all: Array[StringName] = NEW, wear
 					"night":
 						sim.set_hour("day" if sim.beast else "night")
 						sim.become(not sim.beast)
-				ArtsTest._go(sim, 150)
+				ArtsTest._go(sim, maxi(150, ArtBook.open().art(id).length + 10))
 				sound = sound and sim.phase == "run" and (sim.action == "" or how == "night") and not sim.doing.busy()
 	check.call("%s: whatever breaks them off, he is free again" % says, sound)

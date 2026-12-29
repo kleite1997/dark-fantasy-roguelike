@@ -23,7 +23,7 @@ static func run(host: Node, check: Callable) -> void:
 
 
 static func _roots() -> Array[Art]:
-	return ArtBook.open().learnt().filter(func(one: Art) -> bool: return not one.called and not one.passive)   # those with a button
+	return ArtBook.open().learnt().filter(func(one: Art) -> bool: return not one.called and not one.passive and not one.ultimate)   # those with a button
 
 
 ## He, in one of his bodies, on empty ground, knowing everything, with this art on the first button.
@@ -63,7 +63,7 @@ static func _began(events: Array[Dictionary]) -> Array:
 
 static func _book(check: Callable) -> void:
 	var book := ArtBook.open()
-	check.call("the arts are read: twenty to learn, nine of them on a button", book.learnt().size() == 20 and _roots().size() == 9)
+	check.call("the arts are read: twenty-three to learn, nine of them on a button", book.learnt().size() == 23 and _roots().size() == 9)
 	check.call("nothing is wrong with any of them %s" % [book.faults()], book.faults().is_empty())
 	var shown := true
 	var heard := true
@@ -284,9 +284,10 @@ static func _stopped(check: Callable) -> void:
 	check.call("and not once the iron is on its way", _named(stuck, "dash").is_empty())
 	var rite := _with(&"headsmans_reap")
 	rite.gauge = 100.0
+	rite.kit.crown["man"] = &""
 	_dummy(rite, 2.6)
 	_go(rite, 260, {2: "art1", 60: "ultimate"})
-	check.call("the Last Rite comes after an art as it always did", rite.gauge < 100.0 and not rite.doing.busy())
+	check.call("the Last Rite comes after an art as it always did, for who has learnt nothing in its place", rite.gauge < 100.0 and not rite.doing.busy())
 	var dusk := _with(&"headsmans_reap")
 	dusk.set_hour("day")
 	dusk.clock += int(dusk.until_turn() * 60.0) - 20
