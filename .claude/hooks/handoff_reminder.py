@@ -1,4 +1,4 @@
-"""Stop hook: once per session, if many files changed but STATE.md did not, ask for /session-handoff."""
+"""Stop hook: once per session, if many files are not committed, ask for a commit and /session-handoff."""
 import subprocess
 import sys
 
@@ -20,13 +20,13 @@ def main() -> None:
     except (OSError, subprocess.SubprocessError):
         sys.exit(0)
     changed = [line[3:] for line in out.splitlines() if line.strip()]
-    if len(changed) >= THRESHOLD and "STATE.md" not in changed:
+    if len(changed) >= THRESHOLD:
         try:
             marker.touch()
         except OSError:
             pass
-        print(f"{len(changed)} files changed but STATE.md was not updated. Run /session-handoff before stopping "
-              "if this work session is ending; otherwise continue.", file=sys.stderr)
+        print(f"{len(changed)} files are not committed. Commit and push them; if this work session is ending, "
+              "run /session-handoff.", file=sys.stderr)
         sys.exit(2)
     sys.exit(0)
 
