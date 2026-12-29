@@ -104,7 +104,7 @@ func _reap(_heavy: bool) -> void:
 
 func _act() -> void:
 	super()
-	if action not in ["leap", "maul"]:
+	if action not in ["leap", "maul"] or _by_itself():
 		return
 	if action_t >= AIR.x and action_t < OFF.x:
 		iframes = maxi(iframes, 2)
@@ -119,10 +119,11 @@ func _act() -> void:
 		action_len = OFF.y + 6 if action == "maul" else action_len
 		return
 	if action_t == AIR.y:
-		_warm(0.2)
-		events.append({"e": "leapt", "pos": prey.pos, "dir": action_face, "big": up > 0.0})
-		if up == 0.0:
-			_bite(58.0, 60.0)
+		if up > 0.0:
+			_warm(0.2)
+			events.append({"e": "leapt", "pos": prey.pos, "dir": action_face, "big": true})
+		else:
+			_lands_on()
 			if prey.dead:  # and on to the next one
 				action_len = action_t + 5
 	if action == "maul" and action_t > AIR.y:
@@ -142,6 +143,18 @@ func _act() -> void:
 		if action_t >= OFF.x and action_t <= OFF.y:
 			var k := float(action_t - OFF.x) / (OFF.y - OFF.x)
 			_place(_off - action_face * 2.6 * k, up * (1.0 - k) + 0.8 * sin(k * PI))
+
+
+## Its claws are in them.
+func _lands_on() -> void:
+	_warm(0.2)
+	events.append({"e": "leapt", "pos": prey.pos, "dir": action_face, "big": false})
+	_bite(58.0, 60.0)
+
+
+## Whether something else moves him through this leap (Vault).
+func _by_itself() -> bool:
+	return false
 
 
 ## Metres before its prey at which it comes down.

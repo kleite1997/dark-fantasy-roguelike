@@ -24,6 +24,7 @@ var hock_lean: float = 24.0         # degrees back
 var tone: Dictionary = {}
 var claws_at: float = 0.27             # how far before the middle of the foot its claws end
 var splay: float = 0.12             # how far out the knees point
+var belly: float = 0.0              # 1: its knees point the way its belly does, wherever that is; stretched out behind it a leg would bend them up otherwise
 var tuck: float = 0.0               # how far the hocks close in the air: 1 on four legs
 var drapes: Array = []
 var bare: bool = false              # somebody else puts the cloth on it this tick (BodyChange)
@@ -107,13 +108,15 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	else:
 		_idle(p)
 		_walk(p)
-	var doing := move if playing else "dash" if dashing > 0.0 else ""
+	var doing := move if playing else "dash" if dashing > 0.0 else _between()
 	var spun := global_basis.inverse() * _faced
 	_faced = global_basis
 	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
 		for foot: String in Passage.FEET:   # they stand on the ground: he has turned over them since. Hands go with him, a dodge lifts them at once
 			_last[foot] = spun * (_last[foot] as Vector3)
-		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else 12.0)
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else _takes(doing))
+		if not playing and dashing <= 0.0:
+			passage.leave(_stands_by_itself(doing))
 	elif passage.busy() and (playing or dashing > 0.0):
 		passage.turned(spun, Passage.FEET)
 	_doing = doing
@@ -151,6 +154,20 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_put(p, move, t, floor_y)
 	if not bare and hangs:
 		dress(floor_y)
+
+
+## What it does when it is in no move: "" when it walks.
+func _between() -> String:
+	return ""
+
+
+func _takes(_now: String) -> float:
+	return 12.0
+
+
+## Limbs that are put where they belong without any blending.
+func _stands_by_itself(_now: String) -> Array:
+	return []
 
 
 ## Onto the ground that is there. Whoever moves it has put it at the height of the rules before each tick.
@@ -293,7 +310,7 @@ func _legs(p: Dictionary) -> void:
 			sole += (turned * tip - turned * _turn(Vector3(tilt, 0, 0)) * tip) * (1.0 - smoothstep(0.25, 0.60, foot.air))
 		var heel := turned * _turn(Vector3(p[s[3]] * 0.8, 0, 0))   # it already stands on its toes; the hock rolls forward over them
 		var fold := 18.0 * sin(PI * gait.feet[0 if s[1] > 0.0 else 1].air) * tuck   # carried forward, the hock closes and stays under the hip
-		var ankle := sole + heel * _turn(Vector3(-hock_lean - fold, 0, 0)) * Vector3(0, hock, 0)
+		var ankle := sole + heel * _turn(Vector3(float(p.get("hock", 0.0)) - hock_lean - fold, 0, 0)) * Vector3(0, hock, 0)
 		var gives := smoothstep(0.55, 1.0, foot.spent) if foot.down else 1.0 - smoothstep(0.30, 0.80, foot.air)
 		var most := (legs.x + legs.y) * lerpf(0.985, 0.935, gives)   # pushing off, the knee never locks: it could only snap out of that
 		var least := sqrt(legs.x * legs.x + legs.y * legs.y - 2.0 * legs.x * legs.y * cos(deg_to_rad(42.0)))
@@ -306,6 +323,7 @@ func _legs(p: Dictionary) -> void:
 			ankle = from + (ankle - from).limit_length(most)
 			sole = ankle + (sole - ankle).normalized() * hock
 		var bends := turned * _turn(Vector3(0, float(p.get("k" + s[0][1], 0.0)), 0)) * Vector3(s[1] * splay, 0.25, 1.0)
+		bends = bends.lerp(hips.basis * Vector3(s[1] * splay, 1.0, 0.4), belly)
 		var knee := _elbow(from, ankle, legs.x, legs.y, bends)
 		var axis := bends.cross(ankle - from).normalized()
 		_parts["thigh" + s[0]].global_transform = _hinged(from, knee, axis)

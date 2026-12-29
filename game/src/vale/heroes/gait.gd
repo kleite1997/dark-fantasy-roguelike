@@ -80,6 +80,12 @@ func set_down(spots: Array, flat: float) -> void:
 	going = false
 
 
+## Somebody else has placed the feet this tick, for a body that is here.
+func stands_at(here: Transform3D) -> void:
+	_flat = here.origin.y
+	_facing = atan2(here.basis.z.x, here.basis.z.z)
+
+
 ## `homes`: under its hip or shoulder, where each foot stands when he stands (in his own space).
 func tick(here: Transform3D, vel: Vector3, homes: Array, first: bool) -> void:
 	var rolls := feet.map(func(f: Foot) -> float: return f.roll)

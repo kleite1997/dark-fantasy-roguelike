@@ -114,6 +114,8 @@ func _wear(beast: bool) -> void:
 
 func _move_now() -> String:
 	var s := sim as ReeveSim
+	if s != null and s._by_itself() and s.turn_t == 0:
+		return ""      # drawn as part of how it runs (Bound)
 	if s != null and s.beast and s.forked and s.action == "attack" and s.turn_t == 0:
 		return ["reave_a", "reave_a", "reave_b", "reave_c"][s.combo]
 	return super()
@@ -137,7 +139,8 @@ func _dress() -> void:
 		var busy := sim.action != "" or (sim as ValeSim).hunted()
 		_ready_t = 90 if busy else maxi(0, _ready_t - 1)
 		man.sheathed = _ready_t == 0 and not Args.has("ready")
-		if sim.action != "":
+		(hound as WolfReeve).vault = (sim as ReeveSim).vault if sim is ReeveSim else null
+		if sim.action != "" and not (sim as ReeveSim)._by_itself():
 			(hound as WolfReeve).wary = 32
 		_throw_chain()
 		var moon := 1.0 if me().beast and sim.turn_t == 0 else 0.0   # in the dark its outline catches the moon, or nobody could follow it
