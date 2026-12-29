@@ -89,6 +89,9 @@
       "sexton": {"ring": 4.2}
     }
   },
+  "vigil": {
+    "comment": "The Last Sin, on trial. ticks: how long it lasts; most: Vestiges at once; when the last stroke lands they are made again after waits, one every apart ticks. Each does damage and poise to whoever stands in its arc, no foe more than each times, all together no more than budget. high: metres up or down that still count; crack: how far that of the heavy stroke goes.",
+    "ticks": 270, "most": 5, "waits": 12, "apart": 6, "damage": 46, "poise": 30, "push": 1.5, "each": 3, "budget": 420, "high": 1.6, "crack": 3.4},
   "fight": {"attackers": 2, "leash": 34.0, "pack": 11.0, "active": 9, "broken": 105, "poise_back": 0.12, "awake": 62.0, "turn": 0.09},
   "death": {"drops_embers": true, "drops_unbound_relics": true, "second_death_loses_pile": true},
   "hours": {"day": 300, "dusk": 20, "night": 180, "dawn": 20, "first": 170, "night_sight": 1.35, "night_embers": 1.5},

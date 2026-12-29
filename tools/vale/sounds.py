@@ -439,8 +439,29 @@ def lid_and_candles():
     save("prayer", hall(mix(*[(v, 0.15 * i + 0.03 * (i % 3), 0.8) for i, v in enumerate(say)]), 1.9, 0.45), 0.30)
 
 
+def sin():
+    """The Last Sin: him breathing over the pole, a bell from very far off, the iron taking the weight of a hand, and what stays."""
+    global rng
+    rng = np.random.default_rng(269)
+    mouth = [(480, 420, 260, 1.0), (1150, 980, 380, 0.5), (2500, 2200, 800, 0.25)]
+
+    def breath(sec, up, rasp, seed_hz):
+        n = band(white(sec), 260, 3000) * env(sec, sec * up, sec * 0.28, 1.6)
+        return mix((unit(n), 0, 1), (voice([seed_hz, seed_hz * 0.86], sec, mouth, 1.6, 0.8, 1.4) * env(sec, sec * up, sec * 0.2, 1.8), 0, rasp))
+    save("sin_breath_1", hall(breath(0.55, 0.45, 0.10, 92), 0.5, 0.12), 0.40)              # in
+    save("sin_breath_2", hall(breath(0.95, 0.22, 0.28, 84), 0.5, 0.12), 0.45)              # out, and it shakes
+    save("sin_breath_3", hall(mix((breath(0.34, 0.5, 0.10, 96), 0, 0.8), (breath(1.1, 0.2, 0.42, 72), 0.36, 1.0)), 0.6, 0.15), 0.5)   # caught, and let go
+    far = shaped(hall(bell(98, 6.0, 0.25, 0.1), 3.6, 0.75, 1100, 8.0), lambda f: 1 / (1 + (f / 620) ** 4))
+    save("sin_bell", far, 0.55)
+    save("sin_grip", hall(mix((dragged(0.30, 300, 1500, 26), 0, 0.6), (modes([311, 742, 1290, 2170], [0.5, 0.35, 0.2, 0.1], [0.5, 0.4, 0.25, 0.12], 0.9), 0.06, 0.5)), 0.6, 0.15), 0.4)
+    ring = modes([412, 1030, 1874, 2960], [0.7, 0.5, 0.3, 0.2], [0.5, 0.5, 0.35, 0.2], 1.0)
+    save("vestige", hall(mix((unit(ring[::-1]) * env(1.0, 0.85, 0.05), 0, 0.6), (swept(0.9, [300, 900, 260], 0.8) * env(0.9, 0.6, 0.1), 0, 0.5)), 1.2, 0.4, 1800), 0.4)
+    save("vestige_cut", hall(mix((swept(0.40, [160, 720, 240], 0.8) * env(0.40, 0.10, 0.08, 1.6), 0, 1), (ring * env(1.0, 0.01, 0.2), 0.10, 0.35), (thump(84, 44, 0.3, 0.08), 0.10, 0.5)), 1.0, 0.3, 2000), 0.6)
+    save("vestige_gone", hall(mix((band(white(1.6), 200, 1200) * env(1.6, 0.2, 0.5), 0, 0.7), (unit(ring[::-1]), 0.1, 0.12)), 2.2, 0.5, 1500), 0.35)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles):
+    for part in (her, warnings, dead, fate, loops, night, defence, lid_and_candles, sin):
         if len(sys.argv) < 2 or part.__name__ in sys.argv[1:]:
             part()

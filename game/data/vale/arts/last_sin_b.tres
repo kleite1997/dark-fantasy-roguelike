@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="Art" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 15
+last = 20
+from_deg = -52.0
+to_deg = 54.0
+angles = PackedFloat32Array(-52, -31, -5, 16, 40, 54)
+reach = 1.95
+damage = 36.0
+poise = 24.0
+push = 1.0
+weight = 1
+mark = 1
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 0
+first = 37
+last = 42
+from_deg = 69.0
+to_deg = -58.0
+angles = PackedFloat32Array(69, 49, 21, -4, -25, -58)
+reach = 2.4
+damage = 44.0
+poise = 30.0
+push = 1.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="blow_3"]
+script = ExtResource("blow")
+shape = 0
+first = 66
+last = 70
+from_deg = -108.0
+to_deg = -0.0
+angles = PackedFloat32Array(-108, -92, -74, -32, 0)
+reach = 2.5
+damage = 34.0
+poise = 30.0
+push = 1.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="blow_4"]
+script = ExtResource("blow")
+shape = 0
+first = 70
+last = 75
+from_deg = -0.0
+to_deg = 91.0
+angles = PackedFloat32Array(0, 27, 54, 65, 78, 91)
+reach = 2.6
+damage = 40.0
+poise = 34.0
+push = 1.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="blow_5"]
+script = ExtResource("blow")
+shape = 0
+first = 84
+last = 88
+from_deg = 51.0
+to_deg = -7.0
+angles = PackedFloat32Array(51, 40, 21, 2, -7)
+reach = 2.4
+damage = 64.0
+poise = 50.0
+push = 1.0
+weight = 2
+mark = 1
+lift = 4.0
+tilt = -1.0
+
+[sub_resource type="Resource" id="blow_6"]
+script = ExtResource("blow")
+shape = 1
+first = 105
+last = 106
+reach = 2.6
+half_width = 0.6
+damage = 170.0
+poise = 160.0
+push = 5.0
+weight = 4
+mark = 3
+fells_mass = 2.0
+lift = 5.0
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 6
+last = 15
+metres = 1.4
+gap = 1.1
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("step")
+first = 30
+last = 39
+metres = 1.5
+gap = 1.0
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("step")
+first = 60
+last = 69
+metres = 1.8
+gap = 1.0
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("step")
+first = 80
+last = 86
+metres = 1.2
+gap = 0.9
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("step")
+first = 97
+last = 105
+metres = 2.4
+gap = 1.0
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[resource]
+script = ExtResource("art")
+id = &"last_sin_b"
+path = 2
+name = "The Last Sin"
+part_of = &"last_sin"
+ultimate = true
+pose = &"last_sin_b"
+bites = &"swing_heavy"
+length = 158
+stamina = 0.0
+whet = 1
+tires = 1
+form = 0
+becomes = 70
+tracks = 12
+feint = 8
+dodges = 128
+frees = 136
+firm = Vector2i(10, 108)
+bears = 28.0
+breaths = Array[Vector2i]([Vector2i(22, 29), Vector2i(49, 60), Vector2i(90, 97)])
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2"), SubResource("blow_3"), SubResource("blow_4"), SubResource("blow_5"), SubResource("blow_6")])
+steps = Array[ExtResource("step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])

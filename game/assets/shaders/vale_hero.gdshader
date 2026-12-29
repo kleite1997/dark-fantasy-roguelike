@@ -8,6 +8,7 @@ uniform float flash = 0.0;
 uniform float own = 0.34;    // how much of his colour he keeps where no light reaches
 uniform float edge = 2.5;    // lower: more of his outline catches the sky
 uniform float lit_edge = 0.22;  // how much of a light behind him catches his outline
+uniform float curse = 0.0;    // the marks of the Curse: thin, dark, and running (the Last Sin)
 varying vec3 paint;
 varying float hot;
 varying vec3 part;
@@ -43,6 +44,14 @@ void fragment() {
 	EMISSION = paint * hot * heat + vec3(0.9, 0.8, 0.7) * flash * 0.6 + skin * own * soft;
 	float rim = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), edge) * (1.0 - hot);
 	EMISSION += vec3(0.17, 0.22, 0.32) * smoothstep(0.12, 0.9, rim) * 0.45 * soft;
+	if (curse > 0.0 && hot < 0.5) {
+		vec3 cell = floor(part * 34.0) / 34.0;
+		float vein = abs(noise(cell * vec3(8.0, 5.0, 8.0)) - 0.5) + 0.35 * abs(noise(cell * 17.0 + 7.0) - 0.5);
+		float beat = 0.55 + 0.45 * sin(high * 9.0 - TIME * 4.2);
+		float mark = step(vein, 0.075 * curse) * beat;
+		ALBEDO = mix(ALBEDO, vec3(0.05, 0.0, 0.004), step(vein, 0.075 * curse) * 0.8);
+		EMISSION = mix(EMISSION, vec3(0.40, 0.016, 0.018), mark * 0.8);
+	}
 	ROUGHNESS = 1.0;
 }
 

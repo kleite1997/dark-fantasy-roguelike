@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="Art" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 70
+last = 74
+from_deg = -99.0
+to_deg = -2.0
+angles = PackedFloat32Array(-99, -79, -55, -25, -2)
+reach = 2.5
+damage = 90.0
+poise = 45.0
+push = 1.0
+weight = 2
+mark = 1
+
+[sub_resource type="Resource" id="blow_2"]
+script = ExtResource("blow")
+shape = 0
+first = 74
+last = 79
+from_deg = -2.0
+to_deg = 88.0
+angles = PackedFloat32Array(-2, 23, 49, 65, 76, 88)
+reach = 2.6
+damage = 90.0
+poise = 60.0
+push = 2.0
+weight = 3
+mark = 1
+
+[sub_resource type="Resource" id="blow_3"]
+script = ExtResource("blow")
+shape = 1
+first = 153
+last = 154
+reach = 2.8
+half_width = 0.6
+damage = 210.0
+poise = 200.0
+push = 5.0
+weight = 4
+mark = 3
+fells_mass = 2.0
+lift = 5.0
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 64
+last = 73
+metres = 1.7
+gap = 1.1
+fits = Vector2(0.2, 1.15)
+aims = 1.2
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("step")
+first = 144
+last = 153
+metres = 1.8
+gap = 1.1
+fits = Vector2(0.3, 1.15)
+aims = 1.5
+
+[resource]
+script = ExtResource("art")
+id = &"last_sin_a"
+path = 2
+name = "The Last Sin"
+part_of = &"last_sin"
+ultimate = true
+pose = &"last_sin_a"
+bites = &"swing_heavy"
+length = 226
+stamina = 0.0
+whet = 1
+tires = 1
+form = 0
+becomes = 74
+tracks = 16
+feint = 12
+dodges = 174
+frees = 196
+firm = Vector2i(12, 156)
+bears = 28.0
+breaths = Array[Vector2i]([Vector2i(28, 48), Vector2i(88, 118)])
+hushed = Vector2i(16, 54)
+heard = {7: &"sin_grip", 10: &"sin_breath_1", 23: &"sin_breath_2", 35: &"sin_breath_3", 28: &"sin_bell", 112: &"sin_breath_1", 184: &"sin_breath_3", 178: &"sin_bell"}
+blows = Array[ExtResource("blow")]([SubResource("blow_1"), SubResource("blow_2"), SubResource("blow_3")])
+steps = Array[ExtResource("step")]([SubResource("step_1"), SubResource("step_2")])

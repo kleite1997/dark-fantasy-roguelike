@@ -30,6 +30,13 @@ var guard: Guard:                                  # made when first asked for: 
 			guard = Guard.new(rules["player"]["guard"])
 		return guard
 var ways: ComboWays = ComboWays.new()
+## Which Last Sin: "" the one in the game, or one of those shown to Keanu for him to choose: a, b, c, d. None is in the game until he has.
+static var sin: String = Args.get_value("sin")
+var vigil: Vigil:
+	get:
+		if vigil == null:
+			vigil = Vigil.new(rules["vigil"])
+		return vigil
 var met: bool = false              # what he is doing has struck someone
 var dodged_ago: int = 999          # ticks since a dodge ended, since one was made at the last moment, since he has this body
 var slipped_ago: int = 999
@@ -85,6 +92,8 @@ func step(stick: Vector2, cmds: Array) -> void:
 	_throw_up()
 	if action != ART and doing.busy():
 		doing.stop()
+	if sin != "":
+		_keeps_watch()
 
 
 func _command(c: Dictionary) -> void:
@@ -107,8 +116,8 @@ func _command(c: Dictionary) -> void:
 				_want_t = 14
 		"unguard":
 			guard.release()
-		"ultimate" when kit.at(beast, ArtKit.SLOTS) != null:   # the one he has learnt, in the place of the Last Rite
-			if not held_by_turn() and _full():
+		"ultimate" when _worn(ArtKit.SLOTS) != null:   # the one he has learnt, in the place of the Last Rite
+			if not held_by_turn() and (_full() or vigil.open()):
 				_want = ART
 				_want_t = 14
 				_slot = ArtKit.SLOTS
@@ -179,7 +188,7 @@ func why_not(one: Art) -> String:
 	if not one.fits(beast):
 		return "form"
 	if one.ultimate:
-		return "gauge" if not _full() else "air" if one.on_ground and not on_ground else ""
+		return "gauge" if not _full() and one.id != &"last_sin_sentence" else "air" if one.on_ground and not on_ground else ""
 	if blunt.has(one.id):
 		return "blunt"
 	if stamina <= 0.0:
@@ -187,6 +196,46 @@ func why_not(one: Art) -> String:
 	if one.on_ground and not on_ground:
 		return "air"
 	return ""
+
+
+## What is on that button now. In the vigil of the Last Sin the ultimate's is its last stroke.
+func _worn(slot: int) -> Art:
+	var one := kit.at(beast, slot)
+	if sin == "" or slot != ArtKit.SLOTS:
+		return one
+	if vigil.open():
+		return kit.book.art(&"last_sin_sentence")
+	return kit.book.art(StringName("last_sin_" + sin)) if one != null and one.id == &"last_sin" else one
+
+
+## Every stroke of his in the vigil stays where he made it, whether it met anyone or not.
+func _keeps_watch() -> void:
+	for e: Dictionary in events.duplicate():
+		if e["e"] == "art_blow" and e["opens"] and doing.busy() and doing.art.vigil > 0 or vigil.open() and e["e"] == "art_blow" and e["opens"] and not (e["blow"] as ArtBlow).shape == ArtBlow.Shape.WAVE and not doing.art.ultimate:
+			vigil.keep(self, e["pos"], e["dir"], e["blow"], String(doing.art.pose))
+		elif vigil.open() and e["e"] == "reaved":
+			vigil.keep(self, e["pos"], e["dir"], _as_blow(e["r"], int(e["combo"])), ["reave_a", "reave_b", "reave_c"][clampi(int(e["combo"]) - 1, 0, 2)])
+		elif vigil.open() and e["e"] == "hewn":
+			vigil.keep(self, e["pos"], e["dir"], _as_blow(float(vigil.spec["crack"]), 0), "hew")
+		elif e["e"] == "dead":
+			vigil.end(self)
+	vigil.tick(self)
+
+
+## An ordinary stroke of the wolf's as an arc that can be made again: from the side it came from to the side it went.
+func _as_blow(reach: float, nth: int) -> ArtBlow:
+	var b := ArtBlow.new()
+	b.first = 0
+	b.last = 4
+	b.reach = reach
+	if nth == 0:
+		b.shape = ArtBlow.Shape.LINE
+		b.half_width = SPLIT.y
+	else:
+		var half: float = 40.0 if nth == 3 else float(REAVE["arc"]) * 0.5
+		b.from_deg = half if nth == 2 else -half
+		b.to_deg = -b.from_deg
+	return b
 
 
 func _full() -> bool:
@@ -201,7 +250,7 @@ func spends_gauge() -> void:
 
 ## An ultimate does not fill the next one.
 func _charge(much: float) -> void:
-	if not (action == ART and doing.busy() and doing.art.ultimate):
+	if not (action == ART and doing.busy() and doing.art.ultimate) and not (sin != "" and vigil.open()):
 		super(much)
 
 
@@ -270,7 +319,7 @@ func _bleed(amount: float, from: Vector3, source: String) -> void:
 func _begin_art() -> bool:
 	if busy() or dash_t > 3 or heal_t > 0 or phase != "run":
 		return false
-	var one := kit.at(beast, _slot)
+	var one := _worn(_slot)
 	if one == null:
 		return true   # nothing there: do not keep asking
 	if _by_a_way("art"):
@@ -513,6 +562,8 @@ func _act() -> void:
 	if action != ART or not doing.busy():
 		return
 	doing.run(self)
+	if doing.busy() and doing.art.vigil > 0 and doing.tick == doing.art.vigil:
+		vigil.begin(self)
 	if action != ART:   # someone died of it, or the world ended
 		return
 	if not kit.book.root(doing.art).stages.is_empty() and ways.beat_begins(self):
@@ -816,7 +867,7 @@ func land(b: ArtBlow, f: Dead) -> void:
 
 ## Whether this is the blow an ultimate was for.
 func ends_it(b: ArtBlow) -> bool:
-	return action == ART and doing.art != null and doing.art.ultimate and b == doing.art.blows[-1]
+	return action == ART and doing.art != null and doing.art.ultimate and doing.art.vigil == 0 and b == doing.art.blows[-1]
 
 
 ## How long until that blow, for whoever is watching: 0 when there is none to come.
@@ -854,6 +905,8 @@ func stone_ahead() -> bool:
 func tell_blow(b: ArtBlow, which: int, now: int, first: bool) -> void:
 	if ends_it(b) and doing.tick == b.first and minds != null:   # whoever saw it and still stands gives ground
 		minds.awe(self)
+	if sin != "" and ends_it(b) and doing.tick == b.first and vigil.open():
+		vigil.release()
 	events.append({"e": "art_blow", "id": doing.art.id, "blow": b, "which": which, "pos": pos, "dir": action_face, "n": now, "hit": now > 0, "first": first and now > 0, "opens": doing.tick == b.first})
 
 
