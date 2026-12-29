@@ -158,6 +158,17 @@ static func _pulls(check: Callable) -> void:
 	sim.action = "leap"
 	var back := (f.pos - left).normalized().dot(f.pos - (f.pos - left).normalized() * (f.radius + sim._short()) - left)
 	check.call("and leaping at someone who stands close it does not land behind where it left", back > -0.01)
+	sim = _yard(true, [])
+	f = ReeveTest._foe(sim, 5.0)
+	sim.step(Vector2.ZERO, [])
+	ReeveTest._wait(sim, 10, [{"do": "heavy"}])
+	sim.pos += sim.action_face * -2.0      # as if a corner had held it until now
+	var most := 0.0
+	for t: int in 8:
+		var was := sim.pos
+		sim.step(Vector2.ZERO, [])
+		most = maxf(most, Vector2(sim.pos.x - was.x, sim.pos.z - was.z).length())
+	check.call("held back by a corner in the air, it does not catch up in one tick", sim.action in ["leap", "maul"] and most > 0.3 and most < 0.9)
 	var turning := Turning.new()
 	turning.turn(500.0, 0.0, Vector3.ZERO)
 	turning.turn(501.0, 1.2, Vector3.ZERO)

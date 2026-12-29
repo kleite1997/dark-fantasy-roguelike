@@ -22,6 +22,10 @@ keep or the tower, and with the seed the game uses it was both new lid bearers. 
 
 **White squares.** A flake of ash close to the lens was drawn as a large white square. Flakes now thin out within 3.2 m of the camera.
 
+**The wolf caught up with its own leap in one tick.** Held in the air by a corner, it jumped 1.7 m sideways the moment the corner let go
+(`--part=mess --from=105`, tick 2516, on the joint version 176b04c). A leap now carries it at most 0.85 m a tick (0.7 is the longest it plans);
+if that is not enough it comes down short, as it already did. Test: "held back by a corner in the air, it does not catch up in one tick".
+
 ## Everything again, on the commit with the fix (5a266b0)
 `check_poc.py`: 1055 tests, all replays, ALL CHECKS PASSED. `body_audit --every=3`: 6204 runs, 0 in stone. `yard_audit`: 24 stations, 0 faults.
 `crowd_audit`: nobody in stone. `eye_audit`: 0.93 % and 3.43 % of the ticks with the camera inside stone, against 0.91 % and 0.37 % before.

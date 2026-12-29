@@ -3,6 +3,7 @@ extends HeroSim
 ## The Hound. Claws leave a scent on whoever they open. Heavy is a leap onto the one he smells best, and a kill in his
 ## jaws gives the leap back. While he hunts he grows faster and hits harder; when he stops, it eats him. Hand-estimated.
 
+const MOST_A_TICK: float = 0.85   # metres: a corner that held him in the air lets go of him, and he does not catch up at once
 const AIR: Vector2i = Vector2i(7, 17)
 const FAR: float = 9.0
 const BITES: Array[int] = [23, 31, 39]
@@ -171,7 +172,7 @@ func _slay(f: Foe, push: Vector3) -> void:
 
 func _place(at: Vector3, over: float) -> void:
 	var high := maxf(_from.y, prey.pos.y)
-	var p := vale().travel(Vector3(pos.x, high + over, pos.z), at - pos, float(rules["player"]["radius"]), 0.6, false)
+	var p := vale().travel(Vector3(pos.x, high + over, pos.z), (at - pos).slide(Vector3.UP).limit_length(MOST_A_TICK), float(rules["player"]["radius"]), 0.6, false)
 	pos = terrain.push_out(Vector3(p.x, terrain.floor_at(p, high, 0.6) + over, p.z), float(rules["player"]["radius"]), 0.6, false)
 	vel = Vector3.ZERO
 	on_ground = over <= 0.02
