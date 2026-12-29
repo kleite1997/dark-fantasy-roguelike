@@ -335,7 +335,7 @@ func _panel(can_learn: bool) -> void:
 			_line(Vector2(x + wide - 40, y), str(one.costs[g]), 13, FRESH if g == grade and why == "" else FADED, 40.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		y = _words(Vector2(x + 15, y), one.grades[g], 12, tone, wide - 15.0 - (0.0 if his else 34.0)) + 5.0
 	var foot := PANEL.end.y - 12.0
-	if one.passive or one.called or one.ultimate or grade == 0 or not can_learn:
+	if one.passive or one.called or grade == 0 or not can_learn:
 		var said := "Learnt in full" if why == "Mastered" else why
 		if said != "" and (said.begins_with("Learnt") or not can_learn or grade == 0 or said.begins_with("Needs")):
 			_line(Vector2(x, foot - 34.0), said, 13, INK.lightened(0.35) if said.begins_with("Needs") else METAL.lightened(0.35), wide, HORIZONTAL_ALIGNMENT_LEFT)

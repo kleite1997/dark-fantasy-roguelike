@@ -122,7 +122,7 @@ Man: Headsman's Reap (three grades), Guard Piercer, Iron Verdict. Wolf: Abyssal 
 How and why: skill `combat-bodies`; measure with `game/tests/pose_audit.tscn`. His review of phases 1 to 5 comes before combos, the parry, the tree and ultimates.
 Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `--hour=night` for the wolf). Since 2026-12-29 a normal game learns them at a bell (ADR 0019).
 Film: `res://scenes/arts_show.tscn -- --reel=/abs/reel.json --alone --near` (format in `arts_show.gd`). Tests: `--only=arts`; walls: `body_audit.gd`.
-Next: his verdict on the six, then phase 3 (combos). The old tree stays until the new screen exists (phase 5).
+The old tree was replaced on 2026-12-29 (ADR 0019).
 
 **2026-12-28, step 2 and the corrections he asked for first.** Guard and parry with the pole (Left Ctrl or mouse side button, 10 ticks = 167 ms, ADR 0016,
 `src/vale/defence/`, `data/vale/rules.json player.guard`): built and audited, not shown to him yet; they wait for the anatomy work of the knights thread.
@@ -137,6 +137,8 @@ ultimates (`src/vale/arts/ultimate_poses.gd`, rules in `data/vale/arts/`); the t
 `--tree=hunter|wolf|curse`, `--arts=all --charged`. Tests: `--only=ultimate,page,curse,wild,called,arts`; bots: `tests/vale_balance.gd -- --who=arts|reeve`.
 Not judged by him yet: the 14 newer skills, the ultimates, the page. Not heard by anyone: their sounds. Never run: ramps and stairs with the
 new skills, transition audit over them, frame rate on his PC. Costs and numbers are by hand.
+Audited and answered: `audits/m1/2026-12-29-paths-ultimates-code-qa.md`; `check_poc.py` passes (989 tests, all replays). Balance is open: in 12 minutes the
+bot beat the region 2 times in 12 with the new paths and 5 in 8 with the old tree, whose percentages are gone. Numbers wait for him to play.
 
 ## Open decisions (need Keanu)
 - "Perfect defence" in his combo list: use the perfect dodge he has, or add a parry.
