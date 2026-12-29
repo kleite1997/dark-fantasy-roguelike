@@ -149,6 +149,8 @@ func _flies_to(land: ValeTerrain, from: Vector3, flat: Vector3, up: float, r: fl
 		var at := from + flat * on + Vector3.UP * (up * on - 0.5 * g * on * (on + 1.0 / 60.0))
 		if up - g * on < 0.0 and at.y <= land.floor_at(at, at.y + 0.15, 0.15):
 			return Vector2(flat.length() * on, 0.0)
+		if tick > 2 and at.y < land.floor_at(at, at.y, 0.6) - 0.05:      # a slope comes up under it
+			return Vector2(flat.length() * on, 0.0)
 		if not land.fits(at, r, 0.2):
 			return Vector2(flat.length() * on, 1.0)
 		for end: Vector2 in _ends:
@@ -222,11 +224,11 @@ func leaps(sim: ReeveSim, stick: Vector2) -> void:
 		var meant := _aimed(sim)
 		if gathers():
 			_ends = sim._length()
-			for longer: float in [1.3, 1.6, 2.0]:      # over what stands between them, if it can
-				if _flies_to(sim.vale(), sim.pos, meant.slide(Vector3.UP), meant.y, sim.rules["player"]["radius"]).y == 0.0:
+			for longer: float in [1.3, 1.6, 2.0, 2.4, 2.8, 3.1]:      # over what stands between them, if it can
+				if _reaches(sim, meant):
 					break
 				var higher := _aimed(sim, longer)
-				if higher.y <= HIGHEST and _flies_to(sim.vale(), sim.pos, higher.slide(Vector3.UP), higher.y, sim.rules["player"]["radius"]).y == 0.0:
+				if higher.y <= HIGHEST and _reaches(sim, higher):
 					meant = higher
 			go = meant
 			_air = roundi(left)
@@ -245,11 +247,11 @@ func leaps(sim: ReeveSim, stick: Vector2) -> void:
 		_travel(sim, go.slide(Vector3.UP), fell)
 		sim.vel.y = vy
 		var ground := sim.terrain.floor_at(sim.pos, sim.pos.y, 0.6)
-		if sim.pos.y <= ground and vy < 0.0 or _t > 120:
+		if sim.pos.y <= ground and (vy < 0.0 or sim.pos.y < ground - 0.05) or _t > 120:      # also when a slope comes up under it on its way up
 			sim.pos.y = ground
 			_comes_down(sim, vy)
 			return
-		falls(vy, sim.pos.y - ground)
+		falls(vy, sim.pos.y - sim._under(sim.pos + go.slide(Vector3.UP) / 60.0 * left))
 		if s > 1.35 and not _bit and _on_them(sim):      # they came to meet it
 			_bites(sim)
 		if _bit and not sim.prey.dead:
@@ -309,7 +311,14 @@ func _aimed(sim: ReeveSim, longer: float = 1.0) -> Vector3:
 	var speed: float = own["throws"]
 	on = maxf(0.0, on - (_on + speed) * 0.5 * minf(rests, PUSHES) / 60.0 - _on * maxf(0.0, rests - PUSHES) / 60.0)
 	var air := clampf(on / speed * 60.0, AIRS.x, AIRS.y) * longer / 60.0
-	return sim.action_face * on / air + Vector3.UP * ((sim.terrain.floor_at(there, sim.prey.pos.y, 0.6) - sim.pos.y) / air + 0.5 * float(own["falls"]) * air)
+	var up := (sim.terrain.floor_at(there, sim.prey.pos.y, 0.6) - sim.pos.y) / air + 0.5 * float(own["falls"]) * air
+	return sim.action_face * on / air + Vector3.UP * (up if longer > 1.0 else minf(up, HIGHEST))      # who stands higher than it can leap is not reached
+
+
+## Whether nothing stops it, thrown like that, before it is where it wants to come down.
+func _reaches(sim: ReeveSim, speed: Vector3) -> bool:
+	var flies := _flies_to(sim.vale(), sim.pos, speed.slide(Vector3.UP), speed.y, sim.rules["player"]["radius"])
+	return flies.y == 0.0 and flies.x > (sim._flat(sim.pos, _meets(sim)) - sim.prey.radius - float(own["short"])) * 0.85
 
 
 ## Metres it can still go before its middle is nearer to its prey than where it comes down, `more` nearer than that.
@@ -335,6 +344,8 @@ func _travel(sim: ReeveSim, flat: Vector3, vy: float) -> void:
 	sim.pos = sim.vale().push_out(p, r, step, false)
 	if s < 1.0 or s >= 2.0:
 		sim.pos.y = sim.terrain.floor_at(sim.pos, was.y, 0.6)
+		if not sim.vale().fits(sim.pos, 0.3, step) and sim.vale().fits(was, 0.3, step):      # downhill, and a side of something that was underfoot is beside it now
+			sim.pos = was
 		sim.on_ground = true
 	else:
 		sim.pos.y = was.y + vy / 60.0

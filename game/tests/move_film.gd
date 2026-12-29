@@ -26,6 +26,7 @@ var wins: Array[SubViewport] = []
 var cams: Array[Camera3D] = []
 var lines: ImmediateMesh
 var husk: MeshInstance3D
+const HURDLE := preload("res://tests/hurdle_audit.gd")
 
 
 func _ready() -> void:
@@ -70,6 +71,18 @@ func _ready() -> void:
 	husk.material_override = clay
 	husk.visible = foe != null and not Args.has("fx")
 	add_child(husk)
+	if Args.has("stone"):      # --stone=1.2,9.5: a wall of that height, so many metres on from where it starts
+		var asks := Args.get_value("stone").split_floats(",")
+		var at := sim.pos + Vector3.FORWARD * asks[1]
+		var half := asks[2] if asks.size() > 2 else 0.25
+		HURDLE._stone(sim.vale(), at + Vector3.FORWARD * half, Vector2(3.0, half), sim.pos.y + asks[0])
+		var block := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(6.0, asks[0], half * 2.0)
+		block.mesh = box
+		block.material_override = clay
+		block.position = at + Vector3(0, asks[0] * 0.5, -half)
+		add_child(block)
 	if Args.has("bones"):
 		var drawn := MeshInstance3D.new()
 		lines = ImmediateMesh.new()

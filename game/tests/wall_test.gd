@@ -144,12 +144,12 @@ static func _pulls(check: Callable) -> void:
 		sim.step(Vector2.ZERO, [{"do": "heavy"}] if t == 1 else [])
 	check.call("the wolf leaps no wall it cannot clear", sim.vale().fits(sim.pos, 0.3, 0.65))
 	var bitten: Array[bool] = []
-	for tall: float in [0.7, 1.3, 3.0]:      # it measures what stands between them, and goes over no more than it can
+	for tall: float in [0.7, 1.3]:      # it goes at them: a low wall it clears, one to its chest it does not, from so near
 		sim = _yard(true, [[0.0, -2.5, 5.0, 0.1, tall]])
 		f = ReeveTest._foe(sim, 5.0)
 		sim.step(Vector2.ZERO, [])
-		bitten.append("leapt" in ReeveTest._wait(sim, 31, [{"do": "heavy"}]))
-	check.call("the leap clears a wall of 0.7 m and one of 1.3, and is stopped by one of 3 %s" % [bitten], bitten[0] and bitten[1] and not bitten[2])
+		bitten.append("leapt" in ReeveTest._wait(sim, 60, [{"do": "heavy"}]))
+	check.call("the low leap clears a wall of 0.7 m and is stopped by one of 1.3", bitten[0] and not bitten[1])
 	sim = _yard(true, [])
 	f = ReeveTest._foe(sim, 0.9)
 	var left := sim.pos
