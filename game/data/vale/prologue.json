@@ -1,0 +1,101 @@
+{
+	"comment": "The prologue in the Hollow Chapel. Words from docs/narrative/prologue-script.md (approved by Keanu, 2026-12-29): change them there first. by: who speaks (v: Vester, a: Aurel). wait: ticks of silence before the line. Ticks at 60 a second, hand-estimated.",
+	"talk": {
+		"linger": [{"by": "a", "wait": 10, "say": "Not out here."}],
+		"evening": [
+			{"by": "v", "wait": 40, "say": "Good evening. The word of the watch, if you please."},
+			{"by": "a", "wait": 70, "say": "I've come for the bell. It's broken."},
+			{"by": "v", "wait": 60, "say": "So they keep saying. The word, please."}],
+		"word_orders": [{"by": "a", "wait": 4, "say": "I have orders from Oren."}, {"by": "v", "wait": 50, "say": "I'm sure he is very well thought of. The word, if you please."}],
+		"word_none": [{"by": "a", "wait": 4, "say": "There is no watch here."}, {"by": "v", "wait": 70, "say": "There is one. It is me."}],
+		"word_unknown": [{"by": "a", "wait": 4, "say": "I don't know the word."}, {"by": "v", "wait": 80, "say": "No. Nobody has, for a while. I am sorry. I did hope."}],
+		"word_struck": [{"by": "v", "wait": 45, "say": "Yes. That has been tried."}],
+		"refused": [{"by": "v", "wait": 110, "say": "Then you may not come in."}],
+		"lock_it": [
+			{"by": "a", "wait": 30, "say": "Then lock it. And stand well away from me when it gets dark."},
+			{"by": "v", "wait": 130, "say": "I am not allowed to stand well away."}],
+		"night_watch": [
+			{"by": "v", "wait": 0, "say": "Ah. The night watch.", "stay": 60},
+			{"by": "v", "wait": 40, "say": "You are late. I had begun to think they had forgotten us both."}],
+		"still_here": [{"by": "v", "wait": 40, "say": "Still here? Good."}],
+		"long_day": [{"by": "v", "wait": 40, "say": "Long day?"}],
+		"east_first": [{"by": "v", "wait": 20, "say": "Do the east side first. It's always the east side."}],
+		"sat_1": [{"by": "v", "wait": 200, "say": "They told me it was for a season."}],
+		"sat_2": [{"by": "v", "wait": 260, "say": "The other one doesn't say much either, I suppose. The one you share with.", "stay": 40}, {"by": "v", "wait": 60, "say": "He told me to stand well away. That was kindly meant."}],
+		"sat_3": [{"by": "v", "wait": 280, "say": "I used to be afraid of the dark. You wouldn't think so."}],
+		"east_side": [{"by": "v", "wait": 10, "say": "East side."}],
+		"candles": [{"by": "v", "wait": 30, "say": "Someone still comes to light those.", "low": true}],
+		"morning": [
+			{"by": "v", "wait": 90, "say": "Good morning. The other one is better company."},
+			{"by": "a", "wait": 120, "say": "...What did he do?"},
+			{"by": "v", "wait": 70, "say": "His watch. And then the rest of the floor."},
+			{"by": "v", "wait": 110, "say": "I have to put him down. Who stood."},
+			{"by": "v", "wait": 24, "say": "It is only a line, but it does have to be true. What do I write?"}],
+		"write_again": [{"by": "v", "wait": 30, "say": "It is only a line, but it does have to be true. What do I write?"}],
+		"entry_watch": [{"by": "a", "wait": 4, "say": "The night watch."}],
+		"entry_beast": [{"by": "a", "wait": 4, "say": "A beast. Keep people away from it."}],
+		"entry_name": [{"by": "a", "wait": 4, "say": "Write my name."}],
+		"thank_you": [{"by": "v", "wait": 30, "say": "Thank you. It only has to be true."}],
+		"go_in": [{"by": "v", "wait": 90, "say": "You may go in now. Somebody stood for you."}],
+		"not_cracked": [
+			{"by": "v", "wait": 80, "say": "It is not cracked. I looked."},
+			{"by": "v", "wait": 40, "say": "She swept up her own filings, the one who hung it. Nobody does."}],
+		"her_hand": [{"by": "a", "wait": 60, "say": "That is Iria's hand."}, {"by": "a", "wait": 100, "say": "They offered her an anchor. She said no."}],
+		"the_pen": [{"by": "a", "wait": 110, "say": "I put the pen down."}],
+		"the_lamp": [{"by": "a", "wait": 110, "say": "I held the lamp for this."}],
+		"said_no": [
+			{"by": "a", "wait": 210, "say": "It isn't broken. It said no.", "stay": 80},
+			{"by": "a", "wait": 170, "say": "This mark is the Bridge. It gets deeper every day. It all comes down from the Bridge."},
+			{"by": "v", "wait": 90, "say": "Will you put it right?"},
+			{"by": "a", "wait": 110, "say": "...I was sent to bring back the record."},
+			{"by": "v", "wait": 80, "say": "That is not what I asked, but I have been wrong about the word before."}],
+		"the_gate": [
+			{"by": "v", "wait": 50, "say": "There are three like me on the gate. It will let you by if two stand down."},
+			{"by": "v", "wait": 40, "say": "The one at the Keep and I were sworn the same day. If you get him to listen, tell him:"},
+			{"by": "v", "wait": 24, "say": "The door is shut. Go and lie down.", "stay": 50}],
+		"say_shut": [
+			{"by": "a", "wait": 4, "say": "The door is shut. Go and lie down."},
+			{"by": "v", "wait": 260, "say": "That was well said. But it isn't shut, is it? People still come."},
+			{"by": "v", "wait": 40, "say": "Who has the door, if I go?"}],
+		"say_then": [
+			{"by": "a", "wait": 4, "say": "What happens then?"},
+			{"by": "v", "wait": 80, "say": "Someone says the last rite, and I go. One isn't supposed to call it that now."}],
+		"say_nail": [{"by": "v", "wait": 200, "say": "Ah. No. That is not from my helmet. I thought so too, once."}]
+	},
+	"asks": {
+		"word": ["I have orders from Oren.", "There is no watch here.", "I don't know the word."],
+		"entry": ["The night watch.", "A beast. Keep people away from it.", "Write my name."],
+		"parting": ["The door is shut. Go and lie down.", "What happens then?", "Show him the nail."]
+	},
+	"entries": {
+		"watch": "Night: the watch. Floor swept.",
+		"beast": "Night: a beast. Floor swept.",
+		"name": "Night: Aurel. Floor swept.",
+		"": "Night:"
+	},
+	"papers": {
+		"order": {"title": "To Aurel, Hunter.", "text": "The bell of the Hollow Chapel has not answered since the last new moon. It is broken, I am told. Bring me its record of anomalies. You will know it when you see it; nobody else I have would.\n\nThere will be no cell for you out there. Be behind a door by dusk, and let nobody be near it.\n\nI hope the shoulder is better.", "sign": "Oren"},
+		"warrant": {"title": "WARRANT OF DIVERSION. Sarn, 268.", "text": "Source: the shelter by the east wall.\n\nConsent obtained:  No.", "sign": "Signed: Aurel, Reeve."},
+		"refusal": {"title": "Sarn, the isolated ward, 268.", "text": "I have been offered an anchor and I refuse it. I know what it is made of. Somebody would be made to pay for me who has not been asked, and I would come back with this same fever.\n\nI am not tired and I am not confused. Aurel will want to argue. He has argued. Let it be written that he put the pen down.", "sign": "Iria, bellmaker. Witness: D\u00e1lia."}
+	},
+	"inscription": ["I CARRY WHAT I WAS CAST TO CARRY.", "ASKED FOR MORE, I STOP."],
+	"nail": {"id": "nail", "text": "Bent. \"Taken out from the inside.\"   +12% damage"},
+	"clock": {"starts": 13000, "last_sun": 17700, "red": 18690, "falls": 780},
+	"road": [
+		{"at": [3.0, 61.0], "hp": 45},
+		{"at": [-3.4, 36.0], "hp": 60},
+		{"at": [3.2, 29.0], "hp": 60}],
+	"alone": {
+		"hp": 42, "damage": 9, "longest": 7200,
+		"foes": [[-3.2, 4.0, 60], [3.6, 5.5, 110], [0.6, 9.5, 170], [-4.6, 8.5, 260], [4.8, -0.5, 420], [-1.5, 15.0, 520], [2.2, 17.5, 640], [-5.0, 2.0, 800], [4.4, 7.0, 860], [0.0, 13.0, 1020]]},
+	"watch": {
+		"hp": 62, "damage": 13,
+		"foes": [[8.6, -1.6, 0], [8.4, 1.6, 50], [8.9, 4.2, 130], [8.2, -3.2, 210]],
+		"slab_after": 1500, "two": 380, "most": 8},
+	"stone": {
+		"hp": 1150, "through": 0.35, "damage": 24, "speed": 2.15, "poise": 170, "big": 1.22, "waits": [30, 70], "tether": 1.5,
+		"blows": [
+			{"name": "backhand", "category": "crushing", "from": 3.4, "windup": 50, "lunge": 2.0, "reach": 3.4, "arc": 170, "recover": 62, "mult": 0.8},
+			{"name": "gravestone", "category": "area", "from": 5.2, "windup": 78, "slam": 3.6, "recover": 122, "mult": 1.35}]},
+	"bell": {"rhythm": [true, true, false, true], "long": 24, "tries": 3}
+}
