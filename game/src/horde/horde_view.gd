@@ -193,7 +193,7 @@ func _draw_foes(between: float) -> void:
 		var basis := (Basis(Vector3.UP, atan2(f.face.x, f.face.y)) * _stance(f)).scaled(Vector3(size, 2.0 - size, size))
 		mm.set_instance_transform(i, Transform3D(basis, f.prev.lerp(f.pos, between)))
 		_drawn_at[f.id] = mm.get_instance_transform(i)
-		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0 * (1.0 if f.mass < 5.0 else 0.3), f.rise / 30.0, wind * _lifts(f)))
+		mm.set_instance_custom_data(i, Color(f.walk, f.flash / 6.0 * (1.0 if f.mass < 5.0 else 0.3), f.rise / 30.0, wind + (10.0 if _lifts(f) < 1.0 else 0.0)))   # past 5: an arm that stays down; the shader reads both
 	for kind: String in _mobs:
 		(_mobs[kind] as MultiMesh).visible_instance_count = used.get(kind, 0)
 

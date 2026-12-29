@@ -13,6 +13,9 @@ static func run(check: Callable) -> void:
 	_nails(check)
 	_candles(check)
 	_waits(check)
+	_openings(check)
+	_rushes(check)
+	_steps_away(check)
 	_same(check)
 	_found(check)
 	for kind: String in ArtsSim.new(5).rules["foes"]:
@@ -246,14 +249,14 @@ static func _weight(check: Callable) -> void:
 	f.wait = 400
 	var at := f.pos
 	var set_down := 0
-	var held := true
+	var held := 0
 	for t: int in 200:
 		sim.hp = sim.max_hp
 		sim.step(Vector2.ZERO, [{"do": "light"}] if t % 30 == 0 else [])
 		set_down += _all(sim.events, "set_down").size()
 		sim.events.clear()
-		held = held and f.brace < 60
-	check.call("minds: he sets it down before a blow, and not all the time (%d)" % set_down, set_down >= 1 and set_down <= 3 and held)
+		held += int(f.brace > 0)
+	check.call("minds: he sets it down before a blow, and not all the time (%d, %d ticks of 200)" % [set_down, held], set_down >= 1 and set_down <= 3 and held > 0 and held < 110)
 
 
 ## Hurt, she has no light to heat a nail in; pressed, she goes behind somebody; her nail and another's blow do not arrive together.
@@ -361,3 +364,78 @@ static func _same(check: Callable) -> void:
 		_go(sim, 900, {}, false)
 		said.append(sim.state_string())
 	check.call("minds: the same fight twice", said[0] == said[1])
+
+
+## His own heavy blow leaves him open while he comes back from it, and the nearest greedy one is told so. Standing still does not.
+static func _openings(check: Callable) -> void:
+	var told := {}
+	for what: String in ["", "heavy"]:
+		var sim := _him()
+		var f := _foe(sim, "husk", 5.0, 150.0)
+		var open := 0
+		var eager := false
+		for t: int in 90:
+			f.wait = 200
+			_go(sim, 1, {0: [{"do": what}]} if what != "" and t == 0 else {})
+			open += int(sim.minds._is_open(sim))
+			eager = eager or f.eager > 0
+		told[what] = [open, eager]
+	check.call("minds: a heavy blow of his leaves an opening, and one of them takes it (%s)" % str(told["heavy"]), told["heavy"][0] > 0 and told["heavy"][1])
+	check.call("minds: standing still is no opening", told[""][0] == 0 and not told[""][1])
+
+
+## Their blows come close behind each other and then there is a lull: not evenly, as from a queue.
+static func _rushes(check: Callable) -> void:
+	var sim := _him()
+	for i: int in 6:
+		_foe(sim, "husk", 5.0, i * 60.0)
+	var began: Array[int] = []
+	var was := {}
+	var lulls := 0
+	for t: int in 2400:
+		_go(sim, 1)
+		lulls += int(sim.minds.lull > 0)
+		for f: HordeSim.Foe in sim.foes:
+			var d := f as ValeSim.Dead
+			if d.state == "windup" and was.get(d.id, "") != "windup":
+				began.append(t)
+			was[d.id] = d.state
+	var gaps: Array[float] = []
+	for i: int in range(1, began.size()):
+		gaps.append(float(began[i] - began[i - 1]))
+	var mean := 0.0
+	for g: float in gaps:
+		mean += g / maxf(1.0, gaps.size())
+	var off := 0.0
+	for g: float in gaps:
+		off += (g - mean) * (g - mean) / maxf(1.0, gaps.size())
+	var uneven := sqrt(off) / maxf(1.0, mean)
+	check.call("minds: blows come in rushes with lulls between (%d blows, unevenness %.2f, %d ticks of lull)" % [began.size(), uneven, lulls], began.size() > 10 and lulls > 200 and uneven > 0.45)
+
+
+## Whoever has struck gets away from him: compared with the same fight without it, for at the edge of the ring they would stand anyway.
+static func _steps_away(check: Callable) -> void:
+	var got: Array[float] = []
+	for with: bool in [true, false]:
+		var sim := _him()
+		if not with:
+			sim.minds.circle.spec = sim.minds.circle.spec.duplicate()
+			sim.minds.circle.spec["fades"] = 0
+		for i: int in 4:
+			_foe(sim, "husk", 4.0, i * 90.0)
+		var ends := {}
+		var was := {}
+		var sum := 0.0
+		var all := 0
+		for t: int in 1500:
+			_go(sim, 1)
+			for f: HordeSim.Foe in sim.foes:
+				var d := f as ValeSim.Dead
+				if was.get(d.id, "") not in ["hunt", ""] and d.state == "hunt":
+					ends[d.id] = t
+				was[d.id] = d.state
+				if ends.has(d.id) and t == int(ends[d.id]) + 40:
+					all += 1
+					sum += sim._flat(d.pos, sim.pos)
+		got.append(sum / maxf(1.0, all))
+	check.call("minds: who has struck gets away from him (%.2f m after 40 ticks, %.2f without)" % got, got[0] > got[1] + 0.4)

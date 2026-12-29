@@ -6,6 +6,16 @@ extends Node
 var _failures: int = 0
 var _passed: int = 0
 var _done: bool = false
+var _heard := Heard.new()
+
+
+## A script error ends a test function in the middle, and its other checks would be missing without a word.
+class Heard extends Logger:
+	var errors: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _why: String, _notify: bool, type: int, _back: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_SCRIPT:
+			errors += 1
 
 
 ## A script that does not load ends `_ready` in the middle, and the run would wait for ever.
@@ -17,6 +27,7 @@ func _process(_delta: float) -> void:
 
 
 func _ready() -> void:
+	OS.add_logger(_heard)
 	if Args.has("only"):   # -- --only=impact,sync   just these, while something is being fixed
 		var suites := {"pierced": func() -> void: PiercedTest.run(_check), "skeleton": func() -> void: SkeletonTest.run(self, _check), "reeve": func() -> void: ReeveTest.run(self, _check),
 			"wall": func() -> void: WallTest.run(_check), "vale": func() -> void: ValeTest.run(_check), "impact": func() -> void: ImpactTest.run(self, _check), "sync": func() -> void: SyncTest.run(self, _check), "arts": func() -> void: ArtsTest.run(self, _check), "combo": func() -> void: ComboTest.run(_check), "called": func() -> void: CalledTest.run(_check), "wild": func() -> void: WildTest.run(_check), "curse": func() -> void: CurseTest.run(_check), "ultimate": func() -> void: UltimateTest.run(_check), "page": func() -> void: PageTest.run(self, _check), "room": func() -> void: RoomTest.run(self, _check), "ground": func() -> void: GroundTest.run(self, _check), "minds": func() -> void: MindsTest.run(_check), "guard": func() -> void: GuardTest.run(self, _check), "anatomy": func() -> void: AnatomyTest.run(self, _check)}
@@ -84,6 +95,8 @@ func _ready() -> void:
 
 func _finish() -> void:
 	_done = true
+	OS.remove_logger(_heard)
+	_check("no script error on the way (%d)" % _heard.errors, _heard.errors == 0)
 	print("\n%d passed, %d failed" % [_passed, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 

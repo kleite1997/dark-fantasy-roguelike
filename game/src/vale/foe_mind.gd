@@ -86,7 +86,7 @@ func tick(sim: ValeSim) -> void:
 
 ## He drinks, or his own blow has gone by and he is not back on his feet for a while yet.
 func _is_open(sim: ValeSim) -> bool:
-	return sim.heal_t > 0 or sim.busy() and sim.action_t > sim.action_hit + 2 and sim.action_len - sim.action_t > int(spec["opening"]["left"])
+	return sim.heal_t > 0 or sim.action != "" and sim.action_t > sim.action_hit + 2 and sim.action_len - sim.action_t > int(spec["opening"]["left"])
 
 
 ## The nearest who can take it does not wait any longer, rush or no rush. One of them, not all, and not every time.

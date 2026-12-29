@@ -33,7 +33,9 @@ float bayer(vec2 f) {  // 4x4 ordered dither, 0 to 1
 
 void vertex() {
 	part = VERTEX + vec3(0.0, UV2.y, 0.0);
-	float a = sin(INSTANCE_CUSTOM.x) * UV.x - INSTANCE_CUSTOM.w * UV2.x;
+	float low = step(5.0, INSTANCE_CUSTOM.w);  // a blow the arm has no part in: it stays down, but the warning is the same
+	float wind = INSTANCE_CUSTOM.w - 10.0 * low;
+	float a = sin(INSTANCE_CUSTOM.x) * UV.x - wind * mix(1.0, 0.15, low) * UV2.x;
 	mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 	vec2 p = turn * vec2(VERTEX.y - UV.y, VERTEX.z);
 	VERTEX.y = p.x + UV.y;
@@ -45,7 +47,7 @@ void vertex() {
 	paint *= COLOR.a < 0.5 ? vec3(1.0) : shade;
 	hot = COLOR.a < 0.5 ? 1.0 : 0.0;
 	COLOR.a = INSTANCE_CUSTOM.y;
-	means = INSTANCE_CUSTOM.w;
+	means = wind;
 }
 
 void fragment() {
