@@ -20,11 +20,20 @@ var sim: ArtsSim
 var view: ArtsView
 var cam: Camera3D
 var tells: bool = Args.has("tell")
+var quiet: bool = false                 # somebody else asks for one passage at a time (AnatomyTest)
+
+
+## The worst jump of one passage, in limits: 1 is a jump.
+func one(beast: bool, a: String, b: String, at: int) -> Dictionary:
+	_meet(beast)
+	return _pass(beast, a, b, at, {a: _alone(beast, a), b: _alone(beast, b)})
 
 
 func _ready() -> void:
 	cam = Camera3D.new()
 	add_child(cam)
+	if quiet:
+		return
 	var who := Args.get_value("who").split(",", false)
 	var every := int(Args.get_value("every")) if Args.get_value("every") != "" else 8
 	for beast: bool in [false, true]:
@@ -39,12 +48,17 @@ func _wanted(all: Array[String], key: String) -> Array:
 	return all.filter(func(s: String) -> bool: return only.is_empty() or s in only)
 
 
-func _body(beast: bool, every: int) -> void:
-	var name_ := "wolf" if beast else "man"
+func _meet(beast: bool) -> void:
 	sim = ArtsTest._with(&"abyssal_fury" if beast else &"headsmans_reap")
 	var worn: Array = [&"abyssal_fury", &"beast_charge", &"earthbreaker"] if beast else [&"headsmans_reap", &"guard_piercer", &"iron_verdict"]
 	for i: int in 3:
 		sim.kit.wear(worn[i], beast, i)
+	_worn = true                        # the view on show is of the last one
+
+
+func _body(beast: bool, every: int) -> void:
+	var name_ := "wolf" if beast else "man"
+	_meet(beast)
 	var froms := _wanted(WOLF if beast else MAN, "from")
 	var tos := _wanted(TO_WOLF if beast else TO_MAN, "to")
 	var own := {}

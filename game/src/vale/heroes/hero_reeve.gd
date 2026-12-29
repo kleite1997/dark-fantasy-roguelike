@@ -251,7 +251,7 @@ func _walk(p: Dictionary) -> void:
 	p["rr"] = gait.feet[1].roll
 	_quick = move_toward(_quick, run, 0.10)   # his feet change pace at once, the rest of him takes a moment
 	run = _quick
-	_gone = move_toward(_gone, set_off, float(stride.own["blend"]))
+	_gone = move_toward(_gone, set_off, float(stride.own["blend"]) * (1.0 if set_off < _gone else 1.0 - minf(1.0, struck * 2.0)))   # shoved by a blow, his feet catch him; that is not setting off, and he keeps both hands on it
 	var k := smoothstep(0.0, 1.0, _gone)
 	_run = k
 	var ph := gait.phase
@@ -724,7 +724,7 @@ func _arms_on(p: Dictionary, k: float, run: float, a: float) -> void:
 	p["hr"] = (upright[0] as Vector3).lerp(slow[0], k).lerp(quick[0], fast)
 	p["hr"] += Vector3.UP * heft * (1.0 - (1.0 - fast) * float(stride.own["carry"][0] == "staff"))
 	var carried := (upright[1] as Vector3).normalized().lerp((slow[1] as Vector3).normalized(), k).normalized()
-	var beside := by * Vector3(-0.80, 0.55, -0.25).normalized()   # from before him to behind him it goes round his side, at an even pace
+	var beside := by * Vector3(-0.30, 0.95, -0.15).normalized()   # from before him to behind him it goes over his shoulder, upright: its lower end would sweep through his thighs if it went round his side
 	p["way"] = carried.slerp(beside, minf(1.0, fast * 2.0)) if fast < 0.5 else beside.slerp((quick[1] as Vector3).normalized(), fast * 2.0 - 1.0)
 	var over := 4.0 * fast * (1.0 - fast)
 	p["hr"] += by * Vector3(-0.12, 0.06, 0) * over

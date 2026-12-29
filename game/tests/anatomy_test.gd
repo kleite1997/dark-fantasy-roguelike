@@ -7,15 +7,20 @@ extends RefCounted
 ## Move -> [metres a limb or the pole may be inside him at worst, ticks times limbs of that, how far in front of him the pole
 ## reaches while it cuts, 0 for no blow]. In open ground, as measured on 2026-12-28 with a little room.
 const HELD: Dictionary = {
-	"man": {"walk": [0.0, 0, 0.0], "ready": [0.0, 0, 0.0], "headsmans_reap": [0.10, 10, 2.38], "riposte": [0.10, 8, 2.30], "drive": [0.13, 22, 1.73], "guard_piercer": [0.11, 36, 2.57], "cut_down": [0.14, 15, 2.29], "hunters_requiem": [0.15, 34, 0.0], "last_sin": [0.12, 60, 0.0]},
+	"man": {"walk": [0.0, 0, 0.0], "ready": [0.0, 0, 0.0], "run": [0.0, 0, 0.0], "headsmans_reap": [0.10, 10, 2.38], "riposte": [0.10, 8, 2.30], "drive": [0.13, 22, 1.73], "guard_piercer": [0.11, 36, 2.57], "cut_down": [0.14, 15, 2.29], "hunters_requiem": [0.15, 34, 0.0], "last_sin": [0.12, 60, 0.0]},
 	"wolf": {"idle": [0.0, 0, 0.0], "reave_a": [0.10, 20, 0.0], "hew": [0.09, 12, 0.0], "earthbreaker": [0.09, 30, 0.0], "soul_devourer": [0.11, 34, 0.0], "last_sin": [0.12, 55, 0.0]}}
 ## Moves the solver does not touch, and why.
 const LEFT_ALONE: Dictionary = {"man": [], "wolf": []}
+## [the wolf?, what he was doing, what comes, on which tick of it, how many limits of tests/transition_audit.gd he may jump].
+const PASSES: Array = [[false, "idle", "hurt", 2, 1.0], [false, "art2", "hurt", 34, 1.0], [false, "run", "hurt", 10, 1.0], [true, "idle", "hurt", 2, 1.0], [true, "run", "hurt", 10, 1.0], [true, "turn", "dash", 2, 2.5]]
 
 
 static func run(host: Node, check: Callable) -> void:
 	_volumes(check)
 	_solver(check)
+	_corners(check)
+	_cuts(host, check)
+	_passes(host, check)
 	_admits(host, check)
 	_whole_moves(host, check)
 
@@ -92,3 +97,47 @@ static func _solver(check: Callable) -> void:
 		way = clear.elbow("_r", from, wrist, 0.372, 0.35, (asks - along * asks.dot(along)).normalized(), Basis.IDENTITY)
 	var elbow := HeroRig._elbow(from, wrist, 0.372, 0.35, way)
 	check.call("an elbow asked for in his ribs goes to where there is room (%.3f from them)" % Anatomy.near(elbow - Vector3(0, 1.2, 0), Anatomy.MAN_CHEST), Anatomy.near(elbow - Vector3(0, 1.2, 0), Anatomy.MAN_CHEST) > 0.03)
+
+
+## What the audits of 2026-12-28 found by reading and by made-up input (M3, L1, L3): each fails without its fix.
+static func _corners(check: Callable) -> void:
+	var trunk: Array = [["chest", Transform3D(Basis.IDENTITY, Vector3(0, 1.2, 0)), Anatomy.MAN_CHEST]]
+	var clear := Clearance.new(Anatomy.MAN)
+	var grip := Vector3(0, 1.45, 0)
+	var off := Vector3(0, 0, 3)
+	for i: int in 3:      # the pole is deepest exactly where he holds it: there is no arm to turn it by
+		clear.begin(Transform3D.IDENTITY, [Clearance.moment(trunk, [])], false)
+		clear.out("r", grip, [[[off, off, 0.01, 0.01]]], [], [[grip + Vector3.LEFT, grip + Vector3.RIGHT]], [grip])
+	check.call("a pole deepest at his very grip can still be turned afterwards %s" % clear._spin, clear._spin.is_finite())
+	var hand := Vector3(-0.05, 1.45, 0.05)
+	for i: int in 20:
+		clear.begin(Transform3D.IDENTITY, [Clearance.moment(trunk, [])], false)
+		clear.out("l", hand, [[[hand, hand, 0.04, 0.034]]], [])
+	var given := (clear.moved["l"] as Vector3).length()
+	for i: int in 40:
+		clear.rest("l")
+	check.call("what a hand was given is gone once the pole has led it for a while (%.3f, then %.3f)" % [given, (clear.moved["l"] as Vector3).length()], given > 0.03 and (clear.moved["l"] as Vector3) == Vector3.ZERO)
+
+
+## While a blow wounds, the solver may move its iron only a little: also where no trail says so.
+static func _cuts(host: Node, check: Callable) -> void:
+	var rig := HeroReeve.new()
+	host.add_child(rig)
+	ArtPoses.teach(rig)
+	var held := {}
+	for t: int in int((rig.moves["drive"] as Keyed).last):
+		rig.tick("drive", float(t), 0.0, 0.0)
+		held[t] = rig.clear.cuts
+	check.call("the solver holds back on every tick Driving Thrust wounds %s" % [WerewolfSim.RIP], (WerewolfSim.RIP as Array).all(func(at: int) -> bool: return held[at]))
+	check.call("and not while he draws it back", not held[1])
+	rig.free()
+
+
+static func _passes(host: Node, check: Callable) -> void:
+	var audit: Node = (load("res://tests/transition_audit.gd") as GDScript).new()
+	audit.set("quiet", true)
+	host.add_child(audit)
+	for one: Array in PASSES:
+		var got: Dictionary = audit.call("one", one[0], one[1], one[2], one[3])
+		check.call("anatomy: %s, %s broken off by %s: no limb jumps (%s %.2f m, %.1f of the limit)" % ["wolf" if one[0] else "man", one[1], one[2], got["part"], got["far"], got["much"]], float(got["much"]) <= float(one[4]))
+	audit.free()

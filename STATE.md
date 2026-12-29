@@ -99,7 +99,7 @@ Audit with findings fixed: `audits/m1/2026-12-28-impact-stage-code-qa.md`. The r
 **Bodies that do not pass through themselves** (same branch, 2026-12-28; steps 1 to 3 of Keanu's movement brief, not judged by him yet): `anatomy.gd` measures, `clearance.gd`
 mends, move by move (`admits`), F4 shows it in the game. Limb-ticks inside the body in everything they do: man 7203 without it, 1872 with it; wolf 4339 and 1533. Riposte redrawn as a thrust
 with both hands. Feet: stairs, an uneven flight and a slope that bends are in the Yard; planted soles at most 5 cm in the ground, 6 in one blow on stairs. Audit `audits/m1/2026-12-28-anatomy-code-qa.md`; the fixes
-after it are not audited. What is left: KI-010 to KI-014. Films: project files, `nova-personagem/anatomia/`.
+after it are not audited. What is left: KI-010 to KI-014. On 2026-12-29: a blow throws him back over three ticks, not one (`HeroView.THROWN`), the pole goes over his shoulder when he starts to run, the wolf's feet stay put as it turns into a dodge; `AnatomyTest.PASSES` holds them. Films: project files, `nova-personagem/anatomia/`.
 Not run: FPS on a real card, sound by ear.
 Audit: `audits/m1/2026-12-27-reeve-code-qa.md`; what was done about each finding is at its end. HeroReeve still extends `hero_gleaner.gd`,
 and the shroud needs `hero_martyr.gd` and `hero_vigil.gd`: those three cannot be stripped yet.

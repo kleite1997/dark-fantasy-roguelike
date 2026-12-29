@@ -37,6 +37,7 @@ var _last: Dictionary = {}
 var _before: Dictionary = {}
 var passage := Passage.new()
 var _doing: String = ""
+var _faced: Basis                   # how he was turned a tick ago
 
 
 func _measure() -> void:
@@ -107,8 +108,14 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		_idle(p)
 		_walk(p)
 	var doing := move if playing else "dash" if dashing > 0.0 else ""
+	var spun := global_basis.inverse() * _faced
+	_faced = global_basis
 	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
+		for foot: String in Passage.FEET:   # they stand on the ground: he has turned over them since. Hands go with him, a dodge lifts them at once
+			_last[foot] = spun * (_last[foot] as Vector3)
 		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else 12.0)
+	elif passage.busy() and (playing or dashing > 0.0):
+		passage.turned(spun, Passage.FEET)
 	_doing = doing
 	passage.tick(p)
 	_before = _last
