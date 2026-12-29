@@ -22,7 +22,10 @@ var _barred_at: float = -1.0      # tick of the blow under way whose pose lies a
 var _springs_at: int = 0          # on which it lets go of the wood
 var _barred_in: Array = []        # and which blow that is
 var _pole_was: Array = []
+static var _iron_map := IronMap.new()
+var _pole_ere: Array = []         # and the tick before that
 const GIRTH: float = 0.06      # of the pole and its prongs beside its middle
+const SPARE: float = 0.14      # and as much again while the blow is still coming: he and the shield both move before it is there
 const OVER: float = 0.45       # above the lid is his bowed head: a blow the rules say was stopped does not go through that either
 const BOARD: Vector3 = Vector3(0.58, 0.90, 0.48)      # half how wide a shield is, how far down and up from its middle
 const CLINGS: int = 2             # ticks the iron stays on the wood,
@@ -146,26 +149,38 @@ func _is_barred() -> bool:
 func _look_for_boards() -> void:
 	var pole: Array = _iron()
 	var was := _pole_was
+	var ere := _pole_ere
+	_pole_ere = was
 	_pole_was = pole
 	if _is_barred() and sim.action_t <= _springs_at and _through_any(pole):      # it was a guess: back to where it only touches
-		_barred_at -= 0.25
-	if who != "reeve" or pole[0] == pole[1] or was.is_empty() or _is_barred() or sim.action not in ["attack", "heavy_attack", "hew"]:
+		_barred_at -= 0.5
+	if who != "reeve" or pole[0] == pole[1] or was.is_empty() or ere.is_empty() or _is_barred() or sim.action not in ["attack", "heavy_attack", "hew"]:
 		return
 	var hit := me().action_hit
 	if sim.action_t < hit - 5 or sim.action_t > hit:
 		return
-	for i: int in 5:      # a tick of a swing is a metre and more
-		var on := i * 0.25
-		if not _through_any([(pole[0] as Vector3) + ((pole[0] as Vector3) - was[0]) * on, (pole[1] as Vector3) + ((pole[1] as Vector3) - was[1]) * on]):
+	for i: int in 9:      # a tick of a swing is a metre and more, and it is still gaining speed: where it was measured (IronMap) that is known, else it is guessed
+		var on := i * 0.125
+		var way := _iron_map.goes(_move_now(), sim.action_t, on)
+		var then := [_on_from(ere[0], was[0], pole[0], on), _on_from(ere[1], was[1], pole[1], on)]
+		if not way.is_empty():
+			var his := Basis(Vector3.UP, atan2(sim.action_face.x, sim.action_face.z))
+			then = [(pole[0] as Vector3) + his * (way[0] as Vector3), (pole[1] as Vector3) + his * (way[1] as Vector3)]
+		if not _through_any(then, SPARE):
 			continue
-		_barred_at = sim.action_t + maxf(0.0, on - 0.25)
+		_barred_at = sim.action_t + maxf(0.0, on - 0.125)
 		_barred_in = [sim.action, sim.combo]
 		_springs_at = hit + CLINGS
 		return
 
 
+## Where something that was here on three ticks will be, part of a tick on.
+static func _on_from(ere: Vector3, was: Vector3, now: Vector3, on: float) -> Vector3:
+	return now + (now - was) * on + (now - was * 2.0 + ere) * on * (on + 1.0) * 0.5
+
+
 ## Whether a pole that lies so would be through a shield someone near holds against him.
-func _through_any(pole: Array) -> bool:
+func _through_any(pole: Array, spare: float = 0.0) -> bool:
 	for f: HordeSim.Foe in sim.around(sim.pos, 4.0):
 		var d := f as ValeSim.Dead
 		if d == null or d.dead or (sim as ValeSim)._shielded(d).is_empty():
@@ -174,7 +189,7 @@ func _through_any(pole: Array) -> bool:
 		var wood := _wood(d.id)
 		if wood.is_empty():
 			wood = [Transform3D(Basis(face.cross(Vector3.UP), Vector3.UP, face), d.pos + face * d.radius * 1.4 + Vector3.UP * (1.15 + (BOARD.z - BOARD.y) * 0.5)), Vector2(BOARD.x, (BOARD.y + BOARD.z) * 0.5)]
-		if through_board(pole, wood[0], (wood[1] as Vector2) + Vector2.ONE * GIRTH, OVER):
+		if through_board(pole, wood[0], (wood[1] as Vector2) + Vector2.ONE * (GIRTH + spare), OVER):
 			return true
 	return false
 

@@ -36,3 +36,14 @@ func reach(move: String, off: float, half: float) -> float:
 		best = maxf(best, lerpf(all[i % all.size()], all[(i + 1) % all.size()], at - i))
 		a += maxf(1.0, half / 4.0)
 	return best + SPARE
+
+
+## How his hand and the points of the iron go from tick `t` of a move to `on` of a tick later, as he sees it (x to his left, z ahead);
+## empty where it was not measured. "<move>_path" in iron.json: the first tick, then six numbers for each.
+func goes(move: String, t: int, on: float) -> Array:
+	var all: Array = far.get(move + "_path", [])
+	var i := t - int(all[0]) + 1 if not all.is_empty() else 0
+	if i < 1 or i + 1 >= all.size():
+		return []
+	var way := range(6).map(func(k: int) -> float: return (all[i + 1][k] - all[i][k]) * on)
+	return [Vector3(way[0], way[1], way[2]), Vector3(way[3], way[4], way[5])]

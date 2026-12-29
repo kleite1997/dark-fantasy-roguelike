@@ -457,7 +457,7 @@ static func _shields_and_nails(host: Node, check: Callable) -> void:
 	cam.free()
 
 
-## A blow that a shield stops: the pole does not lie behind the wood for longer than it takes to see it, leaves nothing in the air there,
+## A blow that a shield stops: the pole is never drawn behind the wood (tests/board_audit.tscn asks it from every distance), leaves nothing in the air there,
 ## and comes back off it. The rules of the blow are not touched, and one that meets no shield is drawn as ever.
 static func _stops_on_wood(host: Node, check: Callable) -> void:
 	var cam := Camera3D.new()
@@ -508,7 +508,7 @@ static func _stops_on_wood(host: Node, check: Callable) -> void:
 			ends[held] = [behind, sprang, laid, lengths]
 			view.free()
 		var who := "the wolf's" if beast else "the man's"
-		check.call("%s four blows end on the wood and not behind it (%d ticks), and leave no wake there" % [who, ends[true][0]], ends[true][0] <= 6 and ends[true][2] == 0)
+		check.call("%s four blows end on the wood and not behind it (%d ticks), and leave no wake there" % [who, ends[true][0]], ends[true][0] == 0 and ends[true][2] == 0)
 		check.call("%s pole comes back off it" % who, ends[true][1] >= 24)
 		check.call("%s blows that meet no shield are drawn as ever" % who, ends[false][1] == 0)
 		check.call("%s blows last as long either way" % who, ends[true][3] == ends[false][3])

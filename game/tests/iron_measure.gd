@@ -73,6 +73,13 @@ func _swing(beast: bool, asks: Dictionary, slot: int = 0) -> Dictionary:
 	view.free()
 	var out := {}
 	for move: String in seen:
+		if SWINGS.has(move):      # and where it is on each tick, as he sees it: x to his left, z ahead
+			var to := Transform3D(Basis(Vector3.UP, atan2(stood[move][1].x, stood[move][1].z)), stood[move][0]).affine_inverse()
+			out[move + "_path"] = [SWINGS[move].x] + seen[move].map(func(iron: Array) -> Array:
+				var a: Vector3 = to * (iron[0] as Vector3)
+				var b: Vector3 = to * (iron[1] as Vector3)
+				return [a.x, a.y, a.z, b.x, b.y, b.z].map(func(v: float) -> float: return snappedf(v, 0.01)))
+	for move: String in seen:
 		var far: Array = []
 		far.resize(int(360.0 / IronMap.STEP))
 		far.fill(0.0)
