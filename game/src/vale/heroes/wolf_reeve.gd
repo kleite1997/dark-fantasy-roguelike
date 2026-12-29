@@ -198,6 +198,11 @@ var _jolt: Vector2          # a twitch, only in that fury, and how fast it goes
 var _jolt_at: int = 60
 var turning: Turning = Turning.new()
 var _palms: Vector2                  # degrees each hand on the ground still points another way than the wolf
+var vault: Vault             # the leap being tried, as the rules have it (KnightsView); null: it leaps as it did
+var bound: Bound
+var _leapt: bool = false
+var _loose: float = 0.0      # 1 in a leap and just after
+var _was_here: Transform3D
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _sunk: float = 0.0
 const FLIES: float = 0.15    # metres over the ground
@@ -291,12 +296,12 @@ func _on_hands() -> Dictionary:
 	var out := {}
 	var pose := moves.get(_doing) as ArtPose
 	for hand: String in ["hl", "hr"]:
-		out[hand] = 1.0 if _leans and _doing == "" else pose.rests(hand, _at) if pose != null else 0.0
+		out[hand] = bound.palm if _doing == "vault" else 1.0 if _leans and _doing == "" else pose.rests(hand, _at) if pose != null else 0.0
 	return out
 
 
 func _flat_out() -> float:
-	return smoothstep(0.0, 1.0, prone) if _leans and _doing == "" else 0.0
+	return smoothstep(0.0, 1.0, prone) if _leans and _doing in ["", "vault"] else 0.0
 
 
 # --- on the move ---------------------------------------------------------------------------------------
@@ -306,7 +311,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var pace := Vector3(going.x, 0, going.z).length() if going != Vector3.ZERO else speed
 	wary = maxi(0, wary - 1)
 	var busy := moves.has(move)
-	var flies := not busy and dashing <= 0.0 and global_position.y - floor_y > FLIES    # with nothing under it, it neither goes down on its hands nor pushes off them
+	var leaping := vault != null and vault.busy() and not busy and dashing <= 0.0
+	var flies := not leaping and not busy and dashing <= 0.0 and global_position.y - floor_y > FLIES    # with nothing under it, it neither goes down on its hands nor pushes off them
 	_fast = _fast + 1 if pace > DROPS and not busy and not flies and wary == 0 else 0
 	if _fast > 7:
 		_down = true
@@ -317,6 +323,12 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if move == "leap":      # it comes down on its hands, and is only half up when that is over: standing it gets up from there, running it goes on
 		prone = move_toward(prone, Pounce.prone(t), 0.16)
 		_fast = 7
+	_loose = move_toward(_loose, 1.0 if leaping else 0.0, 0.2 if leaping else 0.07)
+	belly = _loose
+	if leaping:      # it is on four legs, or is going down on them
+		prone = move_toward(prone, 1.0, 0.16)
+		_down = true
+		_fast = 8
 	spine = lerpf(0.215, LONG, smoothstep(0.0, 1.0, prone))
 	var free := busy and not FORKED.has(move) or _down or prone > 0.45 or dashing > 0.0
 	var armed_was := armed
@@ -333,7 +345,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	steady = smoothstep(0.0, 1.0, armed) * (1.0 - prone) * smoothstep(0.0, 1.0, _poise) * (1.0 - whim.busy())
 	fury = move_toward(fury, 1.0 if wary > 0 else 0.0, 1.0 / 40.0)
 	_twitch()
-	gait.active = 4 if prone > (0.35 if _down else 0.86) else 2
+	gait.active = 4 if prone > (0.35 if _down else 0.86) or leaping else 2
 	if busy or dashing > 0.0:
 		_lets = 0.0
 		_leans = false
@@ -341,6 +353,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if absf(_spun) > 0.1:
 		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(_spun))
 	super(move, t, speed, floor_y)
+	_was_here = global_transform
 	if FORKED.has(move) and t >= FORKED[move].x and t <= FORKED[move].y:
 		if t <= FORKED[move].x:
 			_trail.clear()
@@ -359,6 +372,13 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 ## gallops, and when it slows it pushes off the ground and is up again.
 func _walk(p: Dictionary) -> void:
 	var here := global_transform
+	if _between() == "vault" and not _last.is_empty():
+		_leaps(p, here)
+		return
+	if _leapt:
+		_leapt = false
+		if _doing == "vault":
+			bound.hands_over(gait)
 	var speed := Vector3(going.x, 0, going.z).length()
 	var run := gait.running(speed)
 	var on := smoothstep(0.0, 1.0, prone)
@@ -433,9 +453,44 @@ func _walk(p: Dictionary) -> void:
 		p[one] = back * gait.feet[i + 2].at if _leans else (p[one] as Vector3).lerp(_left[i], smoothstep(0.0, 1.0, _lets))
 		p["rh" + one[1]] = gait.feet[i + 2].roll * on
 	var sinks := maxf(_gives(0), _gives(1)) * _run * on    # the elbows take it: the breast comes down between them, and the head does not go with it
+	if bound != null:
+		bound.tick(p)
 	_sunk = lerpf(_sunk, sinks, 0.45)
 	p["chestr"] += Vector3(GIVE.x * _sunk, 0, 0)
 	p["neckr"] -= Vector3(GIVE.x * 0.8 * _sunk, 0, 0)
+
+
+func _between() -> String:
+	return "vault" if vault != null and vault.busy() else ""
+
+
+func _takes(now: String) -> float:
+	return 9.0 if now == "vault" else super(now)
+
+
+func _stands_by_itself(now: String) -> Array:
+	return ["fl", "fr", "hl", "hr", "rl", "rr", "rhl", "rhr"] if now == "vault" or _doing == "vault" else []
+
+
+## In the air and just before and after (Vault, Bound). Its limbs go from where they were, and the gallop has them back where the leap leaves them.
+func _leaps(p: Dictionary, here: Transform3D) -> void:
+	if bound == null or bound.way != vault.way:
+		bound = Bound.new(vault.way, rest.merged(PRONE, true))
+	_leapt = true
+	tuck = 1.0
+	splay = OUT
+	_lets = 0.0
+	_leans = true
+	_run = move_toward(_run, 1.0, 0.12)
+	_quick = move_toward(_quick, 1.0, 0.10)
+	_spring = Vector2.ZERO
+	var was := _was_here if _was_here != Transform3D() and _was_here.origin.distance_to(here.origin) < 3.0 else here
+	turning.turn(_time, atan2(here.basis.z.x, here.basis.z.z), going)
+	_calm = _calm.rotated(Vector3.UP, deg_to_rad(turning.swung))
+	_palms = Vector2.ZERO
+	bound.going(going)
+	bound.draw(p, here, vault, gait, _last, was)
+	gait.landed = 1.0 if vault.s >= 2.0 and vault.s < 2.2 else 0.0
 
 
 func wants(yaw: float) -> void:
@@ -912,6 +967,9 @@ func seated() -> Transform3D:
 
 func _facing_back(y: Vector3) -> Basis:
 	var side := y.cross(global_basis * Vector3(0.55, 0, 0.83).rotated(Vector3.UP, deg_to_rad(turning.chest))).normalized()   # turned enough that its two points show from the side as well
+	if _loose > 0.0:      # with its trunk level, or its nose down, it lies as it does on a back at rest
+		side = side.lerp((chest.basis.orthonormalized() * Vector3(-0.832, 0.552, 0.029)).normalized(), _loose).normalized()
+		side = (side - y * side.dot(y)).normalized()
 	return Basis(side, y, side.cross(y))
 
 
@@ -925,11 +983,12 @@ static func _front_of(bone: Vector3, front: Vector3) -> Vector3:
 ## claws are the last to leave the ground.
 func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var pose := moves.get(_doing) as Pounce
-	var on := smoothstep(0.35, 1.0, prone) if _doing == "" else pose.rests("h" + side[1], _at) if pose != null else 0.0
+	var on := bound.palm * smoothstep(0.35, 1.0, prone) if _doing == "vault" else smoothstep(0.35, 1.0, prone) if _doing == "" else pose.rests("h" + side[1], _at) if pose != null else 0.0
 	var roll: float = _last.get("rh" + side[1], 0.0)
 	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, _palms[0 if side == "_l" else 1] * on, 0)) * Vector3(0, -0.34, 0.94)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)
-	var from := chest * (shoulders * Vector3(s, 1, 1) + burden.girdle(side, chest.affine_inverse() * wrist) * (1.0 - on) + (clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), wrist, arms.x + arms.y) * (1.0 - on) if clear.on else Vector3.ZERO))
+	var blade := Vector3(0, 0, -bound.blades) if bound != null and _loose > 0.0 else Vector3.ZERO
+	var from := chest * (shoulders * Vector3(s, 1, 1) + blade + burden.girdle(side, chest.affine_inverse() * wrist) * (1.0 - on) + (clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), wrist, arms.x + arms.y) * (1.0 - on) if clear.on else Vector3.ZERO))
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
 	if on > 0.0 and from.distance_to(wrist) > most:
 		wrist = from + (wrist - from).normalized() * most
@@ -955,9 +1014,13 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var elbow := _elbow(from, wrist, arms.x, arms.y, points)
 	var hand := elbow + (wrist - elbow).normalized() * arms.y
 	var front := (global_basis.z - global_basis.x * s * 0.45).normalized()
-	_parts["upper" + side].global_transform = _hang(from, elbow, _front_of(elbow - from, front))
-	_parts["fore" + side].global_transform = _hang(elbow, hand, _front_of(hand - elbow, front))
+	var hinge := line.cross(points)      # in a leap an arm points every way there is, and only its own elbow says where its front is
+	_parts["upper" + side].global_transform = _hang(from, elbow, _front_of(elbow - from, front).lerp(hinge.cross((from - elbow).normalized()), _loose))
+	_parts["fore" + side].global_transform = _hang(elbow, hand, _front_of(hand - elbow, front).lerp(hinge.cross((elbow - hand).normalized()), _loose))
 	var limp := (hand - elbow).normalized() * (1.0 if STROKES.has(_doing) else 0.45) + Vector3.DOWN * (0.12 if STROKES.has(_doing) else 0.75)   # in a blow the claws lead
+	if _doing == "vault":
+		limp = (hand - elbow).normalized().rotated(hinge, -deg_to_rad(bound.wrists.x if side == "_l" else bound.wrists.y))
+	front = front.lerp(hinge.cross(-limp.normalized()), _loose)
 	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z.rotated(Vector3.UP, deg_to_rad(_palms[0 if side == "_l" else 1])) + Vector3.UP * 0.6, on))
 
 
@@ -1136,6 +1199,7 @@ const GRIPS: Dictionary = {
 	"shut": [-1.25, -1.45, -1.05],
 	"flat": [-0.66, 0.62, -0.18],       # on the ground, the hand standing on them
 	"fold": [-0.40, -0.48, -0.46],        # carried forward through the air
+	"spread": [0.16, 0.10, -0.10],      # in a leap, reaching
 	"meet": [-0.24, 0.16, -0.06]}       # and held out for the ground before it comes
 
 var _stood: Dictionary = {"_l": 0.0, "_r": 0.0}      # how high the ground was where each hand last stood
@@ -1177,6 +1241,9 @@ func _hand(side: String, move: String) -> void:
 			want = GRIPS["flat"].duplicate()
 			want[0] += deg_to_rad(foot.roll)      # the heel of the hand comes up; the fingers stay on the ground till the last
 			quick = 0.55
+		elif _doing == "vault":
+			want = [0, 1, 2].map(func(j: int) -> float: return lerpf(GRIPS["fold"][j], GRIPS["spread"][j], bound.claws))
+			free = 0.8
 		else:
 			want = GRIPS["fold"] if foot.air < 0.55 else GRIPS["meet"]
 			quick = 0.24

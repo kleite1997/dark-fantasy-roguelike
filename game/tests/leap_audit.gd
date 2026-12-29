@@ -44,7 +44,7 @@ func _init() -> void:
 				continue
 			leaps += 1
 			var in_ := false
-			for t: int in 40:
+			for t: int in 40 if sim.vault == null else 75:
 				seen.append_array(ReeveTest._wait(sim, 1))
 				in_ = in_ or not land.fits(sim.pos, 0.3, 0.65)
 			if "leapt" in seen:

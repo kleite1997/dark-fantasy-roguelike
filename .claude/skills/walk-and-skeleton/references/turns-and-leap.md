@@ -37,6 +37,44 @@ Fold to tick 5, off at 7, low (0.42 m), hands down at 17 on the tick it hits, ba
 `prone` hands over: standing it gets up from its hands, running it gallops on. Never end it on `"all": true`: that is the sudden change from flat to upright.
 Crouched, the back must stay flat over the knees or the thighs go through the chest.
 
+Keanu did not approve this leap (2026-12-29); `--leap=old` still shows it. His choice is B, Investida Predatoria, the default now. A and C are
+kept, not deleted (`--leap=a|c`), C for a heavy art of the wolf. Never let it chase prey once its feet are off the ground.
+
+## A leap of a big four-legged animal (`vault.gd` the rules, `bound.gd` the drawing)
+
+What the studies on dogs, cats and cheetahs agree on, and what made ours read as one:
+- It is one more stride of the gallop. The hind feet come down almost together, close under a back that has rounded; nobody stops to jump.
+- The speed is given while the hind feet stand, in 4 to 5 ticks. After that nothing adds to it: one speed on, one pull down. A leap that is
+  drawn along an arc of fixed length floats when it is short and is pulled by wires when it is long.
+- At the push the hind leg is one line: trunk 20 to 35 degrees up, hock opened (`hock`), feet well behind the hips. The arms hang from lifted
+  shoulders and only then reach out.
+- The trunk tips over on the way, so the hands come down first. Elbows and breast sink (`dip`, started with the speed it really fell at), the
+  hind feet land close behind the hands, and they push next: `hands_over` gives the gallop its phase from there.
+- Faster and longer is flatter. Heavier is a longer gathering, a deeper landing, not a slower fall.
+
+Dials: `Vault.WAYS` (ticks of gathering, speeds, fall, `short`: where it comes down before its prey), `Bound.KEYS` (poses on 0 to 30),
+`Bound.TAKES` (how hard the landing is). Aim is settled when the feet leave the ground; only the ground lets it turn. It bites when claws or jaws
+reach, in the air or on the run after it.
+
+Over things (`Vault.measures`, `_flies_to`; the attack: `_reaches`): while it gathers it flies the arc ahead of time, ends of the body included, and
+takes the least height, then the least slowing, that gets over. On open ground nothing changes. Too near for an arc it goes straight up along the
+stone and presses on over the edge (`PRESSES`), only while the stick is held that way. `tips`: nose up on the way up, rump up on the way down.
+
+What went wrong:
+- Low and flat, the approved B got over no wall of 0.9 m from any distance, and no film on open ground showed it: run `hurdle_audit`.
+- Stone it ran against threw its speed back, and it leapt backwards at full height. The way is where it faces (`_onward`), not `vel`, once they differ.
+- A shorter gathering made the head drop 0.3 m in one tick. A gathering of 5 ticks has room for a dip of 8 cm, no more, and its limbs need all of it
+  to leave where they were. `transition_audit --who=wolf --from=run,turn,stop --to=jump --every=2` finds it; a gallop at a steady pace does not.
+- At prey up a steep slope the ground came up under it while it still rose; the landing asked only while it fell, so it went 15 m past. Whoever is
+  higher than `HIGHEST` can carry it is not reached.
+- The pose stood still for two ticks as it left the ground: the push is quick, the air slow. The stretch follows the push at once (`pow` in `Bound.draw`).
+- Hands that hang from the wrist (over 40 degrees) in the air look dead. They trail a little, then open.
+- The attack ended by its own clock (31 ticks) in the middle of a long leap, and no landing could bite. Whoever moves a body for a variable
+  time must keep `action_len` ahead of it.
+- A dummy that stands still hides all of that: `leap_audit` on the real map, with the dead that walk, showed 4 bites in 100.
+- A leg stretched out behind bends its knee up if its pole points forward: `belly` turns the pole with the hips.
+- A fork's side and an arm's roll taken from the ground flip when the trunk goes past level: take them from the chest and the hinge (`_loose`).
+
 ## Check
 
 ```
@@ -52,3 +90,9 @@ To beat, or not to lose (2026-12-28, 16 moments of the step each): shins never i
 (135 degrees at a gallop); limbs inside each other in `turning` 5 limb-ticks man, 6 wolf; a standing foot turned at most 92 degrees in a half turn at a run.
 Four moments of the step are too few: they missed crossings of 9 cm.
 A part measured in the body's own space seems to jump when the root turns first: measure turns in the world.
+- `res://tests/vault_audit.tscn -- [--leap=a] [--kinds=hop,leap] [--log=hop:0]`: worst turn of each part in a tick, feet that slide while they
+  stand, claws or jaws to the prey at the bite, snout inside it, and how far the fall is from a true one (0.0).
+- `res://tests/hurdle_audit.tscn -- [--only=wall] [--each=12] [--leap=old]`: walls, blocks, ledges up and down from 12 distances. All 12 but the 3 m wall.
+  Claws and feet brush stone by up to 20 cm at walls of 1.2 to 1.8 m, as with the old leap.
+- `move_film --play=hop --stone=1.2,8.6[,half depth]` puts a wall in its way.
+- `leap_audit` also takes `--leap=`; `move_film` has `hop`, `leap`, `leap_run`, and `--every=3 --from= --to=` for quick stills.

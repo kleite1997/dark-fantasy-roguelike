@@ -118,6 +118,12 @@ func _cost(poses: Array, by: Vector4) -> float:
 	return deep
 
 
+## These have their own way there.
+func leave(keys: Array) -> void:
+	for key: String in keys:
+		_gap.erase(key)
+
+
 ## One tick on, laid over `p`.
 func tick(p: Dictionary) -> void:
 	if left <= 0.0:

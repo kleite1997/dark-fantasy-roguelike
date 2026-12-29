@@ -2,7 +2,7 @@ extends Node3D
 ## One body doing what it is told by the real rules and drawn by the real view, seen at once from the front, the side and behind of where
 ## it set off. The same commands on the same ticks for any version of the game, so two versions can be laid one under the other.
 ##   xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/move_film.tscn -- --play=run_180 --out=/abs/dir [--bones] [--fx] [--wolf]
-##       [--wide=480] [--rows=540] [--from=30]
+##       [--wide=480] [--rows=540] [--every=3] [--from=40] [--to=90]
 ## Without effects unless `--fx`. One picture a tick; `list.txt` says what he was told.
 
 const OF: Dictionary = {      # ticks, how hard the stick is pushed, degrees to the left of where he set off; then a press
@@ -16,6 +16,7 @@ const OF: Dictionary = {      # ticks, how hard the stick is pushed, degrees to 
 	"blows": [[8, 0.0, 0], [17, 0.0, 0, "light"], [17, 0.0, 0, "light"], [40, 0.0, 0, "light"], [62, 0.0, 0, "heavy"]],
 	"run_blow": [[34, 1.0, 0], [16, 1.0, 0, "light"], [16, 1.0, 0, "light"], [44, 0.0, 0]],
 	"art": [[8, 0.0, 0], [110, 0.0, 0, "art1"]],
+	"hop": [[44, 1.0, 0], [100, 1.0, 0, "jump"]],      # over nothing, at a gallop, and on
 	"leap": [[20, 0.0, 0], [90, 0.0, 0, "heavy"]],
 	"leap_run": [[34, 1.0, 0], [33, 1.0, 0, "heavy"], [46, 1.0, 75]]}
 
@@ -25,11 +26,12 @@ var wins: Array[SubViewport] = []
 var cams: Array[Camera3D] = []
 var lines: ImmediateMesh
 var husk: MeshInstance3D
+const HURDLE := preload("res://tests/hurdle_audit.gd")
 
 
 func _ready() -> void:
 	var name_ := Args.get_value("play", "run")
-	var beast := name_.begins_with("leap") or Args.has("wolf")
+	var beast := name_ in ["leap", "leap_run", "hop"] or Args.has("wolf")
 	sim = ArtsTest._with(&"abyssal_fury" if beast else &"headsmans_reap")
 	sim.set_hour("night" if beast else "day")
 	sim.become(beast)
@@ -69,6 +71,18 @@ func _ready() -> void:
 	husk.material_override = clay
 	husk.visible = foe != null and not Args.has("fx")
 	add_child(husk)
+	if Args.has("stone"):      # --stone=1.2,9.5: a wall of that height, so many metres on from where it starts
+		var asks := Args.get_value("stone").split_floats(",")
+		var at := sim.pos + Vector3.FORWARD * asks[1]
+		var half := asks[2] if asks.size() > 2 else 0.25
+		HURDLE._stone(sim.vale(), at + Vector3.FORWARD * half, Vector2(3.0, half), sim.pos.y + asks[0])
+		var block := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(6.0, asks[0], half * 2.0)
+		block.mesh = box
+		block.material_override = clay
+		block.position = at + Vector3(0, asks[0] * 0.5, -half)
+		add_child(block)
 	if Args.has("bones"):
 		var drawn := MeshInstance3D.new()
 		lines = ImmediateMesh.new()
@@ -92,13 +106,16 @@ func _ready() -> void:
 			var a := deg_to_rad(float(part[2]))
 			var press: Array = [{"do": part[3]}] if part.size() > 3 and t == 0 else []
 			_step(Vector2(-sin(a), cos(a)) * float(part[1]), press, cam, foe)
-			heart = heart.lerp(sim.pos * Vector3(1, 0, 1) + Vector3(0, sim.terrain.floor_at(sim.pos, sim.pos.y, 0.6) + (0.95 if beast else 1.05), 0), 0.35 if beast else 0.22)
+			heart = heart.lerp(sim.pos * Vector3(1, 0, 1) + Vector3(0, sim.terrain.floor_at(sim.pos, sim.pos.y, 0.6) + (0.95 if beast else 1.05) + 0.55 * maxf(0.0, sim.pos.y - sim.terrain.floor_at(sim.pos, sim.pos.y, 0.6)), 0), 0.35 if beast else 0.22)
 			if lines != null:
 				_bones()
 			for i: int in 3:
 				var way: Vector3 = [Vector3(0.12, 0.12, -1), Vector3(1, 0.08, 0.02), Vector3(-0.12, 0.16, 1)][i]
 				cams[i].global_position = heart + way.normalized() * float(Args.get_value("far", "7.0" if beast else "5.2"))
 				cams[i].look_at(heart)
+			if n % int(Args.get_value("every", "1")) != 0 or n < int(Args.get_value("from", "0")) or n > int(Args.get_value("to", "99999")):      # only a look at it
+				n += 1
+				continue
 			await RenderingServer.frame_post_draw
 			var sheet := Image.create(size.x * 3, size.y, false, Image.FORMAT_RGB8)
 			for i: int in 3:

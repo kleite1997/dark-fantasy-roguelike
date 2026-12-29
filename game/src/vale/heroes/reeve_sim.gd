@@ -45,6 +45,7 @@ var _stride: float = 1.0            # how much longer the step of this blow is, 
 var _strode: int = 0
 var _reaped: Dictionary = {}       # who has had this heavy blow already
 var forked: bool = false           # this blow of the wolf's is the fork's
+var vault: Vault = Vault.chosen()  # another way to leap, being tried; null: as before
 var _goal: Vector3 = Vector3.INF   # where he staggers to while he changes
 var _look: int = 0
 
@@ -59,6 +60,8 @@ func become(p_beast: bool) -> void:
 
 func _fill() -> void:
 	super()
+	if vault != null:
+		vault.stop()
 	sheathed = false
 	forked = false
 	combo = 0
@@ -164,6 +167,106 @@ func _short() -> float:
 ## It goes at them, not over them.
 func _arc(k: float) -> float:
 	return Pounce.HIGH * 4.0 * k * (1.0 - k)
+
+
+func _by_itself() -> bool:
+	return vault != null and action == "leap"
+
+
+func _command(c: Dictionary) -> void:
+	if c.get("do", "") == "jump" and vault != null and beast and turn_t == 0 and action != "leap":
+		if _can_vault():
+			vault.begin(vel)
+			return
+		if vault.busy() or not on_ground:      # too early: it goes as soon as it is down
+			vault.asked = Vault.ASKED
+			return
+	super(c)
+
+
+## On its four legs, on the ground, and nothing else in hand. From a landing it goes straight into the next one.
+func _can_vault() -> bool:
+	return on_ground and action == "" and dash_t == 0 and vel.slide(Vector3.UP).length() > GALLOPS and (not vault.busy() or vault.s >= 2.0)
+
+
+func _move(stick: Vector2) -> void:
+	if vault == null or not beast or turn_t > 0:
+		super(stick)
+		return
+	vault.asked = maxi(0, vault.asked - 1)
+	if vault.asked > 0 and on_ground and (not vault.busy() or vault.s >= 2.0):
+		vault.asked = 0
+		if _can_vault():
+			vault.begin(vel)
+		else:
+			_jump_want = 2
+	if action == "leap":
+		if action_t == 0:
+			vault.begin(vel)
+		var was := [pos, vel, on_ground]
+		vel = Vector3.ZERO
+		super(Vector2.ZERO)      # for all that is counted there; it moves nobody
+		pos = was[0]
+		vel = was[1]
+		on_ground = was[2]
+		vault.leaps(self, stick)
+		facing = action_face
+		return
+	if vault.busy() and (action != "" or dash_t > 0):
+		vault.stop()
+	if not vault.busy():
+		super(stick)
+		return
+	var p: Dictionary = rules["player"]
+	var usual := [p["jump"], p["gravity"], p["accel_air"]]
+	var held := facing
+	if vault.s < 1.0:
+		vault.measures(vale(), pos, _onward(), float(p["radius"]), _length())
+	if vault.gathers():
+		_jump_want = 2
+		_coyote = 2
+	if vault.s < 2.0:
+		p["jump"] = vault.rises
+		p["gravity"] = vault.own["falls"]
+		p["accel_air"] = 0.004
+	var fell := vel.y
+	super(stick)
+	p["jump"] = usual[0]
+	p["gravity"] = usual[1]
+	p["accel_air"] = usual[2]
+	var flat := vel.slide(Vector3.UP)
+	if vault.s < 1.0:
+		flat = _onward() * vault.runs()
+		vault.go = flat.normalized() * vault._on * float(vault.own["gains"]) * vault.slows
+		vel = Vector3(flat.x, vel.y, flat.z)
+		if not on_ground:
+			vault.off(vel)
+			events.append({"e": "sprung", "pos": pos, "dir": facing})
+	elif vault.s < 2.0:
+		facing = held
+		if on_ground:
+			vault.touches(fell, flat.length())
+		else:
+			if flat.length() < Vault.PRESSES and stick_to_world(stick).dot(facing) > 0.5:
+				vel = facing * Vault.PRESSES + Vector3.UP * vel.y
+			vault.falls(vel.y, pos.y - _under(pos + flat / 60.0 * vault.left))
+	else:
+		vault.settles()
+
+
+## The way it is going, or would be: stone it runs up against can throw its speed back, and it must never leap backwards off a wall.
+func _onward() -> Vector3:
+	var flat := vel.slide(Vector3.UP)
+	return flat.normalized() if flat.dot(facing) > 0.5 else facing
+
+
+func _tips(end: float) -> float:
+	return Vault.tips(end, vault.s - 1.0) if vault != null and vault.flies() else 0.0
+
+
+## The floor it will come down on, as far as it can be told from here.
+func _under(at: Vector3) -> float:
+	return terrain.floor_at(Vector3(at.x, pos.y, at.z), pos.y, 0.2)
 
 
 func _own() -> Array:

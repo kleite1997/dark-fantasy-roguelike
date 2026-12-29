@@ -530,14 +530,25 @@ func _step_clear() -> void:
 	var body := float(rules["player"]["radius"]) - 0.03   # as wide as he walks: a crack that took him in and did not let him go again swallowed him for good
 	if not vale().fits(pos, body, float(rules["player"]["step_up"])):
 		pos = vale().push_out(pos, float(rules["player"]["radius"]), float(rules["player"]["step_up"]), false)
-		if not vale().fits(pos, body, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5 and absf(terrain.floor_at(_sound, _sound.y, 0.1) - _sound.y) < 0.12:   # fallen into a crack too narrow for him: he stays on its lip, if there is ground on it
+		if not vale().fits(pos, body, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5:   # fallen into a crack too narrow for him: he stays on its lip
 			pos = _sound
 			vel.y = 0.0
 			on_ground = true
+			if absf(terrain.floor_at(_sound, _sound.y, 0.1) - _sound.y) > 0.12:   # with nothing under it he slides off to the side, a little each tick: nobody should see him jump there
+				var off := _nearest_free(_sound, body) - _sound
+				var aside := _sound + Vector3(off.x, 0, off.z).limit_length(0.1)
+				if vale().fits(aside, body, float(rules["player"]["step_up"])):
+					pos = aside
+					_sound = pos
 			return
 		if not vale().fits(pos, body, float(rules["player"]["step_up"])):
 			pos = _nearest_free(pos, body)
 	_sound = pos
+
+
+## Metres that end of him is higher than his middle now.
+func _tips(_end: float) -> float:
+	return 0.0
 
 
 ## Somewhere close by where he fits, for when he is in stone and nobody knows how he came there: an old save, for one.
@@ -555,8 +566,9 @@ func _nearest_free(p: Vector3, body: float) -> Vector3:
 func _make_room(step: float) -> void:
 	for part: Vector2 in _length():
 		var end := pos + facing * part.x
-		var free := vale().push_out(end, part.y, step, false)
-		if not vale().fits(free, part.y - 0.02, step):   # a crack too narrow for that end: back the way it came
+		var under := step + _tips(part.x)
+		var free := vale().push_out(end, part.y, under, false)
+		if not vale().fits(free, part.y - 0.02, under):   # a crack too narrow for that end: back the way it came
 			free = end - facing * signf(part.x) * 0.25
 		if not free.is_equal_approx(end):
 			var by := (free - end).limit_length(0.03 if turn_t > 0 else 0.09 if action != "" else 0.25)   # while his body changes, nobody should see him slide
