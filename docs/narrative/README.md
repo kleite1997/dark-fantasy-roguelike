@@ -3,7 +3,8 @@
 VAELORN is a story about people who tried to defeat death and ended up forgetting what being alive means.
 
 This is the official English version. The Portuguese reference version is a Claude Doc:
-https://claude.ai/artifact/UHVM2T9PUXbAAb9aTqEa9F. If anything disagrees, that is a bug, and this
+https://claude.ai/artifact/UHVM2T9PUXbAAb9aTqEa9F (prologue script:
+https://claude.ai/artifact/NtfLkbg6NpBNfkx81NJ7bS). If anything disagrees, that is a bug, and this
 order wins: `timeline.source.csv` (Keanu's original, in Portuguese), his decisions of 2026-12-29, then this folder. Owner: `narrative-architect`. Auditor: `red-team`.
 
 ## How sure each fact is
