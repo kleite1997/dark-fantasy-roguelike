@@ -207,7 +207,10 @@ func _roll() -> void:
 		return
 	iframes = maxi(iframes, 2)
 	var slow := around(pos + action_face * 0.8, 1.9).any(func(f: Foe) -> bool: return f.mass > 2.0)
+	var was := pos
 	_carry_him(action_face * ROAD / (WHEEL.z - WHEEL.y + 1) * (0.35 if slow else 1.0))
+	if slow and around(pos, 2.0).any(func(f: Foe) -> bool: return f.mass > 2.0 and _flat(f.pos, pos) < minf(f.radius + 0.40, _flat(f.pos, was))):
+		pos = was   # it turns against the heavy one, not inside him
 	var reach := (1.7 + 0.5 * heat) * _reach()
 	for f: Foe in struck(pos, reach + 1.6):
 		if action_t - int(_sawn.get(f.id, -99)) < 9 or not _saws(f, reach):

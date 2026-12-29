@@ -223,3 +223,12 @@ static func _audited(check: Callable) -> void:   # what the audit of 2026-12-29 
 		ArtsTest._go(sim, 46, {1: "third"})
 		cut.append(f.hp < hp)
 	check.call("iron: the wheel cuts whom its claws pass, and nobody further off %s" % [cut], cut == [true, false])
+	var big := ArtsTest._with(&"abyssal_fury")
+	var stands := ArtsTest._dummy(big, 1.7, 0.0, "bearer")
+	var at := stands.pos
+	var nearest := 9.0
+	for i: int in 60:
+		stands.pos = at
+		big.step(Vector2.ZERO, [{"do": "third"}] if i == 1 else [])
+		nearest = minf(nearest, big._flat(at, big.pos))
+	check.call("iron: the wheel turns against a heavy one, not inside him (%.2f m from his middle)" % nearest, nearest > stands.radius + 0.3)
