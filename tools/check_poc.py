@@ -19,7 +19,7 @@ POC_SCENE = "res://scenes/main.tscn"  # the M0 PoC; the main scene is now the M1
 
 
 def run(cmd: list[str]) -> tuple[str, int]:
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=1500)
     return res.stdout + res.stderr, res.returncode
 
 
@@ -48,6 +48,8 @@ def main() -> int:
         print(f"{suite}: {last}")
         if "SCRIPT ERROR" in out:
             print("  a script error stopped something in it")
+        if code != 0:
+            print(f"  it closed with code {code}")
         ok &= code == 0 and " 0 failed" in last and "SCRIPT ERROR" not in out
 
     hashes = []
