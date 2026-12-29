@@ -37,6 +37,31 @@ Fold to tick 5, off at 7, low (0.42 m), hands down at 17 on the tick it hits, ba
 `prone` hands over: standing it gets up from its hands, running it gallops on. Never end it on `"all": true`: that is the sudden change from flat to upright.
 Crouched, the back must stay flat over the knees or the thighs go through the chest.
 
+Keanu did not approve this leap (2026-12-29). Three others wait for his choice, `--leap=a|b|c`; without the flag the game leaps as above.
+
+## A leap of a big four-legged animal (`vault.gd` the rules, `bound.gd` the drawing)
+
+What the studies on dogs, cats and cheetahs agree on, and what made ours read as one:
+- It is one more stride of the gallop. The hind feet come down almost together, close under a back that has rounded; nobody stops to jump.
+- The speed is given while the hind feet stand, in 4 to 5 ticks. After that nothing adds to it: one speed on, one pull down. A leap that is
+  drawn along an arc of fixed length floats when it is short and is pulled by wires when it is long.
+- At the push the hind leg is one line: trunk 20 to 35 degrees up, hock opened (`hock`), feet well behind the hips. The arms hang from lifted
+  shoulders and only then reach out.
+- The trunk tips over on the way, so the hands come down first. Elbows and breast sink (`dip`, started with the speed it really fell at), the
+  hind feet land close behind the hands, and they push next: `hands_over` gives the gallop its phase from there.
+- Faster and longer is flatter. Heavier is a longer gathering, a deeper landing, not a slower fall.
+
+Dials: `Vault.WAYS` (ticks of gathering, speeds, fall, `short`: where it comes down before its prey), `Bound.KEYS` (poses on 0 to 30),
+`Bound.TAKES` (how hard the landing is). Aim is settled when the feet leave the ground; only the ground lets it turn. It bites when claws or jaws
+reach, in the air or on the run after it.
+
+What went wrong:
+- The attack ended by its own clock (31 ticks) in the middle of a long leap, and no landing could bite. Whoever moves a body for a variable
+  time must keep `action_len` ahead of it.
+- A dummy that stands still hides all of that: `leap_audit` on the real map, with the dead that walk, showed 4 bites in 100.
+- A leg stretched out behind bends its knee up if its pole points forward: `belly` turns the pole with the hips.
+- A fork's side and an arm's roll taken from the ground flip when the trunk goes past level: take them from the chest and the hinge (`_loose`).
+
 ## Check
 
 ```
@@ -52,3 +77,6 @@ To beat, or not to lose (2026-12-28, 16 moments of the step each): shins never i
 (135 degrees at a gallop); limbs inside each other in `turning` 5 limb-ticks man, 6 wolf; a standing foot turned at most 92 degrees in a half turn at a run.
 Four moments of the step are too few: they missed crossings of 9 cm.
 A part measured in the body's own space seems to jump when the root turns first: measure turns in the world.
+- `res://tests/vault_audit.tscn -- [--leap=a] [--kinds=hop,leap] [--log=hop:0]`: worst turn of each part in a tick, feet that slide while they
+  stand, claws or jaws to the prey at the bite, snout inside it, and how far the fall is from a true one (0.0).
+- `leap_audit` also takes `--leap=`; `move_film` has `hop`, `leap`, `leap_run`, and `--every=3 --from= --to=` for quick stills.
