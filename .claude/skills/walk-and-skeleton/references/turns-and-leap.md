@@ -96,3 +96,7 @@ A part measured in the body's own space seems to jump when the root turns first:
   Claws and feet brush stone by up to 20 cm at walls of 1.2 to 1.8 m, as with the old leap.
 - `move_film --play=hop --stone=1.2,8.6[,half depth]` puts a wall in its way.
 - `leap_audit` also takes `--leap=`; `move_film` has `hop`, `leap`, `leap_run`, and `--every=3 --from= --to=` for quick stills.
+- A blow thrown out of the gallop must stay low. `RAKE` used to stand the wolf up within 2 ticks (chest nearly level at the hips, raised hand at 1.80 m):
+  head up 0.6 m, right forearm 0.34 m in one tick. A longer blend cannot mend that, the blow lands on tick 5: the wind-up key itself has to lie between
+  the gallop and the bite. Keep where the hand is on the tick it lands (z about 1.08), and give the hand a key halfway through the stroke.
+- A leap that is only being gathered must die with the action: a wound changes `action`, but the vault carries on unless `ReeveSim._move` stops it.
