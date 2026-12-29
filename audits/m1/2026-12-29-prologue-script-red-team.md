@@ -1,0 +1,73 @@
+# Audit: prologue script, The Broken Second, pillar 5 (T2, light T3 on the pillar)
+
+- **Target:** `docs/narrative/prologue-script.md`, `prologue.md`, `canon/laws.md` ("The Broken Second"), `gameplay-links.md`, `docs/decisions/0023-choices-change-the-world.md`, `PILLARS.md`
+- **Author of the work:** the narrative writer's session, 2026-12-29 (taken from the brief; git history was not available to confirm it)
+- **Reviewer:** red-team
+- **Lenses:** narrative, player experience, design, creative (originality)
+- **Checked against:** all of `docs/narrative/` except `timeline.source.csv`; `VISION.md`; `.claude/rules/narrative.md`; the earlier bible audit
+- **Not checked:** IN GAME claims (the Vale build is not in this checkout, so map, relic, ultimate and clock behaviour are unverified); the Portuguese version. Nothing was played: every statement about play is reasoning from the text. Originality notes are from general knowledge, with no search made.
+
+**Verdict: pass with fixes.** 0 critical, 7 high, 12 medium, 6 low. All open. The encounter with Vester works. What fails is what happens around it when the player does not follow the script, and one rule about the held second. Fix the high ones before building.
+
+Paths are relative to `docs/narrative/`.
+
+## High
+
+| # | File and passage | Problem | Smallest fix |
+| --- | --- | --- | --- |
+| P01 | `prologue-script.md` 6: "Walks away... The next beat finds the player wherever they are"; 7: "The nave is the player's"; `prologue.md`: "night until the nave is won" | Soft lock. The fight is in the nave, the clock waits for the nave, and the player may be in the Orchard. Night never ends. The same hole exists before the steps (the day is held, so the whole Vale can be explored in endless late day) and after dawn (leave without ringing the bell: no release, and C20 never happens). The script frees the clock at beat 10, `prologue.md` "from the bell on" | Say where the player can go. Until the bell answers, the roads out of the chapel ground are closed by something visible. If that is not wanted: leaving the nave at night makes Vester hold it alone, and dawn comes anyway. Pick one release point for the clock |
+| P02 | 8: "What do I write?", then "You may go in now. Your watch has vouched for you"; Rules: "Any line can be walked away from" | No result for someone who does not answer, and going in comes after the answer. Soft lock or undefined state. "Vouched for you" is also said to a player who has just answered "A beast. Keep away from it" | Fourth row: no answer, the line stays blank and can be filled later. The door opens at dawn in every case. After "a beast": "You may go in now. The floor vouches for you." |
+| P03 | 8, table: after "a beast" he "does not make room until the entry is corrected"; 10: "sits down, and leaves room beside him" | Direct contradiction in the last image of the prologue, the one place where every player could see the result of the decision | Make beat 10 the proof: room, no room with the spear upright, or the book open beside him, according to the answer |
+| P04 | 8, the decision; `PILLARS.md` 5: "A lasting change after a decision that testers notice unprompted and trace back to it" | It does not pass the pillar's own test. (a) Outside beat 10, the change is seen only by someone who returns to Vester, for two of the answers at night. (b) Vester marks the answers: "Good. That was my feeling too" against "It does not read well". There is one right answer, given by the character the player likes. (c) The honest wary answer costs the seat until "after the Cloister" (D5). That is a punishment for a D0 answer, and `endings.md` reads the Wolf's ties from those he "has taken to sitting beside", Vester by name | P03 fixes (a). Give each answer an equal reply ("I'll put that down") and something of its own that the others lack. Allow the correction from the next dawn. After "a beast" the Wolf may still sit; Vester is only formal |
+| P05 | 10: "say to him: *Your watch is seen...*", then to Vester: "it has to come from the watch that follows. When the other one has learned to say it, I'll go"; `canon/enemies.md`: the words "end his watch" at the Keep | Vester teaches Aurel words, then says they do not work when Aurel says them. A player concludes that the Keep cannot be relieved by the man, or that Vester is lying. Two guards sworn the same day follow two rules. It also promises that the Wolf will speak, which no file decides | Give Vester a reason that is only his: "No. That was well said. But who has the door, if I go? Ask me when there is somebody." It also gives the Wolf's later watch a purpose |
+| P06 | 9: "If not: 'She is dead. I carry a paper of hers.'"; `prologue.md`: "So the refusal is established on D0 either way" | Untrue for whoever skips the papers. They never hear that Iria refused, nor who she was to him. That is the approved D0 fact, and the bell's refusal loses its human half | Always say "They offered her an anchor. She said no." Only the last sentence varies: "I have it in writing", or the paper is marked |
+| P07 | `canon/laws.md`: "What is held spends no duration", "Holding is **not a transfer**... nothing is lost", "what Oren wants for the whole world" | The largest loophole. Holding is a way to keep someone from dying with no donor and no loss, which is the thing L1 and L4 say cannot exist. Oren owns the matrix. A player asks why he does not hold the dying, or hold Sarn until everyone has been asked. "It needs the matrix" answers only for 268 PB; "they come back to exactly what was about to happen" does not answer a request for time | One line: "Holding only lasts while the two who hold live through every moment of it in full, and it cannot be fed from outside. One body can do it for about a breath and a few metres; after that the bond itself would break. So it can keep nobody." |
+
+## Medium
+
+| # | File and passage | Problem | Smallest fix |
+| --- | --- | --- | --- |
+| P08 | `laws.md`: "For one second", "Outside the radius the world goes on", against "a body that has lived a long moment in no time" and "The held do not gain a second or lose one" | Two clocks. If the world goes on, it was not "no time", and the held come out one second behind it | "Outside, one second passes. The held miss it. The two inside live many, and spend their own for each." |
+| P09 | `laws.md`: "Each stroke is really made and leaves its impression", "neither lives that second nor answers it", "When it ends, the strokes happen to them" | A thing that is held cannot change, yet it is struck. The text does not say where the stroke is in between | "The stroke is complete; the body that receives it is not there yet. It meets the impression when it starts again." |
+| P10 | `laws.md`, whole section: "holds everything within a few metres"; script: Vester's blow "is turned aside" every time | Nothing about Wardens, Oren, allies, a bell inside the radius, or the moment of dusk or death. Vester is the first case: held, he cannot parry, so the ultimate breaks the scene of the player who attacks him | Short list: it holds bosses too, for the same second; people who are not enemies are held and not struck; it does not delay death or dusk. In the prologue the ultimate and the day change are not available before the bell |
+| P11 | `laws.md`: "both of them wanting one thing"; `canon/aurel.md`: "everything between the two of them begins on D0"; `gameplay-links.md`: Convergence is a skill to be earned | If the ultimate is available from the first hours, the deepest agreement between them comes before they have met. The arc has nowhere to go | State the earliest point it can be learned, or "at first they want only the same enemy gone; that is enough" |
+| P12 | `laws.md`: paid "out of what they already hold", "no donor is named here"; `canon/wolf.md`: "The duration he needs comes from the network" | What the Wolf holds was levied. The section reads as if this were free of donors | Add "what the Wolf holds was taken before; nothing new is taken" |
+| P13 | Script 5: death returns to "the small bell in the nave"; 7: "back to the step"; `laws.md`: "the last bell where he rested", and "The chapel's bell... can still mark the place"; `prologue.md`: "to Pilgrim's Rest before the salute" | Three rules. The player has not rested in the nave, and a step is not a bell. The laws also know one chapel bell, the script has two. Resting at the small bell during beats 5 to 7, which calls the dead up again, is not covered in the script | The small bell in the nave takes his place when he passes it at dusk; every death from beat 5 returns there, within sight of the step. No rest until dawn. Name both bells in `laws.md` and correct `prologue.md` |
+| P14 | 4 and 6, "Strikes him"; "Vester repeats nothing unless asked"; "Comes near: The Wolf sits" | A player who only attacks has one line per beat and no stated way forward: when does the sun set, when does something knock? "Comes near" and "strikes him" are the same approach, so the Wolf may sit down in the middle of an attack | Beat 4 ends after a few seconds at the door whatever is done, beat 6 likewise. After the first line Vester parries in silence. Sitting is a button, or standing still beside him |
+| P15 | "Hidden: the loft" | Not a secret of the prologue as written. The Wolf is never inside the great door before it ends, and the script does not say how the arch opens. The man "sees" a carving that is "turned to the wall" | The man can open it: one stone is loose and has fresh scratches, and turning it shows the wave. The Wolf's reading is for a later night |
+| P16 | 7: "the **gravestone bearer**... This is the fight of the prologue", "Careful of the candles" | The miniboss has an entrance and an exit, and no fight. It is a common Vale enemy, met by someone who has had the Wolf for two minutes. The one line about it hints at a rule that does not exist | Three lines: what it does that a Husk does not, what the Wolf must learn to beat it, what Vester's door changes. Either candles answer to the player (put one out and Vester relights it) or cut "careful" |
+| P17 | 6 and 7: the Wolf sits on a step lit by candles, and Vester sets another there; `canon/wolf.md`: "Keeps away from candles but not from fire" | It spends a D5 clue by showing the opposite in the first scene | Fire baskets on his side, candles on Vester's. The Wolf sits on the far side of Vester. Then it is a clue |
+| P18 | 9: "Far away, the other bells stop for a moment"; `prologue.md`: "It answers, once, only here"; C20 "fails locally" | Contradiction, and a D1 truth shown early (the Bridge test is a far bell falling quiet). It also makes Iria's bell command the network | Cut the sentence. The felt low note is enough |
+| P19 | `prologue.md`: "sent to mend a bell"; script 1: "Bring me its record of anomalies"; 9: "It is not cracked", "It isn't a fault. She built it to refuse. Every day it was asked for more. Then it said no." | The second revelation has no first belief to overturn: nobody has said that the bell is broken, and whoever skips the letter has no mission at all. Then Aurel explains the inscription the player has just read, in four sentences | At the door, for everyone: "I'm here about the bell. It's broken." In the tower keep: "It isn't broken. It said no." The Bridge line stays |
+
+## Low
+
+| # | File and passage | Problem | Fix |
+| --- | --- | --- | --- |
+| P20 | 6, 8, 10: "The night watch", "*Your watch is seen*" | Oath, guards at a post for life, a wolf and a set phrase that ends the watch: many players will think of the Night's Watch and "now his watch is ended". The scene itself is different and has its own image, the broom | Keep the scene. Never "Night's Watch", "watch is ended" or an oath recited. Let the relief phrase lean on the broom or the door: "The door is kept. Go and lie down." |
+| P21 | `laws.md`, `gameplay-links.md` phases 1 to 5 | Frozen enemies whose wounds all land at once is a known signature (Vergil in Devil May Cry, The World in JoJo). The feel is Keanu's decision and is not challenged | Keep what is only ours in front: two bodies, the shaking, the stopped bell. Avoid a sheathed blade and lines crossing the screen as the trigger |
+| P22 | `gameplay-links.md`: "The first sound to go is the network's distant bells"; `laws.md`: "Outside the radius the world goes on" | A distant bell is outside the radius | "The air around him is held too, so no sound reaches him" |
+| P23 | 9: "That is Iria's hand"; `canon/iria.md`: she cut the ring "at the foundry, where Aurel held the lamp" | He finds as news something he watched being made | "I held the lamp for this." It is also warmer and shorter |
+| P24 | 10: "The gate has three of us on it. It will let you by if two stand down" | A rule read aloud, and "of us" lets a player count Vester as one of the three | "There are three like me on that gate. It opens for two." |
+| P25 | The loft: "strokes, in fives, for years" | Stock prison image. The drawings that wear down to an oval are the original part | Start with the drawings |
+
+## Leaks of D1 to D5
+
+D5 (who made the Wolf, out of whom) is safe: Vester's salute can be read as an old man's mistake. D4 is safe, since the papers are approved for D0. D3 is touched on purpose ("the last rite") and matches `story.md`. D1 leaks only through P18.
+
+## Pillar 5 and ADR 0023 (light T3)
+
+No serious issue. The decision is Keanu's, it is recorded, and it agrees with `README.md`, `laws.md` and `gameplay-links.md`. Two loose ends, not counted above: `PILLARS.md` still says "Draft v1 (2026-12-12)" with no link to the ADR; and "permanent" is not defined for a game that `VISION.md` still describes as "Roguelike runs". Say whether a decision outlives a run. The decision to test the pillar in the prologue depends on P03 and P04.
+
+## What held up
+
+- The man kept out and the beast let in can be understood without reading a line. The broom does the work and pays off at dawn.
+- Vester's voice: courteous, out of date, funny without knowing it. "I am not allowed to stand well away" and "Then that is you, sweeping. I see." are the best lines. No sentimental speech found.
+- Oren's letter shows care and threat in the same sentences.
+- Death counts nothing. "Still here? Good." is a reply to an event, not a tally.
+- The rule that Broken Second is not a transfer is right in itself: L4 would indeed forbid giving the second back.
+
+## Author's answers (not re-checked by the reviewer)
+
+P01 to P25: text changed in `docs/narrative/`, except the "permanent versus runs" half of the pillar note, which waits on whether runs stay in the vision (Keanu).
+P21: passed to the combat work: no sheathed blade, no lines across the whole screen.

@@ -33,6 +33,12 @@ weapon, 8 clips, 4 facings, VFX; ruined-chapel set. Play: `godot --path game res
 `docs/art/art-lab-pipeline.md`. Cloud verified (tests, contact sheets, screenshots, video); PC FPS not yet.
 Next: Keanu plays it and chooses the real-art route (local open models vs illustrator).
 
+## Narrative Bible (branch `claude/project-thread-06dc1t`, 2026-12-29)
+Official English version in `docs/narrative/`, Portuguese reference in a Claude Doc (link in its README). Laws, endings and most
+decisions approved by Keanu on 2026-12-29; gap-filling is marked PROPOSED and waits for him. Audited twice by red-team
+(`audits/m1/2026-12-29-narrative-bible-red-team.md`). Nothing is in the game. Prologue script approved by Keanu, being built as an independent version
+(`docs/narrative/prologue.md`).
+
 ## Open decisions (need Keanu)
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
