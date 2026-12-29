@@ -9,7 +9,7 @@ uniform vec3 thin = vec3(2.0, 6.0, 0.0);  // from, to (metres), and what is left
 uniform vec2 her_ring = vec2(0.16, 0.36);  // of the screen height: inside it they are nearly gone, outside it whole
 uniform float her_depth = 100.0;  // the dead between the camera and Seris thin out, so she is never lost
 uniform vec2 her_spot = vec2(0.5, 0.55);
-uniform float threat = 0.0;  // how much the outline of whoever is about to strike glows, as if the coal in it were blown on
+uniform float night = 0.0;  // 1 in the dark: their edges carry more of the cold light, and whoever is about to strike has a warm one
 uniform float lit_edge = 0.16;  // how much of a light behind them catches their outline
 varying vec3 paint;
 varying float hot;
@@ -66,7 +66,8 @@ void fragment() {
 	EMISSION = paint * hot * heat * (1.0 + 1.4 * clamp(means, 0.0, 1.0)) + vec3(0.9, 0.8, 0.7) * COLOR.a * 0.7 * (1.0 - 0.6 * grime) + skin * 0.16;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * grime * (1.0 - hot);  // a cold edge: black shapes still read against black
 	EMISSION += vec3(0.05, 0.065, 0.10) * smoothstep(0.1, 1.0, rim);
-	EMISSION += vec3(1.0, 0.30, 0.07) * smoothstep(0.25, 0.9, rim) * smoothstep(0.15, 0.9, means) * threat * 0.8;
+	float edge = smoothstep(0.35, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (1.0 - hot) * night;
+	EMISSION += mix(vec3(0.045, 0.06, 0.10), vec3(0.62, 0.17, 0.04), smoothstep(0.1, 0.6, means)) * edge;
 	ROUGHNESS = 1.0;
 }
 

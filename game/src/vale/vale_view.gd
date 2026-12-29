@@ -246,8 +246,7 @@ func _draw_hour() -> void:
 	_front.light_color = (look["mist_tone"] as Color).lerp(Color(1.0, 0.93, 0.84), lerpf(0.45, 0.1, float(look["stars"])))
 	for m: ShaderMaterial in _foe_mats:
 		m.set_shader_parameter("heat", look["eyes"])
-		m.set_shader_parameter("shade", Color(0.66, 0.64, 0.72).lerp(Color(0.45, 0.47, 0.52), float(look["stars"])))   # by night he and they were one grey
-		m.set_shader_parameter("threat", lerpf(0.35, 1.0, float(look["stars"])))
+		m.set_shader_parameter("night", float(look["stars"]))
 
 
 func _draw_nails(between: float) -> void:
