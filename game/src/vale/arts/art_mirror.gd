@@ -80,6 +80,14 @@ func show_moves(poses: Array) -> void:
 	_look = Vector3.ZERO
 
 
+## Both bodies in the picture at once, only to have them ready.
+func both(on: bool) -> void:
+	for one: HeroRig in _bodies:
+		one.visible = on
+	_cam.position = Vector3(0, 1.2, 5.0)
+	render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+
+
 func sleep() -> void:
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 

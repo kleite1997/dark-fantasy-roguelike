@@ -6,6 +6,7 @@ extends RefCounted
 ## X Y RB put it on a button.
 
 const FILE: String = "res://data/vale/tree_page.json"
+const UNSEEN: int = 4
 const SKIN: Shader = preload("res://assets/shaders/art_page.gdshader")
 const IVORY: Color = Color(0.89, 0.84, 0.73)
 const FADED: Color = Color(0.60, 0.54, 0.46)
@@ -22,6 +23,7 @@ var hud: ValeHud
 var spec: Dictionary
 var chosen: StringName = &"headsmans_reap"
 var mirror: ArtMirror
+var _unseen: int = 0               # frames it is still drawn for nobody
 var _paper: ColorRect
 var _shown: StringName = &""
 var _was: Dictionary = {}           # art -> the grade it was drawn with last
@@ -139,7 +141,21 @@ func click(at: Vector2) -> bool:
 
 # --- drawing ------------------------------------------------------------------------------------------------
 
+## Its picture, its two bodies and what the card needs for them, while the place loads: the first time it opened at a bell
+## it held the game up. Drawn unseen for a few frames.
+func prepare() -> void:
+	_dress()
+	(_paper.material as ShaderMaterial).set_shader_parameter("k", 0.0)
+	mirror.both(true)
+	_unseen = UNSEEN
+
+
 func shut() -> void:
+	if _unseen > 0:
+		_unseen -= 1
+		if _unseen > 0:
+			return
+		mirror.both(false)
 	_open_t = 0.0
 	if _paper != null:
 		_paper.visible = false
@@ -164,6 +180,9 @@ func _dress() -> void:
 
 func draw(delta: float, can_learn: bool) -> void:
 	_dress()
+	if _unseen > 0:
+		_unseen = 0
+		mirror.both(false)
 	_open_t += delta
 	_paper.visible = true
 	(_paper.material as ShaderMaterial).set_shader_parameter("wide", hud.size.x / hud.size.y)

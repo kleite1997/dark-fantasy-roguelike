@@ -182,6 +182,9 @@ func _open(from_save: bool) -> void:
 	if Args.has("at"):
 		hud._help_t = 0.0
 	hud.screen = "play"
+	if hud.page == null and Args.get_value("warm") != "no":
+		hud.page = ArtPage.new(hud)
+		hud.page.prepare()
 	if Args.has("page"):   # --page=iron_verdict: the bell's page, open at that art
 		sim.phase = "rest"
 		hud.screen = "rest"
