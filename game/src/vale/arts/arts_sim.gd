@@ -793,15 +793,30 @@ func land(b: ArtBlow, f: Dead) -> void:
 	_strike(f, much, dir * b.push * by.y, "heavy" if b.weight > 1 else "light")
 	if b.lift > 0.0 and _grade() >= b.lift_grade and f.mass <= LIFTS and not f.dead:
 		_off_the_ground(f, b.lift / maxf(1.0, f.mass))
+	var ends := ends_it(b)
 	if f.mass <= b.fells_mass and not f.dead:
-		events.append({"e": "felled", "pos": f.pos, "id": f.id})
+		events.append({"e": "felled", "pos": f.pos, "id": f.id, "back": dir if ends and f.mass <= LIFTS else Vector3.ZERO})
 	_shake(f, maxf(b.poise * by.z * (b.to_winding if winding else 1.0) * (b.to_big if f.mass > 2.0 else 1.0), f.poise + 1.0 if f.mass <= b.fells_mass else 0.0))
+	if ends and f.state == "broken":   # however long they had been so: this one counts from now
+		f.state_t = 0
+	if ends and f.mass > b.fells_mass and f.state == "broken" and not f.dead:   # what is too heavy to be thrown goes down on its knees
+		events.append({"e": "felled", "pos": f.pos, "id": f.id, "back": Vector3.ZERO})
 	if beast:
 		_warm(0.10)
 	if doing.art.becomes > 0 and kit.grade(&"convergence") > 0 and both:
 		_converges(f)
 	if doing.art.id == &"echo_claw" and _grade() > 1:
 		echo += ECHOES.y
+
+
+## Whether this is the blow an ultimate was for.
+func ends_it(b: ArtBlow) -> bool:
+	return action == ART and doing.art != null and doing.art.ultimate and b == doing.art.blows[-1]
+
+
+## How long until that blow, for whoever is watching: 0 when there is none to come.
+func dreaded() -> int:
+	return maxi(0, doing.art.blows[-1].first - doing.tick) if action == ART and doing.busy() and doing.art.ultimate else 0
 
 
 ## In the air nobody strikes.
@@ -832,6 +847,8 @@ func stone_ahead() -> bool:
 
 
 func tell_blow(b: ArtBlow, which: int, now: int, first: bool) -> void:
+	if ends_it(b) and doing.tick == b.first and minds != null:   # whoever saw it and still stands gives ground
+		minds.awe(self)
 	events.append({"e": "art_blow", "id": doing.art.id, "blow": b, "which": which, "pos": pos, "dir": action_face, "n": now, "hit": now > 0, "first": first and now > 0, "opens": doing.tick == b.first})
 
 

@@ -8,6 +8,8 @@ const DARK: Dictionary = {&"hunters_requiem": 0.24, &"soul_devourer": 0.38, &"la
 const NEARER: float = 0.86         # the camera's distance in one: closer, never led away from the player
 const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
 
+var _lies: Dictionary = {}         # foe id -> [how far over he is, which way, how far over there is room for]
+var _dread: float = 0.0            # how much they feel an ultimate coming
 var _kneels: Dictionary = {}       # foe id -> how far down he is
 var _rings: Array[Dictionary] = []  # shocks on their way out along the ground
 
@@ -257,7 +259,10 @@ func tell(events: Array[Dictionary]) -> int:
 		if e["e"] == "art_blow":
 			hold = maxi(hold, _show_blow(e, events))
 		elif e["e"] == "felled":
-			_kneels[e["id"]] = 0.0
+			if e["back"] != Vector3.ZERO:
+				_lies[e["id"]] = [0.0, (e["back"] as Vector3).slide(Vector3.UP).normalized(), OVER]
+			else:
+				_kneels[e["id"]] = _kneels.get(e["id"], 0.0)
 		elif e["e"] == "in_time":   # the points catch the light as they come round
 			var iron := _iron()
 			stage.glance(iron[1], Vector3.UP, false)
@@ -269,6 +274,8 @@ func tell(events: Array[Dictionary]) -> int:
 ## Whoever was parried stands open: the arm that struck is thrown up again, and the body goes round after it.
 func _draw_foes(between: float) -> void:
 	super(between)
+	var coming := (sim as ArtsSim).dreaded()
+	_dread = move_toward(_dread, 1.0 if coming > 0 else 0.0, 0.03)
 	var used := {}
 	for f: HordeSim.Foe in sim.foes:
 		var mm: MultiMesh = _mobs[f.kind]
@@ -277,7 +284,11 @@ func _draw_foes(between: float) -> void:
 			continue
 		used[f.kind] = i + 1
 		var d := f as ValeSim.Dead
-		if _kneels.has(d.id):
+		if _dread > 0.0 and d.state == "hunt" and not _lies.has(d.id):
+			_shrinks(mm, i, d, between)
+		if _lies.has(d.id):
+			_thrown_down(mm, i, d)
+		elif _kneels.has(d.id):
 			_on_his_knees(mm, i, d, between)
 		if d.state != "parried":
 			continue
@@ -290,6 +301,37 @@ func _draw_foes(between: float) -> void:
 		var less := 1.0 if f.mass < 2.0 else 0.6
 		var sways := 0.05 * sin(at * 0.35)
 		mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.UP, (-0.75 + sways) * open * less) * Basis(Vector3.RIGHT, -0.32 * open * less), was.origin))
+
+
+const OVER: float = 1.40            # radians from standing to lying
+const TALL: float = 1.9             # metres he needs to lie down
+const FEELS: float = 8.0            # metres from which they feel an ultimate coming
+
+## The ones who can be afraid lean away from him while it comes, and do not hold still.
+func _shrinks(mm: MultiMesh, i: int, d: ValeSim.Dead, between: float) -> void:
+	var s := sim as ArtsSim
+	if s.minds == null or not s.minds.of(d).get("fears", false):
+		return
+	var k := _dread * (1.0 - smoothstep(FEELS * 0.6, FEELS, s._flat(d.pos, s.pos)))
+	var was := mm.get_instance_transform(i)
+	mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.RIGHT, -0.20 * k) * Basis(Vector3.UP, 0.05 * k * sin((s.t + between) * 0.9 + d.id)), was.origin + Vector3.DOWN * 0.07 * k))
+
+
+## Thrown down by the last blow of an ultimate: over backwards, the way it went, and there he lies until he has his senses back. Against
+## a wall he goes only as far over as there is room.
+func _thrown_down(mm: MultiMesh, i: int, d: ValeSim.Dead) -> void:
+	var one: Array = _lies[d.id]
+	var down := d.state == "broken"
+	if down and float(one[0]) < 1.0:
+		one[2] = minf(one[2], lerpf(0.30, OVER, (sim as ValeSim).vale().stopped_at(d.pos, d.pos + (one[1] as Vector3) * TALL)))
+	one[0] = move_toward(float(one[0]), 1.0 if down else 0.0, 0.085 if down else 0.028)
+	if not down and float(one[0]) <= 0.0:
+		_lies.erase(d.id)
+		return
+	var k: float = one[0]
+	k = k * k if down else k * k * (3.0 - 2.0 * k)      # he falls; he gets up slowly
+	var was := mm.get_instance_transform(i)
+	mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP.cross(one[1]).normalized(), float(one[2]) * k) * was.basis, was.origin + Vector3.UP * 0.16 * k))
 
 
 ## Wrenched down: he drops where he stands, holds himself up as long as he is broken, and gets back on his feet.

@@ -73,6 +73,7 @@
     "menace": {"every": 260, "ticks": 40},
     "parry": {"breath": 34, "r": 6.0, "ticks": 34},
     "fall": {"r": 7.0, "ticks": 46},
+    "awe": {"r": 9.0, "ticks": 80},
     "change": {"r": 11.0, "ticks": 110},
     "returned": {"damage": 34, "poise": 40},
     "pierce": ["guard_piercer", "bonebreaker", "judgement", "silent_execution"],
