@@ -177,7 +177,8 @@ speck there. The 3.2 s frame while loading remains. A life bar beside the camera
 
 **Regression and films (2026-12-29, brief steps 9 and 10).** What was asked, its test and its result:
 `audits/m1/2026-12-29-combat-regression.md`. Tool `tests/regress_audit.gd`: every art at every obstacle, against groups, and random keys. Fixed on
-the way: some of the dead began inside walls (both lid bearers, in the seed the game uses). Ten demo films, with and without effects
+the way: some of the dead began inside walls (both lid bearers, in the seed the game uses), and the wolf's leap could catch
+up 1.7 m in one tick behind a corner. Joint version 8653e5a, with the knights thread's impacts for shield and nails. Ten demo films, with and without effects
 (`--plain`, or `"plain"` in a reel of `arts_show.tscn`): project files, `vale/filmes_combate/`. Not done: a person playing, frames on his PC.
 
 **Enemies (2026-12-29, brief step 8).** `FoeMind` decides what they do between blows (ADR 0020, skill `enemy-combat-ai`): two blows never begin

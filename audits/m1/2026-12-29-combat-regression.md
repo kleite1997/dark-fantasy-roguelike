@@ -32,6 +32,10 @@ if that is not enough it comes down short, as it already did. Test: "held back b
 The rise is one fight at the Tower of Tongues, where the bot now stands with its back to the wall for 7 s: the camera stops at its nearest
 (2.2 m, over the shoulder) and that wall is not drawn, as designed. Looked at in a picture: the view is clear. `--tell` prints where.
 
+## And once more, on the joint version (8653e5a: the above, the impacts for shield and nails, both fixes)
+`check_poc.py`: 1065 tests, ALL CHECKS PASSED. `regress_audit`: walls 0 faults, groups 0, mess (8 fights) 0. `yard_audit`: 24 stations clean.
+`body_audit --every=3`: 6204 runs, 0 in stone. Not repeated on it: `crowd_audit`, `eye_audit`.
+
 ## Limits
 - Random keys hardly ever parry (3 in 16 fights), so parries under pressure rest on the guard suite and on `--bold`.
 - `through` is only asked where the wall has nothing to go round.
