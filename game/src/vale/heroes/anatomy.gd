@@ -28,7 +28,7 @@ const MAN: Dictionary = {"elbow": Vector2(35, 178), "back": 50.0, "wrist": 75.0,
 	"admits": ["cut_down", "cut_back", "cut_fall", "verdict", "chain", "skewer", "drive", "die_in", "die_out", "turn", "wake", "headsmans_reap", "headsmans_return", "headsmans_sentence", "guard_piercer", "iron_verdict", "guard_block", "guard_parry", "guard_reel", "riposte", "shove",
 		"predators_step", "predators_step_left", "judgement", "silent_execution", "dance_of_blades", "dance_thrust", "dance_left", "dance_right", "dance_back", "dance_end", "offensive_metamorphosis", "metamorphosis_man", "taken_back_wolf", "taken_back_man", "echo_claw"]}
 const WOLF: Dictionary = {"elbow": Vector2(28, 178), "back": 70.0, "wrist": 90.0, "knee": Vector2(35, 179), "collar": Vector4(0.060, 0.070, 0.045, 0.030), "hand": 0.19,
-	"admits": ["claw_a", "claw_b", "leap", "maul", "wheel", "reave_a", "reave_b", "reave_c", "hew", "die", "rise", "fold", "abyssal_rise", "abyssal_fall", "abyssal_fury", "beast_crouch", "beast_strike", "beast_halt", "earthbreaker", "predators_rend", "rend_bite", "hunt_rake", "bonebreaker", "offensive_metamorphosis", "metamorphosis_man", "taken_back_wolf", "taken_back_man", "human_vestige"]}
+	"admits": ["echo_claw", "claw_a", "claw_b", "leap", "maul", "wheel", "reave_a", "reave_b", "reave_c", "hew", "die", "rise", "fold", "abyssal_rise", "abyssal_fall", "abyssal_fury", "beast_crouch", "beast_strike", "beast_halt", "earthbreaker", "predators_rend", "rend_bite", "hunt_rake", "bonebreaker", "offensive_metamorphosis", "metamorphosis_man", "taken_back_wolf", "taken_back_man", "human_vestige"]}
 
 
 static func of(rig: HeroRig) -> Dictionary:

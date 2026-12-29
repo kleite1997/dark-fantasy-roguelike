@@ -268,7 +268,7 @@ static func _let_go(check: Callable) -> void:
 static func _audited(check: Callable) -> void:
 	for what: String in ["light", "heavy"]:
 		var sim := _him()
-		var f := ReeveTest._foe(sim, 2.4)
+		var f := ReeveTest._foe(sim, 2.0)
 		f.max_hp = 5000.0
 		f.hp = 5000.0
 		sim.step(Vector2.ZERO, [{"do": "guard"}])

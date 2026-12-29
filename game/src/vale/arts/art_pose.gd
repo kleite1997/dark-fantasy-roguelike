@@ -5,6 +5,7 @@ extends Keyed
 ## another one was left; the wolf's free hand can be laid on the pole.
 
 const LOWER: float = 0.46           # metres down the pole from the wolf's right hand to its left
+const BALL: Vector3 = Vector3(0, 0, 0.13)   # from the ankle
 const LETS: float = 0.86            # metres from under his hip at which a standing foot is dragged along
 
 var walks: Array = []               # [foot, tick it lifts, tick it lands, where in his own space, how high]
@@ -13,8 +14,10 @@ var heaves: Vector2 = Vector2.ZERO  # from when to when it stands there and gets
 var _down: Dictionary = {}          # hand -> where it is on the ground
 var _stood: Dictionary = {}         # foot -> where it is in the world
 var _from: Dictionary = {}          # and where it left the ground
+var _lifted: Dictionary = {}        # and where that was in his own space, for one who turns round
 var _shown: Dictionary = {}         # the same in his own space, on tick `_now`
 var _now: float = -1.0
+var _round: Basis = Basis()          # how he faced then, if he turns round
 var _high: float = 0.0              # how high he stood then
 
 
@@ -34,6 +37,8 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 	if t <= 1.0 or _stood.is_empty() or t < _now:
 		_stood = were.duplicate()
 		_from = were.duplicate()
+		_lifted.clear()
+		_round = Basis()
 	else:   # the floor goes up and down with him; what is really under each foot is put there later (Footing)
 		for limb: String in _stood:
 			_stood[limb] += Vector3.UP * (here.origin.y - _high)
@@ -43,7 +48,9 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 	_high = here.origin.y
 	_now = t
 	_shown.clear()
-	var back := here.affine_inverse()
+	var turns := _tracks.has("spin")
+	var round := here * Transform3D(Basis(Vector3.UP, deg_to_rad(float(super.at(t)["spin"])))) if turns else here   # as the body really faces
+	var back := round.affine_inverse()
 	for limb: String in _stood:
 		var at: Vector3 = _stood[limb]
 		var goes: Array = []
@@ -51,19 +58,28 @@ func stand(here: Transform3D, t: float, were: Dictionary) -> void:
 			if w[0] == limb and t > w[1] and t <= w[2]:
 				goes = w
 		if goes.is_empty():
+			if turns and _round != Basis():   # he turns on the ball of the foot, not on the heel
+				at += _round * BALL - round.basis * BALL
 			at.y = move_toward(at.y, here.origin.y, 0.05)
 			var hip := here * Vector3(0.12 if limb == "fl" else -0.12, 0, (super.at(t)["hip"] as Vector3).z)
 			var off := (at - hip).slide(Vector3.UP)
 			if off.length() > LETS:
 				at = Vector3(hip.x, at.y, hip.z) + off.limit_length(LETS)
 			_from[limb] = at
+			_lifted.erase(limb)
 		else:
 			var u := clampf((t - float(goes[1])) / (float(goes[2]) - float(goes[1])), 0.0, 1.0)
 			var k := lerpf(u, u * u * (3.0 - 2.0 * u), 0.7)
-			at = (_from[limb] as Vector3).lerp(here * (goes[3] as Vector3), k)
+			if turns:   # a foot in the air goes round with him, not across under him
+				if not _lifted.has(limb):
+					_lifted[limb] = back * (_from[limb] as Vector3)
+				at = round * (_lifted[limb] as Vector3).lerp(goes[3], k)
+			else:
+				at = (_from[limb] as Vector3).lerp(here * (goes[3] as Vector3), k)
 			at.y += float(goes[4] if goes.size() > 4 else 0.08) * sin(PI * pow(u, 0.8))
 		_stood[limb] = at
 		_shown[limb] = back * at
+	_round = round.basis
 	var keyed := super.at(t)
 	for w: Array in leans:   # a hand that carries him keeps its place as a foot does, and comes away softly
 		var id: String = "%s%d" % [w[0], w[1]]

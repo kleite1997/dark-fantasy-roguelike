@@ -192,6 +192,19 @@ const CUTS: Dictionary = {&"headsmans_reap": Vector2i(21, 32), &"headsmans_retur
 	&"abyssal_fury": Vector2i(15, 24), &"abyssal_rise": Vector2i(8, 17), &"abyssal_fall": Vector2i(10, 16), &"earthbreaker": Vector2i(46, 52)}
 
 
+## The steps of the ordinary blows, whose poses are HeroReeve's and WolfReeve's: the same rule for the feet as in the arts.
+const TREADS: Dictionary = {
+	"cut_down": [["fl", 1, 8, Vector3(0.24, 0, 0.66), 0.07], ["fr", 8, 15, Vector3(-0.30, 0, -0.22), 0.05], ["fl", 23, 30, Vector3(0.36, 0, 0.14), 0.05]],
+	"cut_back": [["fr", 2, 10, Vector3(-0.30, 0, 0.58), 0.10], ["fl", 10, 17, Vector3(0.26, 0, -0.14), 0.05], ["fr", 23, 30, Vector3(-0.36, 0, 0.02), 0.05]],
+	"cut_fall": [["fr", 0, 4, Vector3(-0.28, 0, 0.12), 0.05], ["fl", 4, 10, Vector3(0.26, 0, 0.70), 0.14], ["fr", 13, 20, Vector3(-0.32, 0, -0.22), 0.05], ["fl", 24, 31, Vector3(0.36, 0, 0.14), 0.05]],
+	# He steps to where he will turn, turns on that foot, and the other comes round with him.
+	"verdict": [["fr", 2, 10, Vector3(-0.38, 0, -0.10), 0.05], ["fl", 20, 28, Vector3(-0.05, 0, 0.38), 0.07], ["fr", 27, 40, Vector3(-0.60, 0, 0.10), 0.16], ["fl", 42, 49, Vector3(0.34, 0, 0.30), 0.05], ["fr", 56, 64, Vector3(-0.30, 0, -0.04), 0.05]],
+	"reave_a": [["fl", 0, 4, Vector3(0.36, 0, 0.40), 0.05], ["fr", 4, 11, Vector3(-0.34, 0, 0.62), 0.12], ["fl", 13, 19, Vector3(0.36, 0, -0.10), 0.06], ["fr", 21, 27, Vector3(-0.42, 0, 0.06), 0.05]],
+	"reave_b": [["fl", 2, 10, Vector3(0.36, 0, 0.62), 0.12], ["fr", 12, 18, Vector3(-0.36, 0, -0.20), 0.06], ["fl", 21, 27, Vector3(0.40, 0, 0.12), 0.05]],
+	"hew": [["fl", 1, 7, Vector3(0.42, 0, 0.22), 0.05], ["fr", 6, 12, Vector3(-0.46, 0, -0.34), 0.05], ["fl", 22, 30, Vector3(0.42, 0, 0.56), 0.18], ["fr", 31, 39, Vector3(-0.44, 0, -0.26), 0.06], ["fl", 51, 59, Vector3(0.40, 0, 0.12), 0.05]],
+	"reave_c": [["fr", 0, 4, Vector3(-0.38, 0, 0.16), 0.05], ["fl", 4, 10, Vector3(0.38, 0, 0.64), 0.18], ["fr", 11, 17, Vector3(-0.38, 0, -0.26), 0.06], ["fl", 20, 27, Vector3(0.40, 0, 0.12), 0.05]]}
+
+
 ## Gives a body every art that is made for it. Call it once, after the body is in the tree.
 static func teach(rig: HeroRig) -> void:
 	if rig is HeroReeve:
@@ -212,6 +225,9 @@ static func teach(rig: HeroRig) -> void:
 			(rig.moves[String(id)] as ArtPose).heaves = HEAVES.get(id, Vector2.ZERO)
 			if STROKES.has(id):
 				WolfReeve.FORKED[String(id)] = STROKES[id]
+	for move: String in TREADS:
+		if rig.moves.has(move):
+			rig.moves[move] = ArtPose.new(rig.moves[move], {}, TREADS[move])
 
 
 static func _left(rig: HeroRig, id: StringName) -> Dictionary:

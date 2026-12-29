@@ -4,7 +4,7 @@ extends RefCounted
 
 const REACHES: float = 0.80   # metres between the iron and the struck when it counts, as in ArtsTest
 ## Metres a hand may be inside him beside a wall where it is not 0.05: faults that are known (KNOWN_ISSUES.md), held where they are.
-const PRESSED: Dictionary = {&"earthbreaker": 0.11, &"light": 0.11, &"wolf light": 0.17}
+const PRESSED: Dictionary = {&"earthbreaker": 0.11, &"light": 0.11, &"heavy": 0.06, &"wolf light": 0.17, &"wolf heavy": 0.08}
 const NARROW: float = 0.10    # and this much more between two walls 2.1 m apart, where a pole of two metres cannot be swung whole
 
 

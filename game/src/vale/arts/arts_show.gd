@@ -3,7 +3,7 @@ extends "res://src/vale/vale_lab.gd"
 ## The rules and the bodies are the game's own; only the camera and the staging are not.
 ##   godot --path game --write-movie /abs/x.avi --fixed-fps 30 res://scenes/arts_show.tscn -- --reel=/abs/reel.json --stand=0,82,0
 ## A take: {"text", "beast", "long": ticks, "do": {"20": "art1"}, "wear": ["iron_verdict"], "eye": [yaw, pitch, metres],
-##   "foes": [["husk", ahead, aside]], "alive": false, "wards": he defends himself, "breath": what he has at the start (else always full), "strikes": {"20": [which foe, which blow]}, "slow": 1, "plain": false, "lit": a lamp of its own on him, "go": [aside, ahead] he walks with, "from": the tick he sets off, "ways": {"40": [aside, ahead]} he changes to, "at": [x, z, degrees], "ahead": metres before him it looks at}
+##   "foes": [["husk", ahead, aside]], "alive": false, "wards": he defends himself, "breath": what he has at the start (else always full), "strikes": {"20": [which foe, which blow]}, "life", "theirs": what he and they have at the start, "rooted": they do not even step back, "echo": ticks of the Echo he begins with, "fresh": [ticks at which his arts are sharp again], "slow": 1, "plain": false, "lit": a lamp of its own on him, "go": [aside, ahead] he walks with, "from": the tick he sets off, "ways": {"40": [aside, ahead]} he changes to, "at": [x, z, degrees], "ahead": metres before him it looks at}
 
 var _reel: Array = []
 var _take: Dictionary = {}
@@ -65,6 +65,7 @@ func _next() -> void:
 	show.yaw = at[2]
 	show.facing = Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(at[2]))
 	show.gauge = 0.0
+	show.hp = float(_take.get("life", show.hp))
 	for one: Array in _take.get("foes", []):
 		var f := show.spawn(one[0], show.terrain.grounded(show.pos + Vector3(one[2], 0, -one[1]).rotated(Vector3.UP, deg_to_rad(at[2])))) as ValeSim.Dead
 		f.rise = 0
@@ -72,8 +73,8 @@ func _next() -> void:
 		f.face = Vector2(show.pos.x - f.pos.x, show.pos.z - f.pos.z).normalized()
 		f.wait = 30 if _take.get("alive", false) else 100000
 		if not _take.get("alive", false):
-			f.max_hp = 4000.0
-			f.hp = 4000.0
+			f.max_hp = float(_take.get("theirs", 4000.0))
+			f.hp = f.max_hp
 	show.events.clear()
 	view.rig.global_position = show.pos + Vector3(50, 0, 0)   # so that nothing trails over from the take before
 	_said.text = _take.get("text", "")
@@ -95,10 +96,16 @@ func _physics_process(_delta: float) -> void:
 	if not _take.get("alive", false):   # they stay where they were put
 		for f: HordeSim.Foe in sim.foes:
 			(f as ValeSim.Dead).wait = 100000
+			if _take.get("rooted", false) and (f as ValeSim.Dead).state == "hunt":   # nor do they shuffle back, which they do to someone too near
+				f.pos = f.prev
 	if _take.has("breath") and t == 0:
 		sim.stamina = float(_take["breath"])
 	elif not _take.has("breath"):
 		sim.stamina = 100.0
+	if t == 0 and _take.has("echo"):
+		(sim as ArtsSim).echo = int(_take["echo"])
+	if float(t) in _take.get("fresh", []):   # as if blows enough had landed since
+		(sim as ArtsSim).blunt.clear()
 	var now: Array = (_take.get("strikes", {}) as Dictionary).get(str(t), [])
 	if not now.is_empty():
 		var f := sim.foes[int(now[0])] as ValeSim.Dead

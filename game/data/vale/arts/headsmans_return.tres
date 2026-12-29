@@ -27,6 +27,8 @@ first = 4
 last = 15
 metres = 0.85
 gap = 0.9
+fits = Vector2(1, 1.15)
+aims = 2.35
 
 [sub_resource type="Resource" id="link_1"]
 script = ExtResource("link")

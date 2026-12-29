@@ -53,7 +53,7 @@ func angle_at(tick: int) -> float:
 func passed(tick: int, dist: float, off: float, slack: float) -> bool:
 	match shape:
 		Shape.SWEEP:
-			var a := angle_at(first)
+			var a := angle_at(maxi(first, tick - 1))   # only where the iron is: who comes into its reach after it has gone by is not struck
 			var b := angle_at(tick)
 			return dist <= reach and off >= minf(a, b) - slack and off <= maxf(a, b) + slack
 		Shape.LINE:

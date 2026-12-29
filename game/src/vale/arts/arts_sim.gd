@@ -47,6 +47,7 @@ var _kept: int = 0                 # how far he was in his blows when the change
 var blunt: Dictionary[StringName, Vector2i] = {}   # art -> blows still to land, ticks still to wait
 var _slot: int = 0                                 # the button he wants
 var _stick: Vector2
+var _way: Vector3                  # where he looked, or pushed, as this art began
 var busy_on: Dead                                     # who he is busy with, for arts that keep their face on one
 var _whet_t: int = -1
 var flung: Dictionary[int, Vector2] = {}   # foe id -> metres off the ground, metres a second
@@ -440,6 +441,7 @@ func _enter(next: Art, enters: int) -> void:
 		blunt[root] = Vector2i(next.whet, next.tires)
 	if next.next_prey:
 		busy_on = _another(busy_on)
+	_way = stick_to_world(_stick).normalized() if _stick.length() > 0.2 and not (next.keeps_face and action == ART) else facing
 	if doing.art == null or next.form != Art.Form.BEAST or not doing.art.four:   # out of a gallop he goes on the way he was going
 		var middle := _middle(4.6) if next.gathers else Vector3.ZERO
 		action_face = middle if middle != Vector3.ZERO else _busy_with(next)
@@ -587,6 +589,11 @@ func _grade() -> int:
 
 # --- what the runner may do ----------------------------------------------------------------------------------
 
+## In an art he keeps to the way he looked when it began, however often he looks again: help does not add up.
+func _meant() -> Vector3:
+	return _way if action == ART and doing.busy() or not true_iron else super()
+
+
 func turn_to_aim() -> void:
 	var want := _middle(4.6) if doing.art.gathers else Vector3.ZERO
 	if want == Vector3.ZERO:
@@ -598,7 +605,7 @@ func turn_to_aim() -> void:
 
 ## The way to the middle of those before him, the broken ones first; nothing if there are not two.
 func _middle(far: float) -> Vector3:
-	var near := struck(pos, far).filter(func(f: Foe) -> bool: return _ahead(f) < WIDE and absf(f.pos.y - pos.y) < 2.8)
+	var near := struck(pos, far).filter(func(f: Foe) -> bool: return _ahead(f) < (1.3 if true_iron else WIDE) and absf(f.pos.y - pos.y) < 2.8)
 	var broken := near.filter(func(f: Foe) -> bool: return (f as Dead).state == "broken")
 	var them := broken if broken.size() > 1 else near
 	var least := 0.0
@@ -607,14 +614,22 @@ func _middle(far: float) -> Vector3:
 		var off := action_face.signed_angle_to(_dir_to(f), Vector3.UP)
 		least = minf(least, off) if f != them[0] else off
 		most = maxf(most, off) if f != them[0] else off
-	return action_face.rotated(Vector3.UP, (least + most) * 0.5) if them.size() > 1 else Vector3.ZERO
+	if them.size() < 2:
+		return Vector3.ZERO
+	var to := action_face.rotated(Vector3.UP, (least + most) * 0.5)
+	if not true_iron:
+		return to
+	var want := stick_to_world(_stick).normalized() if _stick.length() > 0.2 else _meant()
+	return want.rotated(Vector3.UP, clampf(want.signed_angle_to(to, Vector3.UP), -HELPS.y, HELPS.y))
 
 
 ## Which way the art looks: at the one he is busy with if it keeps its face on him, else where the stick and the foes say.
 func _busy_with(one: Art) -> Vector3:
 	if one.keeps_face:
 		if busy_on == null or busy_on.dead or _flat(busy_on.pos, pos) > (13.0 if one.four else 6.0):
-			busy_on = _pick_lock(pos, 12.0 if one.four else 6.0, false)
+			busy_on = _pick_lock(pos, 12.0 if one.four else 6.0, false) if one.four or not true_iron else null   # only a hunt looks for its prey
+			if busy_on == null and not one.four:
+				return _aim(Vector2.ZERO if action == ART else _stick)   # going on in one, the stick says where he steps, not where he strikes
 		return _dir_to(busy_on) if busy_on != null else action_face if action == ART else facing
 	return _aim(_stick)
 

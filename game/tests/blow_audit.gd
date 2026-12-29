@@ -2,7 +2,7 @@ extends Node
 ## Whether what is counted is what is seen: every blow thrown at someone who stands at many distances and angles. For each hit, how far
 ## the drawn iron or claws are from him at their nearest while that blow swings past (ordinary
 ## blows count for all round him on one tick, the arts on the tick the iron gets there), and out to where each direction is really reached.
-##   godot --headless --path game res://tests/blow_audit.tscn [-- --who=man,wolf --only=art1,light --tell]
+##   godot --headless --path game res://tests/blow_audit.tscn [-- --who=man,wolf --only=art1,light --turned=0,40 --tell]
 
 const DOES: Array = [["light", 3, 62], ["heavy", 1, 50], ["third", 1, 40], ["riposte", 1, 30], ["shove", 1, 24], ["art1", 1, 50], ["art2", 1, 60], ["art3", 1, 70]]
 const NEAR: Dictionary = {"light": 5, "heavy": 16, "third": 14}   # ticks before and after the one it counts on; the arts: 2
@@ -34,7 +34,8 @@ func _try(beast: bool, what: String, times: int, ticks: int) -> void:
 	var worst := [-9.0, ""]
 	var far := 0.0
 	var true_far := 0.0
-	for turned: float in [0.0, 40.0, -40.0, 75.0, -75.0, 180.0]:
+	var turns: Array = Array(Args.get_value("turned", "0,40,-40,75,-75,180").split_floats(","))
+	for turned: float in turns:
 		for i: int in 10:
 			var away := 0.9 + 0.4 * i
 			var got := _throw(beast, what, times, ticks, away, deg_to_rad(turned))
@@ -61,7 +62,7 @@ func _throw(beast: bool, what: String, times: int, ticks: int, away: float, turn
 	else:
 		for i: int in 3:
 			sim.kit.wear([&"headsmans_reap", &"guard_piercer", &"iron_verdict"][i], false, i)
-	sim.true_iron = Args.has("true-iron")
+	sim.true_iron = not Args.has("as-before")
 	var view := ArtsView.new("reeve")
 	add_child(view)
 	view.setup(sim)

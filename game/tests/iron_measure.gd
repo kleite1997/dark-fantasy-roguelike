@@ -76,6 +76,7 @@ func _swing(beast: bool, asks: Dictionary, slot: int = 0) -> Dictionary:
 		var far: Array = []
 		far.resize(int(360.0 / IronMap.STEP))
 		far.fill(0.0)
+		var each: Array = range(far.size()).map(func(_i: int) -> Dictionary: return {})   # direction -> tick -> how far
 		var from: Vector3 = stood[move][0]
 		var face: Vector3 = stood[move][1]
 		for i: int in range(1, seen[move].size()):
@@ -89,6 +90,9 @@ func _swing(beast: bool, asks: Dictionary, slot: int = 0) -> Dictionary:
 					p.y = 0.0
 					var off := rad_to_deg(face.signed_angle_to(p.normalized(), Vector3.UP))
 					var k := roundi(fposmod(off + 180.0, 360.0) / IronMap.STEP) % far.size()
+					each[k][i] = maxf(each[k].get(i, 0.0), p.length())
 					far[k] = snappedf(maxf(far[k], p.length()), 0.01)
 		out[move] = far
+		if move == "verdict":   # nineteen ticks from one end to the other: whoever is struck is struck when it comes past
+			out["verdict_when"] = range(far.size()).map(func(k: int) -> int: return SWINGS[move].x + int(each[k].keys().filter(func(i: int) -> bool: return each[k][i] > far[k] - 0.6).min()))
 	return out

@@ -30,11 +30,17 @@ const SHIFTS: float = 0.9          # metres he staggers at most to find that roo
 const LOOKS: int = 12              # ticks between two looks for it
 const WAITS: int = 200             # ticks before he can throw it again
 const PULLS: float = 0.9           # metres a tick at most, on his way to who is too heavy to come; walls are looked for first
+const TURNS: Vector2i = Vector2i(28, 47)   # the ticks in which the iron of the heavy blow goes round him
 const FADES: float = 0.004
+const STRETCH: float = 1.15         # a step fits itself to the distance by this much at most (Keanu, 2026-12-28)
+const HELPS: Vector2 = Vector2(0.61, 0.35)   # radians: only who stands within 35 degrees of his way draws a blow, and by 20 at most
 
 
-var true_iron: bool = Args.has("true-iron")   # a swing in iron.json counts only where its drawn iron comes, and his step is up to 15 % longer with someone ahead. For Keanu to decide; a replay made with it needs it too
+var true_iron: bool = not Args.has("as-before")   # a swing in iron.json counts only where its drawn iron comes, and his step is up to 15 % longer for whoever is just out of it. Approved by Keanu 2026-12-28; a replay made before it needs `--as-before`
 var iron: IronMap = IronMap.new()
+var _stride: float = 1.0            # how much longer the step of this blow is, and which blow that was
+var _strode: int = 0
+var _reaped: Dictionary = {}       # who has had this heavy blow already
 var forked: bool = false           # this blow of the wolf's is the fork's
 var _goal: Vector3 = Vector3.INF   # where he staggers to while he changes
 var _look: int = 0
@@ -182,9 +188,55 @@ func _swing_at(heavy: bool, stick: Vector2) -> bool:
 	return super(heavy, stick)
 
 
-## His step is 15 % longer with someone ahead of him, so that the points come where the rules used to reach; never without somebody there.
+## His step is as much longer as whoever is just out of the iron's way needs, and never more than 15 %. Told once, as it begins:
+## nobody can draw it out by walking away. Nothing for who is within reach, and nothing for who would not be reached with it either.
 func _fits(_gap: float) -> float:
-	return 1.15 if true_iron and around(pos + action_face * 2.4, 1.6).any(func(f: Foe) -> bool: return _ahead(f) < 0.5) else 1.0
+	if not true_iron:
+		return 1.0
+	if action_t <= maxi(action_hit - 8, 1) or _strode != action_len * 1000 + combo:
+		_strode = action_len * 1000 + combo
+		_stride = 1.0
+		var steps := float(_blow_spec()["lunge"]) * mini(8, action_hit) / 60.0
+		var far := iron.reach(_swing_now(), 0.0, 0.0) * _reach()
+		var gap := INF
+		for f: Foe in around(pos + action_face * 2.4, 2.0):
+			if _ahead(f) < 0.5:
+				gap = minf(gap, _flat(f.pos, pos) - f.radius)
+		var needs := (gap - far + 0.05) / steps
+		if is_finite(far) and needs <= STRETCH:
+			_stride = clampf(needs, 1.0, STRETCH)
+	return _stride
+
+
+## The drawn move of the blow he is in, as iron.json calls it.
+func _swing_now() -> String:
+	if beast:
+		return ["reave_a", "reave_b", "reave_c"][clampi(combo - 1, 0, 2)]
+	return "verdict" if action == "heavy_attack" else ["cut_down", "cut_back", "cut_fall"][clampi(combo - 1, 0, 2)]
+
+
+## Where a blow goes: at the locked one, or where he pushes or looks. Someone standing close to that way draws it a little
+## towards them, and no more: whoever wants to strike to the side has to turn there himself.
+func _aim(stick: Vector2) -> Vector3:
+	if not true_iron:
+		return super(stick)
+	if lock != null and not lock.dead:
+		return _dir_to(lock)
+	var want := stick_to_world(stick).normalized() if stick.length() > 0.2 else _meant()
+	var best := 0.0
+	var least := INF
+	for f: Foe in around(pos, 5.5):
+		var off := want.signed_angle_to(_dir_to(f), Vector3.UP)
+		var cost := _flat(f.pos, pos) + absf(off) * 2.2
+		if absf(off) < HELPS.x and cost < least:
+			least = cost
+			best = off
+	return want.rotated(Vector3.UP, clampf(best, -HELPS.y, HELPS.y))
+
+
+## The way he looks by himself, before any help.
+func _meant() -> Vector3:
+	return facing
 
 
 ## Whether he stands where the drawn iron of this swing never comes. Only asked with `true_iron`.
@@ -204,7 +256,7 @@ func _reap(heavy: bool) -> void:
 	var whole := last and has("third_swing")   # 400 degrees: 360 would miss, by a rounding, who stands exactly behind
 	var n := 0
 	for f: Foe in struck(pos, reach + 1.7):
-		if _past_iron(["reave_a", "reave_b", "reave_c"][clampi(combo - 1, 0, 2)], f):
+		if not whole and _past_iron(["reave_a", "reave_b", "reave_c"][clampi(combo - 1, 0, 2)], f):
 			continue
 		if _flat(f.pos, pos) > reach + f.radius or absf(f.pos.y - pos.y) > 2.8 or _ahead(f) > deg_to_rad(400.0 if whole else 80.0 if last else float(REAVE["arc"])) * 0.5 and _flat(f.pos, pos) > 1.0:
 			continue
@@ -220,6 +272,11 @@ func _reap(heavy: bool) -> void:
 
 func _act() -> void:
 	super()
+	if action == "heavy_attack" and not beast and true_iron:
+		if action_t <= 1:
+			_reaped.clear()
+		elif action_t != action_hit and action_t >= TURNS.x and action_t <= TURNS.y:
+			_reap(true)
 	if action != "hew":
 		return
 	if action_t < HEW.y:
@@ -276,12 +333,17 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 	reach *= _reach()
 	var n := 0
 	var near := 0
+	var by_turns := what == "verdict" and true_iron and iron.when("verdict", 0.0) > 0
 	for f: Foe in struck(pos, reach + 1.7):
 		var d := f.pos - pos
 		if _flat(f.pos, pos) > reach + f.radius or absf(d.y) > 2.8 or _ahead(f) > deg_to_rad(arc) * 0.5 and d.length() > 1.0:
 			continue
-		if _past_iron({"verdict": "verdict", "fell": "cut_fall", "cleft": "cut_back" if combo == 2 else "cut_down"}.get(what, ""), f):
+		if arc < 400.0 and _past_iron({"verdict": "verdict", "fell": "cut_fall", "cleft": "cut_back" if combo == 2 else "cut_down"}.get(what, ""), f):
 			continue
+		if by_turns:   # each when the iron comes past him, not all of them at once
+			if _reaped.has(f.id) or action_t < iron.when("verdict", rad_to_deg(action_face.signed_angle_to(_dir_to(f), Vector3.UP))):
+				continue
+			_reaped[f.id] = true
 		n += 1
 		var points := _flat(f.pos, pos) - f.radius >= POINTS
 		var by := Vector3.ONE if points else SHAFT
@@ -295,6 +357,10 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 		_strike(f, much * by.x * _firm() * (float(rules["player"]["ambush"]) if asleep else 1.0), _dir_to(f) * push * by.y, "heavy" if what == "verdict" else "light")
 		_shake(f as Dead, poise * by.z)
 		events.append({"e": "pointed" if points else "shafted", "pos": at, "dir": _dir_to(f)})
+	if by_turns and action_t != action_hit:
+		if n > near:
+			events.append({"e": "reaped_on", "pos": pos, "dir": action_face, "hit": true, "n": n, "r": reach, "first": _reaped.size() == n})
+		return
 	_scrape(reach, deg_to_rad(minf(arc, 180.0)) * 0.5)
 	events.append({"e": what, "pos": pos, "dir": action_face, "hit": n > near, "n": n, "r": reach})
 

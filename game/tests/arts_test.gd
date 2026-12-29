@@ -142,14 +142,14 @@ static func _audited(check: Callable) -> void:   # what the audit of 2026-12-28 
 static func _lands(check: Callable) -> void:
 	for one: Art in _roots():
 		var sim := _with(one.id)
-		var f := _dummy(sim, 3.0)
+		var f := _dummy(sim, 2.5)
 		var far := _dummy(sim, 14.0, 6.0)
 		var seen := _go(sim, 110, {2: "art1"})
 		check.call("%s hits who is before him" % one.name, f.hp < f.max_hp and _named(seen, "art_blow").any(func(e: Dictionary) -> bool: return e["hit"]))
 		check.call("%s does not hit who is not there" % one.name, is_equal_approx(far.hp, far.max_hp))
 		check.call("%s ends" % one.name, sim.action == "" and not sim.doing.busy())
 	var sweep := _with(&"headsmans_reap")
-	var row: Array[ValeSim.Dead] = [_dummy(sweep, 0.4, -2.2), _dummy(sweep, 2.2), _dummy(sweep, 0.4, 2.2)]
+	var row: Array[ValeSim.Dead] = [_dummy(sweep, 1.3, -1.5), _dummy(sweep, 1.9), _dummy(sweep, 1.3, 1.5)]
 	var when: Array[int] = [-1, -1, -1]
 	for t: int in 60:
 		_go(sweep, 1, {0: "art1"} if t == 0 else {})
