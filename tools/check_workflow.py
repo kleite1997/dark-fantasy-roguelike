@@ -1,7 +1,7 @@
 """The rules of CLAUDE.md that a script can check, for cloud threads, where the hooks do not run.
 Usage: python tools/check_workflow.py          before pushing; exit code 1 if something is broken
        python tools/check_workflow.py --next   next free ADR and known-issue numbers over all branches
-Standard library only. It reads; it changes nothing except `git fetch`.
+Standard library only. It fetches from GitHub and reads; it changes nothing.
 """
 import re
 import subprocess
@@ -14,9 +14,16 @@ MAX_DESCRIPTION = 1024  # longer skill descriptions are cut
 OLD_TWINS = {"0008"}  # two ADRs share this number since M0; ADRs are never renamed
 
 
-def git(*args: str) -> str:
+def git(*args: str, may_fail: bool = False) -> str:
     res = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if res.returncode and not may_fail:
+        sys.exit(f"WORKFLOW CHECK FAILED: git {' '.join(args)}: {res.stderr.strip()}")
     return res.stdout if res.returncode == 0 else ""
+
+
+def fetch() -> None:
+    if subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*"], cwd=ROOT).returncode:
+        print("note: could not reach GitHub, so other branches may be older than they are there")
 
 
 def branches() -> list[str]:
@@ -28,12 +35,10 @@ def adr_files(ref: str) -> set[str]:
 
 
 def next_numbers() -> None:
-    if subprocess.run(["git", "fetch", "-q", "origin"], cwd=ROOT).returncode:
-        print("warning: fetch failed, the numbers may be old")
     adrs, issues = set(), set()
     for ref in [*branches(), "HEAD"]:
         adrs |= {int(n[:4]) for n in adr_files(ref)}
-        issues |= {int(n) for f in ("KNOWN_ISSUES.md", "STATE.md") for n in re.findall(r"KI-(\d{3})", git("show", f"{ref}:{f}"))}
+        issues |= {int(n) for f in ("KNOWN_ISSUES.md", "STATE.md") for n in re.findall(r"KI-(\d{3})", git("show", f"{ref}:{f}", may_fail=True))}
     print(f"next ADR {max(adrs, default=0) + 1:04d}, next known issue KI-{max(issues, default=0) + 1:03d}")
     print("Push soon: a number is only yours once it is on GitHub.")
 
@@ -54,10 +59,21 @@ def check() -> int:
         elif len(" ".join(text[1].split())) > MAX_DESCRIPTION:
             bad.append(f"{skill.parent.name}: description over {MAX_DESCRIPTION} characters")
 
-    # ADRs: accepted ones stay as they are, and a number is used once over all branches.
-    for line in git("diff", "--name-status", "origin/main...HEAD", "--", "docs/decisions/").splitlines():
-        if not line.startswith("A"):
-            bad.append(f"ADRs are append-only, write a new one: {line}")
+    # ADRs: accepted ones stay as they were where this work left main or the joint branch; a number is used once over all branches.
+    joint = re.search(r"Joint branch.*?`([^`]+)`", (ROOT / "docs/INDEX.md").read_text(encoding="utf-8"))
+    changed = set()
+    for name in ["main"] + ([joint[1]] if joint else []):
+        if not git("rev-parse", "--verify", "-q", f"refs/remotes/origin/{name}", may_fail=True):
+            bad.append(f"branch {name} is not on GitHub: correct docs/INDEX.md")
+            continue
+        base = git("merge-base", "HEAD", f"origin/{name}").strip()
+        for line in git("diff", "--no-renames", "--name-status", "--diff-filter=MD", base, "--", "docs/decisions/").splitlines():
+            path = line.split("\t")[-1]
+            on_joint = joint and git("show", f"origin/{joint[1]}:{path}", may_fail=True)
+            now = (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).exists() else ""
+            if now != on_joint and re.search(r"status:?\W*accepted", git("show", f"{base}:{path}"), re.I):
+                changed.add(path)
+    bad += [f"{path} is accepted and was changed: write a new ADR that supersedes it" for path in sorted(changed)]
     here = adr_files("HEAD")
     numbers: dict[str, set[str]] = {}
     for ref in [*branches(), "HEAD"]:
@@ -77,9 +93,13 @@ def check() -> int:
             if ref not in known and not any(k.startswith(ref.rstrip("/") + "/") for k in known):
                 bad.append(f"{name} names {ref}, which is on no branch")
 
+    state = len((ROOT / "STATE.md").read_text(encoding="utf-8").splitlines())
+    if state > 80:
+        note.append(f"STATE.md has {state} lines, at most 80: whoever makes the joint version shortens it (skill session-handoff)")
+
     # Work that only exists on this machine, and tests that lost something in it.
     branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
-    pushed = f"origin/{branch}" if git("rev-parse", "--verify", "-q", f"refs/remotes/origin/{branch}") else "origin/main"
+    pushed = f"origin/{branch}" if git("rev-parse", "--verify", "-q", f"refs/remotes/origin/{branch}", may_fail=True) else "origin/main"
     waiting = len(git("rev-list", f"{pushed}..HEAD").split())
     dirty = len(git("status", "--porcelain").splitlines())
     if waiting or dirty:
@@ -98,4 +118,5 @@ def check() -> int:
 
 
 if __name__ == "__main__":
+    fetch()
     sys.exit(next_numbers() if "--next" in sys.argv else check())

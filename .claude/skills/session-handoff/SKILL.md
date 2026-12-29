@@ -21,14 +21,13 @@ Open:        faults (KI ids), what was not run, what waits for him
 Next:        one step, concrete enough to begin without asking
 ```
 
-Local sessions cannot reach project memory: they write the same seven lines under their work's heading in `STATE.md`.
+Local sessions cannot reach project memory: they write the same seven lines in `docs/production/state/<work>.md` and push it.
 
 ## Steps
-1. `git status`, then commit and push. Work that is not pushed does not exist for anyone else.
-2. Rewrite the state file. Every claim under "Checked" has a command, a file or a film behind it.
-3. Put what will outlive the work where it belongs (`docs/INDEX.md` says where): a decision that is costly to reverse in a new ADR, a fault in
+1. Rewrite the state file. Every claim under "Checked" has a command, a file or a film behind it.
+2. Put what will outlive the work where it belongs (`docs/INDEX.md` says where): a decision that is costly to reverse in a new ADR, a fault in
    `KNOWN_ISSUES.md`, something Keanu approved in `docs/APPROVED.md`, a way of working in the skill of that system.
-4. `python tools/check_workflow.py`.
+3. `python tools/check_workflow.py`, then commit and push. Work that is not pushed does not exist for anyone else.
 
 ## Who writes STATE.md
 Only the thread that makes the joint version, once per joint version: at most 80 lines, the seven fields for the whole game and one line per

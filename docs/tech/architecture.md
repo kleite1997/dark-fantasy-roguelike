@@ -34,10 +34,12 @@ is an object the sim asks, like `Guard` or `FoeMind`.
 
 ## Debt, to be paid when the joint version is calm
 - **Long chains of inheritance**, left from trying heroes one after another. Rules: `ArtsSim > ReeveSim > KnightsSim > PiercedSim > WerewolfSim >
-  HoundSim > HeroSim > ValeSim > HordeSim`. The man's body: `HeroReeve > HeroGleaner > KnightRig > HeroPierced > HeroRig`. A change low in the chain
+  HoundSim > HeroSim > ValeSim > HordeSim`. The man's body: `HeroReeve > HeroGleaner > KnightRig > HeroPierced > HeroOath > HeroKnight > HeroRig`. A change low in the chain
   reaches every hero. Do not add a link; fold the ones that have one heir left.
 - **Rejected heroes** still in `heroes/`: 18 scripts, about 146 KB, that `vale.tscn` never reaches (found by following names from the scene,
-  2026-12-29; check again before removing). `hero_gleaner.gd`, `hero_martyr.gd` and `hero_vigil.gd` look rejected but are in use.
+  2026-12-29; check again before removing). `hero_gleaner.gd`, `hero_martyr.gd`, `hero_vigil.gd`, `hero_oath.gd` and `hero_knight.gd` look rejected but are in use.
 - **Two very large files**: `wolf_reeve.gd` (87 KB) and `hero_reeve.gd` (71 KB).
 - **17 of the 22 audit tools print and cannot fail** (they end with `quit()` and no code). Those that guard something in `docs/APPROVED.md`
-  come first.
+  come first. `ground_audit` always fails: it needs its known exceptions written down.
+- **Checks still to write** for what Keanu approved: the five world stops, Iron Verdict's posture, who is hit beside the line, the reach rule.
+- `run_tests` without `--only` leaves out the suite `vigil`.

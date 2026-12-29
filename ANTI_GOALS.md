@@ -16,4 +16,4 @@ What this project will not do, even when tempting.
 - No dependency made mandatory before it is verified on Godot 4.7.2 on both machines.
 - No audit heavier than the task deserves (see audit tiers in `CLAUDE.md`).
 - No claim of quality without evidence: a test, a replay, a recording or a playtest.
-- No scope added without `/scope-guard` and Keanu's say on anything strategic.
+- No scope added without Keanu's say on anything strategic.

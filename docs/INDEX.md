@@ -8,7 +8,7 @@ Read one without switching branch: `git show origin/claude/project-thread-py52qx
 | Subject | File | Open it when |
 | --- | --- | --- |
 | What Keanu has approved | `docs/APPROVED.md` | before changing anything he has seen |
-| Where the work stands | project memory, one file per piece of work; `STATE.md` (joint) for local sessions | starting or resuming |
+| Where the work stands | project memory, one file per piece of work; local sessions: `docs/production/state/`, `STATE.md` (joint) | starting or resuming |
 | What comes next | `docs/production/roadmap.md` | choosing the next piece of work |
 | When something is good enough | `docs/production/quality-bar.md` | writing acceptance criteria, auditing |
 | How we work, step by step | skill `ship-feature` | any feature above a trivial fix |

@@ -1,33 +1,33 @@
 # Approved by Keanu
 
 What he has seen or decided, so that nobody changes it by accident. To change a row: ask him, show both versions, then edit the row.
-`Held by`: a suite of `run_tests` fails when the thing breaks. A tool marked (prints) only measures and always ends well, so somebody has
-to read it. "Eye" means only a person can tell: show a film of before and after.
+"Since" is the day of his word in 2026. To see a row as he approved it, build its commit: `8848345` is the joint version of 2026-12-29, the first
+that holds everything below unless another is named. **"Eye" means no test guards it**: show a film of before and after.
 Compiled 2026-12-29 from project memory, which holds the links to his messages. Newest wins.
 
 ## Bodies and movement
-| What | Reference | Held by |
-| --- | --- | --- |
-| Looks of the man and the Wolf, from his two model sheets | in the game | eye |
-| Transformation, its camera timing included | in the game | eye |
-| Walks (the man's is walk C), idles, gallop, head steady | commit `2f27f05` | suite `skeleton`, eye |
-| Planted feet of the first six skills: the standard for every later animation. Those six are not rebuilt | commit `1dc3b20` | `ground_audit`; `pose_audit` (prints) |
-| Turns shared along the body, lean 13 to 16 degrees | joint branch | `turn_audit` (prints) |
-| The Wolf's leap is variant B, Investida Predatoria: low, no chasing the prey in the air. A and C stay behind `--leap=a\|c` | joint branch | suite `reeve`; `leap_audit`, `hurdle_audit` (print) |
-| The Hunter masters the violence; the Wolf is mastered by it. The Wolf on two legs when slow or fighting, on four when running | | eye |
+| What | Since | Commit | Guarded by |
+| --- | --- | --- | --- |
+| Looks of the man and the Wolf, from his two model sheets | 12-27 | `8848345` | eye |
+| Transformation, its camera timing included | 12-27 | `8848345` | eye |
+| Walks (the man's is walk C), idles, gallop, steady head | 12-27 | `2f27f05` | eye; suite `skeleton` holds only joints, stretch and slipping feet |
+| Planted feet of the first six skills: the standard for every later animation. Those six are not rebuilt | 12-28 | `1dc3b20` | eye; `ground_audit` and `pose_audit`, compared row by row |
+| Turns shared along the body, lean 13 to 16 degrees | 12-28 | `8848345` | eye; `turn_audit` prints |
+| The Wolf's leap is variant B, Investida Predatoria: low, no chasing prey in the air. A and C stay behind `--leap=a\|c` | 12-29 | `06c174b` | suite `reeve` holds the rules; the look: eye |
+| The Hunter masters the violence, the Wolf is mastered by it: on two legs when slow or fighting, on four when running | 12-28 | `8848345` | eye |
 
 ## Combat
-| What | Reference | Held by |
-| --- | --- | --- |
-| "Amei a jogabilidade e os mobs": the feel of the fights and the first enemies | joint branch | eye |
-| Damage only where the weapon passes; the step may grow by 15 % at most; subtle help, no homing | ADR 0018 | `blow_audit` (prints) |
-| Guard Piercer reaches about 4.6 m | ADR 0018 | `blow_audit` (prints) |
-| Parry with the pole, own button; window 10 ticks for now | ADR 0016 | suite `guard` |
-| Beast's Charge ends in a claw leap; Iron Verdict is vertical and breaks posture; both hit in a line | joint branch | suite `arts`, eye |
-| World stops of 1, 3, 4, 6 and 9 ticks, configurable; no whole-screen flashes | `data/vale/impacts.json` | suite `impact` |
-| Enemies fight as a group, never in a queue; looks of the lid bearer and the nail thrower | ADR 0020, 0021 | suite `minds`, eye |
-| Death leaves the loot where he fell; the world stays | `data/vale/rules.json` | suite `vale` |
-| Day and night | joint branch | eye |
+| What | Since | Commit | Guarded by |
+| --- | --- | --- | --- |
+| "Amei a jogabilidade e os mobs": the feel of the fights and the first enemies | 12-27 | `8848345` | eye |
+| Damage only where the weapon passes; the step may grow by 15 % at most; subtle help, no homing (ADR 0018) | 12-28 | `8848345` | `blow_audit` prints |
+| Guard Piercer reaches about 4.6 m | 12-28 | `8848345` | `blow_audit` prints |
+| Parry with the pole, own button; window of 10 ticks for now (ADR 0016) | 12-28 | `8848345` | suite `guard` |
+| Beast's Charge ends in a claw leap; Iron Verdict is vertical and breaks posture; both hit in a line | 12-28 | `1dc3b20` | suite `arts` holds the order of the Charge; the rest: eye |
+| World stops of 1, 3, 4, 6 and 9 ticks, configurable; no whole-screen flashes | 12-28 | `1dc3b20` | nothing: compare `stop` in `data/vale/impacts.json` |
+| Enemies fight as a group, never in a queue; looks of the lid bearer and the nail thrower (ADR 0020, 0021) | 12-29 | `8848345` | suite `minds` holds the turns; the rest: eye |
+| Death leaves the loot where he fell; the world stays | 12-26 | `8848345` | suite `vale` |
+| Day and night | 12-27 | `8848345` | eye |
 
 ## Story
 | What | Reference |

@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Implements game systems in Godot 4.7 with typed GDScript, designs technical architecture and optimizes performance. Use for any code in game/ or tests/.
+description: Implements game systems in Godot 4.7 with typed GDScript, designs technical architecture and optimizes performance. Only when a thread needs code written apart from itself; threads normally write their own.
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill
 model: inherit
 isolation: worktree

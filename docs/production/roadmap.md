@@ -8,7 +8,7 @@ project memory, not here. Change this file only when he changes the order.
 | # | Step | Done when |
 | --- | --- | --- |
 | 1 | The Wolf's leap | in the game (variant B) |
-| 2 | Bodies that do not pass through themselves | limits of `anatomy_audit` met, he has seen the film |
+| 2 | Bodies that do not pass through themselves | the limits in `anatomy_test.gd` and `room_test.gd` hold, KI-010, KI-011 and KI-018 closed or accepted by him, he has seen the film |
 | 3 | Passages between combos | no pair above the limit of `transition_audit`, or listed in `KNOWN_ISSUES.md` |
 | 4 | Impacts | he has judged them |
 | 5 | Enemies as a group | he has played against them |

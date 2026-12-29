@@ -10,23 +10,24 @@ What becomes of those ideas is Keanu's open decision: do not build on them, do n
 
 ## Start here, and read no more than the task needs
 1. **`docs/INDEX.md`**: which file or skill holds what, and on which branch. Open only the rows your task touches.
-2. The state of your own piece of work: its file in project memory, or `STATE.md` when project memory is out of reach (local sessions).
+2. The state of your own piece of work: its file in project memory. Local sessions: `docs/production/state/`, then `STATE.md`.
    `STATE.md` is long until it is next rewritten: search it, do not read it whole.
 3. **`docs/APPROVED.md`** before changing anything Keanu has already seen.
 
-**`main` is far behind the game.** The game lives on the joint branch named in `docs/INDEX.md`: start your branch from there. Skills that
-exist only on that branch are not listed when a session starts; after checking it out, read them in `.claude/skills/`.
+**`main` is far behind the game.** The game lives on the joint branch named in `docs/INDEX.md`: start your branch from there, then run
+`git merge origin/main`, or you lose these rules (that branch may still hold the old ones). Skills that exist only on the joint branch are not
+listed when a session starts; read them in `.claude/skills/` after the checkout.
 
 ## Non-negotiables
 - All player-facing text, UI, item names, lore and dialogue are in **English**.
 - Original IP only. Study references for principles; never copy characters, story, maps, UI, poses, code or assets.
-- No real-money mechanics.
+- No real-money mechanics. If summoning ever returns: odds always visible, pity in every rare pool.
 - Nothing is done because it was written. Done = meets its acceptance criteria and its audit tier, with evidence.
 - Never fabricate results. Say what was not run. Cloud frame rates are never quoted as Keanu's PC.
 - Never change a test, limit or tolerance so that a wrong result passes. A limit changes only with a written reason in the commit.
 - Nothing approved is replaced by a trial. Trials sit behind a flag or in their own scene until Keanu approves them by eye.
 - No tool becomes a required dependency before it is verified in `docs/tech/tool-verification.md`.
-- ADRs in `docs/decisions/` are append-only: write a new one that supersedes the old one.
+- An accepted ADR in `docs/decisions/` is never edited: write a new one that supersedes it.
 - Ask before: installing anything, adding MCP servers, changing permissions, pushing to `main`, deleting files outside
   `prototypes/`, or anything that costs money.
 
@@ -52,13 +53,15 @@ No agent approves its own work at T2 or T3. Threads do the creating; subagents a
   stop at the usage limit, and what was not pushed cannot be reached by anyone else.
 - A change of game numbers is its own commit and says so in its first line.
 - Next free ADR and known-issue numbers, over all branches: `python tools/check_workflow.py --next`.
-- Only the thread that makes the joint version writes `STATE.md`. Everyone else writes their file in project memory.
+- Only the thread that makes the joint version writes `STATE.md`. Threads write their file in project memory; local sessions, which cannot
+  reach it, write `docs/production/state/<work>.md`.
 - Code reaches `main` only through a PR with green tests. End a session or a phase with the skill `session-handoff`.
 
 ## Commands
 - Tests (headless): `godot --headless --path game res://tests/run_tests.tscn` (while fixing: `-- --only=arts,guard`)
 - After adding a class file: `godot --headless --path game --import`, or the tests hang
-- Everything, before a joint version: `python tools/check_poc.py --godot <path-to-godot> [--render]`
+- Before a joint version: `python tools/check_poc.py --godot <path-to-godot> [--render]` (suites and replays), then the audits that can fail:
+  `yard_audit`, `body_audit`, `regress_audit` (commands at the top of each file in `game/tests/`). The rest only print: read them
 - Rules of this file that a script can check: `python tools/check_workflow.py`
 
 ## Code
