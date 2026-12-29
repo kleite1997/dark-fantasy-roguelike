@@ -8,6 +8,7 @@ const NODES: Dictionary = {"reaper": 0, "toller": 1, "debtor": 2}
 var route: Array[String] = ["chapel", "orchard", "tower", "gate"]
 var branch: int = 0
 var careless: bool = false   # neither dodges nor drinks: to see a death
+var bold: bool = Args.has("bold")   # films: parries, answers and uses his arts as well, by what he sees
 var log: Array[String] = []
 var _leg: int = 0
 var _path: Array[Vector2] = []
@@ -46,7 +47,9 @@ func think(sim: ValeSim) -> Dictionary:
 		look = d
 		var dist := d.length() - foe.radius
 		var danger := _danger(sim) if not careless or sim.deaths > 0 else Vector3.ZERO
-		if danger != Vector3.ZERO:
+		if bold and _brave(sim as ArtsSim, dist, cmds):
+			pass
+		elif danger != Vector3.ZERO:
 			want = danger
 			if sim.dash_wait == 0 and sim.stamina > 0.0 and sim.t - _roll_at > 24:
 				_roll_at = sim.t
@@ -91,6 +94,27 @@ func think(sim: ValeSim) -> Dictionary:
 	var a := deg_to_rad(_yaw)
 	var stick := Vector2(want.dot(Vector3(cos(a), 0, -sin(a))), want.dot(Vector3(-sin(a), 0, -cos(a))))
 	return {"stick": Vector2(snappedf(stick.x, 0.001), snappedf(stick.y, 0.001)), "cmds": cmds}
+
+
+## Parries what can be parried, answers when they stand open, and spends an art on whoever is near enough.
+func _brave(him: ArtsSim, dist: float, cmds: Array) -> bool:
+	if him.guard.held:
+		if him.guard.since > 5:
+			cmds.append({"do": "unguard"})
+		return true
+	if him.guard.opening > 0 and him.action == Guard.PARRY and him.action_t > 8:
+		cmds.append({"do": "light"})
+		return true
+	if not him.beast:
+		for f: HordeSim.Foe in him.around(him.pos, 5.0):
+			var d := f as ValeSim.Dead
+			if d.state == "windup" and d.windup == 4 and d.blow["category"] in ["parryable", "blockable", "crushing"]:
+				cmds.append({"do": "guard"})
+				return true
+	if him.action == "" and dist < 2.6 and him.t % 70 < 2:
+		cmds.append({"do": "art%d" % (1 + him.t / 70 % 3)})
+		return true
+	return false
 
 
 ## His own button: by day once the Hound is wide awake, or the chain if that is what he has, by night through more than one of them.
