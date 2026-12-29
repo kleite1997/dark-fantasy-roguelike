@@ -9,6 +9,7 @@ var route: Array[String] = ["chapel", "orchard", "tower", "gate"]
 var branch: int = 0
 var careless: bool = false   # neither dodges nor drinks: to see a death
 var bold: bool = Args.has("bold")   # films: parries, answers and uses his arts as well, by what he sees
+var waits: bool = Args.get_value("bold", "") == "waits"       # and only that: it lets them come (--bold=waits)
 var log: Array[String] = []
 var _leg: int = 0
 var _path: Array[Vector2] = []
@@ -53,7 +54,9 @@ func think(sim: ValeSim) -> Dictionary:
 		look = d
 		var dist := d.length() - foe.radius
 		var danger := _danger(sim) if not careless or sim.deaths > 0 else Vector3.ZERO
-		if bold and _brave(sim as ArtsSim, dist, cmds):
+		if waits and dist > 3.0:
+			_brave(sim as ArtsSim, dist, cmds)
+		elif bold and _brave(sim as ArtsSim, dist, cmds):
 			pass
 		elif danger != Vector3.ZERO:
 			want = danger
