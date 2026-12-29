@@ -956,7 +956,8 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	var roll: float = _last.get("rh" + side[1], 0.0)
 	var palm := (footing.tilt("h" + side[1]) if on > 0.0 else Basis.IDENTITY) * global_basis * _turn(Vector3(roll, _palms[0 if side == "_l" else 1] * on, 0)) * Vector3(0, -0.34, 0.94)
 	var wrist := to.lerp(to - palm * 0.16 + Vector3.UP * (0.075 - GIVE.y * _gives(0 if side == "_l" else 1)), on)
-	var from := chest * (shoulders * Vector3(s, 1, 1) + (clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), wrist, arms.x + arms.y) * (1.0 - on) if clear.on else Vector3.ZERO))
+	var blade := Vector3(0, 0, -bound.blades) if bound != null and _loose > 0.0 else Vector3.ZERO
+	var from := chest * (shoulders * Vector3(s, 1, 1) + blade + (clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), wrist, arms.x + arms.y) * (1.0 - on) if clear.on else Vector3.ZERO))
 	var most := (arms.x + arms.y) * lerpf(1.0, 0.97, on)   # never quite straight, or the elbow snaps when it bends again
 	if on > 0.0 and from.distance_to(wrist) > most:
 		wrist = from + (wrist - from).normalized() * most
@@ -986,6 +987,9 @@ func _reach(side: String, s: float, to: Vector3, _floor_y: float) -> void:
 	_parts["upper" + side].global_transform = _hang(from, elbow, _front_of(elbow - from, front).lerp(hinge.cross((from - elbow).normalized()), _loose))
 	_parts["fore" + side].global_transform = _hang(elbow, hand, _front_of(hand - elbow, front).lerp(hinge.cross((elbow - hand).normalized()), _loose))
 	var limp := (hand - elbow).normalized() * (1.0 if STROKES.has(_doing) else 0.45) + Vector3.DOWN * (0.12 if STROKES.has(_doing) else 0.75)   # in a blow the claws lead
+	if _doing == "vault":
+		limp = (hand - elbow).normalized().rotated(hinge, -deg_to_rad(bound.wrists.x if side == "_l" else bound.wrists.y))
+	front = front.lerp(hinge.cross(-limp.normalized()), _loose)
 	_parts["fist" + side].global_transform = _hang(hand, hand + limp.lerp(palm, on), front.lerp(global_basis.z.rotated(Vector3.UP, deg_to_rad(_palms[0 if side == "_l" else 1])) + Vector3.UP * 0.6, on))
 
 
@@ -1164,6 +1168,7 @@ const GRIPS: Dictionary = {
 	"shut": [-1.25, -1.45, -1.05],
 	"flat": [-0.66, 0.62, -0.18],       # on the ground, the hand standing on them
 	"fold": [-0.40, -0.48, -0.46],        # carried forward through the air
+	"spread": [0.16, 0.10, -0.10],      # in a leap, reaching
 	"meet": [-0.24, 0.16, -0.06]}       # and held out for the ground before it comes
 
 var _stood: Dictionary = {"_l": 0.0, "_r": 0.0}      # how high the ground was where each hand last stood
@@ -1205,6 +1210,9 @@ func _hand(side: String, move: String) -> void:
 			want = GRIPS["flat"].duplicate()
 			want[0] += deg_to_rad(foot.roll)      # the heel of the hand comes up; the fingers stay on the ground till the last
 			quick = 0.55
+		elif _doing == "vault":
+			want = [0, 1, 2].map(func(j: int) -> float: return lerpf(GRIPS["fold"][j], GRIPS["spread"][j], bound.claws))
+			free = 0.8
 		else:
 			want = GRIPS["fold"] if foot.air < 0.55 else GRIPS["meet"]
 			quick = 0.24

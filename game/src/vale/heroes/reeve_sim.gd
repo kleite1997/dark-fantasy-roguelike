@@ -174,17 +174,32 @@ func _by_itself() -> bool:
 
 
 func _command(c: Dictionary) -> void:
-	if c.get("do", "") == "jump" and vault != null and beast and turn_t == 0 and on_ground and action == "" and dash_t == 0 and vel.slide(Vector3.UP).length() > GALLOPS:
-		if not vault.busy() or vault.s >= 2.0:
+	if c.get("do", "") == "jump" and vault != null and beast and turn_t == 0 and action != "leap":
+		if _can_vault():
 			vault.begin(vel)
-		return
+			return
+		if vault.busy() or not on_ground:      # too early: it goes as soon as it is down
+			vault.asked = Vault.ASKED
+			return
 	super(c)
+
+
+## On its four legs, on the ground, and nothing else in hand. From a landing it goes straight into the next one.
+func _can_vault() -> bool:
+	return on_ground and action == "" and dash_t == 0 and vel.slide(Vector3.UP).length() > GALLOPS and (not vault.busy() or vault.s >= 2.0)
 
 
 func _move(stick: Vector2) -> void:
 	if vault == null or not beast or turn_t > 0:
 		super(stick)
 		return
+	vault.asked = maxi(0, vault.asked - 1)
+	if vault.asked > 0 and on_ground and (not vault.busy() or vault.s >= 2.0):
+		vault.asked = 0
+		if _can_vault():
+			vault.begin(vel)
+		else:
+			_jump_want = 2
 	if action == "leap":
 		if action_t == 0:
 			vault.begin(vel)
@@ -205,12 +220,13 @@ func _move(stick: Vector2) -> void:
 	var p: Dictionary = rules["player"]
 	var usual := [p["jump"], p["gravity"], p["accel_air"]]
 	var held := facing
-	var fast := vel.slide(Vector3.UP).length()
+	if vault.s < 1.0:
+		vault.measures(vale(), pos, _onward(), float(p["radius"]), _length())
 	if vault.gathers():
 		_jump_want = 2
 		_coyote = 2
 	if vault.s < 2.0:
-		p["jump"] = vault.own["up"]
+		p["jump"] = vault.rises
 		p["gravity"] = vault.own["falls"]
 		p["accel_air"] = 0.004
 	var fell := vel.y
@@ -220,24 +236,32 @@ func _move(stick: Vector2) -> void:
 	p["accel_air"] = usual[2]
 	var flat := vel.slide(Vector3.UP)
 	if vault.s < 1.0:
-		var more := lerpf(1.0, vault.own["gains"], vault.pushed())
-		vault.go = flat.normalized() * float(p["speed"]) * float(stats["speed"]) * float(vault.own["gains"])
+		flat = _onward() * vault.runs()
+		vault.go = flat.normalized() * vault._on * float(vault.own["gains"]) * vault.slows
+		vel = Vector3(flat.x, vel.y, flat.z)
 		if not on_ground:
-			var speed := flat * more
-			vel = Vector3(speed.x, vel.y, speed.z)
 			vault.off(vel)
 			events.append({"e": "sprung", "pos": pos, "dir": facing})
-		elif vault.left < 3.0 and vault.own["gains"] > 1.0:
-			flat = flat.normalized() * maxf(fast, float(p["speed"]) * float(stats["speed"]) * more)
-			vel = Vector3(flat.x, vel.y, flat.z)
 	elif vault.s < 2.0:
 		facing = held
 		if on_ground:
 			vault.touches(fell, flat.length())
 		else:
+			if flat.length() < Vault.PRESSES and stick_to_world(stick).dot(facing) > 0.5:
+				vel = facing * Vault.PRESSES + Vector3.UP * vel.y
 			vault.falls(vel.y, pos.y - _under(pos + flat / 60.0 * vault.left))
 	else:
 		vault.settles()
+
+
+## The way it is going, or would be: stone it runs up against can throw its speed back, and it must never leap backwards off a wall.
+func _onward() -> Vector3:
+	var flat := vel.slide(Vector3.UP)
+	return flat.normalized() if flat.dot(facing) > 0.5 else facing
+
+
+func _tips(end: float) -> float:
+	return Vault.tips(end, vault.s - 1.0) if vault != null and vault.flies() else 0.0
 
 
 ## The floor it will come down on, as far as it can be told from here.

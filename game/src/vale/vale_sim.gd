@@ -539,12 +539,18 @@ func _step_clear() -> void:
 	_sound = pos
 
 
+## Metres that end of him is higher than his middle now.
+func _tips(_end: float) -> float:
+	return 0.0
+
+
 ## His ends out of the walls, taking the rest of him along. His middle has the last word.
 func _make_room(step: float) -> void:
 	for part: Vector2 in _length():
 		var end := pos + facing * part.x
-		var free := vale().push_out(end, part.y, step, false)
-		if not vale().fits(free, part.y - 0.02, step):   # a crack too narrow for that end: back the way it came
+		var under := step + _tips(part.x)
+		var free := vale().push_out(end, part.y, under, false)
+		if not vale().fits(free, part.y - 0.02, under):   # a crack too narrow for that end: back the way it came
 			free = end - facing * signf(part.x) * 0.25
 		if not free.is_equal_approx(end):
 			var by := (free - end).limit_length(0.03 if turn_t > 0 else 0.09 if action != "" else 0.25)   # while his body changes, nobody should see him slide
