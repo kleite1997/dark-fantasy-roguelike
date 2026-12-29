@@ -1,7 +1,7 @@
 extends SceneTree
 ## Fights against 1, 3, 5 and 10, by day and by night, in the open and with walls round them. Counts bodies standing in each other or in stone,
 ## how long a command waits, and what a tick costs. The bot plays.
-##   godot --headless --path game --script res://tests/crowd_audit.gd
+##   godot --headless --path game --script res://tests/crowd_audit.gd -- [--arts] [--place=open]     with --arts he knows them all and uses them, guards and answers
 
 const SETS: Dictionary = {1: ["husk"], 3: ["husk", "husk", "cur"], 5: ["husk", "husk", "husk", "cur", "bearer"],
 	10: ["husk", "husk", "husk", "husk", "husk", "cur", "cur", "cur", "bearer", "bearer"]}
@@ -12,6 +12,8 @@ func _initialize() -> void:
 	await process_frame
 	print("where   hour  foes | seconds  life left  deaths | foe in foe  foe in him  in stone | waits for a blow (ticks: middle, worst) | us a tick, worst")
 	for place: String in WHERE:
+		if Args.get_value("place", place) != place:
+			continue
 		for night: bool in [false, true]:
 			for n: int in SETS:
 				_fight(place, night, n)
@@ -30,7 +32,10 @@ func _fight(place: String, night: bool, n: int) -> void:
 	var worst := 0
 	var cost := 0
 	for s: int in 6:
-		var sim := ReeveSim.new(20 + s)
+		var sim := ArtsSim.new(20 + s)
+		if Args.has("arts"):
+			for one: Art in sim.kit.book.learnt():
+				sim.kit.grant(one.id)
 		sim.foes.clear()
 		sim.set_hour("night" if night else "day")
 		sim.become(night)
@@ -38,6 +43,7 @@ func _fight(place: String, night: bool, n: int) -> void:
 		sim.pos = sim._open_ground(WHERE[place])
 		sim.prev = sim.pos
 		var bot := ValeBot.new()
+		bot.bold = Args.has("arts")
 		for i: int in n:
 			var a := TAU * i / n + s
 			var f := sim.spawn(SETS[n][i], sim._open_ground(sim.pos + Vector3(sin(a), 0, cos(a)) * (6.0 + i % 3))) as ValeSim.Dead

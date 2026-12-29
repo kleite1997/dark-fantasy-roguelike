@@ -248,7 +248,15 @@ func _open_ground(at: Vector3) -> Vector3:
 	var p := terrain.grounded(at)
 	for i: int in 4:
 		p = terrain.push_out(p, 0.9, 0.3, false)
-	return terrain.grounded(p)
+	p = terrain.grounded(p)
+	if vale().fits(p, 0.9, 0.3):
+		return p
+	for ring: int in range(1, 25):   # pushed from one wall into the next: the nearest place where there is really room
+		for i: int in 16:
+			var q := terrain.grounded(at + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0) * ring * 0.6)
+			if vale().fits(q, 0.9, 0.3):
+				return q
+	return p
 
 
 func spawn(kind: String, at: Vector3) -> Foe:
