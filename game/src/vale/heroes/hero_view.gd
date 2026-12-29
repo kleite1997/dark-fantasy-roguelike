@@ -24,6 +24,7 @@ var _delta: float = 0.0
 var _still: float = 0.0       # seconds the world has been holding its breath
 
 const AHEAD: float = 0.15     # the most of it
+const THROWN: float = 0.3     # how much of being thrown back a tick gives: a head has weight, it is not elsewhere on the next tick
 const EASES: float = 5.0      # metres a second between where the game has someone and where he is drawn
 
 
@@ -99,7 +100,7 @@ func _draw_hero(between: float, cam: Camera3D) -> void:
 		now += _calmed(now)
 		var ticks := float(sim.rules["player"]["dash"]["ticks"])
 		rig.dashing = clampf(1.0 - (sim.dash_t - 1) / ticks, 0.05, 1.0) if sim.dash_t > 0 else 0.0
-		rig.struck = pow(sim.hurt_t / 14.0, 1.5)
+		rig.struck = minf(pow(sim.hurt_t / 14.0, 1.5), rig.struck + THROWN * ticked)
 		var look := sim.dash_dir if sim.dash_t > 0 else sim.action_face if sim.action != "" else sim.facing
 		var from := Vector3(rig.global_position.x, _stood, rig.global_position.z) if rig.global_position.distance_to(now) < 3.0 else now   # the body itself may stand a little lower (Footing)
 		for i: int in ticked:

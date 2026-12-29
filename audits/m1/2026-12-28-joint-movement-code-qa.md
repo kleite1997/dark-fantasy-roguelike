@@ -99,5 +99,5 @@ stops on the road is still open**. The script on Windows. The look of any of it.
 - **M1 fixed.** `Turning` forgets a turn older than 1.5 ticks; test in `wall_test.gd`.
 - **M2 kept.** It follows from the approved low leap: 9 of 1200 leaps on the real map are stopped, 2 before. KI-015, a test holds the walls it clears, and the landing behind the prey is clamped.
 - **M3 fixed.** The case with and the case without effects end with the same mark.
-- **M4 open.** Belongs to the anatomy work: three earlier fixes have no test that can fail.
+- **M4 fixed** (2026-12-29, by the bodies thread, not re-audited). `anatomy_test.gd` `_corners` and `_cuts`: each of the three mutations above now fails one test.
 - Low: the missing exe and the warm folder of another build are handled. Open: two folders in each "paragens" run, a stop blamed on a single pipeline, stops under twice the usual time not listed.
