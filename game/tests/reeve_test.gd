@@ -14,6 +14,7 @@ static func run(host: Node, check: Callable) -> void:
 	_owned(check)
 	_repeat(check)
 	_bodies(host, check)
+	_left_over(host, check)
 
 
 static func _at(night: bool) -> ReeveSim:
@@ -260,3 +261,44 @@ static func _bodies(host: Node, check: Callable) -> void:
 	check.call("a paw in the air only goes forward, braking included", steady)
 	check.call("the tail is never longer than its links, whatever the wolf does", whole)
 	wolf.free()
+
+
+## What a blow leaves in the body: out of breath the wolf heaves and its head stays still, the Hunter hardly shows it; it goes away by
+## itself; and nothing of it is there while a blow is still on its way.
+static func _left_over(host: Node, check: Callable) -> void:
+	var seen := {}
+	for wolf: bool in [false, true]:
+		var rig: HeroRig = ArtsWolf.new() if wolf else HeroReeve.new()
+		host.add_child(rig)
+		var burden: Burden = (rig as WolfReeve).burden if wolf else (rig as HeroReeve).burden
+		var early := 0.0
+		var after := 0.0
+		for i: int in 40:
+			rig.tick("", i, 0.0, 0.0)
+		var rested := burden.spent
+		for go: int in 3:
+			for t: int in range(1, 31):
+				rig.tick("reave_a" if wolf else "cut_down", t, 0.0, 0.0)
+				if t > 4 and t <= (WolfReeve.FORKED["reave_a"].y if wolf else 9):
+					early = maxf(early, burden.over.length())
+				elif t > 16:
+					after = maxf(after, burden.over.length())
+		var spent := burden.spent
+		var chest := Vector2(INF, -INF)
+		var head := Vector2(INF, -INF)
+		for i: int in 160:
+			rig.tick("", i, 0.0, 0.0)
+			if i >= 60:
+				var up := (rig._parts["chest"] as Node3D).global_basis.y
+				chest = Vector2(minf(chest.x, up.z), maxf(chest.y, up.z))
+				var y := (rig._parts["head"] as Node3D).global_position.y
+				head = Vector2(minf(head.x, y), maxf(head.y, y))
+		for i: int in 900:
+			rig.tick("", i, 0.0, 0.0)
+		seen[wolf] = [rested, spent, rad_to_deg(asin(clampf(chest.y - chest.x, 0.0, 1.0))), head.y - head.x, burden.spent, early, after]
+		rig.free()
+	check.call("blows cost breath, the wolf more than the man %s" % seen, seen[true][0] == 0.0 and seen[true][1] > 0.5 and seen[false][1] < seen[true][1] * 0.6)
+	check.call("the wolf heaves for it, much more than he does", seen[true][2] > 9.0 and seen[false][2] < seen[true][2] * 0.6)
+	check.call("and its head stays where it was", seen[true][3] < 0.05)
+	check.call("standing they get it back", seen[true][4] < 0.1 and seen[false][4] < 0.1)
+	check.call("the trunk goes on after a blow and not before it", seen[true][5] < 0.5 and seen[false][5] < 0.5 and seen[true][6] > 1.0)

@@ -315,7 +315,7 @@ func tell(events: Array[Dictionary]) -> int:
 			hold = maxi(hold, _show_blow(e, events))
 		elif e["e"] == "felled":
 			if e["back"] != Vector3.ZERO:
-				_lies[e["id"]] = [0.0, (e["back"] as Vector3).slide(Vector3.UP).normalized(), OVER]
+				_lies[e["id"]] = [0.0, (e["back"] as Vector3).slide(Vector3.UP).normalized(), FLAT_OUT]
 			else:
 				_kneels[e["id"]] = _kneels.get(e["id"], 0.0)
 		elif e["e"] == "in_time":   # the points catch the light as they come round
@@ -358,7 +358,7 @@ func _draw_foes(between: float) -> void:
 		mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.UP, (-0.75 + sways) * open * less) * Basis(Vector3.RIGHT, -0.32 * open * less), was.origin))
 
 
-const OVER: float = 1.40            # radians from standing to lying
+const FLAT_OUT: float = 1.40            # radians from standing to lying
 const TALL: float = 1.9             # metres he needs to lie down
 const FEELS: float = 8.0            # metres from which they feel an ultimate coming
 
@@ -381,7 +381,7 @@ func _thrown_down(mm: MultiMesh, i: int, d: ValeSim.Dead) -> void:
 		var ground := (sim as ValeSim).vale()
 		var there := d.pos + (one[1] as Vector3) * TALL
 		var rise := ground.floor_at(there, d.pos.y, 1.0) - d.pos.y      # up a slope he lies less far over, down one further
-		one[2] = minf(OVER - atan2(clampf(rise, -1.0, 1.0), TALL), lerpf(0.30, OVER, ground.stopped_at(d.pos, there)))
+		one[2] = minf(FLAT_OUT - atan2(clampf(rise, -1.0, 1.0), TALL), lerpf(0.30, FLAT_OUT, ground.stopped_at(d.pos, there)))
 	one[0] = move_toward(float(one[0]), 1.0 if down else 0.0, 0.085 if down else 0.028)
 	if not down and float(one[0]) <= 0.0:
 		_lies.erase(d.id)

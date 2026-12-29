@@ -18,6 +18,18 @@ var _weight: MeshInstance3D
 var _reel_to: Vector3             # where its end is
 
 
+var _barred_at: float = -1.0      # tick of the blow under way whose pose lies against a shield; -1 none is in its way
+var _springs_at: int = 0          # on which it lets go of the wood
+var _barred_in: Array = []        # and which blow that is
+var _pole_was: Array = []
+const GIRTH: float = 0.06      # of the pole and its prongs beside its middle
+const OVER: float = 0.45       # above the lid is his bowed head: a blow the rules say was stopped does not go through that either
+const BOARD: Vector3 = Vector3(0.58, 0.90, 0.48)      # half how wide a shield is, how far down and up from its middle
+const CLINGS: int = 2             # ticks the iron stays on the wood,
+const SPRINGS: float = 7.0        # and takes to spring back off it; then he takes it back into his guard
+const RECOILS: float = 3.4        # ticks of the blow it springs back
+
+
 func _init(p_who: String) -> void:
 	who = p_who
 
@@ -112,7 +124,90 @@ func _wear(beast: bool) -> void:
 	super(beast)
 
 
+## A blow of his that ends on a shield: the body stops with it. What it does in the rules goes on as it was, so the next blow comes
+## when it always came.
+func _barred_by(_struck: Array) -> void:
+	if who != "reeve" or sim.action not in ["attack", "heavy_attack", "hew"]:
+		return
+	if not _is_barred():
+		_barred_at = sim.action_t
+		_barred_in = [sim.action, sim.combo]
+	_springs_at = sim.action_t + CLINGS
+
+
+func _is_barred() -> bool:
+	if _barred_at >= 0.0 and ([sim.action, sim.combo] != _barred_in or sim.action_t < int(_barred_at)):
+		_barred_at = -1.0
+	return _barred_at >= 0.0
+
+
+## The rules count a swing on one tick, and by then the pole may be past the wood. So it is looked at as it comes: if on the next tick it
+## would be through a shield that is held up, it goes no further.
+func _look_for_boards() -> void:
+	var pole: Array = _iron()
+	var was := _pole_was
+	_pole_was = pole
+	if _is_barred() and sim.action_t <= _springs_at and _through_any(pole):      # it was a guess: back to where it only touches
+		_barred_at -= 0.25
+	if who != "reeve" or pole[0] == pole[1] or was.is_empty() or _is_barred() or sim.action not in ["attack", "heavy_attack", "hew"]:
+		return
+	var hit := me().action_hit
+	if sim.action_t < hit - 5 or sim.action_t > hit:
+		return
+	for i: int in 5:      # a tick of a swing is a metre and more
+		var on := i * 0.25
+		if not _through_any([(pole[0] as Vector3) + ((pole[0] as Vector3) - was[0]) * on, (pole[1] as Vector3) + ((pole[1] as Vector3) - was[1]) * on]):
+			continue
+		_barred_at = sim.action_t + maxf(0.0, on - 0.25)
+		_barred_in = [sim.action, sim.combo]
+		_springs_at = hit + CLINGS
+		return
+
+
+## Whether a pole that lies so would be through a shield someone near holds against him.
+func _through_any(pole: Array) -> bool:
+	for f: HordeSim.Foe in sim.around(sim.pos, 4.0):
+		var d := f as ValeSim.Dead
+		if d == null or d.dead or (sim as ValeSim)._shielded(d).is_empty():
+			continue
+		var face := Vector3(d.face.x, 0, d.face.y)
+		var wood := _wood(d.id)
+		if wood.is_empty():
+			wood = [Transform3D(Basis(face.cross(Vector3.UP), Vector3.UP, face), d.pos + face * d.radius * 1.4 + Vector3.UP * (1.15 + (BOARD.z - BOARD.y) * 0.5)), Vector2(BOARD.x, (BOARD.y + BOARD.z) * 0.5)]
+		if through_board(pole, wood[0], (wood[1] as Vector2) + Vector2.ONE * GIRTH, OVER):
+			return true
+	return false
+
+
+## Whether a pole, from his hand to its points, is past the wood of a shield there.
+static func through_board(pole: Array, held: Transform3D, half: Vector2, over: float = 0.0) -> bool:
+	var to := held.affine_inverse()
+	var a: Vector3 = to * (pole[0] as Vector3)
+	var b: Vector3 = to * (pole[1] as Vector3)
+	if b.z >= 0.0:
+		return false
+	var on := a.lerp(b, a.z / (a.z - b.z)) if a.z > 0.0 else a
+	return absf(on.x) < half.x and on.y > -half.y and on.y < half.y + over
+
+
+func _move_tick() -> float:
+	if not _is_barred():
+		return super()
+	return _barred_at - RECOILS * (1.0 - pow(1.0 - clampf((sim.action_t - _springs_at) / SPRINGS, 0.0, 1.0), 2.2))
+
+
+func _leave_wake() -> void:
+	_look_for_boards()
+	if _is_barred() and sim.action_t > _barred_at:
+		_strokes = rig.strokes
+		_stroke_t = -9
+	else:
+		super()
+
+
 func _move_now() -> String:
+	if _is_barred() and sim.action_t > _springs_at + SPRINGS:
+		return ""
 	var s := sim as ReeveSim
 	if s != null and s.beast and s.forked and s.action == "attack" and s.turn_t == 0:
 		return ["reave_a", "reave_a", "reave_b", "reave_c"][s.combo]
@@ -295,6 +390,8 @@ func tell(events: Array[Dictionary]) -> int:
 			"sawn":
 				_hung(sim.pos + Vector3.UP * 0.55, sim.action_face.rotated(Vector3.UP, sim.action_t * 0.41), 2.8, 3.6, true, 0.2)
 			"fell":  # it splits the ground on in front of him
+				if _is_barred():      # not when a shield has stopped it
+					continue
 				_furrow(e["pos"], e["dir"], 2.2, 4, 2)
 				stage.ground(ImpactProfile.of(HitImpact.HEAVY, false, "fell"), e["pos"], e["dir"], 2.2, 2.8)
 			"shafted":  # wood on bone: dust, no blood

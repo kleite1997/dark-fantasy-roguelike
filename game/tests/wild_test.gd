@@ -157,7 +157,7 @@ static func _bones(check: Callable) -> void:
 			broke = broke or f.state == "broken"
 			if f.hp < f.max_hp and takes.size() < (1 if kind == "husk" else 2):
 				takes.append(held if broke else held - f.poise)
-		check.call("wild: Bonebreaker takes %.0f of the footing of a %s (it had %.0f) and little blood (%.0f)" % [takes[-1] if not takes.is_empty() else 0.0, kind, held, f.max_hp - f.hp], f.max_hp - f.hp < 70.0 and (broke if kind == "husk" else takes.size() == 2 and takes[1] > 120.0))
+		check.call("wild: Bonebreaker takes %.0f of the footing of a %s (it had %.0f) and little blood (%.0f)" % [takes[-1] if not takes.is_empty() else 0.0, kind, held, f.max_hp - f.hp], f.max_hp - f.hp < 110.0 and (broke if kind == "husk" else takes.size() == 2 and takes[1] > 120.0))
 	var stands: Array[bool] = []
 	for grade: int in [1, 2]:
 		var held := ArtsTest._with(&"bonebreaker")

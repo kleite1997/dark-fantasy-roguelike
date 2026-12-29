@@ -40,6 +40,11 @@ class Jerk:
 
 
 var _boards: Dictionary = {}   # foe id -> what was told of a blow his shield stopped, until it is shown
+var _barred: Dictionary = {}   # the same for a while after: no wake goes on behind it
+const BARS: int = 14           # ticks
+var _iron_was: Array = []      # where the pole was a tick ago
+var _touched: Dictionary = {}  # things this stroke has already rung on
+var _rang: int = -99           # tick of the last of them
 var _stuck: Array = []         # nails that have ended in stone: [where, which way, seconds]
 var _spent: MultiMesh
 
@@ -180,17 +185,78 @@ func _leave_wake() -> void:
 	if rig.smears:
 		return
 	var hands := _claws()
+	if sim.t - maxi(_stroke_t, _claw_t) > 2:
+		_touched.clear()
 	for i: int in hands.size():
+		_touches([hands[i][2], hands[i][2]], [hands[i][2], hands[i][0]])
+		if _behind_a_board(hands[i][0]):
+			continue
 		stage.trail(ImpactProfile.of(_weighs(), true), hands[i][0], hands[i][1], hands[i][2], true, sim.t - _claw_t > 2, i + 1)
 	if not hands.is_empty():
 		_claw_t = sim.t
+	var pole := _iron()
+	var was := _iron_was
+	_iron_was = pole
 	if rig.strokes == _strokes or rig._trail.is_empty():
 		return
+	if pole[0] != pole[1] and was.size() == 2:
+		_touches(was, pole)
 	var one: Array = rig._trail[0]
+	if _behind_a_board(one[0]):      # what is behind the wood was never there: the wake ends on it, and a new one begins past it
+		_strokes = rig.strokes
+		_stroke_t = -9
+		return
 	var fresh := sim.t - _stroke_t > 2 or rig._trail.size() < 2 or (rig._trail[1][0] as Vector3).distance_to(one[0]) > 2.4
 	stage.trail(ImpactProfile.of(_weighs(), _wild()), one[0], one[1], one[2], _wild(), fresh)
 	_strokes = rig.strokes
 	_stroke_t = sim.t
+
+
+## What stands there and what he strikes with have met: once for each thing and stroke, where they really touch.
+func _touches(was: Array, now: Array) -> void:
+	var one := Matter.met(sim.terrain as ValeTerrain, was, now)
+	if one.is_empty() or _touched.has(one["which"]) or (one["dir"] as Vector3).y > 0.5:      # the ground has its own
+		return
+	_touched[one["which"]] = true
+	if sim.t - _rang < 4:
+		return
+	_ring(one["pos"], one["dir"], one["of"], ((now[1] as Vector3) - was[1]) * 60.0)
+
+
+func _ring(at: Vector3, out: Vector3, of: String, vel: Vector3) -> void:
+	_rang = sim.t
+	stage.glance(at, out, true, of, vel, 1.0 if _weighs() < HitImpact.HEAVY else 1.6)
+	rung.append({"e": "rang", "of": of, "pos": at})
+
+
+## The rules say that stone was in the way, straight ahead of him. If the iron itself has not told where, it is where its points are nearest
+## to that face.
+func _on_stone(e: Dictionary) -> void:
+	if sim.t - _rang < 10:
+		return
+	var out: Vector3 = e["dir"]
+	var iron := _iron()
+	var tip: Vector3 = iron[1]
+	var on := tip - out * (tip - (e["pos"] as Vector3)).dot(out)
+	_ring(on if iron[0] != iron[1] and on.distance_to(e["pos"]) < 1.2 else e["pos"], out, "stone", rig.global_basis.x * 4.0)
+
+
+## Whether a place is on the far side of a shield that has just stopped him.
+func _behind_a_board(at: Vector3) -> bool:
+	for id: int in _barred.keys():
+		var e: Dictionary = _barred[id]
+		if sim.t - int(e["t"]) > BARS:
+			_barred.erase(id)
+			continue
+		var face: Vector3 = e["dir"]
+		var foe := _foe(id)
+		var wood := _wood(id)
+		var on: Vector3 = (wood[0] as Transform3D).origin if not wood.is_empty() else e["pos"] if foe == null else foe.pos + face * foe.radius * 1.4 + Vector3.UP * 1.15
+		var off := at - on
+		var deep := -off.dot(face)
+		if deep > 0.0 and deep < 2.2 and absf(off.dot(face.cross(Vector3.UP))) < 0.55 + deep * 0.6:
+			return true
+	return false
 
 
 ## Each hand that is tearing through someone right now: [the points of its claws, half how wide they stand, its wrist].
@@ -223,7 +289,8 @@ func _show_impact(cam: Camera3D) -> void:
 	for id: int in _boards:      # stopped, and no blow of his own told of it
 		var e: Dictionary = _boards[id]
 		if not e.has("shown"):
-			stage.board(ImpactProfile.of(HitImpact.LIGHT, _wild(), "shielded"), e["pos"], -(e["dir"] as Vector3) * 6.0, e["dir"], (e["pos"] as Vector3) - (e["dir"] as Vector3) * 0.4, id, 1.0)
+			var on := _on_the_board(e, [e["pos"], e["pos"]])
+			stage.board(ImpactProfile.of(HitImpact.LIGHT, _wild(), "shielded"), on[0], -(on[1] as Vector3) * 6.0, on[1], on[2], id, 1.0)
 	_boards.clear()
 	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
 	if impact.level > 0:   # everyone near is kept clear, struck or not: who is about to strike must be seen
@@ -262,22 +329,30 @@ func _open_wounds(struck: Array, iron: Array, at: Vector3, vel: Vector3, p: Impa
 		places.append([gap, where + out * (0.30 if foe == null else clampf(foe.radius * 0.75, 0.24, 0.7)), out, int(hit[1]) if foe != null else -2, foot])
 	places.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for i: int in mini(places.size(), 4):
-		stage.wound(p, places[i][1], vel, places[i][2], _wild(), places[i][3], impact.due * (1.0 if i == 0 else 0.45), i == 0, places[i][4])
+		var foe := _foe(places[i][3])
+		stage.wound(p if foe == null else p.against(Matter.worn(foe.kind)), places[i][1], vel, places[i][2], _wild(), places[i][3], impact.due * (1.0 if i == 0 else 0.45), i == 0, places[i][4])
 	return places[0][1] if not places.is_empty() else stopped if stopped != Vector3.INF else at
 
 
 ## Where on what he holds before him the iron came nearest: [there, the way it faces, his feet].
 func _on_the_board(e: Dictionary, iron: Array) -> Array:
-	var face: Vector3 = e["dir"]
-	var at: Vector3 = e["pos"]
+	var wood := _wood(e["id"])
 	var foe := _foe(e["id"])
-	var foot := foe.pos if foe != null else at - face * 0.75 + Vector3.DOWN * 1.15
+	var foot: Vector3 = foe.pos if foe != null else (e["pos"] as Vector3) - (e["dir"] as Vector3) * 0.75 + Vector3.DOWN * 1.15
+	if wood.is_empty():
+		wood = [Transform3D(Basis((e["dir"] as Vector3).cross(Vector3.UP), Vector3.UP, e["dir"]), (e["pos"] as Vector3) + Vector3.DOWN * 0.2), Vector2(0.34, 0.55)]
+	var held: Transform3D = wood[0]
+	var half: Vector2 = wood[1]
 	var near: Vector3 = iron[1]
 	if iron[0] != iron[1]:
-		near = Geometry3D.get_closest_points_between_segments(at + Vector3.DOWN * 0.75, at + Vector3.UP * 0.35, iron[0], iron[1])[1]
-	var side := face.cross(Vector3.UP)
-	var off := near - at
-	return [at + side * clampf(off.dot(side), -0.34, 0.34) + Vector3.UP * clampf(off.y, -0.75, 0.35), face, foot]
+		near = Geometry3D.get_closest_points_between_segments(held * Vector3(0, -half.y, 0), held * Vector3(0, half.y, 0), iron[0], iron[1])[1]
+	var on := held.affine_inverse() * near
+	return [held * Vector3(clampf(on.x, -half.x * 0.85, half.x * 0.85), clampf(on.y, -half.y, half.y), 0), held.basis.z, foot]
+
+
+## The wood he holds before him, where it is drawn: [the middle of it, half how wide and high]. Empty if he has none that moves by itself.
+func _wood(id: int) -> Array:
+	return parts.board_of(id) if parts != null else []
 
 
 func _foe(id: int) -> HordeSim.Foe:
@@ -311,6 +386,8 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	var way: Vector3 = e.get("dir", Vector3.ZERO)
 	var shut := not struck.is_empty() and struck.all(func(hit: Array) -> bool: return _boards.has(hit[1]))
 	_impact_at(at, want, way, struck, "shielded" if shut else str(e.get("id", e.get("e", ""))))
+	if shut:
+		_barred_by(struck)
 	var p := impact.profile
 	shake = maxf(shake, p.n("jolt"))
 	shake_way = way
@@ -320,6 +397,11 @@ func _landed(want: int, e: Dictionary, events: Array[Dictionary], at: Vector3) -
 	for hit: Array in struck:
 		_take_it(hit[1], ImpactProfile.of(want, _wild(), "shielded") if _boards.has(hit[1]) else p)
 	return impact.stop
+
+
+## All of a blow has ended on wood.
+func _barred_by(_struck: Array) -> void:
+	pass
 
 
 ## The struck are held on the iron a moment longer than the world is, and then go: bent over and turned the way of the blow.
@@ -447,9 +529,10 @@ func tell(events: Array[Dictionary]) -> int:
 	for e: Dictionary in events:
 		match e["e"]:
 			"stone":
-				stage.glance(e["pos"], e["dir"])
+				_on_stone(e)
 			"shielded":
 				_boards[e["id"]] = e
+				_barred[e["id"]] = {"t": sim.t, "pos": e["pos"], "dir": e["dir"]}
 				least = 2
 			"threw":
 				stage.let_go(e["pos"], e["dir"])

@@ -118,3 +118,9 @@ is more than 0.80 m from the foe on the tick that counts; it prints the distance
 
 **Between two moves:** `tools/vale/transitions.sh <godot> /abs/out.txt` breaks off every state at several moments into every other and lists where a hand, elbow, head,
 hip, foot or iron is suddenly somewhere else. `src/vale/heroes/passage.gd` carries one move into the next: mend it there, not with a key inside one move.
+
+## After the blow
+
+`Burden` gives what no key has to draw: the trunk that goes on a little when the arms stop, shoulders drawn after the hands, breath spent by
+fighting and given back in peace. The man's numbers are small and he keeps his shape; the wolf's are large, it hangs over the side of the iron with its
+jaw open, and its head stays steady (tested: `reeve_test._left_over`). Change the numbers in `_measure`; do not key panting into a move.

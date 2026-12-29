@@ -16,7 +16,7 @@ class Mute:
 	func ground(_p: ImpactProfile, _from: Vector3, _dir: Vector3, _ahead: float = 0.0, _far: float = 1.6) -> void:
 		pass
 
-	func glance(_at: Vector3, _back: Vector3, _dusty: bool = true) -> void:
+	func glance(_at: Vector3, _back: Vector3, _dusty: bool = true, _of: String = "stone", _vel: Vector3 = Vector3.ZERO, _much: float = 1.0) -> void:
 		pass
 
 	func draw(_delta: float, _where: Dictionary) -> void:

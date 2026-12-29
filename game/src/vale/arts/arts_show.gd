@@ -133,6 +133,8 @@ func _physics_process(_delta: float) -> void:
 				print("%-30s %4d  %s %s" % [_take.get("text", "").left(30), t, e["e"], e.get("id", e.get("kind", ""))])
 	_hold = view.tell(sim.events)
 	sound.tell(sim.events)
+	sound.tell(view.rung)
+	view.rung.clear()
 	sound.watch()
 	sim.events.clear()
 	_left -= 1

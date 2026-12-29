@@ -54,7 +54,7 @@ void fragment() {
 	vec3 up = (INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).xyz;
 	vec3 dark = vec3(0.006, 0.003, 0.005);
 	vec3 red = mix(vec3(0.040, 0.004, 0.006), vec3(0.20, 0.008, 0.011), wakes);
-	vec3 tone = mix(dark, red, arc > 0.5 ? 0.7 + 0.3 * wakes : smoothstep(0.35, 0.95, up.y) * 0.55 + going * 0.6);
+	vec3 tone = mix(dark, red, arc > 0.5 ? 0.25 + 0.75 * wakes : smoothstep(0.35, 0.95, up.y) * 0.55 + going * 0.6);
 	tone += vec3(0.42, 0.09, 0.02) * step(0.985, hash(px + floor(TIME * 3.0) * 0.01)) * going;
 	ALBEDO = tone * dim;
 }
