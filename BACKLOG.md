@@ -1,6 +1,6 @@
 # Backlog
 
-Organised by milestone (`docs/production/milestones.md`). New features pass `/scope-guard` first.
+Organised by milestone (`docs/production/milestones.md`). History of M0 and M1; for VAELORN see `docs/production/roadmap.md`.
 
 ## M0 Proof of Concept (2.5D tech)
 - [ ] Tool spikes: Godot 4.7.2 (PC + cloud), GdUnit4, gdtoolkit, godot-mcp, Movie Maker in cloud

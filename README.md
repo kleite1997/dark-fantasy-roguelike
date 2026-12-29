@@ -1,8 +1,9 @@
-# Dark Fantasy Roguelike (working title)
+# VAELORN
 
-A dark fantasy tactical action roguelike RPG in 2.5D, with a gameplay-earned summoning system, built in Godot 4.7.
+A dark fantasy action RPG for Windows, built in Godot 4.7. The game itself is on the joint branch named in [`docs/INDEX.md`](docs/INDEX.md);
+what is described below is the older tactical prototype, which is what `main` still holds.
 
-- Start here: [`CLAUDE.md`](CLAUDE.md) (project constitution) and [`STATE.md`](STATE.md) (where work stands).
+- Start here: [`CLAUDE.md`](CLAUDE.md) (how we work) and [`docs/INDEX.md`](docs/INDEX.md) (where things are).
 - Design, narrative, art and audio bibles live in [`docs/`](docs/).
 - The Godot project is in [`game/`](game/). Open `game/project.godot` with Godot 4.7.x.
 

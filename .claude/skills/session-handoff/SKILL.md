@@ -1,28 +1,40 @@
 ---
 name: session-handoff
-description: Updates STATE.md, BACKLOG.md and ADRs at the end of a work session so the next session can resume without chat history. Use when wrapping up, before a context compaction, or when the Stop hook reminds you.
+description: Saves where a piece of work stands so another session can go on without the chat, and closes a phase with a short retrospective. Use when wrapping up, before a long run or a context compaction, after a decision by Keanu, and at the end of a phase.
 disable-model-invocation: false
 ---
-# Session handoff
+# Handing over
 
-Goal: a fresh session that reads only `CLAUDE.md` and `STATE.md` can continue the work.
+Goal: a new session that reads only `CLAUDE.md` and one state file can go on.
 
-Steps:
-1. Run `git status` and `git log --oneline -10` to see what actually changed.
-2. Update `STATE.md`:
-   - `_Last updated:` date and who.
-   - Current phase.
-   - Last validated checkpoint: what passed, which audit/test proves it (link the file in `audits/` or
-     paste the test command). If nothing was validated, write "none this session".
-   - Next steps in dependency order (max 7).
-   - Open decisions that need Keanu.
-   - Known issues, each with a reproduction or a link.
-3. Move finished items out of `BACKLOG.md`; add new ones under the right heading.
-4. If a costly-to-reverse decision was made, add an ADR in `docs/decisions/` (next number, never edit old ADRs;
-   supersede them instead).
-5. Commit with a message starting `chore(state):`.
+## The state file
+One file per piece of work, in project memory (`/channel_private/<work>.md`), under 4 KB. **Rewrite it, do not add to it**: it says how things
+are now. What is no longer true goes away; git, ADRs and audits keep the history. Never write "NEWEST" beside something older: replace the older one.
 
-Quality check before finishing:
-- [ ] No claim in STATE.md lacks evidence (file, test output or audit).
-- [ ] Next step 1 is concrete enough to start without asking.
-- [ ] STATE.md stays under ~80 lines; detail belongs in docs/.
+```
+Goal:        what Keanu wants, in one or two sentences, with the id of his message
+Decided:     his decisions that bind this work, newest wins; marked "his" or "my reading"
+Now:         what exists, where (branch, folder, flag to try it)
+Commit:      the one everything below was measured on, pushed
+Checked:     command and result; audit file; second look done or not
+Open:        faults (KI ids), what was not run, what waits for him
+Next:        one step, concrete enough to begin without asking
+```
+
+Local sessions cannot reach project memory: they write the same seven lines in `docs/production/state/<work>.md` and push it.
+
+## Steps
+1. Rewrite the state file. Every claim under "Checked" has a command, a file or a film behind it.
+2. Put what will outlive the work where it belongs (`docs/INDEX.md` says where): a decision that is costly to reverse in a new ADR, a fault in
+   `KNOWN_ISSUES.md`, something Keanu approved in `docs/APPROVED.md`, a way of working in the skill of that system.
+3. `python tools/check_workflow.py`, then commit and push. Work that is not pushed does not exist for anyone else.
+
+## Who writes STATE.md
+Only the thread that makes the joint version, once per joint version: at most 80 lines, the seven fields for the whole game and one line per
+piece of work. Older text moves to `docs/production/history.md`.
+
+## At the end of a phase: retrospective
+At most one page, `docs/production/retros/YYYY-MM-DD.md`, from evidence (audits, git log, his messages), not from memory:
+what worked; what failed; where time and tokens went; which instruction was not followed and why; which fault came back; what changes now.
+Every "what changes" ends as an edit to a skill, a rule, a test or a script in the same commit. If it changes nothing, leave it out.
+A lesson goes into a skill only if it was seen twice or cost a day.

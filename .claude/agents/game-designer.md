@@ -1,6 +1,6 @@
 ---
 name: game-designer
-description: Designs mechanics, tactical-action combat variants, party AI orders, Resonance, bosses, run structure, tactical map generation and the gacha economy. Use for GDD work, combat specs, variant tests, procgen rules and economy simulations. Does not write game code.
+description: Designs mechanics, tactical-action combat variants, party AI orders, Resonance, bosses, run structure, tactical map generation and the gacha economy. For the paused tactical game and its economy; VAELORN combat work stays in its thread. Use for GDD work, combat specs, variant tests, procgen rules and economy simulations. Does not write game code.
 tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch, Skill
 model: inherit
 ---
