@@ -17,7 +17,9 @@ const STATIONS: Dictionary = {
 	"stairs": Vector2(14, 12), "ledge": Vector2(28, 12), "low wall": Vector2(42, 12),
 	"closet": Vector2(-42, -12), "slab over nothing": Vector2(-28, -12), "wall on a ramp": Vector2(-14, -12), "post by a wall": Vector2(0, -12),
 	"wedge": Vector2(14, -12), "terraces": Vector2(28, -12), "gap": Vector2(42, -12),
-	"slot": Vector2(-42, -34)}
+	"slot": Vector2(-42, -34), "broken stairs": Vector2(-14, -34), "bent ramp": Vector2(0, -34)}
+## No two steps alike: [how deep, how much higher than the one before].
+const BROKEN: Array[Vector2] = [Vector2(0.42, 0.16), Vector2(0.75, 0.31), Vector2(0.36, 0.12), Vector2(0.50, 0.35), Vector2(0.40, 0.22), Vector2(0.90, 0.10)]
 const START: float = 4.5
 
 
@@ -38,6 +40,10 @@ func _rise(at: Vector2, _noise: FastNoiseLite) -> float:
 			var up := clampf(mid.y + 2.0 - at.y, 0.0, one[2])
 			if at.y > mid.y - 11.0:
 				return up * float(one[1])
+	var bent: Vector2 = STATIONS["bent ramp"]      # steep, level, steep down, up again: from one to the next at once
+	if absf(at.x - bent.x) < 4.5 and at.y > bent.y - 11.0:
+		var on := clampf(bent.y + 2.0 - at.y, 0.0, 12.0)
+		return minf(on, 2.0) * 0.7 - clampf(on - 4.0, 0.0, 2.0) * 0.5 + clampf(on - 6.0, 0.0, 4.0) * 0.6
 	return 0.0
 
 
@@ -64,6 +70,13 @@ func _lay_out(map: Dictionary, _rng: RandomNumberGenerator) -> void:
 	for i: int in 6:
 		_box("stairs", 0, 0.5 - i * 0.6, 2.0, 0.3, 0.28 * (i + 1))
 	_box("stairs", 0, -5.0, 2.0, 2.2, 0.28 * 6)
+	var z := 1.0
+	var tall := 0.0
+	for one: Vector2 in BROKEN:
+		z -= one.x
+		tall += one.y
+		_box("broken stairs", 0, z + one.x * 0.5, 0.6, one.x * 0.5, tall)
+	_box("broken stairs", 0, z - 1.5, 0.6, 1.5, tall)
 	_box("ledge", 0, -2.0, 3.0, 2.0, 1.1)
 	_box("low wall", 0, 0, 3.0, 0.2, 0.9)
 	_box("slab over nothing", 0, 0, 2.5, 1.5, 0.45)   # he steps up on it, and off its far side

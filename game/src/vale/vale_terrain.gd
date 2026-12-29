@@ -309,10 +309,19 @@ func on_top(p: Vector3, step: float = 1.0) -> Vector3:
 func footing(p: Vector3, forward: Vector3, reach: float) -> Array:
 	var h := height(p.x, p.z)
 	var up := slope(p.x, p.z)
+	var ahead := forward.normalized()
+	if forward != Vector3.ZERO:      # where the ground bends under it, a sole lies on heel and tip, and not in the fold
+		var tip := height(p.x + forward.x, p.z + forward.z)
+		var heel := height(p.x - forward.x * HEEL, p.z - forward.z * HEEL)
+		var along := Vector2(ahead.x, ahead.z)
+		var rises := up.dot(along) * forward.length()
+		var folds := smoothstep(0.004, 0.02, maxf(tip - h - rises, heel - h + rises * HEEL))
+		if folds > 0.0:
+			up += along * ((tip - heel) / (1.0 + HEEL) - rises) / forward.length() * folds
+			h += maxf(0.0, lerpf(heel, tip, HEEL / (1.0 + HEEL)) - h) * folds
 	var normal := Vector3(-up.x, 1.0, -up.y).normalized()
 	var moves := Vector3.ZERO
 	var over := h
-	var ahead := forward.normalized()
 	var side := Vector3(forward.z, 0, -forward.x).normalized() * BROAD
 	for b: Dictionary in _near(p, 0):
 		if b["top"] > reach or b["top"] <= h:
