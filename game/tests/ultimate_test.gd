@@ -16,6 +16,7 @@ static func run(check: Callable) -> void:
 	_sin(check)
 	_foes(check)
 	_audited(check)
+	_falls(check)
 	for them: Array in [[MAN, &"headsmans_reap", "ultimates, the man"], [WOLF, &"bonebreaker", "ultimates, the wolf"]]:
 		CalledTest._walls(check, them[0], them[1], them[2])
 		CalledTest._crowds(check, them[0], them[1], them[2])
@@ -232,3 +233,42 @@ static func _audited(check: Callable) -> void:   # what the audit of 2026-12-29 
 		big.step(Vector2.ZERO, [{"do": "third"}] if i == 1 else [])
 		nearest = minf(nearest, big._flat(at, big.pos))
 	check.call("iron: the wheel turns against a heavy one, not inside him (%.2f m from his middle)" % nearest, nearest > stands.radius + 0.3)
+
+
+## The last blow throws down who is light, brings who is heavy to his knees, and makes whoever only watched give ground.
+static func _falls(check: Callable) -> void:
+	for id: StringName in _all():
+		var got := _ready_with(id, 1.7)
+		var f: ValeSim.Dead = got[1]
+		f.hp = 9999.0
+		var sees := ArtsTest._dummy(got[0], -4.0)      # behind him, out of reach of everything
+		got[0].minds.of(sees)
+		var where: float = sees.pos.distance_to(got[0].pos)
+		var last := ArtBook.open().art(id).blows[-1].first
+		var back := 0
+		var cowed := 0
+		var broken := 0
+		for t: int in last + 60:
+			sees.wait = 100000
+			f.wait = 100000
+			if t < last - 30:      # the others blows push him about: here only the last one is asked
+				f.pos = got[0].pos + got[0].facing * 1.7
+			for e: Dictionary in ArtsTest._go(got[0], 1, {0: "ultimate"} if t == 0 else {}):
+				if e["e"] == "felled" and e["back"] != Vector3.ZERO:
+					back += 1
+			cowed = maxi(cowed, sees.cowed)
+			broken += int(t > last and f.state == "broken")
+		check.call("%s: its last blow throws a husk on his back, once (%d)" % [id, back], back == 1)
+		check.call("%s: and he stays there, however long he had been broken (%d ticks)" % [id, broken], broken >= 50)
+		check.call("%s: who only watched gives ground (%.1f m, then %.1f m)" % [id, where, sees.pos.distance_to(got[0].pos)], cowed > 0)
+		var big := _ready_with(id, 2.6, "warden")
+		big[1].hp = 99999.0
+		var told: Array[Dictionary] = _calm(big, last - 2)
+		big[1].poise = 20.0       # tired by the fight before it, and on his feet
+		big[1].state = "hunt"
+		var stands: Vector3 = big[1].pos
+		for t: int in 20:
+			big[1].pos = stands
+			told.append_array(ArtsTest._go(big[0], 1))
+		var knees := told.filter(func(e: Dictionary) -> bool: return e["e"] == "felled")
+		check.call("%s: a Warden is not thrown, he kneels (%d)" % [id, knees.size()], knees.size() >= 1 and knees.all(func(e: Dictionary) -> bool: return e["back"] == Vector3.ZERO))

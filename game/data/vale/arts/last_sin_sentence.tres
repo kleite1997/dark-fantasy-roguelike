@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 45
+last = 46
+reach = 2.8
+half_width = 0.6
+damage = 170.0
+poise = 180.0
+push = 5.0
+weight = 4
+mark = 3
+fells_mass = 2.0
+lift = 5.0
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 37
+last = 45
+metres = 1.8
+gap = 1.1
+fits = Vector2(0.3, 1.15)
+aims = 1.5
+
+[resource]
+script = ExtResource("art")
+id = &"last_sin_sentence"
+path = 2
+name = "The Last Sin"
+part_of = &"last_sin"
+ultimate = true
+pose = &"last_sin_sentence"
+bites = &"swing_heavy"
+length = 110
+stamina = 0.0
+whet = 1
+tires = 1
+form = 1
+tracks = 14
+turns = 0.12
+feint = 8
+dodges = 64
+frees = 80
+firm = Vector2i(6, 48)
+bears = 28.0
+hushed = Vector2i(12, 42)
+heard = {22: &"sin_breath_1", 74: &"sin_breath_3", 68: &"sin_bell"}
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

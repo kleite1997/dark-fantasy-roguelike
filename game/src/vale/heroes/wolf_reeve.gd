@@ -1358,3 +1358,7 @@ static func _tip(line: Array, give: Array[float], joints: int) -> Vector3:
 		bend = bend * Basis(Vector3.RIGHT, -give[j])
 		at += bend * (line[j + 1] - line[j])
 	return at
+
+
+func _blow_of(move: String) -> float:
+	return float((FORKED[move] as Vector2i).x) if FORKED.has(move) else super(move)

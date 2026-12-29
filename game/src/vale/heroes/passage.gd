@@ -10,6 +10,7 @@ const FEET: Array[String] = ["fl", "fr"]
 const HOLDS: Array[String] = ["gl", "gr"]              # not less than open, not more than shut
 const LATER: Dictionary = {"chestr": 1.15, "headr": 1.35, "neckr": 1.2, "look": 1.4}   # the trunk follows the hips, the head comes last
 
+const TURNS: float = 0.45                              # radians a tick: no weapon swings on faster than that by itself
 const HANDS: Dictionary = {"hl": 1.0, "hr": -1.0}      # and the side each belongs to
 const SAMPLES: int = 5
 const CUT: float = -PI * 0.75                          # behind the other shoulder: there no hand goes by
@@ -27,11 +28,14 @@ var takes: float = 1.0
 var past: float = 0.0
 var base: Dictionary = {}                              # the new move by itself, this tick
 var _gap: Dictionary = {}
-var _speed: Dictionary = {}                            # of the feet none: they stand on the ground, not on him
+var _swings: bool = false
+var _speed: Dictionary = {}                            # a tick; of a direction, about which axis it turns and how fast; of the feet none: they stand on the ground, not on him
 
 
 ## `last` and `before`: what was shown one and two ticks ago; `now` and `next`: the new move on this tick and the one after.
-func begin(last: Dictionary, before: Dictionary, now: Dictionary, next: Dictionary, ticks: float) -> void:
+## `swings`: out of one blow into another, the weapon's way goes on turning as it was; else it only drifts on.
+func begin(last: Dictionary, before: Dictionary, now: Dictionary, next: Dictionary, ticks: float, swings: bool = false) -> void:
+	_swings = swings
 	left = ticks * 1.4
 	takes = ticks
 	past = 0.0
@@ -57,6 +61,8 @@ func begin(last: Dictionary, before: Dictionary, now: Dictionary, next: Dictiona
 		if key in FEET:
 			speed = Vector3.ZERO
 		if key in POINTS:
+			if _swings:
+				speed = ((last[key] as Vector3).normalized().cross(speed)).limit_length(TURNS)
 			gap = Quaternion((now[key] as Vector3).normalized(), (last[key] as Vector3).normalized())
 		if trunk.is_valid() and key == "gl" and float(gap) > 0.0:      # a hand that lets go lets go: half on the pole it would be dragged along by it, through him
 			gap = 0.0
@@ -141,7 +147,12 @@ func lay(p: Dictionary, ahead: float, only: Array[String] = []) -> void:
 		var far := 1.0 - u * u * (3.0 - 2.0 * u)
 		var on := span * u * (1.0 - u) * (1.0 - u)
 		if key in POINTS:
-			p[key] = Quaternion.IDENTITY.slerp(_gap[key], far) * (p[key] as Vector3) + _speed[key] * on
+			var spin: Vector3 = _speed[key] * on
+			p[key] = Quaternion.IDENTITY.slerp(_gap[key], far) * (p[key] as Vector3)
+			if not _swings:
+				p[key] += spin
+			elif spin.length() > 0.0001:
+				p[key] = (p[key] as Vector3).rotated(spin.normalized(), spin.length())
 			if _round_by != Vector3.ZERO and key == "way":
 				p[key] = (p[key] as Vector3).rotated(_round_by.normalized(), _round_by.length() * 16.0 * u * u * (1.0 - u) * (1.0 - u))
 		else:

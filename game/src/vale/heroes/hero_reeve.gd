@@ -61,7 +61,7 @@ const FELL: Array = [
 	{"t": 9.8, "hard": true, "hip": Vector3(0, 0.84, 0.30), "hipr": Vector3(28, 2, 0), "chestr": Vector3(28, 4, 0), "headr": Vector3(-26, 0, 0), "hr": Vector3(-0.15, 0.83, 1.05), "way": Vector3(0.02, -0.44, 0.90), "slip": 0.68, "flat": Vector3(1, 0, 0), "er": Vector3(-0.9, -0.3, -0.3), "el": Vector3(0.9, -0.3, -0.3), "fl": Vector3(0.26, 0, 0.70), "gap": 0.33, "hl": Vector3(0.27, 1.07, 0.33)},
 	{"t": 13, "er": Vector3(-0.75, -0.61, -0.85), "gap": 0.32, "hr": Vector3(-0.15, 0.80, 1.05), "slip": 0.71, "way": Vector3(-0.02, -0.41, 0.91)},
 	{"t": 17, "hip": Vector3(0, 0.82, 0.28), "chestr": Vector3(31, 4, 0), "headr": Vector3(-20, 0, 0), "hr": Vector3(-0.16, 0.81, 1.06), "way": Vector3(0.02, -0.40, 0.90), "slip": 0.78, "gap": 0.34, "hl": Vector3(0.25, 1.14, 0.35)},
-	{"t": 23, "way": Vector3(-0.60, -0.10, 0.75), "slip": 0.86, "fl": Vector3(0.28, 0.08, 0.50), "gap": 0.35, "hr": Vector3(0.04, 1.13, 0.28)},
+	{"t": 23, "way": Vector3(-0.60, -0.10, 0.75), "slip": 0.86, "fl": Vector3(0.28, 0.08, 0.50), "gap": 0.35, "hr": Vector3(0.03, 1.13, 0.36)},
 	{"t": 32, "all": true}]
 ## He coils round it, low, and the whole of him goes round once behind the points. `spin` turns him, in degrees.
 const WHIRL: Array = [
@@ -1059,3 +1059,7 @@ static func _fork(m: LowPoly) -> void:
 	m.paint = BLADE * 1.12
 	m.slab(bright, 0.028)
 	m.slab(PackedVector2Array([Vector2(0.004, -0.40), Vector2(0.040, -0.53), Vector2(0.064, -0.758), Vector2(0.029, -0.61)]), 0.028)
+
+
+func _blow_of(move: String) -> float:
+	return (STROKES[move] as Vector2).x if STROKES.has(move) else 0.0

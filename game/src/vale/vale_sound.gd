@@ -13,7 +13,7 @@ const TRIM: Dictionary = {"World": -5.0, "Music": 5.0}
 const IRON: Array[String] = ["bearer", "warden"]
 ## Louder or softer than recorded, in dB.
 const GAIN: Dictionary = {"glint": 1.0, "step": -9.0, "jump": -6.0, "swing": -5.0, "ember": -7.0, "wake_husk": -4.0, "wake_cur": -4.0, "swipe": -4.0,
-	"lid_step": -10.0, "lid_down": -4.0, "lid_stops": -1.0, "prayer": -6.0, "candles_lit": -5.0, "warn_ground": -2.0, "hit": -2.0, "hit_iron": -3.0, "place": -4.0}
+	"lid_step": -10.0, "lid_down": -4.0, "lid_stops": -1.0, "prayer": -6.0, "sin_breath_1": 13.0, "sin_breath_2": 13.0, "sin_breath_3": 14.0, "sin_bell": 15.0, "sin_grip": 12.0, "vestige": -7.0, "vestige_cut": -3.0, "candles_lit": -5.0, "warn_ground": -2.0, "hit": -2.0, "hit_iron": -3.0, "place": -4.0}
 
 var sim: ValeSim
 var levels: Dictionary = {"World": 0.8, "Music": 0.6}
@@ -207,6 +207,8 @@ func watch() -> void:
 	else:
 		_action_t = 999
 	var doing := (sim as ArtsSim).doing if sim is ArtsSim else null
+	if doing != null and doing.busy() and doing.art.heard.has(doing.tick):
+		play(doing.art.heard[doing.tick])
 	if doing != null and doing.busy() and doing.art.bites != &"":   # the air before the iron, as above
 		for b: ArtBlow in doing.art.blows:
 			if doing.tick == b.first - (9 if b.weight > 1 else 4) and b.shape != ArtBlow.Shape.WAVE:
@@ -322,6 +324,12 @@ func tell(events: Array[Dictionary]) -> void:
 					play("guard", null, 3.0)
 			"broke_off":
 				play("broken", at, 3.0)
+			"vestige":
+				play("vestige", at)
+			"vestige_strikes":
+				play("vestige_cut", at)
+			"vigil_over":
+				play("vestige_gone", at)
 			"reaved":
 				play("swing_heavy", null, 5.0 if e["combo"] == 3 else 3.0)
 				if e["hit"]:

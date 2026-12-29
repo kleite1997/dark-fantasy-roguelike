@@ -89,6 +89,10 @@ func strikes(move: String) -> float:
 	return float((ArtPoses.STROKES[StringName(move)] as Vector2i).x) if ArtPoses.STROKES.has(StringName(move)) else 0.0
 
 
+func _blow_of(move: String) -> float:
+	return strikes(move)
+
+
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	_time += 1
 	_clock += 1
@@ -96,6 +100,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		going = global_basis.z * speed
 	var playing := moves.has(move)
 	var p := rest.duplicate()
+	if playing and move != _doing:
+		_take_up(move, t, _doing, _last, _blow_of(move))
 	if playing:
 		p.merge((moves[move] as Keyed).at(t), true)
 	var feet := _walks_on()
@@ -114,7 +120,7 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
 		for foot: String in Passage.FEET:   # they stand on the ground: he has turned over them since. Hands go with him, a dodge lifts them at once
 			_last[foot] = spun * (_last[foot] as Vector3)
-		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else _takes(doing))
+		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 5.0, 9.0) if playing else _takes(doing), playing and (moves[move] as Keyed).taken_up())
 		if not playing and dashing <= 0.0:
 			passage.leave(_stands_by_itself(doing))
 	elif passage.busy() and (playing or dashing > 0.0):

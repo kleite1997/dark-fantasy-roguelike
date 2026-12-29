@@ -60,11 +60,13 @@ angles = PackedFloat32Array(-88, -63, -35, -16, -2, 14, 34, 49, 57, 64, 80)
 reach = 2.5
 damage = 168.0
 poise = 140.0
-push = 7.0
+push = 9.0
 weight = 4
 mark = 1
 to_broken = 1.35
 sharpens = true
+lift = 4.5
+fells_mass = 2.0
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")

@@ -87,12 +87,13 @@ reach = 2.8
 half_width = 0.6
 damage = 210.0
 poise = 180.0
-push = 4.0
+push = 5.0
 fells_mass = 2.0
 weight = 4
 mark = 3
 to_broken = 1.5
 broken_grade = 2
+lift = 5.0
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("step")

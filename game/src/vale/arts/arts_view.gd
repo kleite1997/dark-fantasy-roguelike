@@ -4,12 +4,18 @@ extends KnightsView
 ## it from the art (Art, ArtBlow); there is nothing here about any one of them.
 
 ## How dark it gets round him in an ultimate. The Devourer's is the darkest, and even there who is about to strike is seen.
-const DARK: Dictionary = {&"hunters_requiem": 0.24, &"soul_devourer": 0.38, &"last_sin": 0.32}
+const DARK: Dictionary = {&"hunters_requiem": 0.24, &"soul_devourer": 0.38, &"last_sin": 0.32, &"last_sin_a": 0.36, &"last_sin_b": 0.30, &"last_sin_c": 0.28, &"last_sin_d": 0.34, &"last_sin_sentence": 0.36}
 const NEARER: float = 0.86         # the camera's distance in one: closer, never led away from the player
 const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
 
+var _lies: Dictionary = {}         # foe id -> [how far over he is, which way, how far over there is room for]
+var _dread: float = 0.0            # how much they feel an ultimate coming
 var _kneels: Dictionary = {}       # foe id -> how far down he is
 var _rings: Array[Dictionary] = []  # shocks on their way out along the ground
+
+
+var vestiges: Vestiges             # only when one of the new ways of the Last Sin is on trial
+var _cursed: float = 0.0            # how far the marks of the Curse have run over him
 
 
 func arts() -> ArtsSim:
@@ -33,6 +39,38 @@ func setup(p_sim: HordeSim) -> void:
 		ArtPoses.teach(hound)
 		man.room = BodyRoom.new((sim as ValeSim).vale())
 		hound.room = BodyRoom.new((sim as ValeSim).vale())
+
+
+func _warm() -> void:
+	super()
+	if ArtsSim.sin == "":
+		return
+	vestiges = Vestiges.new()
+	add_child(vestiges)
+	var speck := vestiges._shape(vestiges._paint(0.0), self)
+	speck.mesh = BoxMesh.new()
+	(speck.mesh as BoxMesh).size = Vector3.ONE * 0.001
+	speck.position = sim.pos
+	_specks.append(speck)
+
+
+func _leave_wake() -> void:
+	super()
+	if vestiges != null and (arts().vigil.open() or art() != null and art().ultimate):
+		vestiges.take([man, hound] as Array[HeroRig], _iron(), WolfReeve.FORKED.has(_move_now()) or WolfReeve.CARRIES.has(_move_now()) or rig is HeroReeve)
+	_cursed = move_toward(_cursed, _marked(), 0.02)
+	for one: HeroRig in [man, hound]:
+		one._mat.set_shader_parameter("curse", _cursed)
+
+
+## The marks of the Curse, in the Last Sin only: they come as he bows, stay while the wolf keeps watch, and are gone with the Vestiges.
+func _marked() -> float:
+	if ArtsSim.sin == "" or arts() == null:
+		return 0.0
+	var one := art()
+	if one != null and one.part_of == &"last_sin":
+		return 1.0 if sim.action_t < one.blows[-1].last + 20 else 0.0
+	return 0.55 if arts().vigil.open() else 0.0
 
 
 func _move_now() -> String:
@@ -127,7 +165,7 @@ func _dress() -> void:
 ## the parts keep. Empty outside it. The Echo is only an arm of it, there and back.
 const QUICK: Vector2 = Vector2(8, 9)    # ticks before and after the one on which the other body has it
 const LONG_ONE: Vector2 = Vector2(20, 124)
-const SHARED: Vector4 = Vector4(138, 156, 226, 242)   # the Last Sin: his head and his left arm come back into it, are there, go, are gone
+const EDGE: Vector2 = Vector2(16, 40)    # ticks before the first part gives way, and after the last, in which it is still seen to
 const ARM: Vector4 = Vector4(2, 9, 20, 28)  # the Echo's arm: it goes, is there, begins to go back, is his again
 
 func _between_two() -> Array:
@@ -138,8 +176,12 @@ func _between_two() -> Array:
 	if one.id == &"echo_claw":
 		var far := smoothstep(ARM.x, ARM.y, at) * (1.0 - smoothstep(ARM.z, ARM.w, at))
 		return [lerpf(-16.0, 24.0, far), true] if far > 0.0 else []
-	if one.ultimate and one.becomes > 0 and at > SHARED.x and at < SHARED.w:
+	var shares: Vector4 = SinPoses.SHARES.get(one.pose, Vector4.ZERO)
+	if at > shares.x and at < shares.w:
 		return [at, true]
+	if SinPoses.TURNS.has(one.pose):
+		var all: Array = (SinPoses.TURNS[one.pose] as Dictionary).values()
+		return [at, true] if at >= all.min() - EDGE.x and at <= all.max() + EDGE.y else []
 	if one.becomes == 0 or at < one.becomes - QUICK.x or at > one.becomes + QUICK.y:
 		return []
 	return [remap(at, one.becomes - QUICK.x, one.becomes + QUICK.y, LONG_ONE.x, LONG_ONE.y), one.form != Art.Form.BEAST]
@@ -169,16 +211,25 @@ func _tick_rig(floor_y: float) -> void:
 			other.get("gait").feet[i].at = rig.get("gait").feet[i].at
 	change.move = _move_now()
 	change.move_t = at
-	change.by = {"arm_l": 0.0} if art().id == &"echo_claw" else _share(at) if art().ultimate and art().becomes > 0 and at > SHARED.x else {}
+	change.by = _parts_at(at)
 	var pose := other.moves.get(_move_now()) as ArtPose
 	if pose != null:
 		pose.stand(other.global_transform, at, {"fl": rig.get("gait").feet[0].at, "fr": rig.get("gait").feet[1].at})
 	change.step(now[0], now[1], floor_y)
 
 
+func _parts_at(at: float) -> Dictionary:
+	if art().id == &"echo_claw":
+		return {"arm_l": 0.0}
+	if SinPoses.SHARES.has(art().pose) and at > (SinPoses.SHARES[art().pose] as Vector4).x:
+		return _share(at)
+	return SinPoses.TURNS.get(art().pose, {})
+
+
 ## What of him is in it at the end of the Last Sin. Each part is told since when it is the wolf's: long since, or not yet.
 func _share(at: float) -> Dictionary:
-	var his := smoothstep(SHARED.x, SHARED.y, at) * (1.0 - smoothstep(SHARED.z, SHARED.w, at))
+	var when: Vector4 = SinPoses.SHARES[art().pose]
+	var his := smoothstep(when.x, when.y, at) * (1.0 - smoothstep(when.z, when.w, at))
 	var since := at - lerpf(40.0, -40.0, his)
 	return {"arm_r": -999.0, "leg_r": -999.0, "leg_l": -999.0, "trunk": -999.0, "arm_l": since, "head": since}
 
@@ -213,6 +264,10 @@ func _tears() -> bool:
 ## What strikes. If it is not the fork, it is all that is between its two hands.
 func _iron() -> Array:
 	var one := art()
+	if one != null and change.move != "" and SinPoses.TURNS.has(one.pose):   # between the two of them: whoever's hand is on it
+		var pole := ((hound if change.is_wolf("arm_r") else man)._parts["sword"] as Node3D).global_transform
+		var way := pole.basis.y.normalized()
+		return [pole.origin + way * 0.5, pole.origin - way * (HeroReeve.FORK + 0.12)]
 	if one != null and one.pose == &"echo_claw" and rig is HeroReeve:   # the claw at the end of his left arm
 		var claw := ((hound if change.is_wolf("arm_l") else man)._parts["fist_l"] as Node3D).global_transform
 		return [claw.origin, claw * Vector3(0, -0.34, 0.06)]
@@ -253,11 +308,16 @@ func tell(events: Array[Dictionary]) -> int:
 	if events.any(func(e: Dictionary) -> bool: return e["e"] == "art_blow" and e["hit"]):   # one mark at a time, as with his other great blows
 		events = events.filter(func(e: Dictionary) -> bool: return e["e"] != "broken")
 	var hold := super(events)
+	if vestiges != null:
+		vestiges.tell(events)
 	for e: Dictionary in events:
 		if e["e"] == "art_blow":
 			hold = maxi(hold, _show_blow(e, events))
 		elif e["e"] == "felled":
-			_kneels[e["id"]] = 0.0
+			if e["back"] != Vector3.ZERO:
+				_lies[e["id"]] = [0.0, (e["back"] as Vector3).slide(Vector3.UP).normalized(), FLAT_OUT]
+			else:
+				_kneels[e["id"]] = _kneels.get(e["id"], 0.0)
 		elif e["e"] == "in_time":   # the points catch the light as they come round
 			var iron := _iron()
 			stage.glance(iron[1], Vector3.UP, false)
@@ -269,6 +329,8 @@ func tell(events: Array[Dictionary]) -> int:
 ## Whoever was parried stands open: the arm that struck is thrown up again, and the body goes round after it.
 func _draw_foes(between: float) -> void:
 	super(between)
+	var coming := (sim as ArtsSim).dreaded()
+	_dread = move_toward(_dread, 1.0 if coming > 0 else 0.0, 0.03)
 	var used := {}
 	for f: HordeSim.Foe in sim.foes:
 		var mm: MultiMesh = _mobs[f.kind]
@@ -277,7 +339,11 @@ func _draw_foes(between: float) -> void:
 			continue
 		used[f.kind] = i + 1
 		var d := f as ValeSim.Dead
-		if _kneels.has(d.id):
+		if _dread > 0.0 and d.state == "hunt" and not _lies.has(d.id):
+			_shrinks(mm, i, d, between)
+		if _lies.has(d.id):
+			_thrown_down(mm, i, d)
+		elif _kneels.has(d.id):
 			_on_his_knees(mm, i, d, between)
 		if d.state != "parried":
 			continue
@@ -290,6 +356,40 @@ func _draw_foes(between: float) -> void:
 		var less := 1.0 if f.mass < 2.0 else 0.6
 		var sways := 0.05 * sin(at * 0.35)
 		mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.UP, (-0.75 + sways) * open * less) * Basis(Vector3.RIGHT, -0.32 * open * less), was.origin))
+
+
+const FLAT_OUT: float = 1.40            # radians from standing to lying
+const TALL: float = 1.9             # metres he needs to lie down
+const FEELS: float = 8.0            # metres from which they feel an ultimate coming
+
+## The ones who can be afraid lean away from him while it comes, and do not hold still.
+func _shrinks(mm: MultiMesh, i: int, d: ValeSim.Dead, between: float) -> void:
+	var s := sim as ArtsSim
+	if s.minds == null or not s.minds.of(d).get("fears", false):
+		return
+	var k := _dread * (1.0 - smoothstep(FEELS * 0.6, FEELS, s._flat(d.pos, s.pos)))
+	var was := mm.get_instance_transform(i)
+	mm.set_instance_transform(i, Transform3D(was.basis * Basis(Vector3.RIGHT, -0.20 * k) * Basis(Vector3.UP, 0.05 * k * sin((s.t + between) * 0.9 + d.id)), was.origin + Vector3.DOWN * 0.07 * k))
+
+
+## Thrown down by the last blow of an ultimate: over backwards, the way it went, and there he lies until he has his senses back. Against
+## a wall he goes only as far over as there is room.
+func _thrown_down(mm: MultiMesh, i: int, d: ValeSim.Dead) -> void:
+	var one: Array = _lies[d.id]
+	var down := d.state == "broken"
+	if down and float(one[0]) < 1.0:
+		var ground := (sim as ValeSim).vale()
+		var there := d.pos + (one[1] as Vector3) * TALL
+		var rise := ground.floor_at(there, d.pos.y, 1.0) - d.pos.y      # up a slope he lies less far over, down one further
+		one[2] = minf(FLAT_OUT - atan2(clampf(rise, -1.0, 1.0), TALL), lerpf(0.30, FLAT_OUT, ground.stopped_at(d.pos, there)))
+	one[0] = move_toward(float(one[0]), 1.0 if down else 0.0, 0.085 if down else 0.028)
+	if not down and float(one[0]) <= 0.0:
+		_lies.erase(d.id)
+		return
+	var k: float = one[0]
+	k = k * k if down else k * k * (3.0 - 2.0 * k)      # he falls; he gets up slowly
+	var was := mm.get_instance_transform(i)
+	mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP.cross(one[1]).normalized(), float(one[2]) * k) * was.basis, was.origin + Vector3.UP * 0.16 * k))
 
 
 ## Wrenched down: he drops where he stands, holds himself up as long as he is broken, and gets back on his feet.
@@ -329,6 +429,11 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 	super(delta, between, cam)
 	for i: int in clampi(sim.t - _rings_t, 0, 6):   # by the game's ticks, however many went by since the last picture
 		_ripple()
+		if vestiges != null:
+			vestiges.tick(arts().vigil.left)
+	if vestiges != null:
+		vestiges.dim = lerpf(1.0, 0.5, (sim as ValeSim).night_k())
+		vestiges.draw(hero_at(between), between)
 	_rings_t = sim.t
 
 
@@ -365,4 +470,6 @@ func motion_only() -> void:
 	_bits.visible_instance_count = 0
 	impact.visible = false
 	stage.visible = false
+	if vestiges != null:
+		vestiges.visible = false
 	rig._smear_mesh.clear_surfaces()

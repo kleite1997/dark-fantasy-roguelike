@@ -6,12 +6,12 @@ extends RefCounted
 ## The man, see HeroReeve: hr where his right hand is, `way` where the points go, `slip` how far the pole has run out, + is his left.
 ## The wolf, see WolfReeve: `aim` where the points go, `out` how far the pole has run out, `both` its other hand on the pole.
 
-static var WOLF: Dictionary = ON_IT.merged(WolfPoses.WOLF).merged(CursePoses.WOLF).merged(UltimatePoses.WOLF)
-static var HEAVES: Dictionary = PANTS.merged(WolfPoses.HEAVES).merged(UltimatePoses.HEAVES)
-static var MAN: Dictionary = SIX.merged(HunterPoses.MAN).merged(CursePoses.MAN).merged(UltimatePoses.MAN)
-static var WALKS: Dictionary = STEPS.merged(HunterPoses.WALKS).merged(WolfPoses.WALKS).merged(CursePoses.WALKS).merged(UltimatePoses.WALKS)
+static var WOLF: Dictionary = ON_IT.merged(WolfPoses.WOLF).merged(CursePoses.WOLF).merged(UltimatePoses.WOLF).merged(SinPoses.WOLF)
+static var HEAVES: Dictionary = PANTS.merged(WolfPoses.HEAVES).merged(UltimatePoses.HEAVES).merged(SinPoses.HEAVES)
+static var MAN: Dictionary = SIX.merged(HunterPoses.MAN).merged(CursePoses.MAN).merged(UltimatePoses.MAN).merged(SinPoses.MAN)
+static var WALKS: Dictionary = STEPS.merged(HunterPoses.WALKS).merged(WolfPoses.WALKS).merged(CursePoses.WALKS).merged(UltimatePoses.WALKS).merged(SinPoses.WALKS)
 static var AFTER: Dictionary = FROM.merged(HunterPoses.AFTER).merged(WolfPoses.AFTER)
-static var STROKES: Dictionary = CUTS.merged(HunterPoses.STROKES).merged(WolfPoses.STROKES).merged(CursePoses.STROKES).merged(UltimatePoses.STROKES)
+static var STROKES: Dictionary = CUTS.merged(HunterPoses.STROKES).merged(WolfPoses.STROKES).merged(CursePoses.STROKES).merged(UltimatePoses.STROKES).merged(SinPoses.STROKES)
 
 const SIX: Dictionary = {
 	# He sits back on his right leg and turns away from them; the pole runs out behind him. The left foot goes, the hips go after
@@ -208,6 +208,27 @@ const TREADS: Dictionary = {
 	"reave_c": [["fr", 0, 4, Vector3(-0.38, 0, 0.16), 0.05], ["fl", 4, 10, Vector3(0.38, 0, 0.64), 0.18], ["fr", 11, 17, Vector3(-0.38, 0, -0.26), 0.06], ["fl", 20, 27, Vector3(0.40, 0, 0.12), 0.05]]}
 
 
+## Where the iron has to go round to come out of one blow into the next: poses between the two, on the ticks of the second.
+const BETWEEN: Dictionary = {
+	# From his left over his head to his right: the pole never stops, he only gets under it.
+	"headsmans_reap": {"cut_down": OVER, "cut_fall": ALONG},
+	"cut_down": {"cut_fall": AGAIN}}
+## Off the ground and round on his right, clear of the stones.
+const ALONG: Array = [
+	{"t": 10, "hr": Vector3(-0.44, 1.12, 0.40), "way": Vector3(-0.86, -0.12, 0.30), "slip": 0.55}]
+## Out of the ground and back over his right shoulder, for the first blow again.
+const AGAIN: Array = [
+	{"t": 4.6, "hip": Vector3(-0.05, 1.12, -0.04), "hipr": Vector3(4, -30, 0), "chestr": Vector3(2, -28, -6), "headr": Vector3(2, 50, 0), "hr": Vector3(-0.54, 1.44, 0.06), "way": Vector3(-0.78, 0.36, -0.42), "slip": 0.30, "flat": Vector3(0.2, 1, 0.3)}]
+const OVER: Array = [
+	{"t": 8, "hip": Vector3(0.02, 1.10, 0.10), "hipr": Vector3(6, 24, 0), "chestr": Vector3(2, 26, 4), "headr": Vector3(0, -44, 0), "hr": Vector3(0.10, 1.80, 0.24), "way": Vector3(0.72, 0.24, -0.62), "slip": 0.62, "flat": Vector3(0.1, 1, 0.1)},
+	{"t": 12, "hip": Vector3(-0.06, 1.12, 0.02), "hipr": Vector3(5, -14, 0), "chestr": Vector3(0, -16, -4), "headr": Vector3(2, 30, 0), "hr": Vector3(-0.34, 1.82, 0.02), "way": Vector3(-0.42, 0.30, -0.84), "slip": 0.66}]
+
+
+static func between(was: String, move: String, t: float) -> Array:
+	var all: Dictionary = BETWEEN.get(move, {})
+	return (all.get(was, []) as Array).filter(func(k: Dictionary) -> bool: return float(k["t"]) > t + 2.0)
+
+
 ## Gives a body every art that is made for it. Call it once, after the body is in the tree.
 static func teach(rig: HeroRig) -> void:
 	if rig is HeroReeve:
@@ -223,6 +244,7 @@ static func teach(rig: HeroRig) -> void:
 		WolfReeve.CARRIES.merge(WolfPoses.CARRIES)
 		WolfReeve.CARRIES.merge(CursePoses.CARRIES)
 		WolfReeve.CARRIES.merge(UltimatePoses.CARRIES)
+		WolfReeve.CARRIES.merge(SinPoses.CARRIES)
 		WolfReeve.STROKES.merge(WolfPoses.CLAWS)
 		for id: StringName in WOLF:
 			rig.moves[String(id)] = ArtPose.new(Keyed.new(rig.rest, WOLF[id]), _left(rig, id), WALKS.get(id, []))

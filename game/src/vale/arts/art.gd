@@ -40,6 +40,7 @@ enum Form { MAN, BEAST, EITHER }
 @export var keeps_face: bool = false              ## his face stays on the one he is busy with, wherever the stick points
 @export var next_prey: bool = false               ## goes for another one than the last, if there is one
 @export var becomes: int = 0                      ## the tick on which he has the other body; 0: never. What follows it is done with that one
+@export var vigil: int = 0                        ## from this tick he fights on as he is, and what he does stays in the air (Vigil); 0: never
 @export var gathers: bool = false                 ## turns towards the middle of all he can reach, and not to one
 @export var feint: int = 6                        ## until then a dodge breaks it off
 @export var dodges: int = 40                      ## and again from here
@@ -57,6 +58,7 @@ enum Form { MAN, BEAST, EITHER }
 @export var blows: Array[ArtBlow] = []
 @export var links: Array[ArtLink] = []
 @export var voice: StringName                     ## what is heard when it begins, in ValeSound
+@export var heard: Dictionary = {}                ## and on these ticks of it: tick -> the sound's name
 @export var bites: StringName = &"swing"          ## and when the iron goes
 
 

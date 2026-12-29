@@ -120,6 +120,8 @@ func _physics_process(_delta: float) -> void:
 		var one := sim.foes[0] as ValeSim.Dead
 		one.blow = sim.rules["foes"][one.kind]["blows"][0]
 		sim._to(one, "recover")
+	if t == int(_take.get("tires", -1)):   # worn out by a fight that is not shown
+		(sim.foes[0] as ValeSim.Dead).poise = 20.0
 	var ways: Dictionary = _take.get("ways", {})
 	if ways.has(str(t)):
 		_take["go"] = ways[str(t)]

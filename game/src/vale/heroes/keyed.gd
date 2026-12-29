@@ -3,8 +3,11 @@ extends RefCounted
 ## A move as a few drawn extremes: each key names only the channels it changes. Between keys every channel runs on its own
 ## smooth curve. A key marked `hard` is a collision: things arrive at full speed and stop dead.
 
+const SOONEST: float = 5.0    # ticks in which a body can get from one drawn extreme to another
+
 var last: float = 0.0
 var _tracks: Dictionary = {}  # channel -> Array of [t, value, hard]
+var _joined: Dictionary = {}     # the same, when it was begun in the middle of something else: see `take_up`
 
 
 func _init(rest: Dictionary, keys: Array) -> void:
@@ -41,8 +44,67 @@ static func mirrored(keys: Array) -> Array:
 
 func at(t: float) -> Dictionary:
 	var out := {}
+	var tracks := _tracks if _joined.is_empty() else _joined
+	for channel: String in tracks:
+		out[channel] = _sample(tracks[channel], t)
+	return out
+
+
+## Begun on tick `t` by one who comes out of another blow: he goes from where he is straight to its first extreme he can still
+## reach, not by way of the guard its wind-up is drawn from. `by`: poses in between, for a weapon that has to go round and not
+## back ({"t": tick, channels}); what is drawn before the last of them is left out. Holds until the next `begin_fresh`.
+func take_up(t: float, pose: Dictionary, by: Array, blow: float) -> void:
+	_joined = {}
+	var free := t + SOONEST
+	if blow > 0.0:
+		free = minf(free, maxf(t + 1.0, blow - 1.0))   # nothing of the blow itself is ever left out
 	for channel: String in _tracks:
-		out[channel] = _sample(_tracks[channel], t)
+		if not pose.has(channel) or channel in Passage.FEET:   # feet stand on the ground
+			_joined[channel] = _tracks[channel]
+			continue
+		var row: Array = [[t, pose[channel], false]]
+		var from := free
+		for k: Dictionary in by:
+			if float(k["t"]) > t + 2.0:
+				if k.has(channel):
+					row.append([float(k["t"]), k[channel], false])
+				from = maxf(from, float(k["t"]) + 2.0)
+		for k: Array in _tracks[channel]:
+			if k[0] >= from:
+				row.append(k)
+		if row.size() == 1:
+			row.append(_tracks[channel][-1])
+			row[1] = [maxf(row[1][0], t + SOONEST), row[1][1], false]
+		if channel in Passage.ROUND:
+			row[0][1] = row[1][1] + wrapf(float(row[0][1]) - float(row[1][1]), -180.0, 180.0)
+		if channel in Passage.POINTS:
+			row = _going_round(row)
+		_joined[channel] = row
+
+
+func taken_up() -> bool:
+	return not _joined.is_empty()
+
+
+func begin_fresh() -> void:
+	_joined = {}
+
+
+## A direction that has far to go goes round, not through its middle.
+func _going_round(row: Array) -> Array:
+	var out: Array = [row[0]]
+	for i: int in range(1, row.size()):
+		var a: Vector3 = row[i - 1][1]
+		var b: Vector3 = row[i][1]
+		var angle := a.angle_to(b)
+		if angle > 0.8 and row[i][0] <= row[0][0] + 16.0:
+			var axis := a.cross(b)
+			axis = axis.normalized() if axis.length() > 0.01 else Vector3.UP
+			var n := ceili(angle / 0.6)
+			for j: int in range(1, n):
+				var u := float(j) / n
+				out.append([lerpf(row[i - 1][0], row[i][0], u), a.normalized().rotated(axis, angle * u) * lerpf(a.length(), b.length(), u), false])
+		out.append(row[i])
 	return out
 
 

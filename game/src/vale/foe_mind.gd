@@ -241,6 +241,11 @@ func broken(sim: ValeSim, f: ValeSim.Dead) -> void:
 
 
 ## Not whoever is in the middle of a blow, and never the great ones.
+## The last blow of an ultimate, seen from near by.
+func awe(sim: ValeSim) -> void:
+	_scare(sim, sim.pos, float(spec["awe"]["r"]), int(spec["awe"]["ticks"]), null)
+
+
 func _scare(sim: ValeSim, at: Vector3, r: float, ticks: int, but: ValeSim.Dead) -> void:
 	for o: HordeSim.Foe in sim.around(at, r):
 		var d := o as ValeSim.Dead

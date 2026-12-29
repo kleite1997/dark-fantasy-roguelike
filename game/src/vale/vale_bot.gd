@@ -180,7 +180,7 @@ func _danger(sim: ValeSim) -> Vector3:
 		var d := f as ValeSim.Dead
 		if d.state == "windup" and d.windup <= 5 and d.windup > 0 and not d.blow.has("slam") and not d.blow.has("throw"):
 			if d.pos.distance_to(sim.pos) < float(d.blow["reach"]) + float(d.blow["lunge"]) * 0.09 + 0.5:
-				if (d.id * 7 + sim.t / 60) % 6 == 0:  # nobody dodges everything
+				if _misses(d, sim.t):
 					return Vector3.ZERO
 				var away := (sim.pos - d.pos).normalized()
 				return (away.cross(Vector3.UP) * d.side + away * 0.35).normalized()
@@ -188,6 +188,11 @@ func _danger(sim: ValeSim) -> Vector3:
 		if not s["back"] and (s["pos"] as Vector3).distance_to(sim.pos) < 4.0 and int(s["t"]) % 6 != 0:
 			return (s["vel"] as Vector3).cross(Vector3.UP).normalized()
 	return Vector3.ZERO
+
+
+## Nobody dodges everything.
+func _misses(d: ValeSim.Dead, t: int) -> bool:
+	return (d.id * 7 + t / 60) % 6 == 0
 
 
 func _travel(sim: ValeSim, cmds: Array) -> Vector3:
