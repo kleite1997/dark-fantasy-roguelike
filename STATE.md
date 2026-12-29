@@ -163,6 +163,17 @@ engine's own counters with software drawing; not measured on the PC yet. A new e
 speck there. The 3.2 s frame while loading remains. A life bar beside the camera no longer gets coordinates in the millions
 ("triangulation failed").
 
+**Joint version of the movement brief, steps 1 to 10 (8073cfe, 2026-12-29).** Holds the anatomy layer (51a9ea7), shared turns and the low
+leap, the reworked blows, parry and combos (b6b580c). Not in it: the eight new arts, the Curse and `true_iron` as the rule (04ce99f). Also:
+sounds are read while loading, an old turn is not kept through a change of body, `--bold` makes the bot parry, answer and use arts for films.
+Independent audit: `audits/m1/2026-12-28-joint-movement-code-qa.md`, pass with fixes; the fixes are not re-audited. Against 82fdd9f:
+buttons answer on the same tick and blows count on the same tick (Guard Piercer one later at 1.9 m); the most a standing foot slides in a tick
+in a half turn: 115 to 21 mm at rest and walking, 115 to 43 running; `body_audit` 6204 runs and `yard_audit` 0 faults. `anatomy_audit` on both, 11 moves with their cuts (limb-ticks inside the body, worst depth):
+man's chain 973 to 279 (20 to 19 cm), Reap 200 to 6 (15 to 9 cm), Verdict 144 to 14 (17 to 11 cm), wolf's chain 1058 to 252 (21 to 17 cm),
+Earthbreaker 324 to 25 (21 to 7 cm). Worse than before: the man's pole grazes a thigh for one tick starting to run (9 cm, 0 before), and the
+wolf's elbows shake more in chains (29 against 17). Open: KI-010 to KI-015,
+Windows frame rate, nobody has played it.
+
 Reproducible benchmark (`src/vale/bench.gd`, started by `tools/vale/windows/medir_fluidez.bat [paragens|1080|1440|jogo]`): native
 1080p and 1440p, roads on the real map, 1, 5, 10 and 20 enemies, changes of body, with and without effects, every stop with its
 cause, cases counted in ticks and a mark that shows two runs played the same. Cold runs use an empty folder of their own and shaders

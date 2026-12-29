@@ -93,3 +93,11 @@ From the first auditor, not run again: the probe's `rules`, `rate` and `jump` on
 ## Not checked
 The whole suite and the collision audits (run elsewhere). Anything with a real card: pipelines, GPU, video memory, cold and warm, so **whether preparing the effects cured the
 stops on the road is still open**. The script on Windows. The look of any of it. A pause while turning (read only: no tick, no change). `--true-iron`.
+
+## Answers of the author (99dad62, not audited again)
+- **H1 fixed.** All 75 sounds are read while the place loads (`ValeSound._fetch`), except with `--warm=no`.
+- **M1 fixed.** `Turning` forgets a turn older than 1.5 ticks; test in `wall_test.gd`.
+- **M2 kept.** It follows from the approved low leap: 9 of 1200 leaps on the real map are stopped, 2 before. KI-015, a test holds the walls it clears, and the landing behind the prey is clamped.
+- **M3 fixed.** The case with and the case without effects end with the same mark.
+- **M4 open.** Belongs to the anatomy work: three earlier fixes have no test that can fail.
+- Low: the missing exe and the warm folder of another build are handled. Open: two folders in each "paragens" run, a stop blamed on a single pipeline, stops under twice the usual time not listed.
