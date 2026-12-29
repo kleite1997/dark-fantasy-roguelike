@@ -68,8 +68,10 @@
       "half": {"call": 4, "windup": 0.82}}
   },
   "minds": {
-    "comment": "What the dead do between blows (FoeMind). Ticks at 60 a second, hand-estimated. breath: least ticks between the beginnings of two blows. apart: and between their landings. patience: how long a flanker waits for his back. opening: wait left to the nearest greedy one when he drinks. keeps: metres a thrower keeps from him.",
-    "breath": 18, "startled": 14, "apart": 14, "throwers": 1, "patience": 110, "opening": 6,
+    "comment": "What the dead do between blows (FoeMind). Ticks at 60 a second, hand-estimated. breath: least ticks between the beginnings of two blows. apart: and between their landings. patience: how long a flanker waits for his back. opening: wait left to the nearest greedy one when he drinks or has struck and is not back on his feet (left: ticks still missing), once in so many. lull: ticks between two rushes. circle: FoeCircle, where each stands. keeps: metres a thrower keeps from him.",
+    "breath": 18, "startled": 14, "apart": 14, "throwers": 1, "patience": 110, "opening": {"wait": 6, "left": 20, "every": 200},
+    "lull": [8, 44],
+    "circle": {"fades": 50, "clear": 4.6, "far": {"press": 2.5, "flank": 3.4, "roam": 5.0}, "hurry": {"press": 0.6, "flank": 0.95, "roam": 0.6, "guard": 1.0}},
     "menace": {"every": 260, "ticks": 40},
     "parry": {"breath": 34, "r": 6.0, "ticks": 34},
     "fall": {"r": 7.0, "ticks": 46},
@@ -77,10 +79,10 @@
     "returned": {"damage": 34, "poise": 40},
     "pierce": ["guard_piercer", "bonebreaker", "judgement", "silent_execution"],
     "kinds": {
-      "husk": {"ring": 4.2, "menaces": true, "greedy": true, "fears": true},
-      "cur": {"ring": 5.4, "across": 0.8, "flanks": true, "greedy": true, "fears": true},
-      "bearer": {"ring": 4.2},
-      "lid": {"ring": 2.9, "across": 0.25, "shield": {"arc": 130, "through": 0.15, "poise": 0.35, "heavy": 40}},
+      "husk": {"ring": 4.2, "menaces": true, "greedy": true, "fears": true, "fades": true},
+      "cur": {"ring": 5.4, "across": 0.8, "flanks": true, "greedy": true, "fears": true, "fades": true},
+      "bearer": {"ring": 4.2, "front": true},
+      "lid": {"ring": 2.9, "across": 0.25, "front": true, "guards": true, "shield": {"arc": 130, "through": 0.15, "poise": 0.35, "heavy": 40}},
       "mourner": {"keeps": [8.0, 13.0], "fears": true},
       "warden": {"ring": 4.2},
       "sexton": {"ring": 4.2}

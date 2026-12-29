@@ -29,6 +29,11 @@ class Dead:
 	var startled: int = 0        # the tick on which it took fright
 	var menace: int = 0          # and ticks of a threat that is not a blow
 	var parried: int = 0         # and times he has turned its blow aside
+	var role: String = ""        # FoeCircle: its part in the fight, "" when it is alone with him
+	var place: Vector2 = Vector2.INF   # and where that wants it: an angle round him, and metres
+	var ward: Vector3            # whom it stands before
+	var fades: int = 0           # ticks it gets away after its blow
+	var eager: int = 0           # ticks in which it may break in, because he has left himself open
 
 var minds: FoeMind             # null: as they were before they had any (--old-minds)
 var tree: HordeTree
@@ -792,6 +797,8 @@ func _to(f: Dead, state: String) -> void:
 	f.state_t = 0
 	if minds != null and state == "parried":
 		minds.parried(self, f)
+	elif minds != null and state == "hunt" and was == "recover":
+		minds.done(f)
 	elif minds != null and state == "broken" and was != "broken":   # held on a fork it falls every tick: once is enough
 		minds.broken(self, f)
 
@@ -837,7 +844,7 @@ func _foes_step() -> void:
 			if not f.blow.has("throw"):
 				turns += 1
 			if minds != null:
-				minds.began(f)
+				minds.began(self, f)
 		f.lean = move_toward(f.lean, 0.42 if f.state == "broken" else 0.0, 0.05)
 		_walk(f, go)
 	foes = foes.filter(func(f: Foe) -> bool: return not f.dead)
