@@ -18,6 +18,7 @@ extends Node3D
 ##   -- --alone             nobody else in the Vale
 ##   -- --bench=C:/fluid.txt   measures frames a second in ten cases, writes them there and closes (ValeBench)
 ##   -- --mask=him|foes     draws only those, on green: for measuring how well they stand out (tools/vale/contrast.py)
+##   -- --plain             the motion alone, without effects (for films)
 ##   -- --life=1            how much of it he has left
 ##   -- --charged           ultimate ready                   -- --dropped                     a pile waits a few steps ahead
 ## Everything that changes the world goes through Replay as commands, so --record and --replay work as elsewhere.
@@ -25,6 +26,7 @@ extends Node3D
 const SAVE: String = "user://vale_world.json"
 const SEED: int = 5
 
+var _plain: bool = Args.has("plain")
 var sim: ValeSim
 var view: ValeView
 var hud: ValeHud
@@ -469,6 +471,8 @@ func _picture(delta: float) -> void:
 	sound.follow(delta, view.hero_at(between), cam, hud.screen in ["paused", "rest", "map"])
 	walls.draw(sim)
 	view.draw(delta if playing or hud.screen == "rest" else 0.0, between, cam)
+	if _plain:
+		(view as ArtsView).motion_only()
 	_look_inside()
 	if Args.has("mask"):
 		view.only_bodies(cam, Args.get_value("mask") == "him")

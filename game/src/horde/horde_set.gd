@@ -371,6 +371,9 @@ func _mist() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.albedo_color = Color(0.72, 0.7, 0.64)
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER   # a flake on the lens is a white square
+	m.distance_fade_min_distance = 1.6
+	m.distance_fade_max_distance = 3.2
 	q.material = m
 	ashes.mesh = q
 	ashes.name = "Ashes"

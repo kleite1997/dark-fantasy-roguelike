@@ -125,6 +125,10 @@ func _physics_process(_delta: float) -> void:
 		_take["go"] = ways[str(t)]
 	var go: Array = _take.get("go", [0, 0])
 	sim.step(Vector2(go[0], go[1]) if t >= int(_take.get("from", 0)) else Vector2.ZERO, _wards() if _take.get("wards", false) else [{"do": does[str(t)]}] if does.has(str(t)) else [])
+	if Args.has("tell"):   # --tell: what came of it, to try a list without drawing it
+		for e: Dictionary in sim.events:
+			if e["e"] in ["art", "parried", "guarded", "guard_broken", "riposte", "broken", "slain", "hurt", "shielded", "threw", "changed", "turned", "no_room"]:
+				print("%-30s %4d  %s %s" % [_take.get("text", "").left(30), t, e["e"], e.get("id", e.get("kind", ""))])
 	_hold = view.tell(sim.events)
 	sound.tell(sim.events)
 	sound.watch()
@@ -166,16 +170,8 @@ func _process(delta: float) -> void:
 	sound.follow(delta, _heart, cam, true)
 	view.draw(delta / slow, between, cam)
 	_look_inside()
-	(view as HeroView).stage.visible = not _take.get("plain", false)
 	if _take.get("plain", false):   # the motion alone
-		for f: Dictionary in view._fx:
-			(f["node"] as Node3D).visible = false
-		(view as KnightsView)._shroud.visible = false
-		(view as PiercedView)._hush.visible = false
-		view._bits.visible_instance_count = 0
-		(view as HeroView).impact.visible = false
-		(view as HeroView).stage.visible = false
-		(view as HeroView).rig._smear_mesh.clear_surfaces()
+		(view as ArtsView).motion_only()
 	else:
 		(view as HeroView).stage.visible = true
 		(view as HeroView).impact.visible = true

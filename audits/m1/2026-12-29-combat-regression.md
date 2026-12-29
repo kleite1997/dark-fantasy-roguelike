@@ -20,7 +20,15 @@ and the group fights (`crowd_audit.gd`) knew no arts at all; now they do with `-
 keep or the tower, and with the seed the game uses it was both new lid bearers. It now takes the nearest place with room.
 100 worlds: 64 in 60 worlds before, none now. Test: "none of the dead stands in stone when the world begins".
 
+**White squares.** A flake of ash close to the lens was drawn as a large white square. Flakes now thin out within 3.2 m of the camera.
+
+## Everything again, on the commit with the fix (5a266b0)
+`check_poc.py`: 1055 tests, all replays, ALL CHECKS PASSED. `body_audit --every=3`: 6204 runs, 0 in stone. `yard_audit`: 24 stations, 0 faults.
+`crowd_audit`: nobody in stone. `eye_audit`: 0.93 % and 3.43 % of the ticks with the camera inside stone, against 0.91 % and 0.37 % before.
+The rise is one fight at the Tower of Tongues, where the bot now stands with its back to the wall for 7 s: the camera stops at its nearest
+(2.2 m, over the shoulder) and that wall is not drawn, as designed. Looked at in a picture: the view is clear. `--tell` prints where.
+
 ## Limits
-- Random keys hardly ever parry (4 in 16 fights), so parries under pressure rest on the guard suite and on `--bold`.
+- Random keys hardly ever parry (3 in 16 fights), so parries under pressure rest on the guard suite and on `--bold`.
 - `through` is only asked where the wall has nothing to go round.
 - The bodies as drawn (feet on slopes, arms) are not measured here: `ground_audit`, `anatomy_audit`, `transition_audit`.

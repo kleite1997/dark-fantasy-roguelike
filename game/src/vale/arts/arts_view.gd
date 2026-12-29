@@ -354,3 +354,15 @@ func _ripple() -> void:
 
 
 var _rings_t: int = 0
+
+
+## Takes every effect off the picture just drawn: for judging the motion alone (films, --plain).
+func motion_only() -> void:
+	for f: Dictionary in _fx:
+		(f["node"] as Node3D).visible = false
+	_shroud.visible = false
+	_hush.visible = false
+	_bits.visible_instance_count = 0
+	impact.visible = false
+	stage.visible = false
+	rig._smear_mesh.clear_surfaces()

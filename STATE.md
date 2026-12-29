@@ -174,12 +174,17 @@ engine's own counters with software drawing; not measured on the PC yet. A new e
 speck there. The 3.2 s frame while loading remains. A life bar beside the camera no longer gets coordinates in the millions
 ("triangulation failed").
 
+**Regression and films (2026-12-29, brief steps 9 and 10).** What was asked, its test and its result:
+`audits/m1/2026-12-29-combat-regression.md`. Tool `tests/regress_audit.gd`: every art at every obstacle, against groups, and random keys. Fixed on
+the way: some of the dead began inside walls (both lid bearers, in the seed the game uses). Ten demo films, with and without effects
+(`--plain`, or `"plain"` in a reel of `arts_show.tscn`): project files, `vale/filmes_combate/`. Not done: a person playing, frames on his PC.
+
 **Enemies (2026-12-29, brief step 8).** `FoeMind` decides what they do between blows (ADR 0020, skill `enemy-combat-ai`): two blows never begin
 or land together, those who wait circle and threaten, a parry, a broken guard, a Warden's fall and the change make them hesitate. New: the lid
 bearer (shield) and the mourner (throws nails), in place of husks at the graves, keep and tower. Life, damage and blows of the others unchanged.
 `--old-minds` plays the old way. Bot, 10 seeds: blows within 12 ticks of each other from up to 18% to 0%; more of them come from behind; life lost
 about the same. Audit: `audits/m1/2026-12-29-foe-minds-code-qa.md`, pass with fixes, fixes not re-audited. Includes the arts thread's 677850a.
-Nobody has played it; the look, names and numbers wait for Keanu. Next: regression tests and demo films (steps 9, 10).
+Nobody has played it; the look, names and numbers wait for Keanu.
 
 **Joint version 01153ad (2026-12-29).** The movement version below plus option C, the newer arts, the ultimates, the page of the paths
 (arts thread, ADR 0018, 0019) and the body fixes of 91833a6. Checked: 1013 tests; walls and yard 0 faults; crowds overlap 1.5% at most;

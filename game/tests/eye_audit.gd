@@ -1,7 +1,7 @@
 extends SceneTree
 ## How the camera behaves while the bot plays the region: how often it stands in stone, how often stone hides him, how fast it
 ## comes in and goes out, and how much it trembles.
-##   godot --headless --path game --script res://tests/eye_audit.gd -- [--old] [--seconds=200]
+##   godot --headless --path game --script res://tests/eye_audit.gd -- [--old] [--tell] [--seconds=200]
 
 func _initialize() -> void:
 	await process_frame
@@ -38,6 +38,8 @@ func _initialize() -> void:
 			var chest := sim.pos + Vector3.UP * 1.3
 			if land.inside(at):
 				stone += 1
+				if args.has("--tell") and stone % 20 == 1:
+					print("  %5d  he %s  eye %s  yaw %.2f  %s" % [ticks, sim.pos.snapped(Vector3.ONE * 0.1), at.snapped(Vector3.ONE * 0.1), sim.yaw, land.under(at) if land.has_method("under") else ""])
 			if land.stopped_at(chest, at, 0.0, ValeEye.THIN) < 1.0:
 				hidden += 1
 			if far >= 0.0:
