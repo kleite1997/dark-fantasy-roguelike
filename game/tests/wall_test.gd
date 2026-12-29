@@ -15,6 +15,7 @@ static func run(check: Callable) -> void:
 	_change(check)
 	_cramped(check)
 	_tight(check)
+	_lip(check)
 	_drawn(check)
 
 
@@ -268,6 +269,27 @@ static func _tight(check: Callable) -> void:
 				sim.stand(station, night)
 				free = free and _push(sim, move, Vector2(0, 1), 90) != Vector3.INF
 		check.call("%s: nothing he does puts him in stone" % station, free)
+
+
+## Coming down over a gap too narrow for him he slides off its lip a little each tick. He is never put somewhere else in one.
+static func _lip(check: Callable) -> void:
+	var most := 0.0
+	var free := true
+	for night: bool in [false, true]:
+		for turned: float in [-0.1, 0.0, 0.1]:
+			var sim := YardSim.new(5)
+			sim.stand("slot", night)
+			for t: int in 130:
+				var fast := Vector2(sim.vel.x, sim.vel.z).length()
+				sim.step(Vector2(turned, 1), [{"do": "jump"}] if t % 40 == 2 else [])
+				sim.events.clear()
+				most = maxf(most, Vector2(sim.pos.x - sim.prev.x, sim.pos.z - sim.prev.z).length() - maxf(fast, Vector2(sim.vel.x, sim.vel.z).length()) / 60.0)
+			var from := sim.pos
+			for t: int in 120:   # and he can walk off from wherever that left him
+				sim.step(Vector2(0, -1), [])
+				sim.events.clear()
+			free = free and from.distance_to(sim.pos) > 1.0
+	check.call("a gap too narrow for him: never moved more than %.2f m in a tick beyond his own speed, and he walks off" % most, most < 0.15 and free)
 
 
 ## The gate, the chapel front and the bells are drawn by hand: they must have bodies too.
