@@ -106,3 +106,29 @@ given a name in a scene ever comes back.
 
 **Embers** (IN GAME: dropped by enemies, kept at the place of death). OPEN whether they are leftover duration. Nobody in the
 game should explain them yet.
+
+## The Broken Second (The Last Sin)
+
+APPROVED by Keanu, 2026-12-29: the ultimate is a rupture of the world where Aurel and the Wolf converge, an extreme manifestation of the Vigil matrix
+and of Vestiges, and it brings no fifth law. PROPOSED, how it fits the four:
+
+**Time does not stop. Duration is held.** Everything that exists has duration (L1): enemies, a nail in the air, a drop of blood, a flame. For one
+second the Vigil, which is made to hold a body at its post, holds everything within a few metres of him instead. What is held spends no duration, so it neither
+lives that second nor answers it. To whoever is inside, there is no gap. Outside the radius the world goes on.
+
+| Law | What happens | What must not be said |
+| --- | --- | --- |
+| L1 | No duration is made. The held do not gain a second or lose one. The two in his body live through it on their own | That he "makes" time or that anything goes back |
+| L2 | Each stroke is really made and leaves its impression, as every act does. Because nothing near it is moving on, it can be seen | That the scars or silhouettes are souls or copies. The silhouettes are the Wolf's own, of a moment ago |
+| L3 | Nobody is recomposed. The bond that is one body and two watches is for once held by both together | That it raises or heals anybody |
+| L4 | Holding is **not a transfer**. Nothing is taken from the held and nothing handed back, so nothing is lost. When it ends, the strokes happen to them | That he steals their second. L4 would make him unable to return it |
+
+**Who pays.** The Wolf and Aurel, out of what they already hold: the full gauge, and a body that has lived a long moment in no time. The shaking, the
+breath and the lost balance are that cost. They are not a demon taking over. The Vigil's standing debit does not grow by it, and no donor is named here.
+
+**Why only here.** It needs the matrix and both of them wanting one thing. The matrix is of 269 PB, so it could not have saved anyone in Sarn. It would not
+have: the held come back to exactly what was about to happen to them.
+
+**What it echoes.** In the room in 269 PB there was a second, after the signature and before the Wolf's first breath, in which nobody spoke and anybody could have
+asked. The body has kept that second. This is what breaks. It is also, for one moment and a few metres, what Oren wants for the whole world: everyone held, nobody dying, nobody
+living. The game never says so; the player may think it in Nadir.

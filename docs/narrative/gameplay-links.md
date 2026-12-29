@@ -25,13 +25,19 @@ him from the network: what he takes this way closes wounds and does not sustain 
 **The Last Sin: 269 PB, repeated by a body that remembers.** It is to be the emblem of the game. The sin is not that the Wolf exists. It is the
 irresponsibility of the people who made him.
 
+Its newest concept is Keanu's **Broken Second** (2026-12-29). How the held second fits L1 to L4 is in `canon/laws.md`.
+
 | Phase in Keanu's brief | In the room, 269 PB (PROPOSED) |
 | --- | --- |
-| I, Confession | He walks in and takes hold by his own will. Nobody holds him |
-| II, Rupture | The matrix takes, in the middle of a gesture. It is one movement, because nobody stopped to ask |
-| III, Vigil | Someone new is in the body, doing everything for the first time. Each stroke leaves its impression (L2). They are impressions of violence, not people |
-| IV, Sentence | The second press is the signature. He chose it |
-| V, Silence | Nobody in the room says where the fragments came from |
+| 1, Time stops | He has signed. Nobody speaks. The candles stand still |
+| 2, Explosive change | The matrix takes, in the middle of a gesture, in one movement |
+| 3, The strokes | Someone new is in the body, and everything he does is for the first time. Each stroke leaves its impression (L2) |
+| 4, Return to the centre | He comes back to where he began, because he knows no other place. He shakes. Nobody comes near him |
+| 5, Time returns | The second ends for everyone else. They only now learn what was done in it |
+
+**The sound of the return (PROPOSED):** one bell, struck once and stopped by a hand on it before it can ring out. In the room it was the bell that ended the watch,
+and somebody silenced it. It is not the chapel's bell or any bell the player can visit. The first sound to go is the network's distant bells; the last
+to come back is his own breath.
 
 It can only be read this way in the Cloister, with protocol and annex in hand (E17, E24). No skill text explains it earlier.
 
@@ -75,8 +81,6 @@ Each path answers a question. The Hunter: what he was taught. The Wolf: what he 
 
 These go to the threads that own the build. The story does not change combat numbers.
 
-## Older documents that disagree (OPEN, Keanu decides)
+## Older documents (OPEN, Keanu decides)
 
-- `PILLARS.md` 5, "Death changes the world", wants marks left by dying on later runs. The rule approved on 2026-12-29 is that no story consequence depends on the
-  number of deaths. The two can live together only if the mark is one event and not a count.
 - Runs, party and summoning (`VISION.md`) have no place in this bible yet.

@@ -40,7 +40,6 @@ decisions approved by Keanu on 2026-12-29; gap-filling is marked PROPOSED and wa
 (`docs/narrative/prologue.md`).
 
 ## Open decisions (need Keanu)
-- `PILLARS.md` 5 "Death changes the world" against the rule that no story consequence depends on the number of deaths.
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
 - Real character art route (Art Lab): local open models (ComfyUI, needs install approval) and/or a paid illustrator.
