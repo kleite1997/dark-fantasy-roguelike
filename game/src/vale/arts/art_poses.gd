@@ -47,8 +47,9 @@ const SIX: Dictionary = {
 		{"t": 37, "hard": true, "hip": Vector3(0.05, 0.64, 0.24), "hipr": Vector3(24, 30, 0), "chestr": Vector3(28, 32, 10), "headr": Vector3(-22, -54, 0), "hr": Vector3(0.38, 0.72, 0.84), "way": Vector3(0.9, -0.23, 0.36), "slip": 0.8, "gap": 0.38, "rr": 62.0, "hl": Vector3(0.23, 1.06, 0.38)},
 		{"t": 50, "hip": Vector3(0.05, 0.62, 0.23), "chestr": Vector3(31, 34, 10), "hr": Vector3(0.40, 0.70, 0.80), "way": Vector3(0.93, -0.24, 0.24), "slip": 0.80, "gap": 0.38, "rr": 62.0},
 		{"t": 62, "hip": Vector3(0.0, 0.98, 0.10), "chestr": Vector3(16, 14, 2), "hr": Vector3(0.10, 1.06, 0.62), "way": Vector3(0.40, 0.30, 0.86), "slip": 0.40, "gap": 0.76, "rr": 10.0, "hl": Vector3(0.24, 1.11, 0.34)},
+		{"t": 66, "way": Vector3(-0.02, 0.46, 0.7)},
 		{"t": 68, "gap": 0.67, "hr": Vector3(-0.11, 1.22, 0.41), "slip": 0.29, "way": Vector3(-0.12, 0.5, 0.59)},
-		{"t": 72, "gap": 0.76, "hr": Vector3(-0.27, 1.43, 0.38), "slip": 0.08, "way": Vector3(-0.51, 0.61, 0.3)},
+		{"t": 72, "gap": 0.76, "hr": Vector3(-0.15, 1.35, 0.34), "slip": 0.08, "way": Vector3(-0.43, 0.66, 0.32), "er": Vector3(-1.04, -1.12, 0.09)},
 		{"t": 76, "all": true}],
 	# Side on, so that there is little of him to hit. The right hand is only a ring for the pole to run through; the left one, at
 	# the end of it, has the whole of him behind it. He leaves the ground, and the points arrive with his front foot.
@@ -65,10 +66,11 @@ const SIX: Dictionary = {
 	# Straight up and straight down, square to them, the feet under him. He is as tall as he can be, and he waits there; then
 	# there is nothing of him left above the pole.
 	&"iron_verdict": [
+		{"t": 4, "slip": 0.28, "way": Vector3(-0.38, 0.86, -0.17)},
 		{"t": 8, "hip": Vector3(0, 1.06, 0.0), "hipr": Vector3(8, 0, 0), "chestr": Vector3(12, 0, 0), "headr": Vector3(-8, 0, 0), "hr": Vector3(-0.12, 1.30, 0.44), "way": Vector3(-0.22, 0.92, 0.32), "slip": 0.52, "gap": 0.44, "flat": Vector3(1, 0, 0), "er": Vector3(-0.8, -0.5, 0.0), "el": Vector3(0.8, -0.5, 0.0), "hl": Vector3(0.3, 1.14, 0.22)},
 		{"t": 19, "hip": Vector3(0, 1.24, 0.03), "hipr": Vector3(1, 0, 0), "chestr": Vector3(-3, 0, 0), "headr": Vector3(6, 0, 0), "hr": Vector3(-0.10, 2.04, 0.16), "way": Vector3(-0.03, 0.88, -0.47), "slip": 0.72, "gap": 0.38, "er": Vector3(-0.8, 0.2, 0.7), "el": Vector3(0.8, 0.2, 0.7), "rl": 22.0, "rr": 22.0, "hl": Vector3(0.4, 1.15, 0.2)},
 		{"t": 28, "hip": Vector3(0, 1.22, 0.03), "chestr": Vector3(-5, 0, 0), "headr": Vector3(8, 0, 0), "hr": Vector3(-0.1, 2.04, 0.08), "way": Vector3(-0.02, 0.42, -0.91), "slip": 0.73, "gap": 0.38, "rl": 22.0, "rr": 26.0},
-		{"t": 32, "hip": Vector3(0, 1.10, 0.20), "hipr": Vector3(14, 0, 0), "chestr": Vector3(4, 0, 0), "headr": Vector3(-26, 0, 0), "hr": Vector3(-0.09, 1.98, 0.52), "way": Vector3(0, 0.92, 0.40), "rl": 0.0, "hl": Vector3(0.45, 1.13, 0.3)},
+		{"t": 32, "hip": Vector3(0, 1.10, 0.20), "hipr": Vector3(14, 0, 0), "chestr": Vector3(4, 0, 0), "headr": Vector3(-26, 0, 0), "hr": Vector3(-0.09, 1.94, 0.53), "way": Vector3(0.03, 0.92, 0.39), "rl": 0.0, "hl": Vector3(0.45, 1.13, 0.3), "el": Vector3(0.71, -0.39, 0.39), "gap": 0.41, "slip": 0.77},
 		{"t": 35, "hard": true, "hip": Vector3(0, 0.80, 0.22), "hipr": Vector3(28, 0, 0), "chestr": Vector3(28, 0, 0), "headr": Vector3(-58, 0, 0), "hr": Vector3(-0.08, 0.86, 1.16), "way": Vector3(0, -0.44, 0.90), "slip": 0.72, "gap": 0.38, "er": Vector3(-0.9, -0.2, 0.0), "el": Vector3(0.9, -0.2, 0.0), "rr": 40.0},
 		{"t": 41, "hip": Vector3(0, 0.68, 0.18), "hipr": Vector3(30, 0, 0), "chestr": Vector3(33, 0, 0), "headr": Vector3(-48, 0, 0), "hr": Vector3(-0.08, 0.74, 1.1), "way": Vector3(0, -0.36, 0.93), "rr": 48.0, "gap": 0.38, "slip": 0.72},
 		{"t": 52, "hip": Vector3(0, 0.70, 0.18), "chestr": Vector3(30, 0, 0), "headr": Vector3(-44, 0, 0), "hr": Vector3(-0.08, 0.76, 1.08), "way": Vector3(0, -0.36, 0.93), "slip": 0.72, "gap": 0.38, "rr": 46.0},
@@ -77,6 +79,7 @@ const SIX: Dictionary = {
 		{"t": 65, "hip": Vector3(0.02, 0.80, 0.17), "hipr": Vector3(24, 2, 0), "chestr": Vector3(23, 0, 0), "headr": Vector3(-30, 0, 0), "hr": Vector3(-0.11, 0.94, 0.88), "way": Vector3(-0.05, -0.02, 1.0), "slip": 0.56, "gap": 0.46, "rr": 0.0},
 		{"t": 74, "hip": Vector3(0, 1.02, 0.08), "hipr": Vector3(13, -2, 0), "chestr": Vector3(13, 0, 0), "headr": Vector3(-14, 0, 0), "slip": 0.19, "gap": 0.71, "hr": Vector3(-0.26, 1.34, 0.56), "way": Vector3(-0.34, 0.52, 0.78)},
 		{"t": 78, "gap": 0.62, "hl": Vector3(0.37, 1.13, 0.28), "hr": Vector3(-0.44, 1.4, 0.23), "slip": 0.22, "way": Vector3(-0.3, 0.8, 0.5)},
+		{"t": 83, "hr": Vector3(-0.43, 1.63, 0.23), "way": Vector3(-0.66, 0.67, 0.18)},
 		{"t": 84, "all": true}]}
 
 ## Where the feet go, and when: [foot, tick it lifts, tick it lands, where in his own space on that tick, how high it goes].

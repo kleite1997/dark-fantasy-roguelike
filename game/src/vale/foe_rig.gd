@@ -7,6 +7,7 @@ const LIGHTS: int = 3               # mourners whose candles light the ground, t
 const UPPER: float = 0.44           # her arms
 const FORE: float = 0.46
 const NECK: Vector3 = Vector3(0, 1.90, 0.16)
+const HALF: Array[Vector2] = [Vector2(0.40, 0.70), Vector2(0.36, 0.66), Vector2(0.24, 0.56)]      # of the lid, as it wears: across and up, its corners cut off
 const LIES: float = 5.0             # seconds a dropped lid lies there
 
 ## What moves with a weight of its own: it is drawn towards where it should be and goes past it.
@@ -241,6 +242,15 @@ func _lid(f: ValeSim.Dead, b: Body, on: Transform3D, custom: Color, delta: float
 	grip = elbow + (grip - elbow).limit_length(0.62)
 	var arm := along(elbow, grip)
 	_put(_fore, on * Transform3D(arm.basis.scaled_local(Vector3(1, elbow.distance_to(grip) / 0.40, 1)), arm.origin), custom)
+
+
+## Where the lid of that one is drawn: the middle of its face, +Z out of it, and half of what is left of it across and up. Empty if none is.
+func board_of(id: int) -> Array:
+	var b: Body = bodies.get(id)
+	if b == null or not view._drawn_at.has(id):
+		return []
+	var at: Transform3D = (view._drawn_at[id] as Transform3D) * Transform3D(Basis.from_euler(b.tilt.at), b.foot.at)
+	return [Transform3D(at.basis.orthonormalized(), at * Vector3(0, 0.70, 0.07)), HALF[b.seen]]
 
 
 func _lay_fallen(delta: float) -> void:

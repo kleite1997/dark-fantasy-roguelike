@@ -407,6 +407,8 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var doing := move if playing else "dash" if dashing > 0.0 else "worn" if sheathed else "drawn"
 	if (doing != _doing or playing and t <= 1.0 and not passage.busy()) and not _last.is_empty():
 		passage.begin(_last, _before, p, (moves[move] as Keyed).at(t + 1.0) if playing else p, clampf(strikes(move) - t - 5.0, 6.0, 9.0) if playing else 14.0)
+		if not playing:      # a move has its own way in, drawn
+			passage.look_over(func(_n: float) -> Dictionary: return p)
 	_doing = doing
 	passage.tick(p)
 	_before = _last

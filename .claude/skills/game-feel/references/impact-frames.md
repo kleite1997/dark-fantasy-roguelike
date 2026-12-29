@@ -31,7 +31,13 @@ particles. Keanu's brief of 2026-12-28: nothing may look laid over the game. Thi
 8. The new enemies. `shielded`: profile "shielded" when all who were struck held a lid; splinters and sparks leave from the board, no blood,
    wound or dark (`ImpactStage.board`). `threw`: a short puff at the hand. `nail_ends`: the nail stays in what it met, quivers, cools and sinks
    (`HeroView._draw_spent`, at most 8), with sparks back along its way (`nail_in`). `nail_home`: a returned nail strikes a foe, and he bleeds.
-   A foe further than `KnightsView.NEAR` is not bent by the parry of what he threw. Known limit: the wake still passes on behind the board.
+   A foe further than `KnightsView.NEAR` is not bent by the parry of what he threw.
+9. A blow ends on wood. `KnightsView._look_for_boards` sees it coming a tick ahead, holds the pole where it touches and lets it spring back; the rules
+   of the blow and its length do not change. `HeroView._behind_a_board` cuts the wake there. Both ask `FoeRig.board_of` where the lid is drawn and how
+   much of it is left; do not go back to a fixed board before him.
+10. Material (`impact/matter.gd`): `met` finds what of the scenery the iron really touches, once for each thing and stroke; `worn` what a foe wears.
+   Wood splinters and hardly sparks, metal only sparks, stone sparks and dust, iron on a body fewer drops and more sparks (`impacts.json`, "worn").
+   A new prop or foe goes into `matter.gd`, or it is taken for stone or for flesh.
 
 ## What failed
 - Whole-screen filters, pale outlines, radial strokes, crescents hung in the air at a fixed angle: all read as graphics on glass.
