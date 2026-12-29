@@ -151,7 +151,7 @@ func meets(sim: ArtsSim, f: ValeSim.Dead) -> bool:
 	var force := much * float(kind["weight"])
 	var e := {"pos": sim.pos + to * 0.62 + Vector3.UP * 1.25, "dir": Vector3(f.face.x, 0, f.face.y), "id": f.id, "kind": f.kind, "force": force, "category": f.blow["category"]}
 	var timed := in_time()
-	if opening == 0 or timed and bool(kind["opens"]):   # who stands open for an answer is not forgotten for the next one
+	if (opening == 0 or timed and bool(kind["opens"])) and not f.blow.has("throw"):   # who throws stands too far off for an answer; who stands open for an answer is not forgotten for the next one
 		foe = f
 	face = to
 	sim.action_face = to

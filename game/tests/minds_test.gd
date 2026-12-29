@@ -12,6 +12,7 @@ static func run(check: Callable) -> void:
 	_nails(check)
 	_waits(check)
 	_same(check)
+	_found(check)
 	for kind: String in ArtsSim.new(5).rules["foes"]:
 		check.call("minds: the view can break and colour a " + kind, HordeView.PIECES.has(kind) and ValeFoes.TONES.has(kind))
 
@@ -74,7 +75,50 @@ static func _turns(check: Callable) -> void:
 		least = mini(least, began[i] - began[i - 1])
 	check.call("minds: of eight, never more than two strike at once (%d)" % most, most <= 2)
 	check.call("minds: and never two in the same breath (%d ticks)" % least, least >= int(sim.minds.spec["breath"]))
-	check.call("minds: all eight get their turn in 25 seconds (%d), %d blows" % [who.size(), began.size()], who.size() >= 7 and began.size() >= 14)
+	check.call("minds: all eight get their turn in 25 seconds (%d), %d blows" % [who.size(), began.size()], who.size() == 8 and began.size() >= 14)
+
+
+## What the independent audit of 2026-12-29 found.
+static func _found(check: Callable) -> void:
+	var sim := _him()
+	sim.minds = null
+	_foe(sim, "mourner", 12.0)
+	_go(sim, 400)
+	check.call("minds: without them nobody throws, and nothing breaks", sim.t >= 400)
+	sim = _him()
+	var f := _foe(sim, "mourner", 4.0)
+	f.wait = -200
+	var pos := f.pos
+	var ends := _all(_go(sim, 1), "threw").size()
+	for t: int in 300:
+		f.pos = pos   # it has nowhere to go
+		ends += _all(_go(sim, 1), "threw").size()
+	check.call("minds: a cornered mourner throws all the same (%d)" % ends, ends > 0)
+	sim = _him()
+	var w := _foe(sim, "warden", 4.0)
+	var o := _foe(sim, "husk", 6.0, 40.0)
+	_go(sim, 1)   # who stands where is looked up once a tick
+	sim._strike(w, 99999.0, Vector3.ZERO, "blow")
+	check.call("minds: a Warden's death frightens who sees it (%d)" % o.cowed, w.dead and o.cowed > 0)
+	sim = _him()
+	w = _foe(sim, "warden", 3.0)
+	for i: int in 3:
+		_foe(sim, "husk", 4.0, 90.0 * (i + 1))
+	var last := -99
+	var least := 999
+	var before := {}
+	for t: int in 1800:
+		_go(sim, 1)
+		for one: HordeSim.Foe in sim.foes:
+			var d := one as ValeSim.Dead
+			if d.state == "windup" and before.get(d.id, "") != "windup":
+				least = mini(least, t - last)
+				last = t
+			before[d.id] = d.state
+	check.call("minds: a Warden's second blow waits for its moment too (%d ticks)" % least, least >= int(sim.minds.spec["breath"]))
+	var one := sim.state_string()
+	(sim.foes[0] as ValeSim.Dead).cowed += 1
+	check.call("minds: fear is part of the state", one != sim.state_string())
 
 
 ## The hounds go for his back; but one who never shows it is attacked all the same.

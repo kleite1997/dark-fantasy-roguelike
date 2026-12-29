@@ -211,7 +211,7 @@ func _fill() -> void:
 	foes.clear()
 	zones.clear()
 	if minds != null:
-		minds.thrown.clear()
+		minds.forget()
 	if not boss_slain:
 		boss = null
 		boss_called = false
@@ -690,7 +690,7 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 	var d := f as Dead
 	if d.dead:
 		return
-	var shield := _shielded(d)
+	var shield := _shielded(d, -push if source == "returned" else Vector3.ZERO)
 	if not shield.is_empty() and source not in ["rite", "pact", "bell"]:
 		dmg *= float(shield["through"])
 		push *= 0.4
@@ -705,8 +705,9 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 
 
 ## What it holds before it now, or nothing: also nothing if what he does goes through that.
-func _shielded(f: Dead) -> Dictionary:
-	return {} if minds == null or _pierces() else minds.past_shield(self, f)
+## `from`: the way the blow comes from, if it is not from him.
+func _shielded(f: Dead, from: Vector3 = Vector3.ZERO) -> Dictionary:
+	return {} if minds == null or _pierces() else minds.past_shield(self, f, from)
 
 
 func _pierces() -> bool:
@@ -778,11 +779,12 @@ func _pick_lock(at: Vector3, reach: float, ahead: bool) -> Dead:
 # --- the dead think -------------------------------------------------------------------------------
 
 func _to(f: Dead, state: String) -> void:
+	var was := f.state
 	f.state = state
 	f.state_t = 0
 	if minds != null and state == "parried":
 		minds.parried(self, f)
-	elif minds != null and state == "broken":
+	elif minds != null and state == "broken" and was != "broken":   # held on a fork it falls every tick: once is enough
 		minds.broken(self, f)
 
 
@@ -913,7 +915,7 @@ func _think(f: Dead, turns: int) -> Vector2:
 			if dist > f.radius + 0.7:
 				return f.face * float(f.blow["lunge"]) * (1.0 - f.state_t / (float(fight["active"]) + 2.0))
 		"recover":
-			if f.blow.has("then") and f.state_t == 6 and dist < 7.0:
+			if f.blow.has("then") and dist < 7.0 and (f.state_t == 6 if minds == null or f == boss else f.state_t >= 6 and f.state_t <= 20 and minds.has_room(self, f, spec["blows"][int(f.blow["then"])])):
 				_begin(f, spec["blows"][int(f.blow["then"])])
 			elif f.state_t >= int(f.blow["recover"]):
 				_to(f, "hunt")
@@ -941,8 +943,10 @@ func _meets(_f: Dead) -> bool:
 func _choose(f: Dead, spec: Dictionary, dist: float) -> Dictionary:
 	var can: Array = []
 	for b: Dictionary in spec["blows"]:
+		if minds == null and b.has("throw"):   # nobody to carry what it throws
+			continue
 		var from := float(b["from"])
-		if from > 0.0 and dist < from and (dist > from * 0.45 or from < 6.0):
+		if from > 0.0 and dist < from and (dist > from * 0.45 or from < 6.0 or minds != null and minds.pressed(f)):
 			can.append(b)
 	if minds != null:
 		can = minds.choice(self, f, can)
@@ -1001,6 +1005,8 @@ func _slay(f: Foe, push: Vector3) -> void:
 	events.append({"e": "slain", "pos": f.pos, "kind": f.kind, "push": push / f.mass, "face": f.face})
 	gems.append({"pos": f.pos + Vector3.UP * 0.6, "prev": f.pos + Vector3.UP * 0.6, "v": ceili(f.xp * (float(rules["hours"]["night_embers"]) if is_night() else 1.0)), "pull": 0.2})
 	if f.kind == "warden":
+		if minds != null:
+			minds.broken(self, f)
 		wardens_slain += 1
 		slain_wardens.append((f as Dead).warden_of)
 		events.append({"e": "warden_down", "pos": f.pos, "left": maxi(0, int(rules["wardens_needed"]) - wardens_slain)})
@@ -1143,4 +1149,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d clock=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths, clock] + (minds.state_string() if minds != null else "")
+	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d clock=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths, clock] + (minds.state_string(self) if minds != null else "")

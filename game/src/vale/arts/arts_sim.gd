@@ -252,9 +252,9 @@ func _meets(f: Dead) -> bool:
 	return guard.meets(self, f)
 
 
-## The arts that are made for whoever hides behind something.
+## The arts that are made for whoever hides behind something, and the ultimates.
 func _pierces() -> bool:
-	return action == ART and doing.busy() and String(doing.art.id) in rules["minds"]["pierce"]
+	return action == ART and doing.busy() and (doing.art.ultimate or String(doing.art.id) in rules["minds"]["pierce"])
 
 
 ## Hurt behind his guard: it costs him life, but he does not let go for it.
