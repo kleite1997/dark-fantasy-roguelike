@@ -15,6 +15,9 @@ const HOLDS: float = 0.5           # how far it must have stirred before a big o
 ## The wolf up on its hind legs, with the fork in one hand: slower than its claws and much wider. It does not guard and it
 ## does not stop: what hits it hurts it, and it finishes the blow.
 const NEARBY: float = 0.55         # metres: nearer than this his body, arms and the shaft are on them already
+const CLAWS: float = 1.35                       # metres from its middle to its claws as it wheels
+const SPINS_FROM: int = 7
+const SPINS: PackedFloat32Array = [-42, -7, 30, 64, 99, 135, 173, 211, 249, 287, 324, 360, 397, 437, 478, 520, 560, 598, 632, 662, 685, 700, 707, 711]   # degrees round, tick by tick, as WolfReeve.REEL draws it
 const REAVE: Dictionary = {"length": 28, "hit": 10, "next": 16, "reach": 3.5, "arc": 190, "lunge": 8.0, "damage": 24, "stamina": 7, "knock": 5.0, "poise": 20}
 const HEW: Vector2i = Vector2i(62, 30)            # length, when it lands
 const SPLIT: Vector3 = Vector3(6.2, 1.5, 62.0)    # how far on the ground splits, half how wide, what it does
@@ -299,6 +302,20 @@ func _act() -> void:
 		_warm(0.25)
 	_scrape(2.4, 0.0)
 	events.append({"e": "hewn", "pos": pos, "dir": action_face, "hit": n > 0, "n": n, "r": SPLIT.x})
+
+
+## It turns twice with both arms out: whoever stands where a claw passes in this tick, or against its body.
+func _saws(f: Foe, reach: float) -> bool:
+	if not true_iron:
+		return super(f, reach)
+	var gap := _flat(f.pos, pos) - f.radius
+	if gap > CLAWS * _reach() or absf(f.pos.y - pos.y) > 1.6:
+		return false
+	var off := rad_to_deg(action_face.signed_angle_to(_dir_to(f), Vector3.UP))
+	var i := clampi(action_t - SPINS_FROM, 1, SPINS.size() - 1)
+	var past := SPINS[i] - SPINS[i - 1]
+	var half := rad_to_deg(asin(clampf(f.radius / maxf(0.1, gap + f.radius), 0.0, 1.0)))
+	return gap < 0.45 or fposmod(off - SPINS[i - 1] + 90.0 + half, 180.0) <= past + half * 2.0   # two arms, one line
 
 
 ## With the fork in its hand it does not flinch.

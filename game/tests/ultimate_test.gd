@@ -214,3 +214,12 @@ static func _audited(check: Callable) -> void:   # what the audit of 2026-12-29 
 				became = true
 				seen.append("room" if sim._fits_here(false) else "none")
 	check.call("audit: the Last Sin does not walk him to where the wolf has no room %s" % [seen], seen.size() == 2 and "none" not in seen)
+	var cut: Array[bool] = []
+	for aside: float in [0.9, 2.0]:   # metres beside its way; the claws get to 1.35, the rules once took 1.7 for it
+		var sim := ArtsTest._with(&"abyssal_fury")
+		var f := ArtsTest._dummy(sim, 1.5)
+		f.pos = sim.pos + sim.facing * 1.5 + sim.facing.cross(Vector3.UP) * aside
+		var hp := f.hp
+		ArtsTest._go(sim, 46, {1: "third"})
+		cut.append(f.hp < hp)
+	check.call("iron: the wheel cuts whom its claws pass, and nobody further off %s" % [cut], cut == [true, false])

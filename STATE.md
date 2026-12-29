@@ -139,8 +139,10 @@ Next: anatomy (other thread), then counters, combos (ADR 0017 to write), tree, n
 ultimates (`src/vale/arts/ultimate_poses.gd`, rules in `data/vale/arts/`); the three paths on one page (`art_page.gd`, `tree_page.json`, marks in
 `art_signs.gd`, moving picture in `art_mirror.gd`) in the place of the old tree. Try: `res://scenes/vale.tscn -- --page=last_sin --embers=500`,
 `--tree=hunter|wolf|curse`, `--arts=all --charged`. Tests: `--only=ultimate,page,curse,wild,called,arts`; bots: `tests/vale_balance.gd -- --who=arts|reeve`.
-Not judged by him yet: the 14 newer skills, the ultimates, the page. Not heard by anyone: their sounds. Never run: ramps and stairs with the
-new skills, transition audit over them, frame rate on his PC. Costs and numbers are by hand.
+Not judged by him yet: the 14 newer skills, the ultimates, the page. Not heard by anyone: their sounds. Never run: frame rate on his PC with them.
+Ground (`ground_audit -- --act=newer [--art=id]`) and passages (`transition_audit -- --arts=id`) of the newer skills measured 2026-12-29: like the six he
+approved. Known, in those too: on stairs and the steep ramp a foot of a wide stance can hang up to 0.16 m for 5 to 17 ticks; single ticks up to 3.5
+times the passage limit (Last Sin struck as the wolf). The wolf's wheel now wounds only where a claw passes (1 of 23 hits in the air, before 7 of 37). Costs and numbers are by hand.
 Audited and answered: `audits/m1/2026-12-29-paths-ultimates-code-qa.md`; `check_poc.py` passes (989 tests, all replays). Balance is open: in 12 minutes the
 bot beat the region 2 times in 12 with the new paths and 5 in 8 with the old tree, whose percentages are gone. Numbers wait for him to play.
 
