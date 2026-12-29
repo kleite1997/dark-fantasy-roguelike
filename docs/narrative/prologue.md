@@ -19,7 +19,7 @@ the player first understood things. It uses the map, clock, enemies and transfor
 | 6 | The door, night | The Wolf turns to the only thing left standing. The music leaves. **Vester opens the door, and salutes.** "Ah. The night watch. You are late. I had begun to think they had forgotten us both." He sits, and makes room on the step | May go in. May sit. If the player attacks, Vester only blocks and waits |
 | 7 | Inside, night | The gravestone bearer and more Husks come up out of the crypt towards the bell. Vester holds the door and the Wolf holds the nave | The first great fight as the Wolf, beside someone |
 | 8 | Dawn | Aurel wakes standing, earth on his hands, a broom propped with care against his shoulder. Vester: "The other one is better company." Asked what he will do when he is relieved: "Someone says the last rite and I go. One is not supposed to call it that now" | The man again, let in, because his watch has vouched for him |
-| 9 | The bell | The signal is dead. The bell is not cracked. Vester remembers who recast it: "She swept up her own filings. Nobody does." Aurel reads the inscription, then the worn ring under it, and strikes the bell by hand. It answers, once, only here | Reads. Learns the load is climbing, and that it comes down the line from the Bridge |
+| 9 | The bell | The signal is dead. The bell is not cracked. Vester remembers who hung it: "She swept up her own filings. Nobody does." Aurel reads the inscription and knows the hand, and in the spacing of the letters the strokes she tried every bell with. He strikes them. It answers, once, only here. Then he reads the worn ring | Reads, and strikes. Learns that the load is climbing, and that the climbing mark has the Bridge's letter beside it |
 
 ## The inscription
 
@@ -47,6 +47,9 @@ and a half minutes after it begins today (IN GAME: `hours.first` 170 of a 300 se
 prologue holds the clock: late day until the steps, night until the nave is won, then dawn. Nightfall still forces the change. From the bell on, the clock
 runs freely.
 
+**If the player dies or rests while the clock is held.** He returns to Pilgrim's Rest before the salute, and to the chapel step after it, at the same hour. Vester does not
+salute twice: "Still here? Good." What was fought and read stays done.
+
 ## Why the encounter is worth remembering
 
 - The player meets the first giant of the game, and he is polite.
@@ -58,7 +61,7 @@ runs freely.
 
 1. A seated, standing and saluting Vester from the Warden body that exists, with a guard that never strikes.
 2. Lines of text on screen and a way to answer. The game has no dialogue today.
-3. A clock that the prologue holds and releases, and the change at the steps.
+3. A clock that the prologue holds and releases, the change at the steps, and a return after death that keeps the hour and the beats already played.
 4. Two readable papers and the inscription.
 5. The night defence, from enemies that exist.
 

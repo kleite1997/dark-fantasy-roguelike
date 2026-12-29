@@ -33,7 +33,14 @@ weapon, 8 clips, 4 facings, VFX; ruined-chapel set. Play: `godot --path game res
 `docs/art/art-lab-pipeline.md`. Cloud verified (tests, contact sheets, screenshots, video); PC FPS not yet.
 Next: Keanu plays it and chooses the real-art route (local open models vs illustrator).
 
+## Narrative Bible (branch `claude/project-thread-06dc1t`, 2026-12-29)
+Official English version in `docs/narrative/`, Portuguese reference in a Claude Doc (link in its README). Laws, endings and most
+decisions approved by Keanu on 2026-12-29; gap-filling is marked PROPOSED and waits for him. Audited twice by red-team
+(`audits/m1/2026-12-29-narrative-bible-red-team.md`). Nothing is in the game. Next: his answers, then the Hollow Chapel prologue
+(`docs/narrative/prologue.md`).
+
 ## Open decisions (need Keanu)
+- `PILLARS.md` 5 "Death changes the world" against the rule that no story consequence depends on the number of deaths.
 - Character technique (ADR 0007 option A/B/C) and rigging tool, after the M0 spikes.
 - Combat variant, after M1 playtests.
 - Real character art route (Art Lab): local open models (ComfyUI, needs install approval) and/or a paid illustrator.

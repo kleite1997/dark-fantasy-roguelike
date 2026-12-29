@@ -66,3 +66,74 @@ All 27 rows and all proofs are present. Dates, order and derived ages are correc
 - No hidden counter; loss of what he carried is kept.
 - Endings I to III have real cost and match the decisions. Geography matches.
 - The proposed PB meaning, Toma, the physical Bridge and "duration is not a cure" do not contradict the chronology.
+
+## Second pass
+
+2026-12-29, red-team, after the author's fixes. All 17 files of `docs/narrative/` read in full, including `timeline.source.csv` and the new `canon/sarn.md`.
+Not checked: IN GAME claims. The Vale scripts and `rules.json` are not in this checkout, so the author's own check is taken as reported. The Portuguese Claude Doc was not compared.
+
+**Verdict: pass with fixes.** Of the 29 findings, 23 are closed, 5 partly closed, 1 open (F23, waiting for the owner). 12 new: 0 critical, 1 high, 8 medium, 3 low.
+Fix F30 before the prologue is built, and settle F31, F32, F36 and F40 with it, since they touch the same scenes.
+
+### Status of F01 to F29
+
+| # | Status | Reason |
+| --- | --- | --- |
+| F01 | Closed | The Wolf answers from his own ties, and a third way exists when he is refused sharing. See F33 and F34 for what the new rule breaks |
+| F02 | Closed | "Whole or broken", and a Husk is named |
+| F03 | Closed | Inventions in `laws.md` now marked PROPOSED. The other two were approved by the owner |
+| F04 | Closed | The annex moved to "Avoids", marked PROPOSED |
+| F05 | Closed | Sarn is the exception in his mind; the audit could not show which people pay |
+| F06 | Closed | Protocol and annex separated, and the levy is sized for the worst case |
+| F07 | Closed | The clock is held and released, and it is in the build list. See F40 |
+| F08 | Closed | Oren's order, the shackle marks, "stand away from me", then the Wolf alone |
+| F09 | Closed | The design link is for writers only; D0 and Bridge are separated |
+| F10 | Closed | Load is the only trigger, and the inscription agrees. See F31 |
+| F11 | Partly closed | The record, Oren's need and Vester's memory now exist. Aurel's history with the bell still contradicts the prologue (F30), and the ring cannot say what D1 needs (F32) |
+| F12 | Closed | `canon/sarn.md` gives the crisis, the people, the alternative and the result. See F37 |
+| F13 | Closed | Living enemies are others, drawn by the toll. See F39 |
+| F14 | Closed | A "no" keeps the anchor and costs those still waiting |
+| F15 | Partly closed | Aurel's own years are defined and the bond needs no network. "L4 costs something even here" is still unexplained: one body has no transfer |
+| F16 | Closed | Stated in `wolf.md` and `gameplay-links.md` |
+| F17 | Closed | Stored reserve, no new levy, Vester on his own entry. See F36 for dying there |
+| F18 | Partly closed | His assumption and what Mara hid are now clear. Still open: "He tells what he signed himself, early". The first listener who answers "what order?" ends his belief before D4 to D5, and no file says what happens then |
+| F19 | Partly closed | The admission comes before the panels, so it is not bought. But the player learns that it mattered only when it is too late to make it, against "Nobody loses an ending without knowing why". It has no fixed scene |
+| F20 | Closed | The locked cell. See F35 |
+| F21 | Closed | The line is in beat 8 |
+| F22 | Partly closed | The ward's register is now an independent proof. Dália is still courier, only witness, holder of the list and sister of a dependent |
+| F23 | Open | Left for the owner. The OPEN line on summoning in `gameplay-links.md` has not been added either |
+| F24 | Closed | "enrolments" |
+| F25 | Closed | Both words corrected |
+| F26 | Closed | The CSV is in the folder and first in the order |
+| F27 | Closed | Mosaic and bow both removed |
+| F28 | Closed | One motive |
+| F29 | Closed | The C17 row is there |
+
+### New findings
+
+| # | Severity | File and passage | Problem | Smallest fix |
+| --- | --- | --- | --- | --- |
+| F30 | High | `canon/iria.md` "Only she and Aurel, who held the lamp while she cut it" against `prologue.md` beat 9, Vester: "She swept up her own filings", and beats 3 and 4, "The chapel should be empty", Aurel refused as a stranger | Filings swept in front of Vester mean she cut the metal in the chapel. If Aurel held the lamp there, he has met Vester, who has been there since 153 PB. The first encounter of the game then makes no sense | She cut the ring at the foundry, with Aurel. She came alone to hang and file the bell, and Vester saw only that |
+| F31 | Medium | `canon/iria.md` "It answers whoever strikes it by hand" against C20, "the bell answers to an inscription Aurel can recognise" | The inscription no longer does anything: Vester could have struck the bell at any time. The heading claims CANON for the answer while dropping its cause | The inscription tells whoever knows her hand where or how to strike. A plain blow gets nothing |
+| F32 | Medium | `canon/iria.md`, the ring "wears a mark for each day's load"; `prologue.md` beat 9 and `story.md` "its own record says the load comes down the line from the Bridge" | A wear mark can give an amount per day. It cannot give a direction. The motive for D1 rests on information the object cannot hold | Iria cut the name of the line that feeds the bell beside the ring, or Vester says which line the bell hangs on |
+| F33 | Medium | `endings.md` "If someone he has taken to sitting beside is still there (Vester, a Warden who was stood down, the remnant of the shelter), he wants to stay" | All three examples live on the network. In II and IV they end with it, so he stays for people who are about to go. In the true ending his reason is empty | Add at least one tie to someone who does not depend on an anchor (a survivor of the shelter, a child, Toma), or say that he stays to sit with them until they go |
+| F34 | Low | `endings.md` "The Wolf wants to go...: the rite is said" against II, "without the rite" | The general rule cannot apply in II, where there is no rite and no time | "In III and IV" at the head of the rule, and one line for II |
+| F35 | Medium | `canon/aurel.md` "a locked cell at dusk, opened only when the Vigil was wanted" against `canon/wolf.md` "a locked cell every dusk, so it could not happen before" and `aurel.md` "everything between the two of them begins on D0" | If the cell was opened for work, the Wolf had nights outside, and others have met him on duty. If it never was, a guard made to stand watch stood none for seven years, and `custody.md` "one guard where many had died" is unexplained | Say that he was let out under escort, to fight, and shackled again before dawn: he had nights but never a free one. Correct "every dusk" |
+| F36 | Medium | `canon/laws.md` "the Vigil binds him again at the last bell where he rested", paid by the standing debit, against "The chapel's bell no longer answers the network" | The debit arrives through the network. If the player rests at the chapel and dies, nothing can bring him back there. This is a normal case in play from D0 on | One line: the bond is Aurel's own and the levy reaches him, not the bell. The bell only marks the place |
+| F37 | Medium | `canon/sarn.md` "It does not know that it was saved, by whom, or out of whom" against "The first person who thanks him is the worst moment of the story" | Nobody in Sarn has anything to thank him for. The scene called the worst of the story has no cause | Name the person and how they know: for example a nurse of the infirmaries who saw the node recover and saw a Reeve sign |
+| F38 | Medium | `endings.md` "If it was not, III and IV remain possible in name only" against the table, where III does not list the admission | III gains a hidden condition that the table omits | Limit the sentence to IV, or list the admission under III |
+| F39 | Low | `canon/laws.md` "Husks, gravestone bearers and Curs are bound to the node" against `canon/enemies.md`: the gravestone bearer is anchored to his own stone, the Cur's origin "stays open"; `gameplay-links.md` "Remnants bound to that node" | An answer is given for the Cur, which must have none. The gravestone bearer has two anchors. The systems row still ignores the living ones | Curs: "come back, and nobody knows why". Gravestone bearer: the stone holds him, the toll wakes him. Update the row |
+| F40 | Medium | `prologue.md` "the prologue holds the clock... night until the nave is won" | Nothing says what happens if the player dies or rests while the clock is held. The last bell is Pilgrim's Rest. Dying in the first great fight could replay the road, the refusal and the salute | State the return point and hour for beats 5 to 7. Smallest: after the salute, a death returns to the door, at night, and Vester does not repeat himself. Add it to the build list |
+| F41 | Low | `canon/iria.md` "it exists in three hands, one of them the ward's" | The paper and the notebook are both in her hand. That is two hands, plus a witness | "In three places and two hands" |
+
+### Checked and sound
+
+- The standing debit: no count, no name per death, and consistent between `laws.md`, `gameplay-links.md` and the endings, apart from F36.
+- Aurel believing that everyone knows does not contradict C16, and it gives Mara's betrayal a clear shape. Only F18 remains.
+- `canon/sarn.md` keeps Aurel's guilt whole and marks its inventions PROPOSED.
+- `timeline.md` still matches the CSV in all 27 rows.
+
+## Author's answers to the second pass (not re-checked by the reviewer)
+
+F11, F15, F18, F19, F30 to F41: text changed in `docs/narrative/`. F22: partly, Dália still carries much of D4 on purpose; the shelter's survivor and
+Mara's copies now stand beside her. F23: open, listed in `gameplay-links.md` and `STATE.md` for Keanu.

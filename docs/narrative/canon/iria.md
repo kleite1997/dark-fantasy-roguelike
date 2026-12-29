@@ -33,7 +33,7 @@ The same entry is in her notebook (E15). The ward's own register, among the copi
 > Aurel will want to argue. He has argued. Let it be written that he put the pen down.
 > Iria, bellmaker. Witness: Dália.
 
-**Why it holds.** It is dated before her death, it exists in three hands, one of them the ward's, and has a living witness, and the player can read it in the
+**Why it holds.** It is dated before her death, it exists in three places and two hands, one of them the ward's, and has a living witness, and the player can read it in the
 first hour. Nobody ever discovers it as a twist. What changes later is how much of it one understands: "what it is made
 of" means little on D0 and a great deal after the Bridge.
 
@@ -43,9 +43,11 @@ carry how much. That is what the debits show.
 ## The bell in the chapel (PROPOSED, CANON that it answers: C20)
 
 She recast the chapel's bell between 260 and 264 PB, with one change of her own: past the load it was cast for, it stops
-answering the network. Inside the rim she also cut a ring where the clapper wears a mark for each day's load. That ring is the "record
-of anomalies" Oren wants. Anyone can read the inscription. Only she and Aurel, who held the lamp while she cut it, can read the ring.
-It answers whoever strikes it by hand and it has stopped now because the network is being forced (C19). It carries no message for him and no part of her. It is a safety valve, made by someone
+answering the network. Inside the rim she also cut a ring where the clapper wears a mark for each day's load, with a short
+letter beside it for each line that feeds the bell. That ring is the "record of anomalies" Oren wants. She cut it at the foundry, where
+Aurel held the lamp, and hung the bell in the chapel alone. He has never been there. Anyone can read the inscription; the spacing of its
+letters is the pattern of strokes with which she tried every bell she made, and only to that pattern does it still answer. It stopped now
+because the network is being forced (C19). It carries no message for him and no part of her. It is a safety valve, made by someone
 who expected to be ignored.
 
 **Never do:** a vision of her, her voice from the Wolf, a hidden cure, a last letter forgiving him.

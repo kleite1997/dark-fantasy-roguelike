@@ -61,7 +61,7 @@ Each path answers a question. The Hunter: what he was taught. The Wolf: what he 
 | Resting | Uses what that bell already holds | Make the player feel punished for resting |
 | Forced change at nightfall | The Wolf's watch begins | Be skipped |
 | Change by skill, by day | One asks the other | Be explained as losing control |
-| Enemies back after a rest | Remnants bound to that node | Bring back anyone who has a name |
+| Enemies back after a rest | The toll calls back what is bound to that node; the living ones met there are others (`canon/laws.md`) | Bring back anyone who has a name |
 | Two Wardens open the Bell Gate | Living locks. Stood down counts as fallen | Reward killing more than relieving |
 
 ## Text in the current build that should change
@@ -74,3 +74,9 @@ Each path answers a question. The Hunter: what he was taught. The Wolf: what he 
 | Crown of Candles described in code as a paid mourner | A priest whose faith became an obsession | Keanu, 2026-12-29 |
 
 These go to the threads that own the build. The story does not change combat numbers.
+
+## Older documents that disagree (OPEN, Keanu decides)
+
+- `PILLARS.md` 5, "Death changes the world", wants marks left by dying on later runs. The rule approved on 2026-12-29 is that no story consequence depends on the
+  number of deaths. The two can live together only if the mark is one event and not a count.
+- Runs, party and summoning (`VISION.md`) have no place in this bible yet.

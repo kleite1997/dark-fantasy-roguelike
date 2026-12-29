@@ -48,7 +48,7 @@ change (C10).
 - Archivist of the civil records the Fellowship has gathered since 272 PB. Compatible with C18, C19 and C21, and it explains the find:
   Toma had the civil records, Mara had the maintenance orders, and the key only shows when the two are laid side by side.
 - **Wants** the network closed properly. **Fears** needing a Hunter. **Contradiction:** asks for trust and says at once that there is a
-  source inside who will not be named. So Mara's part is prepared and nobody feels cheated.
+  source inside who will not be named. Toma also says, before the Cloister, that nobody will help a man who has not said in public what he signed. So Mara's part is prepared and nobody feels cheated.
 - Gender is OPEN. This file says "Toma".
 
 ## Dália (PROPOSED, Keanu's idea: direct witness of Sarn)

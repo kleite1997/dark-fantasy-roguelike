@@ -43,7 +43,8 @@ He carries both from the first minute, and the player can read them.
 
 **Why he never noticed the false statement (PROPOSED).** He made a full report with his name on it and took for granted that it was
 published. After Sarn he served at a distance, and by night behind a locked door. When people were civil to him he took it for contempt well hidden. He has lived eight years
-as a man everybody condemns. Nobody knows.
+as a man everybody condemns. Nobody knows. He finds out by degrees: when he tells Toma what he signed (D1), Toma had only heard of a fever, and he takes it
+for politeness. In Sarn he can no longer take it for that. In the Cloister he learns who did it.
 
 **In play.** He never says he does not remember. When Sarn comes up he corrects a small detail or answers another question.
 He tells what he signed himself, early. The story is about consequences, not about a secret.
@@ -51,5 +52,5 @@ He tells what he signed himself, early. The story is about consequences, not abo
 **Wants** what he did to have been for something. **Fears** being thanked. **Contradiction:** confesses the signature quickly,
 so as not to speak of the rest. **Voice:** short, exact, a report. He gives numbers when he is ashamed.
 **Bond with the Wolf:** at first a duty he put on himself, later someone he owes the truth. For seven years the Order's rule has been a
-locked cell at dusk, opened only when the Vigil was wanted. The mission to the chapel is the first with no cell. So everything
+locked cell at dusk, and an escort on the nights it let the Wolf out. The mission to the chapel is the first with no cell. So everything
 between the two of them begins on D0.

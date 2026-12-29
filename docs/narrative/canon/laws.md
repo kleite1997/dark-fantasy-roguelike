@@ -72,7 +72,7 @@ A bell of the network does three jobs, and only three.
 
 | Job | What happens | Whose duration |
 | --- | --- | --- |
-| **It keeps a place** | When Aurel dies, the Vigil binds him again at the last bell where he rested (L3). The world does not go back; he does | The **standing debit** of the Vigil: a fixed levy, paid by a district since 269 PB whether he dies or not |
+| **It keeps a place** | When Aurel dies, the Vigil, which is in his own body, binds him again at the last bell where he rested (L3). The world does not go back; he does | The **standing debit** of the Vigil: a fixed levy, paid by a district since 269 PB whether he dies or not |
 | **It keeps a reserve** | When he rests, fresh wounds close. The same toll reaches every remnant bound to that node, and they rise again | What that bell already holds. It was taken before, and a rest causes no transfer and no new levy |
 | **It keeps the hours** | At nightfall the bells ring the change of watch | None |
 
@@ -84,7 +84,8 @@ transfer (L4). The district pays the full amount every day. That is worse than p
 less helps nobody.
 
 **Reserves.** What has to be refilled for ever (C19) is what keeps every anchored person alive each day. Closing one man's wounds is
-a trace beside that. The chapel's bell no longer answers the network and still holds what it had. Vester lives on his own entry of 153 PB.
+a trace beside that. The chapel's bell no longer answers the network and still
+holds what it had. It can still mark the place where Aurel returns, because the levy comes to him and not to the bell. Vester lives on his own entry of 153 PB.
 
 **Why this respects the player.** The debt was fixed the day Aurel signed. It is not larger for someone who dies more. The
 game shows it once as a discovery (from C21 on, complete in C24), never as a tally and never after each death.
@@ -98,8 +99,8 @@ hours without hearing them, so the change comes everywhere, even where no bell r
 
 **The change by day** (skill tree) is not the matrix's order. It is a favour one asks of the other, and it lasts seconds.
 
-**Who rises again after a rest.** In the build, everyone but Wardens and the Sexton is back (IN GAME). In the story: Husks, gravestone
-bearers and Curs are bound to the node and rise. Coffin-lid bearers and Crowns of Candles are alive and do not: the ones met after a
+**Who rises again after a rest.** In the build, everyone but Wardens and the Sexton is back (IN GAME). In the story: Husks rise, bound to the
+node. Gravestone bearers rise too, called back by the same toll to their own stones. Curs come back, and why is OPEN, like the rest of them. Coffin-lid bearers and Crowns of Candles are alive and do not: the ones met after a
 rest are others, drawn by the toll. Both kinds are many. A Warden's bond is to his own post and breaks with him. Nobody who has been
 given a name in a scene ever comes back.
 

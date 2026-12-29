@@ -31,4 +31,5 @@ whether he was cruel, is what he cannot settle. Not one character settles it for
 - Some of the ward lived. Dália was their messenger. A few of the shelter live too, old before their time.
 - Mara took the shelter, the warrant and Aurel's name out of the statement (C16). The city prays every year for the dead of "the fever". It does not know that it was saved, by
   whom, or out of whom.
-- So in D4 Aurel comes to a city that is alive because of him and does not know it. The first person who thanks him is the worst moment of the story.
+- So in D4 Aurel comes to a city that is alive because of him and does not know it. One person does: Dália's brother, who is anchored there and whom she has just told. He thanks
+  Aurel, and means it. It is the worst moment of the story.

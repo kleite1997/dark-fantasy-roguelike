@@ -39,17 +39,19 @@ APPROVED: both have agency, and living on together for a finite life on Aurel's 
 **Aurel's remaining duration** is what is left of the life he was born with. Nothing borrowed is counted. The bond with the Wolf needs no network: the Vigil is held by
 Aurel himself, a living anchor. The network only fed it.
 
-**Sharing a life.** One body and one remaining duration, divided between two watches. L4 costs something even here, so both lose by it, and neither
-can know how much. No number is ever shown. It ends for both at once.
+**Sharing a life.** One body and one remaining duration, divided between two watches. What sustained one now sustains two, so it is spent sooner, and neither
+can know by how much. No number is ever shown. It ends for both at once.
 
 **How the Wolf's answer is decided.** The player chooses what Aurel offers. The Wolf's answer is his own and can go against the offer. He was made to keep
-watch, so he answers from who is left to watch over. If someone he has taken to sitting beside is still there (Vester, a Warden who was stood
-down, the remnant of the shelter), he wants to stay. If there is nobody, he asks for the rite. The player can see these ties form in play, and no
+watch, so he answers from who is left to watch over. If someone he has taken to sitting beside is still there, he wants to stay. Some of them
+(Vester, a Warden who was stood down) will themselves be leaving as the network closes, and he stays to sit with them. Others need no network (Dália's
+water carriers, Iria's apprentice, a child at the shelter), and he stays for the years there are. If there is nobody, he asks for the rite. The player can see these ties form in play, and no
 number stands behind them. A Wolf who was never shown the annex does not answer until Aurel tells him, there and then, at the worst moment to say it.
 
 **When they do not agree.** Neither may be made to stay, and neither may be made to go.
 
-- The Wolf wants to go and Aurel would have him stay: the rite is said.
+- The Wolf wants to go and Aurel would have him stay: in III and IV the rite is said. In II there is no rite ready, and he goes as the network's last
+  duration does.
 - The Wolf wants to stay and Aurel will not share: no rite is said. He lives on what he still holds. His watches grow shorter, until one dusk nobody
   comes. Aurel has every one of those nights to change his mind.
 
@@ -66,8 +68,8 @@ In Nadir the panels show, before the choice, which keys, reserves and people are
 
 How the keys were obtained counts. Taking them by force gives the keys and loses the people, so IV must be prepared with others.
 
-The admission is made on the way down, before the panels are seen. If it was not, III and IV remain possible in name only: nobody comes to help, and
-Toma says why.
+The admission is made on the way down, before the panels are seen. Toma has said why it matters before the Cloister, so nobody
+loses IV by surprise. Without it nobody comes to sit with the dependents, and only I, II and III are left.
 
 **Order of the closing in IV.** Every new levy stops first. The reserves are counted. Those who can answer are asked. The rite is said, for the known
 and the unknown alike. Then the Mother Bell. The reserves are not enough for everyone (C19), so some die waiting. The limit is time, never whose name

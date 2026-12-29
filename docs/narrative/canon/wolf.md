@@ -36,7 +36,8 @@ reach. Aurel reads records and may be deceived by them. The Wolf reads traces an
 
 One body, two watches, so they are never there together. They leave things for each other. At a bell, before dusk, Aurel sets
 an object down; at dawn it has been moved, kept, broken or answered with another. The player sees both sides, since the
-player is both. For seven years there was a locked cell every dusk, so it could not happen before.
+player is both. For seven years there was a cell every dusk. The Order let him out only under escort and for
+its own errands, so he never had a night of his own before.
 It starts as an accident on the first morning and is a language by the Cloister. The endings need it: it is
 how the Wolf can say yes or no.
 
