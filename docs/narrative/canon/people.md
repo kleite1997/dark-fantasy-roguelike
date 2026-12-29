@@ -36,7 +36,7 @@ change (C10).
 
 - **Wants** somebody to relieve him. **Fears** that nobody remembers what he promised. **Contradiction:** he volunteered to guard. Nobody
   can show that he volunteered for a hundred and twenty-three years.
-- **Where he is:** the Hollow Chapel. It is he who keeps the fires and candles lit (the fires are IN GAME, unexplained). He is the first
+- **Where he is (APPROVED with the prologue script):** the Hollow Chapel. It is he who keeps the fires and candles lit (the fires are IN GAME, unexplained). He is the first
   person the player meets, see `../prologue.md`.
 - **Why he matters:** the Vigil matrix was drawn up from the prolonged service. He is what Aurel and the Wolf could become.
 - **Voice:** courteous, out of date, full of rules nobody else recalls. Funny without knowing it.

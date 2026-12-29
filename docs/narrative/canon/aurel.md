@@ -14,7 +14,7 @@ statement was falsified (C16). Sent to the chapel by Oren (C20).
 - He did not look hard enough into where the fragments came from.
 - No lie, amnesia or supernatural influence takes any of this from him.
 
-## His office in Sarn (PROPOSED, asked for by Keanu)
+## His office in Sarn (the office and the "No" are APPROVED with the prologue script; the rest PROPOSED)
 
 By 268 PB Aurel was a **Reeve** of the Order of Hunters: the officer who commands a district while its node is failing (see
 `custody.md`). When Sarn's node failed he had the lawful power to sign, alone, a warrant naming the shelter as a source. On
@@ -23,7 +23,7 @@ the line "consent obtained" he wrote **No**, and signed. He did not hide it. He 
 Checked: he had sixteen years of service (C12 to C15); the order is signed (E15); nobody forced or deceived him. After Sarn he
 gave the warrant back and stayed a Hunter, so in C20 he is under Oren's orders and can no longer sign anything.
 
-## The two papers (PROPOSED)
+## The two papers (APPROVED with the prologue script)
 
 He carries both from the first minute, and the player can read them.
 

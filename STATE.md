@@ -36,7 +36,7 @@ Next: Keanu plays it and chooses the real-art route (local open models vs illust
 ## Narrative Bible (branch `claude/project-thread-06dc1t`, 2026-12-29)
 Official English version in `docs/narrative/`, Portuguese reference in a Claude Doc (link in its README). Laws, endings and most
 decisions approved by Keanu on 2026-12-29; gap-filling is marked PROPOSED and waits for him. Audited twice by red-team
-(`audits/m1/2026-12-29-narrative-bible-red-team.md`). Nothing is in the game. Next: his answers, then the Hollow Chapel prologue
+(`audits/m1/2026-12-29-narrative-bible-red-team.md`). Nothing is in the game. Prologue script approved by Keanu, being built as an independent version
 (`docs/narrative/prologue.md`).
 
 ## Open decisions (need Keanu)

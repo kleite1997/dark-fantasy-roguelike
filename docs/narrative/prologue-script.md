@@ -1,6 +1,8 @@
 # Prologue script: the Hollow Chapel
 
-PROPOSED, waiting for Keanu to validate it whole. The reasons and the checks are in `prologue.md`; this is what the player sees, hears, reads and does.
+**APPROVED by Keanu, 2026-12-29,** whole, with the first encounter. It is built as an independent version and joins the game only after he has validated it by eye. To preserve above all:
+Vester's refusal, the salute, the broom and the small human moments, the silence after the fights, the entry in the book, the gravestone bearer, the hidden loft, Iria revealed through the bell, and the line
+"It isn't broken. It said no." No added exposition: who Vester is comes from gestures, pauses, posture, voice and his unexpected bond with the Wolf. The reasons and the checks are in `prologue.md`; this is what the player sees, hears, reads and does.
 About 15 minutes (a guess until played). Portuguese reading version: the link is in `README.md`.
 
 **Staging on the map that exists.** The road from Pilgrim's Rest reaches the chapel from the south. The paved ground between the broken ribs is the nave, with no roof

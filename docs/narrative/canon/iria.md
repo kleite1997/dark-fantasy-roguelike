@@ -23,7 +23,7 @@ fragment of her is in the Wolf. She has convictions, relations and aims of her o
 - **What she and Aurel fought about:** he thought an institution is changed by staying in it. She stayed with him and never
   let him say it was for her sake.
 
-## The refusal (PROPOSED text and proof)
+## The refusal (text APPROVED with the prologue script; the other proofs PROPOSED)
 
 Written in the isolated ward at Sarn in 268 PB, days before her death, in her own hand, with a witness. Aurel carries it from D0.
 The same entry is in her notebook (E15). The ward's own register, among the copies Mara hid (E16), records it separately. Dália, the witness, confirms it in Sarn (E23).
@@ -40,7 +40,7 @@ of" means little on D0 and a great deal after the Bridge.
 **It does not empty C21.** She knew from her audit that somebody pays without being asked. She did not know how few people
 carry how much. That is what the debits show.
 
-## The bell in the chapel (PROPOSED, CANON that it answers: C20)
+## The bell in the chapel (CANON that it answers: C20; the inscription, the ring and the rhythm APPROVED with the prologue script)
 
 She recast the chapel's bell between 260 and 264 PB, with one change of her own: past the load it was cast for, it stops
 answering the network. Inside the rim she also cut a ring where the clapper wears a mark for each day's load, with a short

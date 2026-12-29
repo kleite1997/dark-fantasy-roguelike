@@ -1,14 +1,13 @@
 # Prologue: the Hollow Chapel
 
-PROPOSED. The first playable story Keanu asked for: an extraordinary prologue, a memorable first encounter, and a revelation that changes how
+APPROVED by Keanu, 2026-12-29 (the script). The notes here explain it. The first playable story Keanu asked for: an extraordinary prologue, a memorable first encounter, and a revelation that changes how
 the player first understood things. It uses the map, clock, enemies and transformation already in the game. Nothing here is built.
 
 **The question it plants:** who keeps watch, and who asked them to?
 
 **The first understanding, which it breaks:** "I am a hunter with a beast inside, sent to mend a bell."
 
-The full script is `prologue-script.md`. Where the two differ, the script is newer. Keanu finds the encounter with Vester interesting and validates the whole prologue before it is
-integrated for good (2026-12-29).
+The full script is `prologue-script.md`. Where the two differ, the script is newer.
 
 ## Shape
 

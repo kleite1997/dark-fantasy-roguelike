@@ -32,6 +32,24 @@ and the annex must show that they have none:
 He obeys every command without delay. A gesture may show that he disagrees; it never costs the player control, damage or
 reach. Aurel reads records and may be deceived by them. The Wolf reads traces and may misread them.
 
+## Who remembers what (PROPOSED; APPROVED that Aurel has no amnesia)
+
+Two people keep watch in one body, in turns. **Aurel has not forgotten the nights. He was not on duty.** The same is true of the Wolf and the days.
+
+| | Aurel | The Wolf |
+| --- | --- | --- |
+| His own life | All of it: Sarn, Iria, what he signed, the day of the matrix up to the moment it took | All his nights since 269 PB, in order. Before that, nothing of his own; only what the fragments recognise |
+| The other's hours | Does not live them. Knows them as one knows a colleague's shift: from traces, from what others say, from what was left | The same |
+| What the body passes on | Tiredness, wounds, the smell on the hands, a gesture already learnt | The same. A way walked by day is easier by night |
+| The edges | At dusk and dawn, a breath in which both are there. No words pass | The same |
+| Change by skill, by day | Both are awake for those seconds, and both remember them | The same |
+
+- Aurel never says "I don't remember". He asks **"What did he do?"**, as one asks about someone else.
+- He knew for seven years that there was someone. He had only the escort's reports, and he never asked them for more. That is his fault and not a gap in his memory.
+- Neither knows a line said to the other. The Wolf was not there when Vester was told to stand well away, and Aurel learns of the salute only if Vester tells him.
+- The player remembers both, and is the only one who does.
+- What is learnt, found or won by either is the body's or lies in the bag, so nothing in play is lost at the change.
+
 ## How the two of them talk (PROPOSED)
 
 One body, two watches, so they are never there together. They leave things for each other. At a bell, before dusk, Aurel sets
