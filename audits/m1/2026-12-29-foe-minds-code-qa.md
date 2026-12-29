@@ -67,6 +67,7 @@ The other suites, `check_poc.py`, replays (running elsewhere); `minds_audit.gd`;
 ## Answers from the author (same day, not re-audited)
 - Fixed, with a test each: H1, M1 (the Warden's second blow waits up to 14 ticks for its moment), M3, M4 (whoever waited longest goes next; the test now asks for all eight), M5, M6.
 - Fixed, no test of their own: M2, L1, L2 (the nail sent back), L3, L6.
+- L4: the lid is now too heavy to be hauled (mass 2.2), so one throw no longer kills it from the front.
 - L5: decided that ultimates go through the lid. Provisional, Keanu may choose otherwise. The wolf's light blows still do not.
-- Left: L4 (the chain through the lid: shielded on its first hit only) and L7 (the lid sounds like a husk when hit from behind; its shield has its own sound).
+- Left: L7 (the lid sounds like a husk when hit from behind; its shield has its own sound).
 - `minds_audit.gd`, 10 seeds, after the fixes: melee blows on him within 12 ticks of each other went from up to 17.9% to 0% in all eight cases.

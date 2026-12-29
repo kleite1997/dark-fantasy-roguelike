@@ -119,6 +119,10 @@ func _brave(him: ArtsSim, dist: float, cmds: Array) -> bool:
 			if d.state == "windup" and d.windup == 4 and d.blow["category"] in ["parryable", "blockable", "crushing"]:
 				cmds.append({"do": "guard"})
 				return true
+		for s: Dictionary in him.minds.thrown if him.minds != null else []:
+			if not s["back"] and (s["pos"] as Vector3).distance_to(him.pos + Vector3.UP * 1.1) < 2.1:
+				cmds.append({"do": "guard"})
+				return true
 	if him.action == "" and dist < 2.6 and him.t % 70 < 2:
 		cmds.append({"do": "art%d" % (1 + him.t / 70 % 3)})
 		return true

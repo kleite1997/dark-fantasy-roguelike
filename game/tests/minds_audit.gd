@@ -1,6 +1,6 @@
 extends SceneTree
 ## The same fights against the dead as they were and as they are now, played by the bot: how they share the fight, and what it costs.
-##   godot --headless --path game --script res://tests/minds_audit.gd [-- --seeds=6 --arts --who=husk:5,cur:3,bearer:2]
+##   godot --headless --path game --script res://tests/minds_audit.gd [-- --seeds=6 --arts --bold --tell --who=husk:5,cur:3,bearer:2]
 
 const GROUPS: Array[String] = ["husk:3", "husk:5", "husk:3,cur:2", "husk:5,cur:3,bearer:2", "husk:3,lid:2,mourner:1"]
 
@@ -58,6 +58,7 @@ func _one(g: String, on: bool, night: bool, seeds: int) -> void:
 			f.wait = 40 + 25 * i
 		var bot := ValeBot.new()
 		bot.face(sim.yaw)
+		bot.bold = Args.has("bold")
 		var last := -99
 		var was := {}
 		var hp := sim.hp
@@ -68,11 +69,16 @@ func _one(g: String, on: bool, night: bool, seeds: int) -> void:
 			lost += maxf(0.0, hp - sim.hp)
 			hp = sim.hp
 			for e: Dictionary in sim.events:
+				if Args.has("tell") and e["e"] in ["threw", "nail_ends", "blocked", "parried", "shielded", "broken", "slain", "hurt"]:
+					print("%d %s %s" % [t, e["e"], e.get("kind", e.get("category", ""))])
 				if e["e"] == "threw":
 					threw += 1
-				elif e["e"] == "hurt" and "nail" in str(e):
-					hits += 1
 			sim.events.clear()
+			if sim.damage_taken.keys().any(func(from: String) -> bool: return "nail" in from):
+				hits += 1
+				for from: String in sim.damage_taken.keys():
+					if "nail" in from:
+						sim.damage_taken.erase(from)
 			if sim.phase == "dead":
 				died += 1
 				break

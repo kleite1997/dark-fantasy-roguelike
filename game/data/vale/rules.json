@@ -47,7 +47,7 @@
       "blows": [
         {"name": "backhand", "category": "crushing", "from": 3.0, "windup": 44, "lunge": 3.0, "reach": 3.0, "arc": 190, "recover": 50, "mult": 0.8},
         {"name": "gravestone", "category": "area", "from": 4.4, "windup": 66, "slam": 3.6, "recover": 82, "mult": 1.2}]},
-    "lid": {"hp": 130, "speed": 2.9, "damage": 18, "radius": 0.55, "xp": 8, "mass": 1.9, "poise": 90, "sight": 14.0, "wait": [30, 80], "turns": 0.055,
+    "lid": {"hp": 130, "speed": 2.9, "damage": 18, "radius": 0.55, "xp": 8, "mass": 2.2, "poise": 90, "sight": 14.0, "wait": [30, 80], "turns": 0.055,
       "blows": [{"name": "over the lid", "category": "parryable", "from": 2.7, "windup": 40, "lunge": 5.0, "reach": 2.3, "arc": 90, "recover": 62, "mult": 1.0},
         {"name": "shove", "category": "blockable", "from": 4.4, "windup": 46, "lunge": 13.0, "reach": 1.8, "arc": 80, "recover": 70, "mult": 0.8}]},
     "mourner": {"hp": 62, "speed": 3.3, "damage": 16, "radius": 0.42, "xp": 7, "mass": 0.9, "poise": 24, "sight": 21.0, "wait": [60, 130],
