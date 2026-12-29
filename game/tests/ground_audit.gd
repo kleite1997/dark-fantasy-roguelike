@@ -1,13 +1,13 @@
 extends Node
 ## How the feet of both bodies meet ground that is not flat, measured on what is drawn: standing, going and in every blow, up, down and
-## across a ramp of 20 degrees, one of 38, stairs, and the flat for comparison. Nothing is judged from the pose: a foot is planted when it does not move.
+## across a ramp of 20 degrees, one of 38, one that bends, stairs, narrow uneven ones, and the flat for comparison. Nothing is judged from the pose: a foot is planted when it does not move.
 ##   godot --headless --path game res://tests/ground_audit.tscn -- [--on=ramp,stairs] [--who=man|wolf] [--act=run] [--ticks]
 ## Columns: `sinks` deepest a sole is in the ground (metres), planted / in the air; `floats` furthest a planted sole hangs over it; `off` degrees
 ## between a flat sole and the ground, standing; `slides` metres planted feet slide, worst act; `knee` smallest and largest angle, and the fastest turn in a tick;
 ## `hips` hardest change of speed up or down in a tick, in millimetres. Exits 1 beyond LIMITS.
 
-const PLACES: Dictionary = {"flat": [Vector2(-42, -48), 0.0], "ramp": [Vector2(-14, 12), 3.2], "steep ramp": [Vector2(0, 12), 2.6], "stairs": [Vector2(14, 12), 1.0]}
-const ACTS: Array[String] = ["stand", "walk", "run", "light", "heavy", "dash", "guard", "arts"]
+const PLACES: Dictionary = {"flat": [Vector2(-42, -48), 0.0], "ramp": [Vector2(-14, 12), 3.2], "steep ramp": [Vector2(0, 12), 2.6], "stairs": [Vector2(14, 12), 1.0], "broken stairs": [Vector2(-14, -34), 1.0], "bent ramp": [Vector2(0, -34), 2.6]}
+const ACTS: Array[String] = ["stand", "walk", "run", "light", "heavy", "dash", "guard", "arts", "change"]
 const ARTS: Dictionary = {false: ["headsmans_reap", "guard_piercer", "iron_verdict"], true: ["abyssal_fury", "beast_charge", "earthbreaker"]}
 const LIMITS: Dictionary = {"sinks": 0.05, "floats": 0.06}
 
@@ -15,6 +15,7 @@ var sim: YardSim
 var view: ArtsView
 var cam: Camera3D
 var _was: Dictionary = {}
+var _changes: bool = false           # the hour goes on by itself, and his body with it
 
 
 func _ready() -> void:
@@ -72,12 +73,18 @@ func _run(place: String, beast: bool, turn: float, act: String, id: String, sum:
 		sim._enter(sim.kit.book.arts[StringName(id)], 0)
 	var long: int = {"stand": 40, "walk": 130, "run": 60, "arts": 110, "dash": 40}.get(act, 130)
 	var slid := 0.0
+	_changes = act == "change"
 	for i: int in long:
 		var asked: Array = []
 		if act in ["light", "heavy"] and i % 26 == 0 or act in ["dash", "guard"] and i == 0:
 			asked = [{"do": act}]
+		if act == "change" and i == 1:      # out of this body into the other
+			sim.clock = sim._ends()[2 if beast else 1] - 2
 		_step(Vector2(0, {"walk": 0.35, "run": 1.0, "guard": 0.6}.get(act, 0.0)), asked, beast)
+		if absf(sim.pos.x - at.x) > 4.5:      # walked off this place, into the next
+			break
 		slid += _look(sum, "%s %s tick %d turned %.1f" % [act, id, i, turn], act == "stand")
+	_changes = false
 	sum["slides"] = maxf(sum.get("slides", 0.0), slid)
 	if act == "guard":
 		_step(Vector2.ZERO, [{"do": "unguard"}], beast)
@@ -86,7 +93,8 @@ func _run(place: String, beast: bool, turn: float, act: String, id: String, sum:
 func _step(way: Vector2, asked: Array, beast: bool) -> void:
 	sim.stamina = 100.0
 	sim.hp = 100.0
-	sim.clock = sim._ends()[1] + 200 if beast else 200
+	if not _changes:
+		sim.clock = sim._ends()[1] + 200 if beast else 200
 	sim.step(way, asked)
 	sim.foes.clear()
 	sim.events.clear()
@@ -112,8 +120,11 @@ func _in(p: Vector3) -> float:
 
 
 func _look(sum: Dictionary, when: String, still: bool) -> float:
-	var rig := view.rig
+	var rig: HeroRig = view.rig if sim.turn_t <= 0 else view.hound if view.change.is_wolf("trunk") else view.man
 	var slid := 0.0
+	if _was.get("rig", rig) != rig:      # the other body: nothing it did before counts
+		_was = {}
+	_was["rig"] = rig
 	if sim.pos.y - sim.terrain.floor_at(sim.pos, sim.pos.y, 0.05) > 0.05:   # leaping, or falling off an edge: nothing is said of his feet until he has landed
 		_was["fell"] = 12
 	_was["fell"] = int(_was.get("fell", 0)) - 1

@@ -44,6 +44,14 @@ No Blender, clips or outside animation tools: our bodies are code. What was look
    mind. Compare against the last version he liked. Never change a motion Keanu approved to satisfy a limit in the probe.
 4. **Show Keanu** before and after in one clip.
 
+## Ground that is not flat
+
+`Footing` lays each sole on what is under it; `ValeTerrain.footing()` says what that is. On stairs the hips follow the way as a whole (`ride`), not
+each tread. Where two slopes meet, a sole lies on heel and tip, so ask the ground at both and not only under the ankle.
+Measure with `godot --headless --path game res://tests/ground_audit.tscn -- [--on="broken stairs,bent ramp"] [--who=wolf] [--act=walk] [--ticks]`: uphill,
+downhill and across, in every blow and in the change of body. A planted sole more than 5 cm in the ground is a fault. `floats` also counts a foot
+that hangs still in the air for a tick, so look at the ticks before believing it.
+
 ## What a fault means
 
 | Probe says | Usual cause | Fix |

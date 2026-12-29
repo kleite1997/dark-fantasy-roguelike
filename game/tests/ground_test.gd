@@ -7,6 +7,7 @@ extends RefCounted
 static func run(host: Node, check: Callable) -> void:
 	_flat(host, check)
 	_steps(check)
+	_folds(check)
 	for beast: bool in [false, true]:
 		var who := "the wolf" if beast else "the man"
 		var ramp := _go(host, beast, "ramp", Vector2(0, 0.6), "", 70)
@@ -15,6 +16,10 @@ static func run(host: Node, check: Callable) -> void:
 		var stairs := _go(host, beast, "stairs", Vector2.ZERO, "", 40)
 		check.call("%s stands on stairs, one foot on each tread or both on one (deepest %.3f, highest %.3f)" % [who, stairs["deep"], stairs["high"]], stairs["deep"] < 0.03 and stairs["high"] < 0.03)
 		check.call("%s stands still there (%.4f)" % [who, stairs["shakes"]], stairs["shakes"] < 0.003)
+		for rough: String in ["broken stairs", "bent ramp"]:
+			for way: float in [0.35, -0.35]:
+				var over := _go(host, beast, rough, Vector2(0, way), "", 130)
+				check.call("%s walks %s the %s with his soles on it (deepest %.3f)" % [who, "up" if way > 0.0 else "back down", rough, over["deep"]], over["deep"] < 0.05)
 		for art: String in ["earthbreaker"] if beast else ["iron_verdict", "headsmans_reap"]:
 			var blow := _go(host, beast, "ramp", Vector2.ZERO, art, 80)
 			check.call("%s keeps his feet out of a ramp in %s (deepest %.3f)" % [who, art, blow["deep"]], blow["deep"] < 0.06)
@@ -22,6 +27,22 @@ static func run(host: Node, check: Callable) -> void:
 		check.call("%s has his knees the right way, open and not shut (%.0f to %.0f)" % [who, ramp["least"], ramp["most"]], ramp["least"] > 33.0 and ramp["most"] < 172.0)
 	var up := _go(host, false, "stairs", Vector2(0, 1), "", 60)
 	check.call("a step does not throw his hips up at once (%.3f in a tick)" % up["jolt"], up["jolt"] < 0.20)
+
+
+## Where the ground bends, a sole lies on heel and tip: neither of them is in it, all the way along a slope that changes at once.
+static func _folds(check: Callable) -> void:
+	var map := YardSim.new(5).terrain as YardTerrain
+	var mid: Vector2 = YardTerrain.STATIONS["bent ramp"]
+	var deep := 0.0
+	for i: int in 200:
+		for way: float in [-1.0, 1.0]:
+			var p := Vector3(mid.x, 0, mid.y + 2.5 - i * 0.06)
+			var forward := Vector3(0, 0, 0.26 * way)
+			var found := map.footing(p, forward, 9.0)
+			var n: Vector3 = found[1]
+			for on: Vector3 in [forward, -forward * ValeTerrain.HEEL]:
+				deep = maxf(deep, map.height(p.x, p.z + on.z) - (float(found[0]) - n.dot(on) / n.y))
+	check.call("a sole does not go into the fold between two slopes (%.3f)" % deep, deep < 0.02)
 
 
 static func _open(host: Node) -> Array:
@@ -106,7 +127,7 @@ static func _go(host: Node, beast: bool, station: String, way: Vector2, art: Str
 	var sim: YardSim = all[0]
 	var view: ArtsView = all[1]
 	var mid: Vector2 = YardTerrain.STATIONS[station]
-	_place(sim, view, beast, mid + Vector2(0, 0.5 if station == "ramp" else 2.0 if way != Vector2.ZERO else -0.2))
+	_place(sim, view, beast, mid + Vector2(0, -7.5 if way.y < 0.0 else 0.5 if station == "ramp" else 2.0 if way != Vector2.ZERO else -0.2))
 	for i: int in 45:
 		_step(sim, view, all[2], beast, Vector2.ZERO, [])
 	if art != "":

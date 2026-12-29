@@ -29,7 +29,13 @@ second. Keanu's rule: it is never switched on for everything; a movement is let 
 - **Correcting on the tick comes too late** and can drag the elbow through the ribs to the other side. A blow is made of keys, so its future is known: price
   25 angles on every tick (depth inside, distance from the drawn pose, turning since the last tick) and take the cheapest path through the blow.
 - The shoulder needs a **collar**: up to 4.8 cm up and 4.5 cm forward for the Hunter, 6 and 7 for the Wolf. These are our guesses, not published figures.
-- While the iron cuts, a hand may move only 5.5 cm. Outside the cut, 20.
+- While the iron cuts, a hand may move only 5.5 cm. Outside the cut, 20. Beside a wall, where the blow is bent already, up to 20 as well.
+  A blow that wounds before the stroke with the trail (Driving Thrust) has to say so: `wounds` in `hero_reeve.gd`.
+- **A pose that is clean held still can cross in motion**: the riposte was clean at 10 and at 11, and had the pole 10 cm in his chest between
+  guard and lunge, because the butt changed sides through him. Judge the whole move, from what it follows. Then vary the first two keys, not the last.
+- **A hand that "holds" may only half hold.** A channel no key names melts from the first tick towards the next key that names it, so `gl` was
+  0.63 in the riposte. Name `gl` (man) or `both` (wolf) at the last key where it still holds. Look for values between 0.05 and 0.95 that last.
+- A limit that is relative to a twin body passes worse poses. Hold depths to fixed figures.
 - Making a plan takes about half a second: make it at build time and store it.
 - First ticks of a blow are often the worst: guard and first pose are mixed in a straight line. Look there first.
 
@@ -53,6 +59,9 @@ Touching is not a fault: the first 2 cm are ignored (cloth, padding). The approv
 godot --headless --path game res://tests/anatomy_audit.tscn -- --who=man --only=riposte [--solver=off|all]
 xvfb-run -a godot --path game --rendering-method forward_plus --fixed-fps 60 res://tests/body_film.tscn -- --who=wolf --out=/abs/dir --play=leap:31 --anatomy
 ```
+
+`tests/anatomy_test.gd` holds a few whole moves (`HELD`: depth, limb-ticks, reach) and fails when a move is neither in `admits` nor in `LEFT_ALONE`.
+`tests/room_test.gd` holds hands beside walls; the three faults still open there are in `PRESSED`. Lower those figures when you mend one.
 
 A blow passes when **all** hold, each compared with the same blow today:
 
