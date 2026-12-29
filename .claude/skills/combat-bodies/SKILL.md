@@ -115,3 +115,6 @@ in the game's own camera, with effects off.
 
 **After a pose changes:** the sweep angles in the `.tres` are read off the drawn iron and must be measured again. The test `--only=arts` fails if the iron
 is more than 0.80 m from the foe on the tick that counts; it prints the distance, aim for 0.1. Then `body_audit` and `overlap_audit --moves=art1,art2,art3` (see `walls-and-camera`).
+
+**Between two moves:** `tools/vale/transitions.sh <godot> /abs/out.txt` breaks off every state at several moments into every other and lists where a hand, elbow, head,
+hip, foot or iron is suddenly somewhere else. `src/vale/heroes/passage.gd` carries one move into the next: mend it there, not with a key inside one move.

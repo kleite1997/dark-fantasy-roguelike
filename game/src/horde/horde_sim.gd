@@ -586,7 +586,7 @@ func _slay(f: Foe, push: Vector3) -> void:
 	gauge = minf(float(rules["ultimate"]["gauge"]), gauge + float(rules["ultimate"]["per_kill"]) * stats["ult_charge"])
 	if has("red_harvest") and kills % 12 == 0:
 		hp = minf(max_hp, hp + 2.0)
-	events.append({"e": "slain", "pos": f.pos, "kind": f.kind, "push": push / f.mass, "face": f.face})
+	events.append({"e": "slain", "pos": f.pos, "id": f.id, "kind": f.kind, "push": push / f.mass, "face": f.face})
 	if gems.size() > 260:  # far souls join the last one, so nothing is lost
 		gems[-1]["v"] += f.xp
 	else:

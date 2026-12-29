@@ -1,6 +1,12 @@
 # State
 
-_Last updated: 2026-12-28 by Studio Director (main session)._
+_Last updated: 2026-12-29 by Studio Director (main session)._
+
+## The Vale (current work, branch `claude/project-thread-py52qx`, 2026-12-29)
+VAELORN, dark fantasy action RPG: `godot --path game` opens it. Newest code 62075b7: rushes and roles, weight of the lid, candles,
+night edge, way round walls (ADR 0021, with its corrections). Every Vale suite passes; the test runner now fails on any script error.
+Not done: Windows run and sound by ear for this code, a person playing it, open points at the end of ADR 0021.
+Next: joint build once the leap (Keanu chooses one of three), anatomy, combos and ultimates arrive from their threads.
 
 ## Current milestone
 M0 Proof of Concept (2.5D tech), with pre-production in parallel. Vision pivoted to tactical action RPG in 2.5D (ADR 0006). See `docs/production/milestones.md`.

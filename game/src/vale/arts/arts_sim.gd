@@ -714,6 +714,11 @@ func gap_ahead(far: float) -> float:
 	return least
 
 
+## A hunt that comes round upon someone close beside it takes shorter strides, or it runs in a circle about them for ever.
+func gathers_in() -> float:
+	return 0.5 if busy_on != null and not busy_on.dead and _flat(busy_on.pos, pos) < 3.6 and _ahead(busy_on) > 0.6 else 1.0
+
+
 ## Those a last blow in front of him would still find.
 func broken_within(far: float) -> int:
 	return struck(pos, far).filter(func(f: Foe) -> bool: return (f as Dead).state == "broken" and absf(f.pos.y - pos.y) < 2.8 and _ahead(f) < WIDE).size()
