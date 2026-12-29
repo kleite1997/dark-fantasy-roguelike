@@ -24,7 +24,7 @@ One tick is 1/60 s. Write both: "tick 16 (267 ms)". Read them from the data (`ga
 | Iron Verdict | 35 | 2 | 84 | 66 |
 | Earthbreaker | 50 | 2 | 96 | 80 |
 
-(Commit c9aa390. Read again before quoting.)
+(Commit c9aa390; the four arts read again at c9de90c, unchanged. Read again before quoting.)
 
 - **Weight is told by time**, before and after, more than by effects. If a heavy blow does not feel heavy, look at the wait and the way back first.
 - **A window is a promise.** The parry is 10 ticks (167 ms), with no wind-up; a second press within 40 ticks only blocks. Keanu asked for 120 to 180 ms.

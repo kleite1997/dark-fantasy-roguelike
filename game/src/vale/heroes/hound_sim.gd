@@ -22,6 +22,10 @@ var _off: Vector3
 var _since: int = 0
 
 
+func is_beast() -> bool:
+	return beast
+
+
 func _init(seed_value: int, owned: Array[String] = []) -> void:
 	super(seed_value, owned)
 	(rules["player"]["light"] as Dictionary).merge(NIGHT, true)

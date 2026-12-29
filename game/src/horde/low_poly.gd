@@ -7,6 +7,7 @@ var paint: Color = Color.WHITE
 var swing: float = 0.0
 var pivot: float = 0.0
 var lift: float = 0.0
+var high: float = 0.0    # how far above the ground a part drawn by itself hangs, for the dirt that climbs from the feet
 var at: Transform3D = Transform3D.IDENTITY
 var _st: SurfaceTool = SurfaceTool.new()
 
@@ -32,7 +33,7 @@ func tri(a: Vector3, b: Vector3, c: Vector3) -> void:
 		_st.set_normal(n)
 		_st.set_color(paint)
 		_st.set_uv(Vector2(swing, pivot))
-		_st.set_uv2(Vector2(lift, 0.0))
+		_st.set_uv2(Vector2(lift, high))
 		_st.add_vertex(v)
 
 
