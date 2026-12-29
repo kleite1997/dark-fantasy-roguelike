@@ -7,6 +7,13 @@ About 15 minutes (a guess until played). Portuguese reading version: the link is
 left. The great door is at its north end, candles and two fire baskets before it. The small bell in the nave is a roadside bell: it keeps a place and closes wounds. Iria's bell hangs
 in the dark behind the great door, in the tower that still stands. That room and the stair to a small loft are the only new ground needed.
 
+**The roads.** The three roads that leave the chapel for the rest of the Vale have a chain across them with a small board: *CLOSED FROM DUSK. THE WATCH.* They are Vester's, and he takes them down
+once the bell has answered. So the player can wander the road and the nave as long as they like, and cannot lose the story.
+
+**The clock.** Late day until the player reaches the steps, night until the bearer falls, dawn until the bell answers. Then it runs freely. The ultimate and the change by skill stay shut until then.
+
+**After a death.** Pilgrim's Rest until dusk; from nightfall the small bell in the nave. The same hour, and whatever had fallen stays fallen. No resting at night: *"The watch is not over."*
+
 **Rules throughout.** Lines appear on screen; nobody takes the camera for long. Any line can be walked away from. Vester repeats nothing unless asked. No line says what the
 player should feel, who made the Wolf, or whose duration is spent.
 
@@ -19,7 +26,7 @@ player should feel, who made the Wolf, or whose duration is spent.
 Aurel unfolds an order. The player can read it, or put it away at once.
 
 > To Aurel, Hunter.
-> The bell of the Hollow Chapel has not answered since the last new moon. Bring me its record of anomalies. You will know it when you see it; nobody else I have would.
+> The bell of the Hollow Chapel has not answered since the last new moon. It is broken, I am told. Bring me its record of anomalies. You will know it when you see it; nobody else I have would.
 > There will be no cell for you out there. Be behind a door by dusk, and let nobody be near it.
 > I hope the shoulder is better.
 > Oren
@@ -43,7 +50,7 @@ One Husk stops at a leaning gravestone and does not follow past it. If the playe
 
 If the player lingers, Aurel looks at the sky: **"Not out here."**
 
-**The player learns:** to strike, block and dodge, as the man. **Death:** back to Pilgrim's Rest, at the same hour.
+**The player learns:** to strike, block and dodge, as the man.
 
 ## 3. The nave. Dusk
 
@@ -58,6 +65,10 @@ The music of the fights does not start. He speaks first.
 
 **VESTER:** Good evening. The word of the watch, if you please.
 
+**AUREL:** I've come for the bell. It's broken.
+
+**VESTER:** So they keep saying. The word, please.
+
 | The player | Vester |
 | --- | --- |
 | "I have orders from Oren." | "I'm sure he is very well thought of. The word, if you please." |
@@ -65,7 +76,7 @@ The music of the fights does not start. He speaks first.
 | "I don't know the word." | "No. Nobody has, for a while. I am sorry. I did hope." |
 | Strikes him | The blow is turned aside with the spear. He does not strike back. "Yes. That has been tried." |
 
-Whatever was said:
+He speaks on after a while whatever the player does, even if they only strike or only wait.
 
 **VESTER:** Then you may not come in.
 
@@ -85,11 +96,9 @@ The change takes Aurel on the steps, as it is in the game. The player has the Wo
 
 Nothing is said. It should be too easy, and a little ugly. The last Husk turns and runs. The player may go after it or not.
 
-**Death:** back to the small bell in the nave, night, before the Husks.
-
 ## 6. The door, night
 
-*Silence. The only thing left standing is a light under the great door. The bar lifts.*
+*When the last Husk has fallen or run, or after two minutes: silence. The only thing left standing is a light under the great door. The bar lifts.*
 
 Vester comes out, with the spear. He looks at the Wolf for as long as it takes. The player is free to move, to strike, to leave.
 
@@ -99,13 +108,13 @@ He sets the butt of the spear on the stone, and salutes.
 
 **VESTER:** You are late. I had begun to think they had forgotten us both.
 
-He sits down on the step, and moves the broom to make room.
+He sits down on the step, on the side of the candles. On the other side is the fire basket. He moves the broom from there to make room.
 
 | The player | What happens |
 | --- | --- |
-| Comes near | The Wolf sits, beside him, facing the nave. If the player lets it last, Vester talks (below) |
+| Presses to sit | The Wolf sits by the fire, a little away from the candles, facing the nave. If the player lets it last, Vester talks (below) |
 | Strikes him | Turned aside, as before. "Long day?" |
-| Walks away | "Do the east side first. It's always the east side." The next beat finds the player wherever they are |
+| Walks away | "Do the east side first. It's always the east side." The next beat comes after a minute, wherever in the nave they are |
 
 *If they sit. One line at a time, with silences. Moving ends it, and he does not mind.*
 
@@ -125,11 +134,14 @@ Husks climb out from among the ribs. Vester keeps the door: he never leaves it a
 
 Then the largest slab lifts, and the **gravestone bearer** drags itself out by its own chain, candles burning on the stone. This is the fight of the prologue.
 
-**VESTER:** *(low)* Careful of the candles. Someone still comes to light those.
+It is slow, and the weight decides everything: the stone comes down where it was aimed a moment before, and stays stuck there for a breath. Two Husks at a time keep the player moving. At half its life the chain
+catches between two ribs and it has to turn on the spot. If the player keeps to the far side of the nave it comes to them.
+
+**VESTER:** *(low)* Someone still comes to light those.
 
 When it falls, the candles stay lit. Vester takes one, and puts it on the step.
 
-**Death:** back to the step, night. Vester: **"Still here? Good."** He does not salute again. Whatever had fallen stays fallen, up to the bearer.
+If the player died on the way, Vester says **"Still here? Good."** He does not salute twice.
 
 ## 8. Dawn
 
@@ -152,14 +164,17 @@ He has a book on his knee. It is a watch book, very thick, and very old.
 
 | The player says | Vester writes | What stays |
 | --- | --- | --- |
-| **"The night watch."** | *Night: the night watch. Floor swept.* "Good. That was my feeling too." | Vester keeps a place on the step for the Wolf. He greets him by that name ever after |
-| **"A beast. Keep away from it."** | He writes it slowly. *Night: a beast. Floor swept.* "It does not read well, with the floor." | Vester greets the Wolf with the spear upright, correctly, and does not make room until the entry is corrected |
-| **"Write my name."** | *Night: Aurel.* "Then that is you, sweeping. I see." | The book has only one of them in it. The Wolf turns the page over at night, and leaves it so |
+| **"The night watch."** | *Night: the watch. Floor swept.* | A second broom, cut shorter, stands on the step from then on. The Wolf uses it. In the morning there is always a swept patch at whichever bell Aurel rested |
+| **"A beast. Keep people away from it."** | *Night: a beast. Floor swept.* | Vester hangs his own small bell on Aurel's belt, so that people hear him coming. It is heard at night from then on, and small creatures of the Vale move out of the way before he arrives |
+| **"Write my name."** | *Night: Aurel. Floor swept.* | Vester gives him the page to keep. In the mornings there is another line under it: a stroke of earth, made with a claw |
+| Nothing, or walks off | *Night:* and a space | The space stays. Vester asks again whenever they pass, without hurry |
 
-Combat does not change, and no answer closes any part of the story. The line stands in the book, and the player can come back and read it. Aurel can ask to correct it, once, after the Cloister, when he knows what he is
-naming.
+Vester says the same thing to every answer: **"Thank you. It only has to be true."** What stays goes with the player through the Vale and is seen without going back. Combat does not change, Vester still makes room on
+the step whatever was said, and no ending depends on it. The entry can be corrected at any later dawn; the old line is struck through and stays legible.
 
-**VESTER:** You may go in now. Your watch has vouched for you.
+The door opens in every case.
+
+**VESTER:** You may go in now. Somebody stood for you.
 
 ## 9. The bell
 
@@ -174,18 +189,23 @@ Around the rim, cut by hand:
 
 **AUREL:** That is Iria's hand.
 
-If the refusal was read: **"They offered her an anchor. She said no. I have it in writing."**
-If not: **"She is dead. I carry a paper of hers."** The paper is marked in the bag.
+**AUREL:** They offered her an anchor. She said no.
 
-He sees that the letters are not evenly spaced. He has heard that spacing: it is how she tried every bell she made. The player strikes it: long, long, short, long. There is no way to fail; a wrong stroke only waits.
+If the refusal was not read, the paper is marked in the bag. If it was, he adds: **"I put the pen down."**
 
-*The bell answers. Once. It is much lower than it should be, and it can be felt in the ground. Far away, the other bells stop for a moment, as if they had been interrupted.*
+He sees that the letters are not evenly spaced. He has heard that spacing: it is how she tried every bell she made. The player strikes it: long, long, short, long. There is no way to fail; a wrong stroke only waits, and after three he does it himself.
+
+*The bell answers. Once. It is much lower than it should be, and it can be felt in the ground. Nothing answers it.*
 
 Under the rim, where the clapper touches, there is a ring of small worn marks. He reads them with a thumb.
 
-**AUREL:** It isn't a fault. She built it to refuse. Every day it was asked for more. Then it said no.
+**AUREL:** I held the lamp for this.
 
-**AUREL:** This mark is the Bridge. It all comes down from the Bridge.
+*A little later:*
+
+**AUREL:** It isn't broken. It said no.
+
+**AUREL:** This mark is the Bridge. It gets deeper every day. It all comes down from the Bridge.
 
 **VESTER:** Will you put it right?
 
@@ -197,26 +217,27 @@ Under the rim, where the clapper touches, there is a ring of small worn marks. H
 
 *Morning. The road north, and the Bell Gate against the sky.*
 
-**VESTER:** The gate has three of us on it. It will let you by if two stand down. The one at the Keep and I were sworn the same day. If you get him to listen, say to him: *Your watch is seen. Go and lie down.*
+**VESTER:** There are three like me on the gate. It will let you by if two stand down. The one at the Keep and I were sworn the same day. If you get him to listen, tell him: *The door is shut. Go and lie down.*
 
 If the player says those words to Vester:
 
-**VESTER:** *(a long silence)* No. That was well said. But it has to come from the watch that follows. When the other one has learned to say it, I'll go. I can wait.
+**VESTER:** *(a long silence)* That was well said. But it isn't shut, is it? People still come. Who has the door, if I go?
 
 If asked what happens then: **"Someone says the last rite, and I go. One isn't supposed to call it that now."**
 
-He goes back to the step, sits down, and leaves room beside him.
+He takes down the chain on the north road, goes back to the step and sits. What the player answered at dawn is there: the second broom, or the hook where his small bell used to hang, or the torn edge of the page in
+his book, or a space. In every case there is room beside him.
 
-**The prologue ends here.** The clock runs freely, and the Vale is open.
+**The prologue ends here.** The Vale is open.
 
 ---
 
 ## Hidden: the loft
 
-A stair behind the bell, half fallen. The man sees a bricked arch made of stones that do not match, one with a carved wave turned to the wall (C08). The Wolf, if he comes here at night, scratches at that stone and no other. Behind it, a narrow
-loft where Vester once slept, when he slept.
+A stair behind the bell, half fallen, ends at an arch bricked up with stones that do not match. One is loose, and its edge is scratched clean, as if by a claw, that same night. If Aurel turns it, there is a wave carved on the hidden face (C08), and the wall can be taken
+down by hand. Behind it, a narrow loft where Vester once slept, when he slept.
 
-The wall is covered in strokes, in fives, for years. Then they stop being strokes. He had begun to draw: birds, a dog, the same woman's face, less and less like anyone, until it is only an oval.
+The wall is covered in drawings: birds, a dog, the same woman's face, less and less like anyone, until it is only an oval. In one corner, small, a count of days that somebody gave up in the first winter.
 
 On the shelf, a tin with bronze filings in it, folded in a cloth.
 

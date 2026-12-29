@@ -1,6 +1,6 @@
 # Pillars
 
-_Draft v1 (2026-12-12). Each pillar must be proven by something playable before Keanu confirms it.
+_Draft v1 (2026-12-12), pillar 5 changed on 2026-12-29 (ADR 0023). Each pillar must be proven by something playable before Keanu confirms it.
 A feature that serves no pillar gets cut or deferred._
 
 | # | Pillar | What it means in play | How the PoC / Prototype tests it |
