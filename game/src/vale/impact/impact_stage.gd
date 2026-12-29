@@ -10,6 +10,7 @@ const SPARKS: Array[Color] = [Color(1.0, 0.93, 0.78), Color(1.0, 0.76, 0.42)]
 const BLOOD: Array[Color] = [Color(0.22, 0.008, 0.010), Color(0.13, 0.006, 0.009), Color(0.30, 0.014, 0.014)]
 const BONE: Array[Color] = [Color(0.36, 0.32, 0.27), Color(0.24, 0.21, 0.19)]
 const WOOD: Array[Color] = [Color(0.23, 0.15, 0.10), Color(0.13, 0.085, 0.06)]
+const BOARD: Array[Color] = [Color(0.42, 0.30, 0.19), Color(0.30, 0.20, 0.13), Color(0.12, 0.08, 0.06)]
 const EARTH: Array[Color] = [Color(0.27, 0.245, 0.23), Color(0.20, 0.18, 0.175)]
 const STONE: Array[Color] = [Color(0.19, 0.175, 0.185), Color(0.12, 0.112, 0.125)]
 const CRACK: Array[Color] = [Color(0.42, 0.10, 0.05), Color(0.05, 0.02, 0.025), Color(0.018, 0.014, 0.018)]
@@ -200,6 +201,56 @@ func glance(at: Vector3, back: Vector3, dusty: bool = true) -> void:
 		return
 	spray.throw(ImpactSpray.CHIP, 4, at + back * 0.05, (back + Vector3.UP * 0.6).normalized(), 0.8, 3.2, 0.035, 0.8, STONE)
 	spray.throw(ImpactSpray.DUST, 2, at + back * 0.10, back, 0.6, 0.9, 0.22, 0.5, EARTH)
+
+
+## A blow stopped by what he holds before him: `at` on its boards, which face `face`; `foot` where he stands, `id` who. The iron slides
+## off along the wood and tears splinters out, its mark stays pale on the boards, and he is pushed back over the ground. No blood.
+func board(p: ImpactProfile, at: Vector3, vel: Vector3, face: Vector3, foot: Vector3, id: int, share: float) -> void:
+	var few := share * (0.4 + 0.6 * Comfort.impact)
+	var along := vel.slide(face)
+	along = along.normalized() if along.length() > 1.0 else (Vector3.UP + face.cross(Vector3.UP) * 0.5).normalized()
+	var hot: Array[Color] = []
+	for c: Color in SPARKS:
+		hot.append(c * (0.35 + 0.65 * Comfort.flashes))
+	spray.throw(ImpactSpray.SPARK, roundi((p.n("sparks.many") + 4.0) * few), at + face * 0.05, along + face * 0.55, 0.55, p.n("sparks.speed"), p.n("sparks.size"), p.n("sparks.life"), hot)
+	spray.throw(ImpactSpray.CHIP, roundi((p.n("chips.many") + 7.0) * few), at + face * 0.06, face * 0.7 + along * 0.7 + Vector3.UP * 0.7, 0.8, 4.6, 0.050, 1.1, BOARD, 0.10)
+	for i: int in roundi(p.n("dust.many") * few):      # his heels
+		spray.throw(ImpactSpray.DUST, 1, land.on_top(foot) + Vector3.UP * 0.10, -face + Vector3.UP * 0.2, 0.7, p.n("dust.speed"), p.n("dust.size") * 0.7, p.n("dust.life"), EARTH, 0.2)
+	var one := ribbons.add(BOARD, 0.75)
+	one.bound = id
+	one.stood = foot
+	var wide := face.cross(along).normalized() * (0.012 + p.n("wound.wide") * 0.25)
+	for i: int in 5:
+		ribbons.lay(one, at + face * 0.05 + along * (i / 4.0 - 0.5) * minf(0.62, 0.20 + p.n("wound.long") * 0.45), wide, i * 0.006)
+	_light(p, at + face * 0.3)
+
+
+## It leaves her hand: what glowed on it is torn off behind, with the ash of her candles.
+func let_go(at: Vector3, dir: Vector3) -> void:
+	spray.throw(ImpactSpray.SPARK, roundi(9 * (0.4 + 0.6 * Comfort.impact)), at, dir + Vector3.UP * 0.25, 0.55, 5.0, 0.013, 0.30, _glows())
+	spray.throw(ImpactSpray.DUST, 2, at - dir * 0.15, dir, 0.7, 0.7, 0.20, 0.5, EARTH)
+
+
+## A nail ends in stone or earth on its way along `dir`. Says where it stands: with its point in, wherever the last tick left it.
+func nail_in(at: Vector3, dir: Vector3) -> Vector3:
+	var free := land.stopped_at(at, at + dir * 1.2, 0.0)
+	var to := at + dir * 1.2 * free
+	var out := -dir
+	var floor_y := land.on_top(at).y
+	if to.y < floor_y + 0.05 and dir.y < -0.001:      # the ground comes first
+		to = at + dir * maxf(0.0, (at.y - floor_y) / -dir.y)
+		out = (Vector3.UP + dir.slide(Vector3.UP) * 0.5).normalized()
+	spray.throw(ImpactSpray.SPARK, roundi(12 * (0.4 + 0.6 * Comfort.impact)), to + out * 0.05, out + Vector3.UP * 0.35, 0.9, 6.0, 0.014, 0.34, _glows())
+	spray.throw(ImpactSpray.CHIP, 5, to + out * 0.05, out + Vector3.UP * 0.6, 0.7, 3.4, 0.036, 0.9, STONE)
+	spray.throw(ImpactSpray.DUST, 3, to + out * 0.10, out, 0.7, 0.9, 0.24, 0.6, EARTH)
+	return to - dir * 0.40
+
+
+static func _glows() -> Array[Color]:
+	var out: Array[Color] = []
+	for c: Color in [Color(1.0, 0.62, 0.26), Color(0.95, 0.34, 0.12)]:
+		out.append(c * (0.35 + 0.65 * Comfort.flashes))
+	return out
 
 
 ## `where`: id -> where each of them is drawn now; a wound goes with whoever wears it.

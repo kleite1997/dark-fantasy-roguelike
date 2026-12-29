@@ -28,6 +28,10 @@ particles. Keanu's brief of 2026-12-28: nothing may look laid over the game. Thi
 7. Defence (`KnightsView._met`, `ImpactStage.clash`): events `guarded`, `parried`, `guard_broken` with `pos`, `dir`, `id`, `force`. No blood, no wound,
    no dark. Held: sparks up and off, chips of wood, dust from under his feet, felt by `force` (13 light, 28 heavy, 50 special). Parry: one dry fan to the
    side, longest stop, the enemy turned away. Broken: everything goes the way of the blow. Sounds: `tools/vale/sounds.py defence`.
+8. The new enemies. `shielded`: profile "shielded" when all who were struck held a lid; splinters and sparks leave from the board, no blood,
+   wound or dark (`ImpactStage.board`). `threw`: a short puff at the hand. `nail_ends`: the nail stays in what it met, quivers, cools and sinks
+   (`HeroView._draw_spent`, at most 8), with sparks back along its way (`nail_in`). `nail_home`: a returned nail strikes a foe, and he bleeds.
+   A foe further than `KnightsView.NEAR` is not bent by the parry of what he threw. Known limit: the wake still passes on behind the board.
 
 ## What failed
 - Whole-screen filters, pale outlines, radial strokes, crescents hung in the air at a fixed angle: all read as graphics on glass.

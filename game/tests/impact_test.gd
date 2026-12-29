@@ -16,6 +16,7 @@ static func run(host: Node, check: Callable) -> void:
 	_only_the_two(host, check)
 	_changes(host, check)
 	_at_night(host, check)
+	_shields_and_nails(host, check)
 
 
 ## What nothing lights must be told that it is night, or it is the brightest thing there.
@@ -390,3 +391,65 @@ static func _changes(host: Node, check: Callable) -> void:
 	BodyChange.refined = false
 	man.free()
 	wolf.free()
+
+
+## A blow the lid stops tears splinters out of it and draws no blood; a nail goes into what it meets and stands there.
+static func _shields_and_nails(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	var bled := {}
+	for turned: bool in [false, true]:
+		var sim := ReeveSim.new(5)
+		sim.foes.clear()
+		var view := KnightsView.new("reeve")
+		host.add_child(view)
+		view.setup(sim)
+		var foe := ReeveTest._foe(sim, 1.8, 0.0, "lid") as ValeSim.Dead
+		foe.state = "hunt"
+		foe.face = Vector2(-sim.facing.x, -sim.facing.z) * (-1.0 if turned else 1.0)
+		view.draw(1.0 / 60.0, 1.0, cam)
+		sim.events.clear()
+		sim._strike(foe, 20.0, sim.facing * 3.0, "light")
+		var told := sim.events.duplicate()
+		var stopped := told.any(func(e: Dictionary) -> bool: return e["e"] == "shielded")
+		told.append({"e": "riposte", "pos": sim.pos, "dir": sim.facing, "hit": true, "n": 1, "r": 3.0})
+		view.tell(told)
+		view.draw(1.0 / 60.0, 1.0, cam)
+		var bits := view.stage.spray.bits
+		bled[turned] = [stopped, (bits[ImpactSpray.DROP] as Array).size(), (bits[ImpactSpray.CHIP] as Array).size(), view.stage.ribbons.bands.size(), (view._jerks[foe.id] as HeroView.Jerk).lean]
+		if not turned:
+			var at := foe.pos + Vector3(foe.face.x, 0, foe.face.y) * foe.radius * 1.4 + Vector3.UP * 1.15
+			var near := (bits[ImpactSpray.SPARK] as Array).all(func(b: ImpactSpray.Bit) -> bool: return b.p.distance_to(at) < 1.1)
+			check.call("the sparks of a stopped blow start on the shield", near and not (bits[ImpactSpray.SPARK] as Array).is_empty())
+			var chips := (bits[ImpactSpray.CHIP] as Array).size()
+			view.tell([{"e": "shielded", "pos": at, "dir": Vector3(foe.face.x, 0, foe.face.y), "id": foe.id}] as Array[Dictionary])
+			view.draw(1.0 / 60.0, 1.0, cam)
+			check.call("one that nothing else tells of is seen too, and only once", (bits[ImpactSpray.CHIP] as Array).size() > chips and view._boards.is_empty())
+		view.free()
+	check.call("a blow on the shield draws no blood, one past it does %s" % bled, bled[false][0] and not bled[true][0] and bled[false][1] == 0 and bled[false][2] > 0 and bled[true][1] > 0)
+	check.call("and the shield takes most of what bends him", bled[false][4] < bled[true][4] * 0.6)
+	var sim := ReeveSim.new(5)
+	sim.foes.clear()
+	var view := KnightsView.new("reeve")
+	host.add_child(view)
+	view.setup(sim)
+	var from := sim.pos + Vector3.UP * 0.4
+	view.tell([{"e": "nail_ends", "pos": from, "dir": Vector3(0.6, -0.8, 0)}] as Array[Dictionary])
+	view.draw(1.0 / 60.0, 1.0, cam)
+	var stands: Vector3 = view._stuck[0][0]
+	var point := stands + Vector3(0.6, -0.8, 0) * 0.63
+	var floor_y := view.stage.land.on_top(from).y
+	check.call("a nail stands in the ground with its point in and its head out (%.2f, %.2f)" % [point.y - floor_y, stands.y - floor_y], point.y < floor_y and stands.y > floor_y + 0.05)
+	for i: int in 20:
+		view.tell([{"e": "nail_ends", "pos": from, "dir": Vector3(0.6, -0.8, 0)}] as Array[Dictionary])
+	view.draw(1.0 / 60.0, 1.0, cam)
+	check.call("no more of them stand than may be drawn", view._spent.visible_instance_count == HeroView.NAILS)
+	for i: int in int(HeroView.COOLS * 60.0) + 5:
+		view.draw(1.0 / 60.0, 1.0, cam)
+	check.call("and then they are gone", view._stuck.is_empty() and view._spent.visible_instance_count == 0)
+	var far := ReeveTest._foe(sim, 9.0)
+	view.draw(1.0 / 60.0, 1.0, cam)
+	view.tell([{"e": "parried", "pos": from, "dir": -sim.facing, "id": far.id, "kind": "mourner", "force": 16.0, "category": "parryable"}] as Array[Dictionary])
+	check.call("who threw it from far off is not bent by the parry", not view._jerks.has(far.id))
+	view.free()
+	cam.free()

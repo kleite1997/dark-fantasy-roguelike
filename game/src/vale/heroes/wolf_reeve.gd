@@ -195,6 +195,7 @@ var turning: Turning = Turning.new()
 var _palms: Vector2                  # degrees each hand on the ground still points another way than the wolf
 var prone: float = 0.0      # 0 up on two legs, 1 down on four
 var _sunk: float = 0.0
+const FLIES: float = 0.15    # metres over the ground
 var _leans: bool = false    # its hands carry it
 var _lets: float = 0.0      # 1 when they have just left the ground, falling to 0
 var _left: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # and from where
@@ -293,12 +294,14 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 	var pace := Vector3(going.x, 0, going.z).length() if going != Vector3.ZERO else speed
 	wary = maxi(0, wary - 1)
 	var busy := moves.has(move)
-	_fast = _fast + 1 if pace > DROPS and not busy and wary == 0 else 0
+	var flies := not busy and dashing <= 0.0 and global_position.y - floor_y > FLIES    # with nothing under it, it neither goes down on its hands nor pushes off them
+	_fast = _fast + 1 if pace > DROPS and not busy and not flies and wary == 0 else 0
 	if _fast > 7:
 		_down = true
-	elif pace < STANDS or busy:
+	elif pace < STANDS and not flies or busy:
 		_down = false
-	prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
+	if not flies or _leans:
+		prone = move_toward(prone, 1.0 if _down else 0.0, 0.10 if busy else 1.0 / 17.0 if _down else 1.0 / 24.0)
 	if move == "leap":      # it comes down on its hands, and is only half up when that is over: standing it gets up from there, running it goes on
 		prone = move_toward(prone, Pounce.prone(t), 0.16)
 		_fast = 7

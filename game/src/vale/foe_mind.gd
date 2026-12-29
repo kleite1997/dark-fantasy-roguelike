@@ -244,13 +244,14 @@ func _fly(sim: ValeSim) -> void:
 		var land := sim.vale()
 		if s["t"] > 150 or not land.clear(s["pos"] - Vector3.UP * 1.1, to - Vector3.UP * 1.1) or to.y < land.height(to.x, to.z) + 0.1:
 			s["t"] = 999
-			sim.events.append({"e": "nail_ends", "pos": s["pos"]})
+			sim.events.append({"e": "nail_ends", "pos": s["pos"], "dir": (s["vel"] as Vector3).normalized()})
 			continue
 		s["pos"] = to
 		if s["back"]:
 			for o: HordeSim.Foe in sim.around(to, 1.4):
 				if absf(to.y - o.pos.y - 1.0) < 1.6 and sim._flat(o.pos, to) < o.radius + 0.35:
 					s["t"] = 999
+					sim.events.append({"e": "nail_home", "pos": to, "dir": (s["vel"] as Vector3).normalized(), "id": o.id})
 					sim._strike(o, float(spec["returned"]["damage"]), (s["vel"] as Vector3).normalized() * 6.0, "returned")
 					sim._shake(o as ValeSim.Dead, float(spec["returned"]["poise"]))   # heavy enough for a shield
 					break
