@@ -21,7 +21,7 @@
         "crushing": {"block": true, "opens": false, "weight": 1.7, "through": 0.25},
         "grab": {"block": false, "opens": false, "weight": 1.0, "through": 1.0},
         "area": {"block": false, "opens": false, "weight": 1.0, "through": 1.0},
-        "evade": {"block": false, "opens": false, "weight": 1.0, "through": 1.0}
+        "missile": {"block": true, "opens": false, "weight": 0.9, "through": 0.0}, "evade": {"block": false, "opens": false, "weight": 1.0, "through": 1.0}
       }
     },
     "ambush": 2.0, "broken_bonus": 1.5,
@@ -47,6 +47,12 @@
       "blows": [
         {"name": "backhand", "category": "crushing", "from": 3.0, "windup": 44, "lunge": 3.0, "reach": 3.0, "arc": 190, "recover": 50, "mult": 0.8},
         {"name": "gravestone", "category": "area", "from": 4.4, "windup": 66, "slam": 3.6, "recover": 82, "mult": 1.2}]},
+    "lid": {"hp": 130, "speed": 2.9, "damage": 18, "radius": 0.55, "xp": 8, "mass": 1.9, "poise": 90, "sight": 14.0, "wait": [30, 80], "turns": 0.055,
+      "blows": [{"name": "over the lid", "category": "parryable", "from": 2.7, "windup": 40, "lunge": 5.0, "reach": 2.3, "arc": 90, "recover": 62, "mult": 1.0},
+        {"name": "shove", "category": "blockable", "from": 4.4, "windup": 46, "lunge": 13.0, "reach": 1.8, "arc": 80, "recover": 70, "mult": 0.8}]},
+    "mourner": {"hp": 62, "speed": 3.3, "damage": 16, "radius": 0.42, "xp": 7, "mass": 0.9, "poise": 24, "sight": 21.0, "wait": [60, 130],
+      "blows": [{"name": "grave nail", "category": "missile", "from": 17.0, "windup": 56, "throw": 13.0, "recover": 64, "mult": 1.0},
+        {"name": "sleeve", "category": "parryable", "from": 2.3, "windup": 34, "lunge": 4.0, "reach": 2.0, "arc": 120, "recover": 60, "mult": 0.7}]},
     "warden": {"hp": 1250, "speed": 3.7, "damage": 30, "radius": 1.0, "xp": 70, "mass": 9.0, "poise": 230, "sight": 17.0, "wait": [6, 34], "name": "Warden",
       "blows": [
         {"name": "cut", "category": "parryable", "from": 4.0, "windup": 38, "lunge": 6.0, "reach": 3.9, "arc": 170, "recover": 26, "mult": 0.8, "then": 3},
@@ -61,6 +67,25 @@
         {"name": "turn the soil", "category": "area", "from": 0.0, "windup": 30, "slam": 6.8, "recover": 70, "mult": 1.0}],
       "half": {"call": 4, "windup": 0.82}}
   },
+  "minds": {
+    "comment": "What the dead do between blows (FoeMind). Ticks at 60 a second, hand-estimated. breath: least ticks between the beginnings of two blows. apart: and between their landings. patience: how long a flanker waits for his back. opening: wait left to the nearest greedy one when he drinks. keeps: metres a thrower keeps from him.",
+    "breath": 18, "startled": 14, "apart": 14, "throwers": 1, "patience": 110, "opening": 6,
+    "menace": {"every": 260, "ticks": 40},
+    "parry": {"breath": 34, "r": 6.0, "ticks": 34},
+    "fall": {"r": 7.0, "ticks": 46},
+    "change": {"r": 11.0, "ticks": 110},
+    "returned": {"damage": 34, "poise": 40},
+    "pierce": ["guard_piercer", "bonebreaker", "judgement", "silent_execution"],
+    "kinds": {
+      "husk": {"ring": 4.2, "menaces": true, "greedy": true, "fears": true},
+      "cur": {"ring": 5.4, "across": 0.8, "flanks": true, "greedy": true, "fears": true},
+      "bearer": {"ring": 4.2},
+      "lid": {"ring": 2.9, "across": 0.25, "shield": {"arc": 130, "through": 0.15, "poise": 0.35, "heavy": 40}},
+      "mourner": {"keeps": [8.0, 13.0], "fears": true},
+      "warden": {"ring": 4.2},
+      "sexton": {"ring": 4.2}
+    }
+  },
   "fight": {"attackers": 2, "leash": 34.0, "pack": 11.0, "active": 9, "broken": 105, "poise_back": 0.12, "awake": 62.0, "turn": 0.09},
   "death": {"drops_embers": true, "drops_unbound_relics": true, "second_death_loses_pile": true},
   "hours": {"day": 300, "dusk": 20, "night": 180, "dawn": 20, "first": 170, "night_sight": 1.35, "night_embers": 1.5},
@@ -73,9 +98,9 @@
       {"id": "rest", "name": "Pilgrim's Rest", "at": [0, 82], "r": 13, "level": 1.0, "bell": [3, 80], "foes": {}},
       {"id": "chapel", "name": "The Hollow Chapel", "at": [0, 0], "r": 17, "level": 0.0, "bell": [10, 9], "foes": {"husk": 5, "bearer": 1}, "chests": [[-3, 1.5]]},
       {"id": "orchard", "name": "The Gallows Orchard", "at": [-66, 26], "r": 24, "level": 4.0, "bell": [-46, 34], "foes": {"cur": 7, "husk": 3, "warden": 1}, "chests": [[-82, 38], [-62, 6]]},
-      {"id": "graves", "name": "The Drowned Graves", "at": [64, 30], "r": 25, "level": -6.0, "bell": [42, 42], "foes": {"husk": 7, "bearer": 3}, "chests": [[84, 40], [72, 12]]},
-      {"id": "keep", "name": "Warden's Keep", "at": [62, -46], "r": 21, "level": 8.0, "bell": [62, -18], "foes": {"husk": 4, "bearer": 2, "warden": 1}, "chests": [[72, -56]]},
-      {"id": "tower", "name": "The Tower of Tongues", "at": [-62, -48], "r": 19, "level": 11.0, "bell": [-50, -26], "foes": {"husk": 4, "cur": 3, "warden": 1}, "chests": []},
+      {"id": "graves", "name": "The Drowned Graves", "at": [64, 30], "r": 25, "level": -6.0, "bell": [42, 42], "foes": {"husk": 5, "bearer": 3, "mourner": 2}, "chests": [[84, 40], [72, 12]]},
+      {"id": "keep", "name": "Warden's Keep", "at": [62, -46], "r": 21, "level": 8.0, "bell": [62, -18], "foes": {"husk": 3, "bearer": 1, "lid": 2, "warden": 1}, "chests": [[72, -56]]},
+      {"id": "tower", "name": "The Tower of Tongues", "at": [-62, -48], "r": 19, "level": 11.0, "bell": [-50, -26], "foes": {"husk": 2, "cur": 3, "lid": 1, "mourner": 1, "warden": 1}, "chests": []},
       {"id": "gate", "name": "The Bell Gate", "at": [0, -78], "r": 20, "level": 3.0, "bell": [8, -52], "foes": {}}
     ],
     "roads": [["rest", "chapel"], ["chapel", "orchard"], ["chapel", "graves"], ["chapel", "gate"], ["graves", "keep"], ["orchard", "tower"], ["keep", "gate"], ["tower", "gate"]],

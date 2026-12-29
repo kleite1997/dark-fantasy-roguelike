@@ -171,12 +171,15 @@ func _danger(sim: ValeSim) -> Vector3:
 			return d.normalized() if d.length() > 0.2 else Vector3.RIGHT
 	for f: HordeSim.Foe in sim.around(sim.pos, 9.0):
 		var d := f as ValeSim.Dead
-		if d.state == "windup" and d.windup <= 5 and d.windup > 0 and not d.blow.has("slam"):
+		if d.state == "windup" and d.windup <= 5 and d.windup > 0 and not d.blow.has("slam") and not d.blow.has("throw"):
 			if d.pos.distance_to(sim.pos) < float(d.blow["reach"]) + float(d.blow["lunge"]) * 0.09 + 0.5:
 				if (d.id * 7 + sim.t / 60) % 6 == 0:  # nobody dodges everything
 					return Vector3.ZERO
 				var away := (sim.pos - d.pos).normalized()
 				return (away.cross(Vector3.UP) * d.side + away * 0.35).normalized()
+	for s: Dictionary in sim.minds.thrown if sim.minds != null else []:
+		if not s["back"] and (s["pos"] as Vector3).distance_to(sim.pos) < 4.0 and int(s["t"]) % 6 != 0:
+			return (s["vel"] as Vector3).cross(Vector3.UP).normalized()
 	return Vector3.ZERO
 
 

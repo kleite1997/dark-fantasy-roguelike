@@ -2,6 +2,8 @@ class_name HordeView
 extends Node3D
 ## Shows a HordeSim: Seris, the dead, souls, attacks and debris. Reads the simulation, never changes it.
 
+const PIECES: Dictionary = {"husk": 7, "cur": 6, "bearer": 14, "lid": 16, "mourner": 12, "warden": 34, "sexton": 90}  # how many a dead one breaks into
+
 const FOE: Shader = preload("res://assets/shaders/horde_foe.gdshader")
 const FX: Shader = preload("res://assets/shaders/horde_fx.gdshader")
 const SERIS: String = "res://assets/characters/seris/pixel/seris_64"
@@ -305,7 +307,7 @@ func _remains(kind: String) -> Array:
 
 func _shatter(e: Dictionary) -> void:
 	var tones := _remains(e["kind"])
-	var many: int = {"husk": 7, "cur": 6, "bearer": 14, "warden": 34, "sexton": 90}[e["kind"]]
+	var many: int = PIECES[e["kind"]]
 	var push: Vector3 = e["push"]
 	for i: int in many:
 		var size := _rng.randf_range(0.09, 0.22) * (1.5 if many > 10 else 1.0)

@@ -1,0 +1,237 @@
+class_name MindsTest
+extends RefCounted
+## What the dead do between their blows (FoeMind): turns, room round him, threats, fear, the lid and the nails.
+
+
+static func run(check: Callable) -> void:
+	_turns(check)
+	_patience(check)
+	_fears(check)
+	_warden(check)
+	_lid(check)
+	_nails(check)
+	_waits(check)
+	_same(check)
+	for kind: String in ArtsSim.new(5).rules["foes"]:
+		check.call("minds: the view can break and colour a " + kind, HordeView.PIECES.has(kind) and ValeFoes.TONES.has(kind))
+
+
+static func _him(seed_: int = 5) -> ArtsSim:
+	return WallTest._yard(false, [], [], ArtsSim.new(seed_)) as ArtsSim
+
+
+static func _foe(sim: ArtsSim, kind: String, away: float, turned: float = 0.0) -> ValeSim.Dead:
+	var f := sim.spawn(kind, sim.terrain.grounded(sim.pos + sim.facing.rotated(Vector3.UP, deg_to_rad(turned)) * away)) as ValeSim.Dead
+	f.rise = 0
+	f.state = "hunt"
+	f.wait = 0
+	f.home = sim.pos
+	var to := sim.pos - f.pos
+	f.face = Vector2(to.x, to.z).normalized()
+	return f
+
+
+static func _go(sim: ArtsSim, ticks: int, cmds: Dictionary = {}, whole: bool = true) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for t: int in ticks:
+		if whole:
+			sim.hp = sim.max_hp
+		sim.step(Vector2.ZERO, cmds.get(t, []))
+		for e: Dictionary in sim.events:
+			e["t"] = t
+		out.append_array(sim.events)
+		sim.events.clear()
+	return out
+
+
+static func _all(events: Array[Dictionary], what: String) -> Array[Dictionary]:
+	return events.filter(func(e: Dictionary) -> bool: return e["e"] == what)
+
+
+## Never more than two at once, never two begun together, and nobody who waits is forgotten.
+static func _turns(check: Callable) -> void:
+	var sim := _him()
+	for i: int in 8:
+		_foe(sim, "husk", 5.0, i * 45.0)
+	var most := 0
+	var began: Array[int] = []
+	var who := {}
+	var was := {}
+	for t: int in 1500:
+		_go(sim, 1)
+		var n := 0
+		for f: HordeSim.Foe in sim.foes:
+			var d := f as ValeSim.Dead
+			if d.state in ["windup", "strike"]:
+				n += 1
+				if was.get(d.id, "") not in ["windup", "strike"]:
+					began.append(t)
+					who[d.id] = true
+			was[d.id] = d.state
+		most = maxi(most, n)
+	var least := 999
+	for i: int in range(1, began.size()):
+		least = mini(least, began[i] - began[i - 1])
+	check.call("minds: of eight, never more than two strike at once (%d)" % most, most <= 2)
+	check.call("minds: and never two in the same breath (%d ticks)" % least, least >= int(sim.minds.spec["breath"]))
+	check.call("minds: all eight get their turn in 25 seconds (%d), %d blows" % [who.size(), began.size()], who.size() >= 7 and began.size() >= 14)
+
+
+## The hounds go for his back; but one who never shows it is attacked all the same.
+static func _patience(check: Callable) -> void:
+	var sim := _him()
+	var f := _foe(sim, "cur", 6.0)
+	var t := 0
+	while f.state == "hunt" and t < 900:
+		_go(sim, 1)
+		t += 1
+	var to := (f.pos - sim.pos).normalized()
+	check.call("minds: a hound that he does not follow with his eyes comes from behind (%.2f, tick %d)" % [to.dot(sim.facing), t], to.dot(sim.facing) < 0.36 and t < 600)
+	sim = _him()
+	f = _foe(sim, "cur", 6.0)
+	t = 0
+	while f.state == "hunt" and t < 900:
+		var way := f.pos - sim.pos
+		sim.facing = Vector3(way.x, 0, way.z).normalized()
+		_go(sim, 1)
+		t += 1
+	check.call("minds: if he always faces it, it comes in the end (tick %d)" % t, f.state != "hunt" and t < 400)
+
+
+static func _fears(check: Callable) -> void:
+	var sim := _him()
+	var one := _foe(sim, "husk", 2.0)
+	var other := _foe(sim, "husk", 3.0, 60.0)
+	var big := _foe(sim, "bearer", 4.0, -60.0)
+	other.wait = 300
+	big.wait = 300
+	one.wait = 300
+	_go(sim, 1)
+	sim._to(one, "parried")
+	one.stays = 60
+	var from := other.pos.distance_to(sim.pos)
+	_go(sim, 10)
+	check.call("minds: whoever sees a parry stands still for a moment", other.cowed > 0 and other.pos.distance_to(sim.pos) < from + 0.05)
+	_go(sim, 30)
+	check.call("minds: then gives ground (%.1f to %.1f m)" % [from, other.pos.distance_to(sim.pos)], other.pos.distance_to(sim.pos) > from + 0.4)
+	check.call("minds: the big one fears nothing", big.cowed == 0)
+	sim = _him()
+	other = _foe(sim, "husk", 3.0)
+	other.wait = 300
+	sim.turn_t = 90
+	_go(sim, 60)
+	check.call("minds: the change frightens the small ones", other.cowed > 0 and other.pos.distance_to(sim.pos) > 3.2)
+	_go(sim, 200)
+	check.call("minds: and not for ever", other.cowed == 0)
+
+
+static func _warden(check: Callable) -> void:
+	var sim := _him()
+	var f := _foe(sim, "warden", 3.0)
+	var spec: Dictionary = sim.rules["foes"]["warden"]
+	f.parried = 2
+	var said: Array = []
+	for i: int in 30:
+		f.parried = 2
+		said.append(sim._choose(f, spec, 3.0)["category"])
+	check.call("minds: a Warden parried twice does something else", "parryable" not in said)
+	f.parried = 0
+	said.clear()
+	for i: int in 30:
+		said.append(sim._choose(f, spec, 3.0)["category"])
+	check.call("minds: and is itself again after it", "parryable" in said)
+
+
+static func _lid(check: Callable) -> void:
+	var took := func(turned: bool, state: String, much: float, pierce: bool) -> Array:
+		var sim := _him()
+		var f := _foe(sim, "lid", 2.0)
+		f.state = state
+		if turned:
+			f.face = -f.face
+		if pierce:
+			sim.kit.wear(&"guard_piercer", false, 0)
+			sim._enter(sim.kit.book.art(&"guard_piercer"), 0)
+		sim.stats["crit"] = -1.0
+		sim._strike(f, 40.0, Vector3.ZERO, "light")
+		sim._shake(f, much)
+		return [f.max_hp - f.hp, f.max_poise - f.poise, not _all(sim.events, "shielded").is_empty()]
+	var front: Array = took.call(false, "hunt", 15.0, false)
+	var back: Array = took.call(true, "hunt", 15.0, false)
+	var after: Array = took.call(false, "recover", 15.0, false)
+	var heavy: Array = took.call(false, "hunt", 80.0, false)
+	var pierced: Array = took.call(false, "hunt", 15.0, true)
+	check.call("minds: the lid takes most of a blow from the front %s" % [front], front[2] and front[0] < back[0] * 0.2 and front[1] < 6.0)
+	check.call("minds: from behind there is no lid %s" % [back], not back[2] and back[1] >= 15.0)
+	check.call("minds: nor after its own blow %s" % [after], not after[2] and after[0] == back[0])
+	check.call("minds: a heavy blow shakes it through the lid %s" % [heavy], heavy[1] >= 80.0)
+	check.call("minds: the Guard Piercer goes through it %s" % [pierced], not pierced[2] and pierced[0] == back[0])
+
+
+static func _nails(check: Callable) -> void:
+	var throw := func(cmds: Dictionary, wall: bool, side: float) -> Array:
+		var sim := _him() if not wall else WallTest._yard(false, [[Vector2(-3, -4.0), Vector2(3, -4.0)]], [], ArtsSim.new(5)) as ArtsSim
+		var f := _foe(sim, "mourner", 9.0)
+		sim._begin(f, sim.rules["foes"]["mourner"]["blows"][0])
+		var hp := sim.max_hp
+		var out: Array[Dictionary] = []
+		for t: int in 200:
+			sim.step(Vector2(side, 0), cmds.get(t, []))
+			for e: Dictionary in sim.events:
+				e["t"] = t
+			out.append_array(sim.events)
+			sim.events.clear()
+			hp = minf(hp, sim.hp)
+			if t > 60 and sim.minds.thrown.is_empty():
+				break
+		return [sim.max_hp - hp, out, f, sim]
+	var plain: Array = throw.call({}, false, 0.0)
+	var hurt := _all(plain[1], "hurt")
+	check.call("minds: a nail that nothing stops wounds him (%.0f)" % plain[0], plain[0] > 5.0)
+	var threw := _all(plain[1], "threw")
+	check.call("minds: it is wound up before, for most of a second", threw.size() == 1 and int(threw[0]["t"]) >= 50)
+	var aside: Array = throw.call({}, false, 1.0)
+	check.call("minds: walking out of its way is enough", aside[0] == 0.0)
+	if hurt.is_empty():
+		check.call("minds: the wound is told", false)
+		return
+	var lands: int = hurt[0]["t"]
+	var held: Array = throw.call({lands - 30: [{"do": "guard"}]}, false, 0.0)
+	check.call("minds: the shaft stops it", held[0] == 0.0 and not _all(held[1], "guarded").is_empty())
+	var back: Array = throw.call({lands - 4: [{"do": "guard"}]}, false, 0.0)
+	var f: ValeSim.Dead = back[2]
+	check.call("minds: met in time it goes back and strikes her (%.0f of %.0f left)" % [f.hp, f.max_hp], back[0] == 0.0 and f.hp < f.max_hp)
+	check.call("minds: and she does not stand open for it, so far away", f.state != "parried")
+
+
+## Nobody just stands there, and nobody comes nearer than it should without a blow.
+static func _waits(check: Callable) -> void:
+	var sim := _him()
+	for i: int in 6:
+		_foe(sim, ["husk", "cur", "bearer", "lid", "mourner", "husk"][i], 7.0, i * 25.0)
+	var still := 0
+	var all := 0
+	var far := 0
+	var menaced := 0
+	for t: int in 2400:
+		menaced += _all(_go(sim, 1), "menaced").size()
+		for o: HordeSim.Foe in sim.foes:
+			var f := o as ValeSim.Dead
+			if f.state == "hunt" and t > 120:
+				all += 1
+				still += 1 if f.pos.distance_to(f.prev) < 0.002 else 0
+				far += 1 if f.pos.distance_to(sim.pos) > 18.0 else 0
+	check.call("minds: whoever waits moves (still %.0f%% of the time)" % (100.0 * still / all), still < all * 0.25)
+	check.call("minds: and stays in the fight", far < all * 0.02)
+	check.call("minds: the husks threaten now and then (%d)" % menaced, menaced >= 2 and menaced <= 40)
+
+
+static func _same(check: Callable) -> void:
+	var said: Array = []
+	for i: int in 2:
+		var sim := _him(11)
+		for k: int in 6:
+			_foe(sim, ["husk", "cur", "bearer", "lid", "mourner", "husk"][k], 7.0, k * 60.0)
+		_go(sim, 900, {}, false)
+		said.append(sim.state_string())
+	check.call("minds: the same fight twice", said[0] == said[1])

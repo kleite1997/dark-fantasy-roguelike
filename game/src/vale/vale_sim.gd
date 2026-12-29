@@ -25,7 +25,12 @@ class Dead:
 	var called: bool = false
 	var shut: bool = false       # stone stands between them and him
 	var before: Vector3          # where they were when that was last looked at
+	var cowed: int = 0           # FoeMind: ticks it gives ground
+	var startled: int = 0        # the tick on which it took fright
+	var menace: int = 0          # and ticks of a threat that is not a blow
+	var parried: int = 0         # and times he has turned its blow aside
 
+var minds: FoeMind             # null: as they were before they had any (--old-minds)
 var tree: HordeTree
 var stamina: float = 100.0
 var stamina_rest: int = 0
@@ -61,6 +66,8 @@ func _init(seed_value: int, owned: Array[String] = []) -> void:
 	tree.owned = owned.duplicate()
 	_bag = (rules["relics"] as Array).duplicate()
 	_rebuild()
+	if rules.has("minds"):
+		minds = FoeMind.new(rules["minds"])
 	clock = int(float(rules["hours"]["first"]) * 60.0)
 	pos = terrain.grounded(Vector3(0, 0, 90))
 	prev = pos
@@ -203,6 +210,8 @@ func _fill() -> void:
 	lock = null
 	foes.clear()
 	zones.clear()
+	if minds != null:
+		minds.thrown.clear()
 	if not boss_slain:
 		boss = null
 		boss_called = false
@@ -681,6 +690,11 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 	var d := f as Dead
 	if d.dead:
 		return
+	var shield := _shielded(d)
+	if not shield.is_empty() and source not in ["rite", "pact", "bell"]:
+		dmg *= float(shield["through"])
+		push *= 0.4
+		events.append({"e": "shielded", "pos": d.pos + Vector3(d.face.x, 0, d.face.y) * d.radius * 1.4 + Vector3.UP * 1.15, "dir": Vector3(d.face.x, 0, d.face.y), "id": d.id})
 	if d.state == "broken":
 		dmg *= float(rules["player"]["broken_bonus"])
 	super(f, dmg, push, source)
@@ -690,9 +704,21 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 		_notice(d)
 
 
+## What it holds before it now, or nothing: also nothing if what he does goes through that.
+func _shielded(f: Dead) -> Dictionary:
+	return {} if minds == null or _pierces() else minds.past_shield(self, f)
+
+
+func _pierces() -> bool:
+	return false
+
+
 func _shake(f: Dead, much: float) -> void:
 	if f.dead or f.state == "broken":
 		return
+	var shield := _shielded(f)
+	if not shield.is_empty() and much < float(shield["heavy"]):   # a light blow does not move it; a heavy one does
+		much *= float(shield["poise"])
 	f.poise -= much * (1.0 + stats["poise"])
 	if f.poise <= 0.0:
 		_to(f, "broken")
@@ -754,6 +780,10 @@ func _pick_lock(at: Vector3, reach: float, ahead: bool) -> Dead:
 func _to(f: Dead, state: String) -> void:
 	f.state = state
 	f.state_t = 0
+	if minds != null and state == "parried":
+		minds.parried(self, f)
+	elif minds != null and state == "broken":
+		minds.broken(self, f)
 
 
 func _notice(f: Dead) -> void:
@@ -770,10 +800,12 @@ func _notice(f: Dead) -> void:
 
 func _foes_step() -> void:
 	var held := busy() and t % 8 != 0
+	if minds != null and not held:
+		minds.tick(self)
 	var awake := float(rules["fight"]["awake"])
 	var turns := 0
 	for f: Foe in foes:
-		if (f as Dead).state in ["windup", "strike"] and f != boss:
+		if (f as Dead).state in ["windup", "strike"] and f != boss and not (f as Dead).blow.has("throw"):
 			turns += 1
 	for o: Foe in foes.duplicate():
 		var f := o as Dead
@@ -792,7 +824,10 @@ func _foes_step() -> void:
 		var before := f.state
 		var go := _think(f, turns)
 		if f.state == "windup" and before != "windup":
-			turns += 1
+			if not f.blow.has("throw"):
+				turns += 1
+			if minds != null:
+				minds.began(f)
 		f.lean = move_toward(f.lean, 0.42 if f.state == "broken" else 0.0, 0.05)
 		_walk(f, go)
 	foes = foes.filter(func(f: Foe) -> bool: return not f.dead)
@@ -824,7 +859,7 @@ func _think(f: Dead, turns: int) -> Vector2:
 			f.face = f.face.lerp(back.normalized(), 0.1).normalized()
 			return back.normalized() * f.speed * 0.8
 		"hunt":
-			f.face = f.face.lerp(dir, 0.14).normalized()
+			f.face = f.face.lerp(dir, float(spec.get("turns", 0.14))).normalized()
 			if f != boss and (_flat(f.pos, f.home) > float(fight["leash"]) or dist > 32.0):
 				_to(f, "home")
 				return Vector2.ZERO
@@ -839,13 +874,16 @@ func _think(f: Dead, turns: int) -> Vector2:
 				f.before = f.pos
 			if f.shut and dist < 14.0:   # a wall between them: along it, not at it
 				return dir.rotated(1.25 * f.side) * f.speed
-			var may := f.wait <= 0 and (f == boss or turns < int(fight["attackers"]))
+			var may := f.wait <= 0 and (f == boss or (turns < int(fight["attackers"]) if minds == null else minds.may(self, f, turns)))
 			if may:
 				var pick := _choose(f, spec, dist)
 				if not pick.is_empty():
 					_begin(f, pick)
 					return Vector2.ZERO
-				return dir * f.speed if dist > f.radius + 0.9 else Vector2.ZERO
+				if minds == null or not minds.of(f).has("keeps") and dist > f.radius + 2.4:
+					return dir * f.speed if dist > f.radius + 0.9 else Vector2.ZERO
+			if minds != null:
+				return minds.waits(self, f, dist, dir)
 			var ring := f.radius + 4.2 + float(f.id % 3) * 0.8  # waiting its turn: circles her
 			var across := Vector2(-dir.y, dir.x) * f.side
 			if dist > ring + 5.0:
@@ -856,9 +894,11 @@ func _think(f: Dead, turns: int) -> Vector2:
 			if f.windup > 9:
 				f.face = f.face.lerp(dir, float(fight["turn"])).normalized()
 			if f.windup <= 0:
-				_to(f, "recover" if f.blow.has("slam") else "strike")
+				_to(f, "recover" if f.blow.has("slam") or f.blow.has("throw") else "strike")
 				f.landed = false
-				if not f.blow.has("slam"):
+				if f.blow.has("throw"):
+					minds.throws(self, f)
+				elif not f.blow.has("slam"):
 					events.append({"e": "swipe", "pos": f.pos, "dir": Vector3(f.face.x, 0, f.face.y), "r": float(f.blow["reach"]), "arc": deg_to_rad(float(f.blow["arc"])), "kind": f.kind})
 		"strike":
 			var reach := float(f.blow["reach"])
@@ -904,6 +944,8 @@ func _choose(f: Dead, spec: Dictionary, dist: float) -> Dictionary:
 		var from := float(b["from"])
 		if from > 0.0 and dist < from and (dist > from * 0.45 or from < 6.0):
 			can.append(b)
+	if minds != null:
+		can = minds.choice(self, f, can)
 	return can[rng.randi() % can.size()] if not can.is_empty() else {}
 
 
@@ -1101,4 +1143,4 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d clock=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths, clock]
+	return super() + " stamina=%.2f embers=%d relics=%d found=%d wardens=%d deaths=%d clock=%d" % [stamina, tree.embers, relics.size(), found.size(), wardens_slain, deaths, clock] + (minds.state_string() if minds != null else "")

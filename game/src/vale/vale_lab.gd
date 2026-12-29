@@ -143,6 +143,8 @@ func _open(from_save: bool) -> void:
 		sim.prev = sim.pos
 		sim.yaw = o[2]
 		sim.facing = Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(o[2]))
+	if Args.has("old-minds"):   # to compare
+		sim.minds = null
 	if Args.has("alone") or Args.has("crowd"):
 		sim.foes.clear()
 	if Args.has("crowd"):

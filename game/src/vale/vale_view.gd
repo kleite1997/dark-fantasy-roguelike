@@ -5,10 +5,11 @@ extends HordeView
 ## What the glint before a blow looks like, by what a guard is worth against it (rules.json): [colour, how wide, how tall, turns].
 ## The shape says it too, for whoever does not see the colour.
 const SIGNS: Dictionary = {"parryable": [Color(1.0, 0.95, 0.78), 1.0, 1.0, true], "blockable": [Color(0.70, 0.74, 0.80), 0.8, 0.8, false], "crushing": [Color(1.0, 0.62, 0.18), 2.0, 0.7, false],
-	"grab": [Color(0.72, 0.40, 1.0), 1.5, 1.5, false], "area": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false], "evade": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false]}
+	"grab": [Color(0.72, 0.40, 1.0), 1.5, 1.5, false], "missile": [Color(1.0, 0.55, 0.20), 0.7, 0.7, true], "area": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false], "evade": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false]}
 const BONE_CUT: Array = [Color(1.0, 0.93, 0.82), Color(0.80, 0.30, 0.22), Color(0.30, 0.10, 0.10)]
 
 var _glints: MultiMesh
+var _nails: MultiMesh           # FoeMind.thrown
 var _mark: Node3D
 var _mark_at: Vector3
 var _hour_shown: int = -1
@@ -54,6 +55,10 @@ func setup(p_sim: HordeSim) -> void:
 		m.set_shader_parameter("shade", Color(0.66, 0.64, 0.72))
 		m.set_shader_parameter("grime", 1.0)
 		m.set_shader_parameter("heat", 1.5)
+	var hot := ShaderMaterial.new()
+	hot.shader = FOE
+	hot.set_shader_parameter("heat", 1.5)
+	_nails = _many(ValeFoes.nail(), hot, 12, true)
 	_back = DirectionalLight3D.new()
 	_back.light_color = Color(0.56, 0.72, 0.95)
 	_back.light_cull_mask = BODIES
@@ -112,6 +117,7 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 			_specks.clear()
 	super(delta, between, cam)
 	_draw_hour()
+	_draw_nails(between)
 	_edge(cam)
 	_uncover(delta, between, cam)
 	_ground_them(between)
@@ -226,6 +232,20 @@ func _draw_hour() -> void:
 		m.set_shader_parameter("heat", look["eyes"])
 
 
+func _draw_nails(between: float) -> void:
+	var minds := vale().minds
+	var n := 0 if minds == null else mini(minds.thrown.size(), _nails.instance_count)
+	for i: int in n:
+		var s := minds.thrown[i]
+		var at := (s["prev"] as Vector3).lerp(s["pos"], between)
+		_nails.set_instance_transform(i, Transform3D(Basis.looking_at(-(s["vel"] as Vector3)).rotated((s["vel"] as Vector3).normalized(), _time * 9.0).scaled(Vector3.ONE * 1.5), at))
+		_nails.set_instance_custom_data(i, Color(0, 0, 0, 0))
+	if n == 0 and not _specks.is_empty():   # seen once while the place loads
+		_nails.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), sim.pos))
+		n = 1
+	_nails.visible_instance_count = n
+
+
 func _draw_zones() -> void:
 	for key: int in _zone_nodes.keys():
 		if not sim.zones.any(func(z: Dictionary) -> bool: return (z["foe"] as HordeSim.Foe).id == key):
@@ -255,7 +275,7 @@ func _draw_glints(between: float, cam: Camera3D) -> void:
 			continue
 		var sign_: Array = SIGNS[f.blow["category"]]
 		var k := 1.0 - f.windup / 18.0
-		var tall: float = {"husk": 1.75, "cur": 1.35, "bearer": 2.3, "warden": 3.2, "sexton": 5.0}[f.kind]
+		var tall: float = {"husk": 1.75, "cur": 1.35, "bearer": 2.3, "lid": 1.95, "mourner": 2.55, "warden": 3.2, "sexton": 5.0}[f.kind]
 		var at := f.prev.lerp(f.pos, between) + Vector3.UP * tall + cam.global_basis.z * 0.6
 		_glints.set_instance_transform(n, Transform3D((cam.global_basis.rotated(cam.global_basis.z, k * 1.6 if sign_[3] else 0.0) * Basis.from_scale(Vector3(sign_[1], sign_[2], 1.0))).scaled(Vector3.ONE * (0.4 + 1.1 * sin(k * PI * 0.9)) * (1.0 + tall * 0.12) * clampf(at.distance_to(cam.global_position) / 6.0, 0.3, 1.0)), at))   # near the camera it would fill a corner of the picture
 		_glints.set_instance_color(n, (sign_[0] as Color).lerp(Color.WHITE, 0.5 * smoothstep(0.6, 1.0, k)))
@@ -272,6 +292,12 @@ func tell(events: Array[Dictionary]) -> int:
 			"reap":
 				if e["hit"]:
 					hold = maxi(hold, 5 if e["heavy"] else 2)
+			"shielded":
+				_dust(e["pos"], 10, Color(1.0, 0.78, 0.42), 3.2)
+				_dust(e["pos"], 6, Color(0.30, 0.21, 0.15), 2.0)
+				hold = maxi(hold, 2)
+			"nail_ends":
+				_dust(e["pos"], 7, Color(1.0, 0.6, 0.25), 2.4)
 			"stone":
 				_dust(e["pos"] + e["dir"] * 0.15, 9, Color(1.0, 0.78, 0.42), 3.0)
 				_dust(e["pos"] + e["dir"] * 0.15, 7, Color(0.42, 0.40, 0.42), 1.6)

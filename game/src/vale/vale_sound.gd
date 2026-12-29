@@ -186,7 +186,7 @@ func watch() -> void:
 		var before := int(_windups.get(f.id, 0))
 		var up := f.pos + Vector3.UP * 1.5
 		if f.windup > before:
-			play("warn_" + f.kind, up)
+			play("warn_" + voice(f.kind), up)
 			if f.blow.has("slam"):  # the rumble ends as the blow lands
 				play("warn_ground", f.pos, 0.0, maxf(0.0, 1.1 - f.windup / 60.0), 0.0)
 		if f.windup <= 18 and (before > 18 or f.windup > before):
@@ -213,6 +213,11 @@ func watch() -> void:
 		_step_at = sim.pos
 
 
+## Those without sounds of their own yet borrow another's.
+static func voice(kind: String) -> String:
+	return {"lid": "husk", "mourner": "husk"}.get(kind, kind)
+
+
 func tell(events: Array[Dictionary]) -> void:
 	for e: Dictionary in events:
 		var at: Variant = e.get("pos")
@@ -224,10 +229,14 @@ func tell(events: Array[Dictionary]) -> void:
 					play("hit_heavy")
 			"swipe":
 				play("swipe_big" if e["kind"] in ["warden", "sexton", "bearer"] else "swipe", at)
+			"shielded":
+				play("hit_iron", at)
+			"threw":
+				play("swipe", at)
 			"noticed":
-				play("wake_" + e["kind"], at)
+				play("wake_" + voice(e["kind"]), at)
 			"slain":
-				play("fall_" + e["kind"], at)
+				play("fall_" + voice(e["kind"]), at)
 			"slam", "broken", "call", "relic", "boss":
 				play(e["e"], at)
 			"hurt", "jump", "land", "perfect", "dropped", "recovered", "sealed", "won":

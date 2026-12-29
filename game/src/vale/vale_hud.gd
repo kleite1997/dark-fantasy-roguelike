@@ -218,7 +218,7 @@ func _draw_foes() -> void:
 		if f == sim.boss or f.pos.distance_to(sim.pos) > 26.0 or cam.is_position_behind(f.pos):
 			if f != vale().lock:
 				continue
-		var tall: float = {"husk": 1.9, "cur": 1.5, "bearer": 2.7, "warden": 3.6, "sexton": 5.6}[f.kind]
+		var tall: float = {"husk": 1.9, "cur": 1.5, "bearer": 2.7, "lid": 2.1, "mourner": 2.75, "warden": 3.6, "sexton": 5.6}[f.kind]
 		var top := f.pos + Vector3.UP * tall
 		if cam.is_position_behind(top):   # beside or behind the eye it has no place on the screen, and the sum gives millions
 			continue

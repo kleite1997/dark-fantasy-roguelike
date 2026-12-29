@@ -252,6 +252,11 @@ func _meets(f: Dead) -> bool:
 	return guard.meets(self, f)
 
 
+## The arts that are made for whoever hides behind something.
+func _pierces() -> bool:
+	return action == ART and doing.busy() and String(doing.art.id) in rules["minds"]["pierce"]
+
+
 ## Hurt behind his guard: it costs him life, but he does not let go for it.
 func _bleed(amount: float, from: Vector3, source: String) -> void:
 	var safe := iframes

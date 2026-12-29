@@ -11,7 +11,7 @@ const EDGE: Color = Color(0.56, 0.56, 0.58)
 const BLOOD: Color = Color(0.38, 0.09, 0.09)
 const RUST: Color = Color(0.36, 0.215, 0.15)
 const EMBER: Color = Color(1.0, 0.33, 0.08, 0.0)
-const TONES: Dictionary = {"husk": [SHROUD, SKIN, BLOOD], "cur": [BONE, BLOOD, SOOT], "bearer": [IRON, SHROUD, BLOOD], "warden": [IRON, RUST, BLOOD], "sexton": [SOOT, BONE, BLOOD]}
+const TONES: Dictionary = {"husk": [SHROUD, SKIN, BLOOD], "cur": [BONE, BLOOD, SOOT], "bearer": [IRON, SHROUD, BLOOD], "lid": [RUST, SHROUD, BLOOD], "mourner": [SHROUD, BONE, BLOOD], "warden": [IRON, RUST, BLOOD], "sexton": [SOOT, BONE, BLOOD]}
 
 
 static func build(kind: String) -> ArrayMesh:
@@ -23,6 +23,10 @@ static func build(kind: String) -> ArrayMesh:
 			_cur(m)
 		"bearer":
 			_bearer(m)
+		"lid":
+			_lid(m)
+		"mourner":
+			_mourner(m)
 		"warden":
 			_warden(m)
 		"sexton":
@@ -192,6 +196,108 @@ static func _bearer(m: LowPoly) -> void:
 		m.paint = SKIN
 		m.stone(fist, Vector3(0.21, 0.2, 0.22), 0.25, 5)
 		_claws(m, fist + Vector3(0, -0.02, 0.1), Vector3(0, -0.5, 0.8), 0.3, 0.05)
+
+
+## He got out of his coffin and took its lid with him. All there is to see of him over it is a cracked skull and one coal.
+static func _lid(m: LowPoly) -> void:
+	for x: float in [-0.2, 0.2]:
+		m.paint = SKIN
+		m.limb(0.55 if x < 0.0 else -0.55, 0.8)
+		_bone(m, Vector3(x, 0.84, -0.06), Vector3(x * 1.35, 0.44, 0.16), 0.13, 0.09)
+		_bone(m, Vector3(x * 1.35, 0.46, 0.16), Vector3(x * 1.25, 0.0, -0.04), 0.09, 0.07)
+		m.paint = RUST
+		m.cone(Vector3(x * 1.25, 0.10, -0.03), 0.12, 0.11, 0.09, 6)
+	m.limb(0.04, 0.75)
+	m.paint = SOOT
+	_bone(m, Vector3(0, 0.76, -0.06), Vector3(0, 1.40, 0.10), 0.24, 0.35, 7)
+	_rags(m, Vector3(0, 1.0, -0.04), 0.33, 0.6, 7)
+	m.paint = SHROUD
+	m.stone(Vector3(0, 1.44, 0.06), Vector3(0.44, 0.18, 0.30), 0.18, 5)
+	m.paint = BONE
+	m.stone(Vector3(0.05, 1.68, 0.22), Vector3(0.17, 0.20, 0.19), 0.12, 9)
+	m.box(Vector3(0.05, 1.55, 0.33), Vector3(0.17, 0.07, 0.12), Vector3(0.15, 0, 0))
+	m.paint = EMBER
+	m.box(Vector3(0.115, 1.69, 0.39), Vector3(0.055, 0.05, 0.05))
+	m.paint = SKIN   # the arm that holds it
+	m.limb(0.05, 1.3, 0.5)
+	_bone(m, Vector3(-0.34, 1.36, 0.08), Vector3(-0.44, 1.06, 0.34), 0.10, 0.08)
+	_bone(m, Vector3(-0.44, 1.06, 0.34), Vector3(-0.12, 1.02, 0.56), 0.08, 0.07)
+	m.at = Transform3D(Basis.from_euler(Vector3(-0.10, 0.06, 0.05)), Vector3(-0.08, 0.16, 0.66))
+	m.paint = Color(0.24, 0.165, 0.12)
+	m.slab(PackedVector2Array([Vector2(-0.26, 0.0), Vector2(0.26, 0.0), Vector2(0.47, 1.02), Vector2(0.27, 1.45), Vector2(-0.12, 1.45), Vector2(-0.20, 1.34), Vector2(-0.28, 1.42), Vector2(-0.47, 1.02)]), 0.10)
+	m.paint = Color(0.165, 0.115, 0.09)
+	for x: float in [-0.17, 0.02, 0.2]:   # its boards
+		m.box(Vector3(x, 0.70, 0.055), Vector3(0.022, 1.25, 0.02))
+	m.paint = IRON
+	m.box(Vector3(0, 0.36, 0.07), Vector3(0.66, 0.08, 0.04)).box(Vector3(0, 1.04, 0.07), Vector3(0.92, 0.09, 0.04))
+	m.paint = BONE   # a cross somebody nailed on it upside down
+	m.box(Vector3(0.0, 0.70, 0.09), Vector3(0.065, 0.62, 0.035)).box(Vector3(0.0, 0.54, 0.09), Vector3(0.30, 0.065, 0.035))
+	m.paint = EDGE
+	for i: int in 4:
+		var at := Vector3(-0.36 if i % 2 == 0 else 0.36, 1.05 if i < 2 else 0.36, 0.09)
+		m.cone(at if i < 2 else at * Vector3(0.78, 1, 1), 0.03, 0.0, 0.07, 4, Vector3(PI / 2, 0, 0))
+	m.at = Transform3D.IDENTITY
+	m.paint = SKIN   # and the one with the hook
+	m.limb(-0.35, 1.36, 1.5)
+	_bone(m, Vector3(0.34, 1.38, 0.06), Vector3(0.58, 1.10, 0.0), 0.10, 0.08)
+	_bone(m, Vector3(0.58, 1.12, 0.0), Vector3(0.60, 0.98, 0.42), 0.08, 0.06)
+	m.paint = RUST
+	_bone(m, Vector3(0.60, 0.98, 0.30), Vector3(0.62, 1.36, 0.92), 0.032, 0.03, 4)
+	m.paint = EDGE
+	_bone(m, Vector3(0.62, 1.34, 0.90), Vector3(0.62, 1.44, 1.14), 0.045, 0.04, 4)
+	_bone(m, Vector3(0.62, 1.44, 1.12), Vector3(0.62, 1.12, 1.30), 0.045, 0.0, 4)
+
+
+## Who was paid to weep over them. Too tall, her face a shroud with candles set round it, and nails from the coffins in her sleeve.
+static func _mourner(m: LowPoly) -> void:
+	m.limb(0.12, 1.0)
+	m.paint = SOOT   # no feet: a gown that drags
+	_bone(m, Vector3(0, 0.0, -0.05), Vector3(0, 1.25, 0.0), 0.36, 0.17, 8)
+	_rags(m, Vector3(0, 0.62, -0.02), 0.30, 0.62, 9, 0.9)
+	m.paint = SHROUD
+	_bone(m, Vector3(0, 1.2, 0.0), Vector3(0, 1.72, 0.08), 0.17, 0.25, 7)
+	_rags(m, Vector3(0, 1.66, 0.06), 0.25, 0.85, 7)
+	for i: int in 3:   # a train behind her
+		m.box(Vector3((i - 1) * 0.17, 0.10, -0.48 - 0.12 * (i % 2)), Vector3(0.18, 0.04, 0.62), Vector3(0.12, 0.10 * (i - 1), 0), 0.05)
+	m.paint = SKIN
+	_bone(m, Vector3(0, 1.70, 0.08), Vector3(0, 1.92, 0.18), 0.07, 0.06, 5)
+	m.paint = BONE
+	m.stone(Vector3(0, 2.02, 0.22), Vector3(0.15, 0.22, 0.16), 0.06, 11)
+	m.paint = SHROUD   # the veil, open where the mouth is
+	m.cone(Vector3(0, 1.92, 0.18), 0.23, 0.14, 0.36, 7)
+	m.paint = EMBER
+	m.box(Vector3(0, 1.97, 0.395), Vector3(0.05, 0.15, 0.04))
+	for i: int in 7:   # candles
+		var a := -1.9 + i * 0.633
+		var at := Vector3(sin(a) * 0.21, 2.20 + 0.05 * (i % 2), 0.17 - cos(a) * 0.16)
+		m.paint = BONE
+		m.cone(at, 0.03, 0.024, 0.15 + 0.05 * ((i * 3) % 4), 5)
+		m.paint = EMBER
+		m.cone(at + Vector3.UP * (0.16 + 0.05 * ((i * 3) % 4)), 0.024, 0.0, 0.09, 3)
+	for x: float in [-1.0, 1.0]:
+		m.paint = SOOT
+		m.limb(-0.2 * x, 1.66, 1.6 if x > 0.0 else 0.6)
+		var elbow := Vector3(x * 0.40, 1.28, 0.10)
+		var hand := Vector3(x * 0.26, 1.30, 0.52) if x < 0.0 else Vector3(x * 0.40, 1.48, 0.40)
+		_bone(m, Vector3(x * 0.22, 1.66, 0.06), elbow, 0.09, 0.10)
+		_bone(m, elbow, hand, 0.10, 0.15)
+		for i: int in 3:   # sleeves to her knees
+			m.box(hand + Vector3((i - 1) * 0.07, -0.34 - 0.07 * (i % 2), -0.06), Vector3(0.09, 0.68, 0.04), Vector3(0.10, 0, 0.05 * (i - 1)), 0.03)
+		m.paint = BONE
+		_claws(m, hand, Vector3(0, 0.1, 1.0), 0.24, 0.02)
+		if x > 0.0:
+			m.paint = EDGE
+			_bone(m, hand + Vector3(0, 0.02, 0.0), hand + Vector3(0, 0.10, 0.46), 0.022, 0.0, 4)
+
+
+## The nail she throws: long, square, its head still hot.
+static func nail() -> ArrayMesh:
+	var m := LowPoly.new()
+	m.paint = EDGE
+	_bone(m, Vector3(0, 0, -0.24), Vector3(0, 0, 0.36), 0.036, 0.0, 4)
+	m.paint = EMBER
+	m.stone(Vector3(0, 0, -0.25), Vector3(0.085, 0.085, 0.06), 0.1, 3)
+	return m.mesh()
 
 
 ## A knight too long for a man, his helm nailed shut and crowned with the nails.
