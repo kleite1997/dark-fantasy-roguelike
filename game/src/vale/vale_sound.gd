@@ -7,13 +7,13 @@ const PATH := "res://assets/audio/vale/%s.ogg"
 const SETTINGS := "user://settings.cfg"
 const EAR := 20  # world sounds at once
 ## Files with takes: name -> how many.
-const TAKES: Dictionary = {"swing": 3, "hit": 3, "hit_iron": 2, "step": 4, "warn_husk": 2, "swipe": 2, "ember": 3, "guard": 2}
+const TAKES: Dictionary = {"swing": 3, "hit": 3, "hit_iron": 2, "step": 4, "warn_husk": 2, "swipe": 2, "ember": 3, "guard": 2, "lid_stops": 3, "lid_step": 3}
 ## Measured on the filmed fights: music sits about 8 dB under the blows.
 const TRIM: Dictionary = {"World": -5.0, "Music": 5.0}
 const IRON: Array[String] = ["bearer", "warden"]
 ## Louder or softer than recorded, in dB.
 const GAIN: Dictionary = {"glint": 1.0, "step": -9.0, "jump": -6.0, "swing": -5.0, "ember": -7.0, "wake_husk": -4.0, "wake_cur": -4.0, "swipe": -4.0,
-	"warn_ground": -2.0, "hit": -2.0, "hit_iron": -3.0, "place": -4.0}
+	"lid_step": -10.0, "lid_down": -4.0, "lid_stops": -1.0, "prayer": -6.0, "candles_lit": -5.0, "warn_ground": -2.0, "hit": -2.0, "hit_iron": -3.0, "place": -4.0}
 
 var sim: ValeSim
 var levels: Dictionary = {"World": 0.8, "Music": 0.6}
@@ -27,6 +27,7 @@ var _layers: Dictionary = {}     # music and wind: name -> player
 var _ear: AudioListener3D
 var _rng := RandomNumberGenerator.new()
 var _last: Dictionary = {}       # name -> msec it last started
+var _praying: Dictionary = {}    # foe id -> whether she was, when last looked at
 var _windups: Dictionary = {}    # foe id -> ticks left when last looked at
 var _action_t: int = 999
 var _step_at: Vector3
@@ -180,13 +181,18 @@ func watch() -> void:
 	var seen := {}
 	for o: HordeSim.Foe in sim.foes:
 		var f := o as ValeSim.Dead
+		if f.kind == "mourner" and sim.minds != null:
+			var prays := sim.minds.ways.praying(sim, f)
+			if prays and not _praying.get(f.id, false):
+				play("prayer", f.pos + Vector3.UP * 2.0)
+			_praying[f.id] = prays
 		if f.state != "windup":
 			continue
 		seen[f.id] = f.windup
 		var before := int(_windups.get(f.id, 0))
 		var up := f.pos + Vector3.UP * 1.5
 		if f.windup > before:
-			play("warn_" + voice(f.kind), up)
+			play("warn_" + f.kind, up)
 			if f.blow.has("slam"):  # the rumble ends as the blow lands
 				play("warn_ground", f.pos, 0.0, maxf(0.0, 1.1 - f.windup / 60.0), 0.0)
 		if f.windup <= 18 and (before > 18 or f.windup > before):
@@ -213,11 +219,6 @@ func watch() -> void:
 		_step_at = sim.pos
 
 
-## Those without sounds of their own yet borrow another's.
-static func voice(kind: String) -> String:
-	return {"lid": "husk", "mourner": "husk"}.get(kind, kind)
-
-
 func tell(events: Array[Dictionary]) -> void:
 	for e: Dictionary in events:
 		var at: Variant = e.get("pos")
@@ -230,15 +231,27 @@ func tell(events: Array[Dictionary]) -> void:
 			"swipe":
 				play("swipe_big" if e["kind"] in ["warden", "sexton", "bearer"] else "swipe", at)
 			"shielded":
-				play("guard", at, 2.0)      # wood takes it
+				play("lid_stops", at)
 			"rang":
 				play("guard" if e["of"] == "wood" else "hit_iron", at, 0.0 if e["of"] == "metal" else -5.0)
 			"threw":
-				play("swipe", at)
+				play("nail_thrown", at)
+			"split":
+				play("lid_splits", at)
+			"set_down":
+				play("lid_down", at)
+			"knocked":
+				play("lid_stops", at, 3.0)
+			"tread":
+				play("lid_step", at)
+			"gutter":
+				play("candles_out", at)
+			"relit":
+				play("candles_lit", at)
 			"noticed":
-				play("wake_" + voice(e["kind"]), at)
+				play("wake_" + e["kind"], at)
 			"slain":
-				play("fall_" + voice(e["kind"]), at)
+				play("fall_" + e["kind"], at)
 			"slam", "broken", "call", "relic", "boss":
 				play(e["e"], at)
 			"hurt", "jump", "land", "perfect", "dropped", "recovered", "sealed", "won":

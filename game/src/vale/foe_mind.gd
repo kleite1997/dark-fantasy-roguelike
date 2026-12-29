@@ -12,10 +12,18 @@ var _turned: bool = false
 var _busy: bool = false              # whether he was drinking on the last tick
 var _turns: int = 0                  # how many are striking, as last told by `may`
 var _next: ValeSim.Dead = null       # who has waited longest, and too long
+var circle: FoeCircle
+var ways: FoeWays                    # the lid and the candles
+var phrase: int = 0                  # blows left in this rush of theirs
+var lull: int = 0                    # ticks until the next rush: they shift about and threaten, and he breathes
+var _near: int = 0                   # how many are at him, not counting who throws
+var path: FoePath
+var _opened: int = 0                 # ticks until another opening of his is worth anything
 
 
 ## He rested, woke or came back: nothing of the last fight is left.
 func forget() -> void:
+	path.forget()
 	breath = 0
 	throwing = 0
 	thrown.clear()
@@ -23,10 +31,17 @@ func forget() -> void:
 	_busy = false
 	_turns = 0
 	_next = null
+	phrase = 0
+	lull = 0
+	_near = 0
+	_opened = 0
 
 
 func _init(p_spec: Dictionary) -> void:
 	spec = p_spec
+	circle = FoeCircle.new(p_spec)
+	ways = FoeWays.new(p_spec)
+	path = FoePath.new()
 
 
 func of(f: ValeSim.Dead) -> Dictionary:
@@ -37,13 +52,21 @@ func of(f: ValeSim.Dead) -> Dictionary:
 
 func tick(sim: ValeSim) -> void:
 	breath = maxi(0, breath - 1)
+	lull = maxi(0, lull - 1)
+	_opened = maxi(0, _opened - 1)
 	throwing = 0
 	_next = null
+	_near = 0
 	var near: Array[ValeSim.Dead] = []
 	for f: HordeSim.Foe in sim.foes:
 		var d := f as ValeSim.Dead
 		d.cowed = maxi(0, d.cowed - 1)
 		d.menace = maxi(0, d.menace - 1)
+		d.fades = maxi(0, d.fades - 1)
+		d.eager = maxi(0, d.eager - 1)
+		ways.tick(sim, d)
+		if d.state not in ["idle", "home"] and not of(d).has("keeps") and sim._flat(d.pos, sim.pos) < 14.0:
+			_near += 1
 		if d.state == "windup" and d.blow.has("throw"):
 			throwing += 1
 		if d.state == "hunt" and sim._flat(d.pos, sim.pos) < 14.0:
@@ -53,59 +76,51 @@ func tick(sim: ValeSim) -> void:
 				_next = d
 	if sim.turn_t > 0 and not _turned:   # the change: the small ones give ground before what he is becoming
 		_scare(sim, sim.pos, float(spec["change"]["r"]), int(spec["change"]["ticks"]), null)
+		ways.changed(sim, near)
 	_turned = sim.turn_t > 0
-	var drinks := sim.heal_t > 0
-	if drinks and not _busy:
-		_opening(sim, near)
-	_busy = drinks
-	if sim.t % 8 == 0:
-		_spread(sim, near)
+	if near.any(func(f: ValeSim.Dead) -> bool: return f.shut):
+		path.tick(sim)
+	var open := _is_open(sim)
+	if open and not _busy:
+		_opening(near, sim)
+	_busy = open
+	if sim.t % 12 == 0:
+		circle.share(sim, near)
 	_fly(sim)
 
 
-## They do not stand in a heap: whoever has someone close beside him goes the other way round.
-func _spread(sim: ValeSim, near: Array[ValeSim.Dead]) -> void:
-	if near.size() < 2:
+## He drinks, or his own blow has gone by and he is not back on his feet for a while yet.
+func _is_open(sim: ValeSim) -> bool:
+	return sim.heal_t > 0 or sim.action != "" and sim.action_t > sim.action_hit + 2 and sim.action_len - sim.action_t > int(spec["opening"]["left"])
+
+
+## The nearest who can take it does not wait any longer, rush or no rush. One of them, not all, and not every time.
+func _opening(near: Array[ValeSim.Dead], sim: ValeSim) -> void:
+	if _opened > 0:
 		return
-	var room := TAU / near.size() * 0.7
-	for f: ValeSim.Dead in near:
-		if f.shut:
-			continue
-		var at := Vector2(f.pos.x - sim.pos.x, f.pos.z - sim.pos.z)
-		if of(f).get("flanks", false):   # to his back, by the shorter way
-			var back := Vector2(-sim.facing.x, -sim.facing.z)
-			if absf(at.angle_to(back)) > 0.5:
-				f.side = -signf(at.angle_to(back))
-				continue
-		var least := INF
-		for o: ValeSim.Dead in near:
-			if o == f:
-				continue
-			var gap := at.angle_to(Vector2(o.pos.x - sim.pos.x, o.pos.z - sim.pos.z))
-			if absf(gap) < absf(least):
-				least = gap
-		if absf(least) < room:
-			f.side = signf(least) if least != 0.0 else (1.0 if f.id % 2 == 0 else -1.0)
-
-
-## He drinks: the nearest who has been waiting does not wait any longer. One of them, not all.
-func _opening(sim: ValeSim, near: Array[ValeSim.Dead]) -> void:
 	var best: ValeSim.Dead = null
 	for f: ValeSim.Dead in near:
-		if of(f).get("greedy", false) and f.cowed == 0 and (best == null or sim._flat(f.pos, sim.pos) < sim._flat(best.pos, sim.pos)):
+		if of(f).get("greedy", false) and f.cowed == 0 and sim._flat(f.pos, sim.pos) < 7.0 and (best == null or sim._flat(f.pos, sim.pos) < sim._flat(best.pos, sim.pos)):
 			best = f
 	if best != null:
-		best.wait = mini(best.wait, int(spec["opening"]))
+		best.wait = mini(best.wait, int(spec["opening"]["wait"]))
+		best.fades = 0
+		best.eager = 40
+		_opened = int(spec["opening"]["every"])
 
 
 # --- who strikes --------------------------------------------------------------------------------------------
 
 func may(sim: ValeSim, f: ValeSim.Dead, turns: int) -> bool:
-	if f.cowed > 0 or f.menace > 0:
+	if f.cowed > 0 or f.menace > 0 or f.fades > 0 or f.brace > 0 or f.gap > 0:
 		return false
 	_turns = turns
 	if of(f).has("keeps") and throwing < int(spec["throwers"]):   # a throw has a turn of its own, and never two; `choice` sorts them
 		return true
+	if lull > 0 and f.eager == 0:
+		return false
+	if f.role in ["roam", "guard"] and f.eager == 0 and f.wait > -int(spec["patience"]) and sim._flat(f.pos, sim.pos) > f.radius + 2.6:
+		return false   # or everyone whose turn it could be would walk up to him at once
 	if not _hands(sim) or _next != null and _next != f:
 		return false
 	if of(f).get("flanks", false) and f.wait > -int(spec["patience"]) and _sees(sim, f):
@@ -128,11 +143,27 @@ func pressed(f: ValeSim.Dead) -> bool:
 	return of(f).has("keeps") and f.wait < -int(spec["patience"])
 
 
-func began(f: ValeSim.Dead) -> void:
+## Blows come in rushes: two or three from different sides, close behind each other but never together, and then a lull. Evenly
+## spaced they looked like people waiting in line.
+func began(sim: ValeSim, f: ValeSim.Dead) -> void:
 	if f.blow.has("throw"):
 		throwing += 1
-	else:
-		breath = int(spec["breath"])
+		return
+	breath = int(spec["breath"])
+	f.eager = 0
+	if f == sim.boss or _near < 3:
+		return
+	if phrase <= 0:
+		phrase = 1 + sim.rng.randi() % mini(3, _near - 1)
+	phrase -= 1
+	if phrase == 0:
+		var span: Array = spec["lull"]
+		lull = f.windup + sim.rng.randi_range(int(span[0]), int(span[1]))
+
+
+## Its blow is over and it has its feet again.
+func done(f: ValeSim.Dead) -> void:
+	circle.struck(f)
 
 
 func _sees(sim: ValeSim, f: ValeSim.Dead) -> bool:
@@ -140,11 +171,16 @@ func _sees(sim: ValeSim, f: ValeSim.Dead) -> bool:
 	return to.dot(Vector2(sim.facing.x, sim.facing.z)) > 0.35
 
 
-## Whether a blow begun now would land in the same moment as another's: two at once cannot both be answered.
+## Whether a blow begun now would land in the same moment as another's: two at once cannot both be answered. What is thrown lands
+## when it has flown there.
 func _together(sim: ValeSim, f: ValeSim.Dead, b: Dictionary) -> bool:
+	var mine := int(b["windup"]) + ways.flight(sim, f.pos, b)
 	for o: HordeSim.Foe in sim.foes:
 		var d := o as ValeSim.Dead
-		if d != f and d.state == "windup" and not d.blow.has("throw") and absi(d.windup - int(b["windup"])) < int(spec["apart"]):
+		if d != f and d.state == "windup" and absi(d.windup + ways.flight(sim, d.pos, d.blow) - mine) < int(spec["apart"]):
+			return true
+	for s: Dictionary in thrown:
+		if not s["back"] and absi(ways.flight(sim, s["pos"], s["blow"]) - mine) < int(spec["apart"]):
 			return true
 	return false
 
@@ -152,7 +188,7 @@ func _together(sim: ValeSim, f: ValeSim.Dead, b: Dictionary) -> bool:
 ## Of the blows that would reach him, those that would not land together with another's. Who has been parried twice stops offering what can be parried.
 func choice(sim: ValeSim, f: ValeSim.Dead, can: Array) -> Array:
 	if f != sim.boss:
-		can = can.filter(func(b: Dictionary) -> bool: return throwing < int(spec["throwers"]) if b.has("throw") else _hands(sim) and not _together(sim, f, b))
+		can = can.filter(func(b: Dictionary) -> bool: return throwing < int(spec["throwers"]) and f.out == 0 and not _together(sim, f, b) if b.has("throw") else _hands(sim) and not _together(sim, f, b))
 	if f.parried < 2:
 		return can
 	var other := can.filter(func(b: Dictionary) -> bool: return b["category"] != "parryable")
@@ -173,21 +209,22 @@ func waits(sim: ValeSim, f: ValeSim.Dead, dist: float, dir: Vector2) -> Vector2:
 			return Vector2.ZERO
 		return -dir * f.speed * 0.6 if dist < f.radius + 7.0 else across * f.speed * 0.35
 	if m.has("keeps"):
-		var span: Array = m["keeps"]
-		if dist < float(span[0]):
-			return (-dir + across * 0.35).normalized() * f.speed
-		return dir * f.speed if dist > float(span[1]) else across * f.speed * 0.35
+		return ways.keeps(sim, f, dist, dir)
+	if f.brace > 0 or f.gap > 0:
+		return Vector2.ZERO
 	var ring := f.radius + float(m.get("ring", 4.2)) + float(f.id % 3) * 0.8
-	if dist > ring + 5.0:
+	if f.role == "" and dist > ring + 5.0:
 		return dir * f.speed
 	if f.menace > 0:   # a step at him and back again: it threatens, and does not strike
 		var long := int(spec["menace"]["ticks"])
 		if f.menace > long / 2:
 			return dir * f.speed * 1.15 if dist > f.radius + 2.7 else Vector2.ZERO
 		return -dir * f.speed * 0.8
-	if m.get("menaces", false) and f.wait > 20 and (sim.t + f.id * 53) % int(spec["menace"]["every"]) == 0:
+	if m.get("menaces", false) and f.fades == 0 and (f.wait > 20 or lull > 20) and (sim.t + f.id * 53) % int(spec["menace"]["every"]) == 0:
 		f.menace = int(spec["menace"]["ticks"])
 		sim.events.append({"e": "menaced", "pos": f.pos, "kind": f.kind})
+	if f.role != "" or f.fades > 0:
+		return circle.go(sim, f, dist, dir)
 	return (across * float(m.get("across", 0.42)) + dir * clampf((dist - ring) * 0.5, -0.7, 0.8)) * f.speed
 
 
@@ -215,15 +252,9 @@ func _scare(sim: ValeSim, at: Vector3, r: float, ticks: int, but: ValeSim.Dead) 
 
 # --- the shield ----------------------------------------------------------------------------------------------
 
-## How much of a blow gets past what he carries before him: 1.0 for all of it. It covers him while he waits and winds up; as he
-## strikes, and until he has his feet again, he is open. So is his back, and the side he has not turned to him yet.
+## How much of a blow gets past what he carries before him, or nothing if it does not stand in the way.
 func past_shield(sim: ValeSim, f: ValeSim.Dead, from: Vector3 = Vector3.ZERO) -> Dictionary:
-	var s: Dictionary = of(f).get("shield", {})
-	if s.is_empty() or f.state not in ["hunt", "windup"]:
-		return {}
-	var way := from if from != Vector3.ZERO else sim.pos - f.pos
-	var to := Vector2(way.x, way.z).normalized()
-	return s if f.face.dot(to) > cos(deg_to_rad(float(s["arc"]) * 0.5)) else {}
+	return ways.covers(sim, f, from)
 
 
 # --- what they throw -----------------------------------------------------------------------------------------
@@ -287,10 +318,10 @@ func _lands(sim: ValeSim, s: Dictionary) -> void:
 
 
 func state_string(sim: ValeSim) -> String:
-	var all: Array = [breath, _turned, _busy]
+	var all: Array = [breath, _turned, _busy, phrase, lull, _opened]
 	for f: HordeSim.Foe in sim.foes:
 		var d := f as ValeSim.Dead
-		all.append_array([d.cowed, d.menace, d.startled, d.parried])
+		all.append_array([d.cowed, d.menace, d.startled, d.parried, d.role, d.place.snappedf(0.001), d.fades, d.eager, snappedf(d.worn, 0.01), d.wear, d.gap, d.brace, d.braces, d.out])
 	for s: Dictionary in thrown:
 		all.append_array([(s["pos"] as Vector3).snappedf(0.001), (s["vel"] as Vector3).snappedf(0.001), s["back"], s["t"]])
 	return " minds=%d/%d" % [thrown.size(), all.hash()]

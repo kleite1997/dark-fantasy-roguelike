@@ -29,6 +29,17 @@ class Dead:
 	var startled: int = 0        # the tick on which it took fright
 	var menace: int = 0          # and ticks of a threat that is not a blow
 	var parried: int = 0         # and times he has turned its blow aside
+	var role: String = ""        # FoeCircle: its part in the fight, "" when it is alone with him
+	var place: Vector2 = Vector2.INF   # and where that wants it: an angle round him, and metres
+	var ward: Vector3            # whom it stands before
+	var fades: int = 0           # ticks it gets away after its blow
+	var eager: int = 0           # ticks in which it may break in, because he has left himself open
+	var worn: float = 0.0        # FoeWays: what the lid has taken so far
+	var wear: int = 0            # and how much is left of it: 0 whole, 1 split, 2 half gone
+	var gap: int = 0             # ticks it stands knocked aside
+	var brace: int = 0           # ticks it is set down on the ground, he behind it
+	var braces: int = 0          # ticks until it may be set down again
+	var out: int = 0             # ticks her candles stay dark
 
 var minds: FoeMind             # null: as they were before they had any (--old-minds)
 var tree: HordeTree
@@ -449,6 +460,15 @@ func _spend(much: float) -> void:
 	stamina_rest = int(rules["player"]["stamina_pause"])
 
 
+## A blow of his has begun and not landed yet: this is what they can see coming.
+func busy_with_a_blow() -> bool:
+	return action != "" and action_t < action_hit
+
+
+func is_beast() -> bool:
+	return false
+
+
 func _swinging() -> bool:
 	return action in ["attack", "heavy_attack"]
 
@@ -507,16 +527,28 @@ var _sound: Vector3 = Vector3.INF   # the last place he stood free
 
 ## A step down can bring the side of something within reach that was underfoot a moment ago.
 func _step_clear() -> void:
-	if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
+	var body := float(rules["player"]["radius"]) - 0.03   # as wide as he walks: a crack that took him in and did not let him go again swallowed him for good
+	if not vale().fits(pos, body, float(rules["player"]["step_up"])):
 		pos = vale().push_out(pos, float(rules["player"]["radius"]), float(rules["player"]["step_up"]), false)
-		if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5:   # fallen into a crack too narrow for him: he stays on its lip
+		if not vale().fits(pos, body, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5 and absf(terrain.floor_at(_sound, _sound.y, 0.1) - _sound.y) < 0.12:   # fallen into a crack too narrow for him: he stays on its lip, if there is ground on it
 			pos = _sound
 			vel.y = 0.0
 			on_ground = true
 			return
-		if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
-			return
+		if not vale().fits(pos, body, float(rules["player"]["step_up"])):
+			pos = _nearest_free(pos, body)
 	_sound = pos
+
+
+## Somewhere close by where he fits, for when he is in stone and nobody knows how he came there: an old save, for one.
+func _nearest_free(p: Vector3, body: float) -> Vector3:
+	for ring: int in range(1, 13):
+		for i: int in 16:
+			var at := p + Vector3(ring * 0.25, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)
+			at.y = terrain.floor_at(at, p.y, float(rules["player"]["step_up"]))
+			if absf(at.y - p.y) < 1.5 and vale().fits(at, body, float(rules["player"]["step_up"])):
+				return at
+	return p
 
 
 ## His ends out of the walls, taking the rest of him along. His middle has the last word.
@@ -700,12 +732,15 @@ func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 		return
 	var shield := _shielded(d, -push if source == "returned" else Vector3.ZERO)
 	if not shield.is_empty() and source not in ["rite", "pact", "bell"]:
+		minds.ways.stopped(self, d, dmg)
 		dmg *= float(shield["through"])
 		push *= 0.4
 		events.append({"e": "shielded", "pos": d.pos + Vector3(d.face.x, 0, d.face.y) * d.radius * 1.4 + Vector3.UP * 1.15, "dir": Vector3(d.face.x, 0, d.face.y), "id": d.id})
 	if d.state == "broken":
 		dmg *= float(rules["player"]["broken_bonus"])
 	super(f, dmg, push, source)
+	if minds != null and not d.dead:
+		minds.ways.hurt(self, d)
 	if source in ["rite", "pact", "bell"]:
 		_shake(d, 60.0)
 	if not d.dead and d.state in ["idle", "home"]:
@@ -728,6 +763,8 @@ func _shake(f: Dead, much: float) -> void:
 	var shield := _shielded(f)
 	if not shield.is_empty() and much < float(shield["heavy"]):   # a light blow does not move it; a heavy one does
 		much *= float(shield["poise"])
+	elif not shield.is_empty():
+		minds.ways.knocked(self, f)
 	f.poise -= much * (1.0 + stats["poise"])
 	if f.poise <= 0.0:
 		_to(f, "broken")
@@ -792,6 +829,8 @@ func _to(f: Dead, state: String) -> void:
 	f.state_t = 0
 	if minds != null and state == "parried":
 		minds.parried(self, f)
+	elif minds != null and state == "hunt" and was == "recover":
+		minds.done(f)
 	elif minds != null and state == "broken" and was != "broken":   # held on a fork it falls every tick: once is enough
 		minds.broken(self, f)
 
@@ -837,9 +876,9 @@ func _foes_step() -> void:
 			if not f.blow.has("throw"):
 				turns += 1
 			if minds != null:
-				minds.began(f)
+				minds.began(self, f)
 		f.lean = move_toward(f.lean, 0.42 if f.state == "broken" else 0.0, 0.05)
-		_walk(f, go)
+		_walk(f, go if minds == null else minds.ways.tread(self, f, go))
 	foes = foes.filter(func(f: Foe) -> bool: return not f.dead)
 
 
@@ -869,7 +908,7 @@ func _think(f: Dead, turns: int) -> Vector2:
 			f.face = f.face.lerp(back.normalized(), 0.1).normalized()
 			return back.normalized() * f.speed * 0.8
 		"hunt":
-			f.face = f.face.lerp(dir, float(spec.get("turns", 0.14))).normalized()
+			f.face = f.face.lerp(dir, float(spec.get("turns", 0.14)) * (0.35 if f.brace > 0 else 1.0)).normalized()
 			if f != boss and (_flat(f.pos, f.home) > float(fight["leash"]) or dist > 32.0):
 				_to(f, "home")
 				return Vector2.ZERO
@@ -882,7 +921,10 @@ func _think(f: Dead, turns: int) -> Vector2:
 					f.side = -f.side
 				f.shut = shut
 				f.before = f.pos
-			if f.shut and dist < 14.0:   # a wall between them: along it, not at it
+			if f.shut and dist < 14.0:   # a wall between them: round it if there is a way, or else along it
+				var round_it := minds.path.toward(f.pos) if minds != null else Vector2.ZERO
+				if round_it != Vector2.ZERO:
+					return round_it * f.speed
 				return dir.rotated(1.25 * f.side) * f.speed
 			var may := f.wait <= 0 and (f == boss or (turns < int(fight["attackers"]) if minds == null else minds.may(self, f, turns)))
 			if may:
@@ -1010,7 +1052,7 @@ func _slay(f: Foe, push: Vector3) -> void:
 	f.dead = true
 	kills += 1
 	_charge(float(rules["ultimate"]["per_kill"]))
-	events.append({"e": "slain", "pos": f.pos, "kind": f.kind, "push": push / f.mass, "face": f.face})
+	events.append({"e": "slain", "pos": f.pos, "id": f.id, "kind": f.kind, "push": push / f.mass, "face": f.face})
 	gems.append({"pos": f.pos + Vector3.UP * 0.6, "prev": f.pos + Vector3.UP * 0.6, "v": ceili(f.xp * (float(rules["hours"]["night_embers"]) if is_night() else 1.0)), "pull": 0.2})
 	if f.kind == "warden":
 		if minds != null:
@@ -1023,7 +1065,7 @@ func _slay(f: Foe, push: Vector3) -> void:
 		for o: Foe in foes:
 			if not o.dead and _flat(o.pos, f.pos) < 40.0 and o != f:
 				o.dead = true
-				events.append({"e": "slain", "pos": o.pos, "kind": o.kind, "push": Vector3.UP, "face": o.face})
+				events.append({"e": "slain", "pos": o.pos, "id": o.id, "kind": o.kind, "push": Vector3.UP, "face": o.face})
 		events.append({"e": "won", "pos": f.pos})
 
 

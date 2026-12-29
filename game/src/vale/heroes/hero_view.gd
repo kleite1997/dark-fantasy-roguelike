@@ -250,7 +250,8 @@ func _behind_a_board(at: Vector3) -> bool:
 			continue
 		var face: Vector3 = e["dir"]
 		var foe := _foe(id)
-		var on: Vector3 = e["pos"] if foe == null else foe.pos + face * foe.radius * 1.4 + Vector3.UP * 1.15
+		var wood := _wood(id)
+		var on: Vector3 = (wood[0] as Transform3D).origin if not wood.is_empty() else e["pos"] if foe == null else foe.pos + face * foe.radius * 1.4 + Vector3.UP * 1.15
 		var off := at - on
 		var deep := -off.dot(face)
 		if deep > 0.0 and deep < 2.2 and absf(off.dot(face.cross(Vector3.UP))) < 0.55 + deep * 0.6:
@@ -288,7 +289,8 @@ func _show_impact(cam: Camera3D) -> void:
 	for id: int in _boards:      # stopped, and no blow of his own told of it
 		var e: Dictionary = _boards[id]
 		if not e.has("shown"):
-			stage.board(ImpactProfile.of(HitImpact.LIGHT, _wild(), "shielded"), e["pos"], -(e["dir"] as Vector3) * 6.0, e["dir"], (e["pos"] as Vector3) - (e["dir"] as Vector3) * 0.4, id, 1.0)
+			var on := _on_the_board(e, [e["pos"], e["pos"]])
+			stage.board(ImpactProfile.of(HitImpact.LIGHT, _wild(), "shielded"), on[0], -(on[1] as Vector3) * 6.0, on[1], on[2], id, 1.0)
 	_boards.clear()
 	var bodies: Array = [[rig.global_position, 0.95, 2.9]]
 	if impact.level > 0:   # everyone near is kept clear, struck or not: who is about to strike must be seen
@@ -334,16 +336,23 @@ func _open_wounds(struck: Array, iron: Array, at: Vector3, vel: Vector3, p: Impa
 
 ## Where on what he holds before him the iron came nearest: [there, the way it faces, his feet].
 func _on_the_board(e: Dictionary, iron: Array) -> Array:
-	var face: Vector3 = e["dir"]
-	var at: Vector3 = e["pos"]
+	var wood := _wood(e["id"])
 	var foe := _foe(e["id"])
-	var foot := foe.pos if foe != null else at - face * 0.75 + Vector3.DOWN * 1.15
+	var foot: Vector3 = foe.pos if foe != null else (e["pos"] as Vector3) - (e["dir"] as Vector3) * 0.75 + Vector3.DOWN * 1.15
+	if wood.is_empty():
+		wood = [Transform3D(Basis((e["dir"] as Vector3).cross(Vector3.UP), Vector3.UP, e["dir"]), (e["pos"] as Vector3) + Vector3.DOWN * 0.2), Vector2(0.34, 0.55)]
+	var held: Transform3D = wood[0]
+	var half: Vector2 = wood[1]
 	var near: Vector3 = iron[1]
 	if iron[0] != iron[1]:
-		near = Geometry3D.get_closest_points_between_segments(at + Vector3.DOWN * 0.75, at + Vector3.UP * 0.35, iron[0], iron[1])[1]
-	var side := face.cross(Vector3.UP)
-	var off := near - at
-	return [at + side * clampf(off.dot(side), -0.34, 0.34) + Vector3.UP * clampf(off.y, -0.75, 0.35), face, foot]
+		near = Geometry3D.get_closest_points_between_segments(held * Vector3(0, -half.y, 0), held * Vector3(0, half.y, 0), iron[0], iron[1])[1]
+	var on := held.affine_inverse() * near
+	return [held * Vector3(clampf(on.x, -half.x * 0.85, half.x * 0.85), clampf(on.y, -half.y, half.y), 0), held.basis.z, foot]
+
+
+## The wood he holds before him, where it is drawn: [the middle of it, half how wide and high]. Empty if he has none that moves by itself.
+func _wood(id: int) -> Array:
+	return parts.board_of(id) if parts != null else []
 
 
 func _foe(id: int) -> HordeSim.Foe:
@@ -451,6 +460,7 @@ func _draw_foes(between: float) -> void:
 		mm.set_instance_custom_data(i, c)
 		mm.set_instance_transform(i, was)
 		_drawn[f.id] = was.origin
+		_drawn_at[f.id] = was
 	_leads = leads
 
 

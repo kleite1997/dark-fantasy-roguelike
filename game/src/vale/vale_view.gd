@@ -20,6 +20,7 @@ var _under: Array[Decal] = []   # the dark where a body meets the ground
 var _open: float = 0.0          # how far the stone before him has opened
 var _back: DirectionalLight3D   # on bodies only, from behind them: a cold edge that parts them from the dark without lighting the place
 
+var parts: FoeRig              # the lid, the candles: what the dead carry that moves by itself
 var _on_layer: bool = false
 
 const BODIES: int = 1 << 9      # the layer of whoever is alive or was
@@ -44,6 +45,14 @@ func _foe_mesh(kind: String) -> ArrayMesh:
 	return ValeFoes.build(kind)
 
 
+func _lifts(f: HordeSim.Foe) -> float:
+	return FoeRig.arm_lifts(f as ValeSim.Dead)
+
+
+func _stance(f: HordeSim.Foe) -> Basis:
+	return super(f) * parts.stance(f as ValeSim.Dead) if parts != null and f.kind in ["lid", "mourner"] else super(f)
+
+
 func _remains(kind: String) -> Array:
 	return ValeFoes.TONES[kind]
 
@@ -62,6 +71,9 @@ func setup(p_sim: HordeSim) -> void:
 	hot.set_shader_parameter("heat", 0.7)
 	hot.set_shader_parameter("her_depth", 0.0)   # a body between the camera and him thins out; what is thrown at him must not
 	_nails = _many(ValeFoes.nail(), hot, 12, true)
+	var kinds: Array = sim.rules["foes"].keys()
+	if "lid" in kinds:
+		parts = FoeRig.new(self, _foe_mats[kinds.find("lid")], _foe_mats[kinds.find("mourner")], hot)
 	_back = DirectionalLight3D.new()
 	_back.light_color = Color(0.56, 0.72, 0.95)
 	_back.light_cull_mask = BODIES
@@ -119,6 +131,8 @@ func draw(delta: float, between: float, cam: Camera3D) -> void:
 				one.queue_free()
 			_specks.clear()
 	super(delta, between, cam)
+	if parts != null:
+		parts.draw(delta)
 	_draw_hour()
 	_draw_nails(between)
 	_edge(cam)
@@ -233,6 +247,7 @@ func _draw_hour() -> void:
 	_front.light_color = (look["mist_tone"] as Color).lerp(Color(1.0, 0.93, 0.84), lerpf(0.45, 0.1, float(look["stars"])))
 	for m: ShaderMaterial in _foe_mats:
 		m.set_shader_parameter("heat", look["eyes"])
+		m.set_shader_parameter("night", float(look["stars"]))
 
 
 func _draw_nails(between: float) -> void:
@@ -287,6 +302,8 @@ func _draw_glints(between: float, cam: Camera3D) -> void:
 
 
 func tell(events: Array[Dictionary]) -> int:
+	if parts != null:
+		parts.tell(events)
 	var hold := super(events)
 	for e: Dictionary in events:
 		match e["e"]:

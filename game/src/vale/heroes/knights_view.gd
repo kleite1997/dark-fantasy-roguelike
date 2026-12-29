@@ -22,6 +22,7 @@ var _barred_at: float = -1.0      # tick of the blow under way whose pose lies a
 var _springs_at: int = 0          # on which it lets go of the wood
 var _barred_in: Array = []        # and which blow that is
 var _pole_was: Array = []
+const GIRTH: float = 0.06      # of the pole and its prongs beside its middle
 const BOARD: Vector3 = Vector3(0.58, 0.90, 0.48)      # half how wide a shield is, how far down and up from its middle
 const CLINGS: int = 2             # ticks the iron stays on the wood,
 const SPRINGS: float = 7.0        # and takes to spring back off it; then he takes it back into his guard
@@ -169,21 +170,23 @@ func _through_any(pole: Array) -> bool:
 		if d == null or d.dead or (sim as ValeSim)._shielded(d).is_empty():
 			continue
 		var face := Vector3(d.face.x, 0, d.face.y)
-		if through_board(pole, d.pos + face * d.radius * 1.4 + Vector3.UP * 1.15, face):
+		var wood := _wood(d.id)
+		if wood.is_empty():
+			wood = [Transform3D(Basis(face.cross(Vector3.UP), Vector3.UP, face), d.pos + face * d.radius * 1.4 + Vector3.UP * (1.15 + (BOARD.z - BOARD.y) * 0.5)), Vector2(BOARD.x, (BOARD.y + BOARD.z) * 0.5)]
+		if through_board(pole, wood[0], (wood[1] as Vector2) + Vector2.ONE * GIRTH):
 			return true
 	return false
 
 
 ## Whether a pole, from his hand to its points, is past the wood of a shield there.
-static func through_board(pole: Array, at: Vector3, face: Vector3) -> bool:
-	var a := (pole[0] as Vector3) - at
-	var b := (pole[1] as Vector3) - at
-	var da := a.dot(face)
-	var db := b.dot(face)
-	if db >= 0.0:
+static func through_board(pole: Array, held: Transform3D, half: Vector2) -> bool:
+	var to := held.affine_inverse()
+	var a: Vector3 = to * (pole[0] as Vector3)
+	var b: Vector3 = to * (pole[1] as Vector3)
+	if b.z >= 0.0:
 		return false
-	var on := a.lerp(b, da / (da - db)) if da > 0.0 else a
-	return absf(on.dot(face.cross(Vector3.UP))) < BOARD.x and on.y > -BOARD.y and on.y < BOARD.z
+	var on := a.lerp(b, a.z / (a.z - b.z)) if a.z > 0.0 else a
+	return absf(on.x) < half.x and absf(on.y) < half.y
 
 
 func _move_tick() -> float:
