@@ -21,6 +21,8 @@ const AFTER: float = 2.4                   # metres to someone it landed short o
 const CLEARS: Array[float] = [0.0, 1.0, 2.0, 3.0, 4.2]      # metres a second more upwards, for what stands in its way: at the most it goes as high as it could before
 const SLOWS: Array[float] = [1.0, 0.8, 0.6, 0.42, 0.28, 0.16]      # and how much of its speed on: close to a wall it goes up steeply
 const HIGHEST: float = 10.4
+const STEEPEST := 0.75      # the slope (37 degrees) up which it can still leap at someone
+const HARDEST := 22.0      # m/s, all in all, its legs can throw it at someone with; steeper is slower
 const PRESSES := 3.2       # m/s it goes on pressing with against stone that stopped it, so that it gets over an edge it has risen past
 const ASKED: int = 9                       # ticks a jump asked for in the air is remembered
 const PUSHES: float = 4.0                  # ticks in which its hind legs give it its speed
@@ -55,6 +57,11 @@ static func chosen() -> Vault:
 func _init(p_way: String) -> void:
 	way = p_way
 	own = WAYS[p_way]
+
+
+## What a replay has to agree on besides where he is.
+func state_string() -> String:
+	return " leap=%s:%.3f:%d:%d:%.2f:%.2f:%s" % [way, s, _t, asked, _on, rises, go.snappedf(0.01)] if busy() or asked > 0 else ""
 
 
 func flies() -> bool:
@@ -225,10 +232,10 @@ func leaps(sim: ReeveSim, stick: Vector2) -> void:
 		if gathers():
 			_ends = sim._length()
 			for longer: float in [1.3, 1.6, 2.0, 2.4, 2.8, 3.1]:      # over what stands between them, if it can
-				if _reaches(sim, meant):
+				if meant.length() <= HARDEST and _reaches(sim, meant):
 					break
 				var higher := _aimed(sim, longer)
-				if higher.y <= HIGHEST and _reaches(sim, higher):
+				if higher.y <= _most_up(sim) and higher.length() <= HARDEST and _reaches(sim, higher):
 					meant = higher
 			go = meant
 			_air = roundi(left)
@@ -312,7 +319,13 @@ func _aimed(sim: ReeveSim, longer: float = 1.0) -> Vector3:
 	on = maxf(0.0, on - (_on + speed) * 0.5 * minf(rests, PUSHES) / 60.0 - _on * maxf(0.0, rests - PUSHES) / 60.0)
 	var air := clampf(on / speed * 60.0, AIRS.x, AIRS.y) * longer / 60.0
 	var up := (sim.terrain.floor_at(there, sim.prey.pos.y, 0.6) - sim.pos.y) / air + 0.5 * float(own["falls"]) * air
-	return sim.action_face * on / air + Vector3.UP * (up if longer > 1.0 else minf(up, HIGHEST))      # who stands higher than it can leap is not reached
+	return sim.action_face * on / air + Vector3.UP * (up if longer > 1.0 else minf(up, _most_up(sim)))      # who stands higher than it can leap is not reached
+
+
+## Metres a second it can give itself upwards. Up a slope it pushes off along the slope, and has what that takes besides; up a cliff it has not.
+func _most_up(sim: ReeveSim) -> float:
+	var rise := (sim.prey.pos.y - sim.pos.y) / maxf(1.0, sim._flat(sim.pos, sim.prey.pos))
+	return HIGHEST + (float(own["throws"]) * maxf(0.0, rise) if rise <= STEEPEST else 0.0)
 
 
 ## Whether nothing stops it, thrown like that, before it is where it wants to come down.
@@ -333,6 +346,7 @@ func _leave(sim: ReeveSim, speed: Vector3) -> void:
 	sim.action_face = speed.slide(Vector3.UP).normalized() if speed.slide(Vector3.UP).length() > 1.0 else sim.action_face
 	sim.vel = speed
 	sim.on_ground = false
+	sim.iframes = maxi(sim.iframes, 2)      # as in all of its flight, from this tick on
 	sim.events.append({"e": "sprung", "pos": sim.pos, "dir": sim.action_face})
 
 

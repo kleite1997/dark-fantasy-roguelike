@@ -38,6 +38,8 @@ func _init() -> void:
 			f.rise = 0
 			f.wait = 400
 			ReeveTest._wait(sim, 2)
+			if sim._flat(sim.pos, from) > 0.5 or f.pos.distance_to(to) > 1.0:      # past the border of the map: they were put back inside, or hang
+				continue
 			sim.facing = way
 			var seen := ReeveTest._wait(sim, 1, [{"do": "heavy"}])
 			if sim.action != "leap":

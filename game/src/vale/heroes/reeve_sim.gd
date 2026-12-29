@@ -212,6 +212,9 @@ func _move(stick: Vector2) -> void:
 		vault.leaps(self, stick)
 		facing = action_face
 		return
+	if vault.busy() and vault.at_someone and vault.s < 2.0:      # a wound took the leap from it: it must not go on as a jump nobody asked for
+		vault.stop()
+		vel = Vector3(0.0, minf(vel.y, 0.0), 0.0)
 	if vault.busy() and (action != "" or dash_t > 0):
 		vault.stop()
 	if not vault.busy():
@@ -262,6 +265,10 @@ func _onward() -> Vector3:
 
 func _tips(end: float) -> float:
 	return Vault.tips(end, vault.s - 1.0) if vault != null and vault.flies() else 0.0
+
+
+func state_string() -> String:
+	return super() + (vault.state_string() if vault != null else "")
 
 
 ## The floor it will come down on, as far as it can be told from here.

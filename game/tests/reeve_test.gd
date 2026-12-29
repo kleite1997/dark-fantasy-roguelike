@@ -7,6 +7,7 @@ static func run(host: Node, check: Callable) -> void:
 	_man(check)
 	_wolf(check)
 	_unstopped(check)
+	_vaults(check)
 	_split(check)
 	_chain(check)
 	_blocked(check)
@@ -65,6 +66,108 @@ static func _wolf(check: Callable) -> void:
 	_wait(sim, 2)      # until it knows who is near
 	_wait(sim, 2, [{"do": "heavy"}])
 	check.call("it still leaps at who is out of reach", sim.action == "leap")
+
+
+## At a gallop over open ground.
+static func _gallop(blocks: Array = []) -> ReeveSim:
+	var sim := WallTest._yard(true, blocks) as ReeveSim
+	for t: int in 40:
+		_runs(sim)
+	return sim
+
+
+static func _runs(sim: ReeveSim, cmds: Array = []) -> void:
+	sim.stamina = 100.0
+	sim.events.clear()
+	sim.step(Vector2(0, 1), cmds)
+
+
+## What Keanu asked of the leap (2026-12-29): it hunts nobody through the air, answers at once, keeps out of stone.
+static func _vaults(check: Callable) -> void:
+	var wrong: Array[String] = []      # hit while it gathers itself for someone, it stays where it is
+	for fast: bool in [false, true]:
+		for at: int in range(1, 7):
+			var sim := _gallop() if fast else WallTest._yard(true, []) as ReeveSim
+			_foe(sim, 7.0)
+			sim.step(Vector2.ZERO, [])
+			sim.step(Vector2.ZERO, [{"do": "heavy"}])
+			for t: int in at - 1:
+				sim.step(Vector2.ZERO, [])
+			sim.iframes = 0
+			var gathering := sim.vault.s < 1.0
+			var hurt := sim._hurt(5.0, sim.pos + sim.facing, "a test")
+			var from := sim.pos
+			var high := 0.0
+			for t: int in 40:
+				sim.step(Vector2.ZERO, [])
+				high = maxf(high, sim.pos.y - from.y)
+			if not hurt or high > 0.1 or sim._flat(sim.pos, from) > 2.0:
+				wrong.append("%s %d: hurt %s, gathering %s, %.2f up, %.1f on" % [fast, at, hurt, gathering, high, sim._flat(sim.pos, from)])
+	check.call("hit before it leaps at someone, the wolf does not leap %s" % [wrong], wrong.is_empty())
+
+	var turned := 0.0
+	var bit := 0
+	for side: float in [-1.0, 1.0]:      # they step aside as its feet leave the ground
+		var sim := WallTest._yard(true, []) as ReeveSim
+		var f := _foe(sim, 7.0)
+		sim.step(Vector2.ZERO, [])
+		sim.step(Vector2.ZERO, [{"do": "heavy"}])
+		var way := Vector3.ZERO
+		var last := sim.pos
+		for t: int in 40:
+			if sim.vault.s >= 1.0:
+				f.pos += Vector3(side * 6.0 / 60.0, 0, 0)
+			sim.events.clear()
+			sim.step(Vector2.ZERO, [])
+			var by := (sim.pos - last).slide(Vector3.UP)
+			last = sim.pos
+			if sim.vault.flies() and by.length() > 0.05:
+				way = by if way == Vector3.ZERO else way
+				turned = maxf(turned, rad_to_deg(way.angle_to(by)))
+			bit += sim.events.filter(func(e: Dictionary) -> bool: return e["e"] == "leapt").size()
+	check.call("in the air the wolf follows nobody (%.1f degrees), and who stepped aside is missed" % turned, turned < 2.0 and bit == 0)
+
+	var up := 0
+	var sim := _gallop()
+	_runs(sim, [{"do": "jump"}])
+	while sim.on_ground and up < 30:
+		_runs(sim)
+		up += 1
+	check.call("the wolf is off the ground at once when it is told to jump (%d ticks)" % up, up <= 6)
+	var late: Array[String] = []
+	for what: String in ["light", "dash"]:
+		for at: int in [2, 5, 10, 20]:
+			sim = _gallop()
+			_runs(sim, [{"do": "jump"}])
+			for t: int in at:
+				_runs(sim)
+			_runs(sim, [{"do": what}])
+			if (sim.action != "attack") if what == "light" else (sim.dash_t == 0):
+				late.append("%s at %d" % [what, at])
+	check.call("and does what it is told in the middle of a jump %s" % [late], late.is_empty())
+
+	var inside := 0
+	var over := 0
+	for tall: float in [0.5, 1.2, 1.8, 4.0]:
+		for before: float in [2.2, 3.0, 4.0]:
+			sim = _gallop([[0.0, -13.0, 7.0, 0.25, tall]])
+			var wall := WallTest.YARD.z - 13.0
+			var told := false
+			for t: int in 110:
+				var now := not told and sim.pos.z - wall < before
+				told = told or now
+				_runs(sim, [{"do": "jump"}] if now else [])
+				inside += 0 if sim.vale().fits(sim.pos, 0.3, 0.65) else 1
+			over += 1 if sim.pos.z < wall else 0
+	for tall: float in [0.7, 1.3, 1.8]:      # and at someone behind one
+		for off: float in [1.6, 2.5, 3.4]:
+			sim = WallTest._yard(true, [[0.0, -off, 5.0, 0.1, tall]])
+			_foe(sim, 5.5)
+			sim.step(Vector2.ZERO, [])
+			for t: int in 60:
+				sim.step(Vector2.ZERO, [{"do": "heavy"}] if t == 0 else [])
+				inside += 0 if sim.vale().fits(sim.pos, 0.3, 0.65) else 1
+	check.call("it jumps over walls of 0.5 to 1.8 m and not over one of 4 (%d of 9), never into them (%d)" % [over, inside], over == 9 and inside == 0)
 
 
 static func _unstopped(check: Callable) -> void:
