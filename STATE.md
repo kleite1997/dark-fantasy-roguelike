@@ -14,7 +14,7 @@ A hand that lets go of the pole lets go at once and passes round the ribs (`Pass
 (`Matter`); trunk that goes on after a blow, and breath, small in the man and large in the wolf (`Burden`). All checks pass in the cloud.
 Not done: independent audit (T2), Windows, sound by ear, Keanu's verdict. Open: KI-010, KI-011, KI-018.
 
-### The wolf's leap (branch `claude/project-thread-khzg0i`, 2026-12-29, on top of 758a07a)
+### The wolf's leap (branch `claude/project-thread-khzg0i`, 2026-12-29, on top of ff4510d)
 Keanu chose B, Investida Predatoria: it is the leap now (`vault.gd`, `bound.gd`), A and C kept behind `--leap=a|c`, C for a heavy art. Refined as he
 asked, and it measures what lies in its way. Not done: independent audit (T2), Windows, big prey ("maul") and the jump on two legs, which are as before.
 
