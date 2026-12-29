@@ -42,7 +42,7 @@ const WOLF: Dictionary = {
 		{"t": 31.5, "hard": true, "hip": Vector3(0.06, 0.78, 0.34), "hipr": Vector3(28, 34, 4), "chestr": Vector3(28, 12, 4), "neckr": Vector3(80, -20, 0), "look": Vector3(16, -6, 0), "jaw": 40.0, "hr": Vector3(0.08, 1.02, 1.24), "aim": Vector3(-0.42, 0.02, 0.90), "out": 0.64, "hl": Vector3(0.3, 0.91, 0.81)},
 		{"t": 38.0, "hip": Vector3(0.08, 0.76, 0.36), "hipr": Vector3(30, 38, 6), "chestr": Vector3(32, 16, 6), "hr": Vector3(0.04, 0.97, 1.47), "aim": Vector3(-0.28, -0.11, 0.95), "jaw": 12.0, "both": 1.0, "el": Vector3(0.55, -0.32, -1.11), "hl": Vector3(0.33, 0.93, 0.97), "out": 0.46},
 		{"t": 43, "aim": Vector3(-0.64, 0.03, 0.76), "hl": Vector3(0.44, 0.92, 0.82), "hr": Vector3(0.29, 0.88, 1.15), "out": 0.48},
-		{"t": 48.0, "hip": Vector3(0.06, 0.74, 0.24), "chestr": Vector3(38, 8, 4), "neckr": Vector3(88, -16, 0), "look": Vector3(24, 0, 0), "hr": Vector3(0.25, 1, 0.8), "aim": Vector3(-0.92, 0.31, 0.25), "jaw": 30.0, "both": 0.0, "hl": Vector3(0.62, 0.62, 0.74)},
+		{"t": 48.0, "hip": Vector3(0.06, 0.74, 0.24), "chestr": Vector3(38, 8, 4), "neckr": Vector3(88, -16, 0), "look": Vector3(24, 0, 0), "hr": Vector3(0.25, 0.88, 0.92), "aim": Vector3(-0.92, 0.31, 0.25), "jaw": 30.0, "both": 0.0, "hl": Vector3(0.62, 0.62, 0.74), "er": Vector3(-1.32, 0.12, -1.41)},
 		{"t": 53, "aim": Vector3(-0.25, 0.78, 0.57), "el": Vector3(0.68, -0.37, -1.4), "hl": Vector3(0.61, 0.62, 0.68), "hr": Vector3(-0.26, 0.89, 1.01), "out": 0.56},
 		{"t": 60.0, "hip": Vector3(-0.02, 0.80, 0.06), "hipr": Vector3(28, 2, 0), "chestr": Vector3(36, -10, -2), "neckr": Vector3(82, 10, 0), "look": Vector3(16, 6, 6), "hr": Vector3(-0.62, 0.84, 0.66), "aim": Vector3(-0.50, -0.24, 0.82), "hl": Vector3(0.52, 0.62, 0.56)},
 		{"t": 80.0, "all": true}]}

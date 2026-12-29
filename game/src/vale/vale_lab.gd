@@ -358,6 +358,8 @@ func _physics_process(_delta: float) -> void:
 	worked += Time.get_ticks_usec() - from
 	from = Time.get_ticks_usec()
 	sound.tell(sim.events)
+	sound.tell(view.rung)
+	view.rung.clear()
 	sound.watch()
 	worked += Time.get_ticks_usec() - from
 	heard += Time.get_ticks_usec() - from

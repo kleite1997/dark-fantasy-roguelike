@@ -9,8 +9,10 @@ const OPEN: Array[Color] = [Color(1.0, 0.92, 0.80), Color(0.72, 0.07, 0.06), Col
 const SPARKS: Array[Color] = [Color(1.0, 0.93, 0.78), Color(1.0, 0.76, 0.42)]
 const BLOOD: Array[Color] = [Color(0.22, 0.008, 0.010), Color(0.13, 0.006, 0.009), Color(0.30, 0.014, 0.014)]
 const BONE: Array[Color] = [Color(0.36, 0.32, 0.27), Color(0.24, 0.21, 0.19)]
+const PLATE: Array[Color] = [Color(0.20, 0.19, 0.20), Color(0.11, 0.105, 0.115)]
 const WOOD: Array[Color] = [Color(0.23, 0.15, 0.10), Color(0.13, 0.085, 0.06)]
 const BOARD: Array[Color] = [Color(0.42, 0.30, 0.19), Color(0.30, 0.20, 0.13), Color(0.12, 0.08, 0.06)]
+const SCRATCH: Array[Color] = [Color(0.40, 0.38, 0.37), Color(0.27, 0.255, 0.26), Color(0.10, 0.095, 0.105)]
 const EARTH: Array[Color] = [Color(0.27, 0.245, 0.23), Color(0.20, 0.18, 0.175)]
 const STONE: Array[Color] = [Color(0.19, 0.175, 0.185), Color(0.12, 0.112, 0.125)]
 const CRACK: Array[Color] = [Color(0.42, 0.10, 0.05), Color(0.05, 0.02, 0.025), Color(0.018, 0.014, 0.018)]
@@ -82,7 +84,7 @@ func wound(p: ImpactProfile, at: Vector3, vel: Vector3, out: Vector3, wild: bool
 	var on := (way + out * 0.30 + Vector3.UP * 0.12).normalized()
 	spray.throw(ImpactSpray.SPARK, roundi(p.n("sparks.many") * few), at, on, p.n("sparks.cone"), p.n("sparks.speed"), p.n("sparks.size"), p.n("sparks.life"), hot)
 	spray.throw(ImpactSpray.DROP, roundi(p.n("drops.many") * few), at, (way + out * 0.15 + Vector3.UP * 0.28).normalized(), p.n("drops.cone"), p.n("drops.speed"), p.n("drops.size"), 1.6, BLOOD, 0.08)
-	spray.throw(ImpactSpray.CHIP, roundi(p.n("chips.many") * few), at, (way + Vector3.UP * 0.5).normalized(), p.n("drops.cone") * 1.3, p.n("drops.speed") * 0.8, 0.035, 0.9, BONE, 0.10)
+	spray.throw(ImpactSpray.CHIP, roundi(p.n("chips.many") * few), at, (way + Vector3.UP * 0.5).normalized(), p.n("drops.cone") * 1.3, p.n("drops.speed") * 0.8, 0.035, 0.9, PLATE if p.on == "iron" else BONE, 0.10)
 	if first:
 		spray.throw(ImpactSpray.DUST, roundi(p.n("dust.many") * few), at, way, 0.9, p.n("dust.speed"), p.n("dust.size"), p.n("dust.life"), EARTH, 0.15)
 		_light(p, at + out * 0.35)
@@ -140,6 +142,8 @@ func ground(p: ImpactProfile, from: Vector3, dir: Vector3, ahead: float = 0.0, f
 	var at := land.on_top(from + dir * (ahead if free >= 1.0 else maxf(0.0, ahead * free - 0.35)))
 	var few := 0.4 + 0.6 * Comfort.impact
 	var on := (dir * 0.8 + Vector3.UP).normalized()
+	if at.y > land.height(at.x, at.z) + 0.08:      # laid stone and no earth: it rings, and more of it breaks than rises
+		glance(at, Vector3.UP, false, "stone", dir, 1.3)
 	var chips := roundi((p.n("chips.many") + 3) * few)
 	spray.throw(ImpactSpray.CHIP, chips, at + Vector3.UP * 0.05, on, 0.75, 5.5, 0.055, 1.2, STONE, 0.25)
 	var puffs := roundi((p.n("dust.many") + 2) * few)
@@ -191,16 +195,41 @@ func clash(p: ImpactProfile, at: Vector3, off: Vector3, blow: Vector3, feet: Vec
 	_light(p, at)
 
 
-## Iron on something it does not go into. `back`: the way out of it. It throws sparks back, and a wall gives a little dust.
-func glance(at: Vector3, back: Vector3, dusty: bool = true) -> void:
+## Iron on something it does not go into. `back`: the way out of it. `of`: what it is (Matter): stone gives sparks, chips and dust; wood
+## hardly a spark, but long splinters and a pale gouge; metal only sparks, many and fast, along the way the iron went. `vel`: that way.
+func glance(at: Vector3, back: Vector3, dusty: bool = true, of: String = "stone", vel: Vector3 = Vector3.ZERO, much: float = 1.0) -> void:
 	var hot: Array[Color] = []
 	for c: Color in SPARKS:
 		hot.append(c * (0.35 + 0.65 * Comfort.flashes))
-	spray.throw(ImpactSpray.SPARK, 14, at + back * 0.05, (back + Vector3.UP * 0.4).normalized(), 0.95, 7.5, 0.014, 0.32, hot)
-	if not dusty:
-		return
-	spray.throw(ImpactSpray.CHIP, 4, at + back * 0.05, (back + Vector3.UP * 0.6).normalized(), 0.8, 3.2, 0.035, 0.8, STONE)
-	spray.throw(ImpactSpray.DUST, 2, at + back * 0.10, back, 0.6, 0.9, 0.22, 0.5, EARTH)
+	var few := much * (0.4 + 0.6 * Comfort.impact)
+	var along := vel.slide(back).limit_length(1.0)      # it slides on along the face of it
+	var off := (back + along * 0.8 + Vector3.UP * 0.4).normalized()
+	at += back * 0.05
+	match of:
+		"wood":
+			spray.throw(ImpactSpray.SPARK, roundi(2 * few), at, off, 0.6, 4.0, 0.011, 0.18, hot)
+			spray.throw(ImpactSpray.CHIP, roundi(9 * few), at, (back * 0.8 + along + Vector3.UP * 0.5).normalized(), 0.65, 4.4, 0.052, 1.2, BOARD, 0.06)
+			spray.throw(ImpactSpray.DUST, 1, at, back, 0.6, 0.6, 0.16, 0.45, WOOD)
+			_mark(at, back, along, BOARD, 0.30, 0.020, 1.6)
+		"metal":
+			spray.throw(ImpactSpray.SPARK, roundi(20 * few), at, (off + along * 0.6).normalized(), 0.55, 10.5, 0.013, 0.40, hot)
+			_mark(at, back, along, [SPARKS[0] * 0.6, SPARKS[1] * 0.4, CRACK[1]] as Array[Color], 0.18, 0.008, 0.35)
+		_:
+			spray.throw(ImpactSpray.SPARK, roundi(14 * few), at, off, 0.75, 7.5, 0.014, 0.32, hot)
+			if not dusty:
+				return
+			spray.throw(ImpactSpray.CHIP, roundi(5 * few), at, (back + along * 0.5 + Vector3.UP * 0.6).normalized(), 0.8, 3.2, 0.035, 0.8, STONE)
+			spray.throw(ImpactSpray.DUST, roundi(3 * few), at + back * 0.05, back, 0.6, 0.9, 0.22, 0.5, EARTH)
+			_mark(at, back, along, SCRATCH, 0.34, 0.012, 1.6)
+
+
+## What the iron leaves on the face of a thing that stays where it is.
+func _mark(at: Vector3, face: Vector3, along: Vector3, tones: Array[Color], long: float, wide: float, life: float) -> void:
+	along = along.normalized() if along.length() > 0.2 else (Vector3.UP + face.cross(Vector3.UP) * 0.5).slide(face).normalized()
+	var one := ribbons.add(tones, life)
+	var beside := face.cross(along).normalized() * wide
+	for i: int in 5:
+		ribbons.lay(one, at + along * (i / 4.0 - 0.5) * long, beside, i * 0.006)
 
 
 ## A blow stopped by what he holds before him: `at` on its boards, which face `face`; `foot` where he stands, `id` who. The iron slides

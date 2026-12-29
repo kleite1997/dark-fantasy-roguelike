@@ -8,6 +8,7 @@ const SIGNS: Dictionary = {"parryable": [Color(1.0, 0.95, 0.78), 1.0, 1.0, true]
 	"grab": [Color(0.72, 0.40, 1.0), 1.5, 1.5, false], "missile": [Color(1.0, 0.55, 0.20), 0.7, 0.7, true], "area": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false], "evade": [Color(0.95, 0.24, 0.14), 0.7, 2.0, false]}
 const BONE_CUT: Array = [Color(1.0, 0.93, 0.82), Color(0.80, 0.30, 0.22), Color(0.30, 0.10, 0.10)]
 
+var rung: Array[Dictionary] = []      # what only the picture knows to have met, still to be heard
 var _glints: MultiMesh
 var hot: ShaderMaterial        # what still glows
 var _nails: MultiMesh           # FoeMind.thrown

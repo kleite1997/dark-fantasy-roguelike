@@ -17,6 +17,8 @@ static func run(host: Node, check: Callable) -> void:
 	_changes(host, check)
 	_at_night(host, check)
 	_shields_and_nails(host, check)
+	_stops_on_wood(host, check)
+	_what_it_is_made_of(host, check)
 
 
 ## What nothing lights must be told that it is night, or it is the brightest thing there.
@@ -452,4 +454,102 @@ static func _shields_and_nails(host: Node, check: Callable) -> void:
 	view.tell([{"e": "parried", "pos": from, "dir": -sim.facing, "id": far.id, "kind": "mourner", "force": 16.0, "category": "parryable"}] as Array[Dictionary])
 	check.call("who threw it from far off is not bent by the parry", not view._jerks.has(far.id))
 	view.free()
+	cam.free()
+
+
+## A blow that a shield stops: the pole does not lie behind the wood for longer than it takes to see it, leaves nothing in the air there,
+## and comes back off it. The rules of the blow are not touched, and one that meets no shield is drawn as ever.
+static func _stops_on_wood(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	for beast: bool in [false, true]:
+		var ends: Dictionary = {}
+		for held: bool in [true, false]:
+			var sim := ArtsSim.new(5)
+			sim.foes.clear()
+			sim.set_hour("night" if beast else "day")
+			sim.become(beast)
+			sim._fill()
+			sim.pos = sim.terrain.grounded(Vector3(62, 0, -42))
+			sim.prev = sim.pos
+			sim.facing = Vector3.FORWARD
+			var f := sim.spawn("lid", sim.terrain.grounded(sim.pos + Vector3(0, 0, -2.3))) as ValeSim.Dead
+			f.rise = 0
+			f.state = "hunt"
+			f.max_hp = 4000.0
+			f.hp = 4000.0
+			var home := f.pos
+			var view := ArtsView.new("reeve")
+			host.add_child(view)
+			view.setup(sim)
+			var behind := 0
+			var sprang := 0
+			var laid := 0
+			var lengths: Array = []
+			for i: int in 130:
+				f.pos = home
+				f.face = Vector2(0, 1.0 if held else -1.0)
+				f.wait = 100000
+				sim.stamina = 100.0
+				sim.step(Vector2.ZERO, [{"do": "light" if i < 80 else "heavy"}] if i in [8, 28, 48, 85] else [])
+				var told := sim.events.duplicate()
+				sim.events.clear()
+				view.tell(told)
+				view.draw(1.0 / 60.0, 1.0, cam)
+				lengths.append([sim.action, sim.action_t, sim.combo])
+				var at := f.pos + Vector3(0, 1.15, f.radius * 1.4)
+				if sim.action != "" and sim.action_t > sim.action_hit and sim.action_t < sim.action_hit + 12:
+					if view._through_any(view._iron()):
+						behind += 1
+					if view._move_tick() < sim.action_t - 2.0:
+						sprang += 1
+					if view._stroke_t == sim.t and view._behind_a_board(view.rig._trail[0][0]):
+						laid += 1
+			ends[held] = [behind, sprang, laid, lengths]
+			view.free()
+		var who := "the wolf's" if beast else "the man's"
+		check.call("%s four blows end on the wood and not behind it (%d ticks), and leave no wake there" % [who, ends[true][0]], ends[true][0] <= 6 and ends[true][2] == 0)
+		check.call("%s pole comes back off it" % who, ends[true][1] >= 24)
+		check.call("%s blows that meet no shield are drawn as ever" % who, ends[false][1] == 0)
+		check.call("%s blows last as long either way" % who, ends[true][3] == ends[false][3])
+	cam.free()
+
+
+## Wood, metal and stone are not the same thing to strike.
+static func _what_it_is_made_of(host: Node, check: Callable) -> void:
+	var cam := Camera3D.new()
+	host.add_child(cam)
+	var got := {}
+	for kind: String in ["tree", "lantern", "pillar"]:
+		var sim := ArtsSim.new(5)
+		sim.foes.clear()
+		var land := sim.terrain as ValeTerrain
+		for o: Dictionary in land.rounds:
+			var there: Vector3 = land.grounded(o["pos"] + Vector3(0, 0, 1.7))
+			if o["kind"] != kind or absf(there.y - (o["pos"] as Vector3).y) > 0.3 or not land.fits(there, 0.5, 0.3) or not land.fits(there + Vector3(1.5, 0, 1.0), 1.0, 0.3) or not land.fits(there + Vector3(-1.5, 0, 1.0), 1.0, 0.3):
+				continue
+			sim.pos = there
+			sim.prev = there
+			sim.facing = Vector3.FORWARD
+			var view := ArtsView.new("reeve")
+			host.add_child(view)
+			view.setup(sim)
+			for i: int in 24:
+				sim.step(Vector2.ZERO, [{"do": "light"}] if i == 4 else [])
+				sim.events.clear()
+				view.draw(1.0 / 60.0, 1.0, cam)
+				if not view.rung.is_empty() and not got.has(kind):
+					var bits := view.stage.spray.bits
+					got[kind] = [view.rung[0]["of"], view.rung.size(), (bits[ImpactSpray.SPARK] as Array).size(), (bits[ImpactSpray.CHIP] as Array).size(), ((view.rung[0]["pos"] as Vector3) - o["pos"]).slide(Vector3.UP).length()]
+			got[kind] = got.get(kind, []) + [view.rung.size()]
+			view.free()
+			break
+	check.call("a tree is wood, a lantern metal, a pillar stone: %s" % got, got["tree"][0] == "wood" and got["lantern"][0] == "metal" and got["pillar"][0] == "stone")
+	check.call("they are met where they stand", got.values().all(func(g: Array) -> bool: return g[4] < 0.75))
+	check.call("and once in a blow", got.values().all(func(g: Array) -> bool: return g[-1] == 1))
+	check.call("wood splinters and hardly sparks, metal only sparks", got["tree"][3] > got["tree"][2] and got["lantern"][3] == 0 and got["lantern"][2] > got["pillar"][2])
+	var flesh := ImpactProfile.of(HitImpact.LIGHT, false)
+	var iron := flesh.against(Matter.worn("warden"))
+	check.call("iron on a body throws more sparks and less blood than bone", iron.n("sparks.many") > flesh.n("sparks.many") and iron.n("drops.many") < flesh.n("drops.many") and iron.on == "iron")
+	check.call("and does not hold the world any longer", iron.whole("stop") == flesh.whole("stop"))
 	cam.free()

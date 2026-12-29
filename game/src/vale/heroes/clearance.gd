@@ -133,6 +133,20 @@ func _line(at: Moment, a: Vector3, b: Vector3, fat_a: float, fat_b: float, with_
 				_way = (pair[0] - pair[1]) / gap
 
 
+## How deep a pole from `a` to `b` and the arms that lead it are in a trunk, all of it together, in whatever space they are given.
+## `arms_`: [shoulder, hand] each.
+func pole_in(trunk: Array, a: Vector3, b: Vector3, arms_: Array = []) -> float:
+	var at := moment(trunk, [])
+	_deep = 0.0
+	_line(at, a, b, Anatomy.FAT["pole"][0], Anatomy.FAT["pole"][0], false)
+	var sum := _deep
+	for one: Array in arms_:
+		_deep = 0.0
+		_line(at, (one[0] as Vector3).lerp(one[1], 0.35), one[1], -0.045, 0.02, false)
+		sum += _deep
+	return sum
+
+
 static func _outwards(q: Vector3, rows: Array) -> Vector3:
 	var y := clampf(q.y, rows[0][0], rows[-1][0])
 	var i := 0

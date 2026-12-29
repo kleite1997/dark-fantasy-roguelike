@@ -230,7 +230,9 @@ func tell(events: Array[Dictionary]) -> void:
 			"swipe":
 				play("swipe_big" if e["kind"] in ["warden", "sexton", "bearer"] else "swipe", at)
 			"shielded":
-				play("hit_iron", at)
+				play("guard", at, 2.0)      # wood takes it
+			"rang":
+				play("guard" if e["of"] == "wood" else "hit_iron", at, 0.0 if e["of"] == "metal" else -5.0)
 			"threw":
 				play("swipe", at)
 			"noticed":

@@ -70,39 +70,43 @@ const WHIRL: Array = [
 	{"t": 20, "gap": 0.76, "hl": Vector3(0.28, 1.18, 0.32), "hr": Vector3(-0.61, 1.07, -0.2), "slip": 0.66, "way": Vector3(-0.37, -0.21, -0.9)},
 	{"t": 26, "spin": -62.0, "hip": Vector3(-0.06, 0.92, -0.16), "hipr": Vector3(16, -18, 0), "chestr": Vector3(24, -38, -6), "headr": Vector3(-8, 86, 0), "hr": Vector3(-0.62, 1.06, -0.22), "way": Vector3(-0.36, -0.20, -0.91), "slip": 0.70, "er": Vector3(-1.62, -0.21, -0.38), "gap": 0.62},
 	{"t": 29.5, "spin": -20.0, "hr": Vector3(-0.53, 1.2, 0.26), "way": Vector3(-0.86, -0.02, 0.10), "slip": 0.93, "headr": Vector3(-4, 40, 0), "gap": 0.9, "hl": Vector3(0.33, 1.17, 0.22)},
-	{"t": 32, "spin": 40.0, "hip": Vector3(0, 1.02, 0.12), "hipr": Vector3(12, 4, 0), "chestr": Vector3(12, 6, 0), "headr": Vector3(-6, 6, 0), "hr": Vector3(-0.22, 1.30, 0.56), "way": Vector3(-0.42, 0.02, 0.90), "slip": 1.0, "fl": Vector3(0.24, 0, 0.12), "fr": Vector3(-0.42, 0.12, 0.10), "gap": 0.68},
+	{"t": 32, "spin": 40.0, "hip": Vector3(0, 1.02, 0.12), "hipr": Vector3(12, 4, 0), "chestr": Vector3(12, 6, 0), "headr": Vector3(-6, 6, 0), "hr": Vector3(-0.23, 1.28, 0.58), "way": Vector3(-0.42, 0.02, 0.90), "slip": 1.0, "fl": Vector3(0.24, 0, 0.12), "fr": Vector3(-0.42, 0.12, 0.10), "gap": 0.68, "el": Vector3(0.91, 0.06, -0.52)},
 	{"t": 36, "er": Vector3(-0.89, -0.31, 0.37), "gap": 0.67, "hipr": Vector3(8, 13, -6), "hr": Vector3(-0.2, 1.31, 0.59), "slip": 0.95, "way": Vector3(-0.26, 0.05, 0.97)},
 	{"t": 40, "spin": 312.0, "hipr": Vector3(8, 15, -6), "chestr": Vector3(10, 12, 0), "headr": Vector3(-6, -10, 0), "hr": Vector3(-0.16, 1.32, 0.58), "way": Vector3(-0.10, 0.08, 1.0), "slip": 1.0, "fr": Vector3(-0.42, 0.12, 0.10), "er": Vector3(-0.89, -0.31, 0.37), "hl": Vector3(0.32, 1.19, 0.25)},
 	{"t": 45, "spin": 356.0, "hip": Vector3(0, 0.98, 0.16), "hipr": Vector3(12, 30, 0), "chestr": Vector3(14, 36, 6), "headr": Vector3(-6, -52, 0), "hr": Vector3(0.28, 1.22, 0.42), "way": Vector3(0.90, 0.10, 0.0), "slip": 0.90, "fr": Vector3(-0.42, 0, -0.10), "fl": Vector3(0.36, 0, 0.36)},
 	{"t": 52, "spin": 360.0, "hip": Vector3(0, 1.02, 0.12), "hr": Vector3(0.31, 1.29, 0.34), "way": Vector3(0.74, 0.43, -0.52), "slip": 0.60},
 	{"t": 56, "gap": 0.76, "hr": Vector3(0.19, 1.37, 0.31), "slip": 0.41, "way": Vector3(0.35, 0.5, -0.43)},
+	{"t": 60, "hr": Vector3(-0.04, 1.55, 0.39), "way": Vector3(-0.06, 0.62, -0.09)},
 	{"t": 66, "spin": 360.0, "all": true}]
 ## The weight off his belt, thrown with the left hand; then he leans back and it comes, with whoever is on it.
 const THROWN: Array = [
-	{"t": 3, "gap": 0.76, "hr": Vector3(-0.43, 1.39, 0.37), "slip": 0.17, "way": Vector3(-0.51, 0.45, 0.47)},
+	{"t": 3, "gap": 0.76, "hr": Vector3(-0.38, 1.57, 0.46), "slip": 0.17, "way": Vector3(-0.54, 0.63, -0.04)},
+	{"t": 5, "hr": Vector3(-0.41, 1.38, 0.53), "slip": 0.46, "way": Vector3(-0.22, 0.25, 0.59)},
 	{"t": 7, "hip": Vector3(-0.03, 1.14, -0.10), "hipr": Vector3(0, 26, 0), "chestr": Vector3(-6, 36, 6), "headr": Vector3(4, -56, 0), "gl": 0.0, "cl": 0.9, "hl": Vector3(0.62, 1.62, -0.36), "el": Vector3(0.9, 0.2, -0.4), "hr": Vector3(-0.40, 1.16, 0.34), "way": Vector3(-0.16, 0.10, 1.0), "slip": 0.45, "flat": Vector3(1, 0, 0)},
 	{"t": 12, "hip": Vector3(0, 1.10, 0.18), "hipr": Vector3(10, -16, 0), "chestr": Vector3(14, -28, -4), "headr": Vector3(-6, 40, 0), "gl": 0.0, "cl": 0.2, "hl": Vector3(0.16, 1.62, 0.84), "hr": Vector3(-0.50, 1.20, 0.10), "fl": Vector3(0.26, 0, 0.56)},
 	{"t": 18, "gl": 0.0, "cl": 1.0, "hl": Vector3(0.18, 1.52, 0.78), "way": Vector3(-0.10, 0.04, 1.0)},
 	{"t": 23, "hard": true, "hip": Vector3(0.02, 0.98, -0.16), "hipr": Vector3(-4, 22, 0), "chestr": Vector3(-8, 34, 6), "headr": Vector3(2, -52, 0), "gl": 0.0, "cl": 1.0, "hl": Vector3(0.62, 1.12, -0.20), "hr": Vector3(-0.28, 1.14, 0.44), "way": Vector3(0.05, 0.02, 1.0), "slip": 0.60, "er": Vector3(-1.11, -1, -0.17)},
 	{"t": 29, "gl": 0.0, "cl": 0.9, "hl": Vector3(0.60, 1.10, -0.10), "hr": Vector3(-0.24, 1.14, 0.48), "way": Vector3(0.05, 0.02, 1.0), "slip": 0.60},
 	{"t": 36, "gap": 0.76, "hr": Vector3(-0.47, 1.36, 0.2), "slip": 0.25, "way": Vector3(-0.3, 0.8, 0.5)},
+	{"t": 38, "hr": Vector3(-0.52, 1.5, 0.24), "way": Vector3(-0.61, 0.73, -0.02)},
 	{"t": 40, "all": true}]
 ## On the points, up over his head, and down on the stones in front of him.
 const LIFTED: Array = [
-	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.22), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-14, -20, 0), "hr": Vector3(-0.11, 1.18, 0.58), "way": Vector3(0.02, -0.02, 1.0), "slip": 0.42, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.62)},
+	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.22), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-14, -20, 0), "hr": Vector3(-0.05, 1.2, 0.47), "way": Vector3(0.1, 0.2, 0.97), "slip": 0.46, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.62)},
 	{"t": 8, "hip": Vector3(0, 0.88, 0.16), "chestr": Vector3(22, 10, 0), "hr": Vector3(-0.16, 1.08, 0.71), "way": Vector3(0, 0.14, 1.0), "slip": 0.26, "el": Vector3(1.09, 0.19, -0.05), "gap": 0.88, "hl": Vector3(0.28, 1.14, 0.36)},
 	{"t": 12, "el": Vector3(1.02, 0.35, 0.25), "gap": 0.76, "hr": Vector3(0.05, 1.32, 0.56), "slip": 0.42, "way": Vector3(0.31, 0.8, 0.51)},
 	{"t": 17, "hip": Vector3(0, 1.26, 0.0), "hipr": Vector3(-8, 0, 0), "chestr": Vector3(-20, 0, 0), "headr": Vector3(-14, 0, 0), "hr": Vector3(-0.14, 1.94, 0.22), "way": Vector3(0, 0.96, 0.22), "slip": 0.42, "er": Vector3(-0.8, 0.4, 0.4), "el": Vector3(0.8, 0.4, 0.4)},
-	{"t": 21, "hip": Vector3(0, 1.28, 0.04), "hr": Vector3(-0.14, 2.02, 0.26), "way": Vector3(0, 0.92, 0.34), "slip": 0.42, "hl": Vector3(0.3, 1.18, 0.27)},
+	{"t": 21, "hip": Vector3(0, 1.28, 0.04), "hr": Vector3(-0.14, 2.03, 0.28), "way": Vector3(0, 0.92, 0.34), "slip": 0.42, "hl": Vector3(0.3, 1.18, 0.27), "el": Vector3(1.19, 1.25, 0.6), "gap": 0.65},
 	{"t": 26, "hard": true, "hip": Vector3(0, 0.80, 0.30), "hipr": Vector3(30, 0, 0), "chestr": Vector3(40, 0, 0), "headr": Vector3(-38, 0, 0), "hr": Vector3(-0.1, 0.98, 0.86), "way": Vector3(0, -0.40, 0.92), "slip": 0.62, "er": Vector3(-0.87, -0.06, -0.23), "el": Vector3(0.9, -0.3, -0.3), "fl": Vector3(0.26, 0, 0.74), "gap": 0.76, "hl": Vector3(0.28, 1.11, 0.33)},
 	{"t": 30, "gap": 0.76, "hr": Vector3(-0.1, 0.95, 0.83), "slip": 0.62, "way": Vector3(0, -0.4, 0.92)},
 	{"t": 35, "hip": Vector3(0, 0.78, 0.28), "hr": Vector3(-0.12, 0.92, 0.80), "way": Vector3(0, -0.38, 0.92), "slip": 0.66, "gap": 0.86},
-	{"t": 40, "way": Vector3(-0.51, 0.06, 0.86), "slip": 0.32, "fl": Vector3(0.30, 0.07, 0.46), "hr": Vector3(-0.38, 1.17, 0.75)},
+	{"t": 40, "way": Vector3(-0.51, 0.06, 0.86), "slip": 0.32, "fl": Vector3(0.30, 0.07, 0.46), "hr": Vector3(-0.36, 1.18, 0.71)},
 	{"t": 43, "hr": Vector3(-0.25, 1.34, 0.57), "way": Vector3(-0.92, 0.3, 0.25)},
 	{"t": 48, "all": true}]
 ## Too big to lift: in, turned one way, turned the other, and out through whatever holds it.
 const TWISTED: Array = [
-	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.24), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-18, -20, 0), "hr": Vector3(-0.03, 1.25, 0.6), "way": Vector3(0.06, -0.03, 1), "slip": 0.54, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.64), "fr": Vector3(-0.34, 0, -0.46), "hl": Vector3(0.25, 1.12, 0.31), "gap": 0.49, "er": Vector3(-0.8, -0.5, -0.3)},
+	{"t": 3, "hard": true, "hip": Vector3(0, 0.98, 0.24), "hipr": Vector3(14, 10, 0), "chestr": Vector3(16, 14, 0), "headr": Vector3(-18, -20, 0), "hr": Vector3(-0.08, 1.26, 0.75), "way": Vector3(0.1, -0.11, 0.99), "slip": 0.54, "flat": Vector3(1, 0, 0), "fl": Vector3(0.26, 0, 0.64), "fr": Vector3(-0.34, 0, -0.46), "hl": Vector3(0.25, 1.12, 0.31), "gap": 0.44, "er": Vector3(-0.8, -0.5, -0.3)},
+	{"t": 5, "el": Vector3(1.08, 0.06, -0.72), "er": Vector3(-1.39, -0.17, -0.88), "hr": Vector3(-0.08, 1.19, 0.68), "way": Vector3(0.27, -0.16, 0.95)},
 	{"t": 8, "hard": true, "hip": Vector3(0.05, 0.92, 0.30), "chestr": Vector3(20, 24, 14), "hr": Vector3(-0.14, 1.09, 0.54), "way": Vector3(-0.04, 0.14, 0.99), "flat": Vector3(0.1, 1, 0), "slip": 0.73, "gap": 0.66, "hl": Vector3(0.26, 1.06, 0.36)},
 	{"t": 13, "chestr": Vector3(12, -4, -4), "hr": Vector3(-0.15, 1.28, 0.46), "slip": 0.3, "gap": 0.54},
 	{"t": 17, "hard": true, "hip": Vector3(-0.05, 0.90, 0.32), "chestr": Vector3(24, -16, -14), "hr": Vector3(-0.19, 1.19, 0.64), "way": Vector3(0.1, 0.3, 0.95), "flat": Vector3(-1, -0.2, 0), "slip": 0.72, "gap": 0.33, "er": Vector3(-0.8, -0.5, -0.2), "el": Vector3(0.64, -0.31, -0.29)},
@@ -131,6 +135,10 @@ const END: float = 1.24       # and to the other end
 
 var _pointed: Dictionary = {}   # side -> [along the arm, where its elbow points], in his own space
 var _way: String = Args.get_value("way", "hunter")
+const STRAIGHT: Array[String] = ["guard_piercer"]      # moves his hands go into by the straight way: measured, each by itself
+const QUIET: Array[String] = ["die_out", "die_in"]      # moves that are no effort
+var burden: Burden = Burden.new()
+var _at: float = 0.0                       # tick of the move
 var _wrist: Vector3                         # of the arm that is being solved, and its shoulder
 var _joint: Vector3
 var _poses: Array = []                      # where he is and where he will be in a moment (Clearance.LOOKS), and in each
@@ -173,6 +181,7 @@ var _load: Vector2                          # what he carries, behind his own mo
 func _measure() -> void:
 	super()
 	clear = Clearance.new(Anatomy.MAN)
+	passage.inside = _pole_in
 	tone = {"iron": Color(0.330, 0.302, 0.304), "dark": Color(0.246, 0.224, 0.228), "worn": Color(0.415, 0.376, 0.362), "hide": UMBER, "skin": Color(0.170, 0.152, 0.162), "light": Color(1.0, 0.5, 0.12, 0.0),
 		"glove": Color(0.215, 0.192, 0.202), "blunt": 0.8, "tip": Color(0.205, 0.182, 0.192), "claw": Color(0.215, 0.192, 0.202), "nail": Color(0.205, 0.182, 0.192)}
 	legs = Vector2(0.60, 0.505)
@@ -310,6 +319,7 @@ func _let_swing(p: Dictionary, s: float, k: float, run: float, _swing: float, _l
 
 ## `slip`: how far the pole has run out through his hands, in metres. Far out, the fork reaches and drags; the end is all he holds.
 func tick(move: String, t: float, speed: float, floor_y: float) -> void:
+	_at = t
 	var turned := 0.0
 	if moves.has(move):
 		turned = float((moves[move] as Keyed).at(t).get("spin", 0.0))
@@ -319,7 +329,28 @@ func tick(move: String, t: float, speed: float, floor_y: float) -> void:
 		turned = _spun
 	if absf(turned) > 0.1:
 		global_basis = global_basis * Basis(Vector3.UP, deg_to_rad(turned))
+	if not _last.is_empty() and float(_last["gl"]) > 0.5:      # what lets go of the pole leaves from there, not from where the pose had it
+		_last["hl"] = (_last["hr"] as Vector3) - (_last["way"] as Vector3).normalized() * _gap_of(_last)
+	if not passage.busy() or t <= 1.0 or _doing != (move if moves.has(move) else _doing):      # with a wall beside him the way round his ribs is through the stone, or back into them
+		passage.trunk = ribs if (room == null or room.presses() <= 0.0) and not STRAIGHT.has(move) else Callable()
 	super(move, t, speed, floor_y)
+
+
+## Where his ribs are in a pose, in his own space.
+static func ribs(p: Dictionary) -> Transform3D:
+	return Transform3D(_turn(p["hipr"]), p["hip"]) * Transform3D(_turn(p["chestr"]), Vector3(0, 0.09, 0))
+
+
+## How deep his pole and the arms that lead it are in his trunk and head in a pose, in his own space.
+func _pole_in(p: Dictionary) -> float:
+	if float(p["gr"]) < 0.5:
+		return 0.0
+	var breast := ribs(p)
+	var way := (p["way"] as Vector3).normalized()
+	var at: Vector3 = p["hr"]
+	return clear.pole_in([["chest", breast, Anatomy.MAN_CHEST], ["hips", Transform3D(_turn(p["hipr"]), p["hip"]), Anatomy.HIPS], ["head", breast * Transform3D(_turn(p["headr"]), neck), Anatomy.MAN_HEAD]],
+			at + way * (FORK + float(p["slip"]) - 0.10), at - way * (END - float(p["slip"])),
+			[[breast * (shoulders * Vector3(-1, 1, 1)), at], [breast * shoulders, (p["hl"] as Vector3).lerp(at - way * _gap_of(p), clampf(p["gl"], 0.0, 1.0))]])
 
 
 ## Where the feet go says little about the shins above them when his hips are still on their way round. So they are looked at as they are
@@ -379,9 +410,24 @@ func wounds(move: String, t: float) -> bool:
 	return move == "drive" and (WerewolfSim.RIP as Array).any(func(at: int) -> bool: return t >= at - 3 and t <= at + 1)
 
 
+## From which tick on the iron has done what it came for. An ultimate comes back for more until it is over.
+func _done(move: String) -> float:
+	return INF if UltimatePoses.STROKES.has(StringName(move)) else (SWEEPS[move] as Vector2).y if SWEEPS.has(move) else float((ArtPoses.STROKES[StringName(move)] as Vector2i).y) if ArtPoses.STROKES.has(StringName(move)) else INF
+
+
+## What the blow has left in him, before his feet are put on the ground.
+func _settle(p: Dictionary) -> void:
+	var plays := moves.has(_doing)
+	burden.lay_on(p, plays and not QUIET.has(_doing), (not plays or _at > _done(_doing)), 0.0 if plays or dashing > 0.0 else 1.0 - 0.6 * _gone, [["headr", 0.9]])
+	for hand: String in ["hr", "hl"]:
+		p[hand] += Vector3(0, burden.shrug * 0.7, 0)
+	super(p)
+
+
 func _dodge(p: Dictionary, k: float) -> void:
 	super(p, k)
-	p["gl"] = 0.0                              # the passage lets it go, from wherever it was
+	p["gl"] = 0.0
+	p["hl"] = (p["hl"] as Vector3).lerp(Vector3(0.52, 0.74, 0.34), sin(minf(1.0, k * 1.5) * PI * 0.5) * (1.0 - smoothstep(0.65, 1.0, k)))      # out beside him: he bends down between his arms, not onto them
 	p["slip"] = lerpf(p["slip"], 0.55, sin(k * PI))
 
 
@@ -390,6 +436,7 @@ func _reach(s: float, to: Vector3, on: Transform3D, k: float, pole: Vector3, lif
 	var rest := shoulders
 	if clear != null and clear.on:
 		_wrist = to.lerp(on.origin, k)
+		shoulders += burden.girdle(side, chest.affine_inverse() * _wrist) * Vector3(s, 1, 1)
 		shoulders += clear.gives(side, s, chest, shoulders * Vector3(s, 1, 1), _wrist, arms.x + arms.y) * Vector3(s, 1, 1) * (1.0 - clampf(lift, 0.0, 1.0))   # a move that lifts it has said where it is
 		_joint = chest * (shoulders * Vector3(s, 1, 1) + Vector3(s * 0.03, 0.10, -0.08) * lift)
 	var grip := super(s, to, on, k, pole, lift)
@@ -466,6 +513,7 @@ func _keep_clear(p: Dictionary, move: String, t: float) -> void:
 		var q := _soon(p, move, t, Clearance.LOOKS[n])
 		if q.is_empty():
 			break
+		q["chestr"] += burden.over
 		_poses.append(q)
 		moments.append(_moment(q, Clearance.LIKE[n]))
 	clear.begin(here, moments, sweeping(move, t + 3.0) or sweeping(move, t) or wounds(move, t), move, room.presses() if room != null else 0.0)
