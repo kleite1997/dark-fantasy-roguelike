@@ -20,3 +20,16 @@ queue; the lid must be a heavy object and not a plate without mass; the mourner 
 - Both are easier to answer than before; nobody has more life or damage. The bot's numbers are not a person's.
 - Their meaning in the story is open: the Narrative Bible is not in the repository.
 - Replays recorded before this no longer play the same in the Vale.
+
+## Corrections after the independent audit (same day, 92c4e9b and 62075b7)
+Report: `audits/m1/2026-12-29-weight-and-candles-code-qa.md`. What this record first claimed and the code did not do:
+- **The opening** only counted while he drank. It now counts after a heavy blow or an art too. Bot fights show no clear rise in
+  difficulty (48 fights, no deaths; short and noisy).
+- **"Never two within 14 ticks"** holds between blows at arm's length. A nail can still land with one: 1 of 77 in the audit.
+- **"A place not in stone"** is a preference: 3.9 % of the sampled places did not fit a body.
+- **Night** (b5c72b1): the first try (3fbecca) made the dead harder to see. Now a stronger cold edge, and a warm one before a blow:
+  outline parted from the background 82.7 to 86.9 %, picture light 26.6 to 26.7. He himself is unchanged.
+- **Walls** (`FoePath`): with stone between, they walk round to the door instead of along the wall. Costs at most about 1.2 ms in the
+  tick that first sees an area, 0.16 ms later (cloud machine, script side).
+- **Still open** from the audit: a nail that missed holds others back for a while; a second mourner gets no place of her own; the
+  worst tick with ten foes is about 1.9 ms, above the 1 ms the profiling skill asks for.

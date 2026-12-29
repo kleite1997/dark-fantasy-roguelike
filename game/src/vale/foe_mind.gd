@@ -17,11 +17,13 @@ var ways: FoeWays                    # the lid and the candles
 var phrase: int = 0                  # blows left in this rush of theirs
 var lull: int = 0                    # ticks until the next rush: they shift about and threaten, and he breathes
 var _near: int = 0                   # how many are at him, not counting who throws
+var path: FoePath
 var _opened: int = 0                 # ticks until another opening of his is worth anything
 
 
 ## He rested, woke or came back: nothing of the last fight is left.
 func forget() -> void:
+	path.forget()
 	breath = 0
 	throwing = 0
 	thrown.clear()
@@ -39,6 +41,7 @@ func _init(p_spec: Dictionary) -> void:
 	spec = p_spec
 	circle = FoeCircle.new(p_spec)
 	ways = FoeWays.new(p_spec)
+	path = FoePath.new()
 
 
 func of(f: ValeSim.Dead) -> Dictionary:
@@ -75,6 +78,8 @@ func tick(sim: ValeSim) -> void:
 		_scare(sim, sim.pos, float(spec["change"]["r"]), int(spec["change"]["ticks"]), null)
 		ways.changed(sim, near)
 	_turned = sim.turn_t > 0
+	if near.any(func(f: ValeSim.Dead) -> bool: return f.shut):
+		path.tick(sim)
 	var open := _is_open(sim)
 	if open and not _busy:
 		_opening(near, sim)

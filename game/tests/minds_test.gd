@@ -16,6 +16,8 @@ static func run(check: Callable) -> void:
 	_openings(check)
 	_rushes(check)
 	_steps_away(check)
+	_way_round(check)
+	_crack(check)
 	_same(check)
 	_found(check)
 	for kind: String in ArtsSim.new(5).rules["foes"]:
@@ -439,3 +441,54 @@ static func _steps_away(check: Callable) -> void:
 					sum += sim._flat(d.pos, sim.pos)
 		got.append(sum / maxf(1.0, all))
 	check.call("minds: who has struck gets away from him (%.2f m after 40 ticks, %.2f without)" % got, got[0] > got[1] + 0.4)
+
+
+## He stands inside the chapel, they outside its long wall. They have to find the door, not shuffle along the stone.
+static func _way_round(check: Callable) -> void:
+	var reached := {}
+	for with: bool in [true, false]:
+		var sim := ArtsSim.new(3)
+		sim.foes.clear()
+		sim.pos = sim.terrain.grounded(Vector3(-4.4, 0, -4.6))
+		sim.prev = sim.pos
+		for at: Vector3 in [Vector3(-8.2, 0, -2.0), Vector3(-8.2, 0, -0.8), Vector3(-8.2, 0, 0.4)]:
+			var f := sim.spawn("husk", sim.terrain.grounded(at)) as ValeSim.Dead
+			f.rise = 0
+			f.state = "hunt"
+			f.home = sim.pos
+		if not with:
+			sim.minds.path = NoWay.new()
+		var hit := 9999
+		for t: int in 1500:
+			sim.hp = sim.max_hp
+			sim.step(Vector2.ZERO, [])
+			if hit == 9999 and not sim.damage_taken.is_empty():   # a blow that landed, not one swung at the stone
+				hit = t
+			sim.events.clear()
+		reached[with] = hit
+	check.call("minds: they find the door when he stands behind a wall (%d ticks; without it %d)" % [reached[true], reached[false]], reached[true] < 900 and reached[false] == 9999)
+
+
+## Off a block and into the crack behind it, which is narrower than he is; or in it from the start, as in an old save. He must
+## end where he can walk out.
+static func _crack(check: Callable) -> void:
+	for at: Vector3 in [Vector3(-5.441769, 1.341668, -5.929541), Vector3(-5.499, 0.0, -5.999)]:
+		var sim := ArtsSim.new(3)
+		sim.foes.clear()
+		sim.become(true)
+		sim.pos = at
+		sim.prev = at
+		sim.on_ground = false
+		for t: int in 60:
+			sim.step(Vector2(0, 1) if t < 20 else Vector2.ZERO, [])
+		var from := sim.pos
+		var far := 0.0
+		for t: int in 160:
+			sim.step(Vector2.RIGHT.rotated(int(t / 40.0) * PI / 2.0), [])
+			far = maxf(far, sim._flat(from, sim.pos))
+		check.call("minds: a crack narrower than he is does not keep him (%s, then %.1f m)" % [from.snappedf(0.01), far], sim.vale().fits(from, 0.36, 0.6) and far > 0.5)
+
+
+class NoWay extends FoePath:
+	func toward(_p: Vector3) -> Vector2:
+		return Vector2.ZERO

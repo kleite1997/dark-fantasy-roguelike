@@ -527,21 +527,33 @@ var _sound: Vector3 = Vector3.INF   # the last place he stood free
 
 ## A step down can bring the side of something within reach that was underfoot a moment ago.
 func _step_clear() -> void:
-	if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
+	var body := float(rules["player"]["radius"]) - 0.03   # as wide as he walks: a crack that took him in and did not let him go again swallowed him for good
+	if not vale().fits(pos, body, float(rules["player"]["step_up"])):
 		pos = vale().push_out(pos, float(rules["player"]["radius"]), float(rules["player"]["step_up"]), false)
-		if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5:   # fallen into a crack too narrow for him: he stays on its lip
+		if not vale().fits(pos, body, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5 and absf(terrain.floor_at(_sound, _sound.y, 0.1) - _sound.y) < 0.12:   # fallen into a crack too narrow for him: he stays on its lip, if there is ground on it
 			pos = _sound
 			vel.y = 0.0
 			on_ground = true
 			return
-		if not vale().fits(pos, 0.3, float(rules["player"]["step_up"])):
-			return
+		if not vale().fits(pos, body, float(rules["player"]["step_up"])):
+			pos = _nearest_free(pos, body)
 	_sound = pos
 
 
 ## Metres that end of him is higher than his middle now.
 func _tips(_end: float) -> float:
 	return 0.0
+
+
+## Somewhere close by where he fits, for when he is in stone and nobody knows how he came there: an old save, for one.
+func _nearest_free(p: Vector3, body: float) -> Vector3:
+	for ring: int in range(1, 13):
+		for i: int in 16:
+			var at := p + Vector3(ring * 0.25, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)
+			at.y = terrain.floor_at(at, p.y, float(rules["player"]["step_up"]))
+			if absf(at.y - p.y) < 1.5 and vale().fits(at, body, float(rules["player"]["step_up"])):
+				return at
+	return p
 
 
 ## His ends out of the walls, taking the rest of him along. His middle has the last word.
@@ -915,7 +927,10 @@ func _think(f: Dead, turns: int) -> Vector2:
 					f.side = -f.side
 				f.shut = shut
 				f.before = f.pos
-			if f.shut and dist < 14.0:   # a wall between them: along it, not at it
+			if f.shut and dist < 14.0:   # a wall between them: round it if there is a way, or else along it
+				var round_it := minds.path.toward(f.pos) if minds != null else Vector2.ZERO
+				if round_it != Vector2.ZERO:
+					return round_it * f.speed
 				return dir.rotated(1.25 * f.side) * f.speed
 			var may := f.wait <= 0 and (f == boss or (turns < int(fight["attackers"]) if minds == null else minds.may(self, f, turns)))
 			if may:
