@@ -45,9 +45,10 @@ var _leaves: float = INF       # the tick of the change at which the camera goes
 var _front: float = 0.0        # the side it chose to stand on: kept to the end
 var _room: float = 0.0         # and how far off
 var _after: Array[Callable] = []   # what is said once the change is over
-var _rounds: String = ""    # ValeBench: who comes again when they are down
+var _rounds: String = "?"   # ValeBench: who comes again when they are down
 var ruled: int = 0          # ValeBench: microseconds the rules have taken
 var worked: int = 0         # and all of this node's work: rules, camera, bodies, effects, sound
+var heard: int = 0         # of it, starting sounds
 var told: Array[String] = []   # and what has happened since it last looked
 var _start: Vector3            # where this world began
 var _keeps: bool = true   # write the world to disk
@@ -189,11 +190,13 @@ func _open(from_save: bool) -> void:
 		hud.note("Two Wardens must fall before the bell gate opens" if not sim.gate_open() else "The bell gate can be opened", "Go where you like")
 
 
-## One of the cases ValeBench measures: he is whole, the hour is set, and whoever falls is replaced. With `route` he starts
+## One of the cases ValeBench measures: a new world each time, so that the same fight can be had twice, with effects and
+## without. He is whole, the hour is set, and whoever falls is replaced. With `route` he starts
 ## where a new world does and takes the roads to those places.
 func bench_case(hour: String, who: String, route: PackedStringArray) -> void:
+	if _rounds != "?":
+		_open(false)
 	_rounds = who
-	bot = ValeBot.new()
 	if not route.is_empty():
 		bot.route.assign(route)
 		sim.pos = _start
@@ -326,7 +329,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if Args.has("bench"):
 		sim.hp = 100.0
-		_refill()
+		if _rounds != "?":
+			_refill()
 	for i: int in _rush:
 		sim._pass_time()
 	var from := Time.get_ticks_usec()
@@ -336,9 +340,14 @@ func _physics_process(_delta: float) -> void:
 	_late = []
 	if Args.has("wall-log"):
 		walls.watch(sim)
+	from = Time.get_ticks_usec()
 	_hold = view.tell(sim.events)
+	worked += Time.get_ticks_usec() - from
+	from = Time.get_ticks_usec()
 	sound.tell(sim.events)
 	sound.watch()
+	worked += Time.get_ticks_usec() - from
+	heard += Time.get_ticks_usec() - from
 	for e: Dictionary in sim.events:
 		_say(e)
 		if Args.has("bench"):

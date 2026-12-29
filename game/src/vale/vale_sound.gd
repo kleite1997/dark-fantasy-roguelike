@@ -71,9 +71,18 @@ func _ready() -> void:
 		add_child(p)
 		p.play()
 		_layers[layer] = p
+	if Args.get_value("warm") != "no":
+		_fetch()
 	_ear = AudioListener3D.new()
 	add_child(_ear)
 	_ear.make_current()
+
+
+## Every sound is read from the disk while the place loads: read when it was first heard, it held the game up in mid-fight.
+func _fetch() -> void:
+	for file: String in ResourceLoader.list_directory(PATH.get_base_dir()):
+		if file.ends_with(".ogg"):
+			_streams[file.get_basename()] = load(PATH % file.get_basename())
 
 
 func _speaker(near: float, far: float) -> AudioStreamPlayer3D:

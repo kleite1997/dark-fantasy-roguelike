@@ -127,6 +127,7 @@ func _next() -> void:
 	var one: Array = _cases[_case]
 	lab.call("bench_case", one[1], one[2], (one[5] as String).split(",") if one[2] == "" else PackedStringArray())
 	(lab.get("view") as BenchView).quiet = not one[3]
+	_last = 0
 
 
 func _physics_process(_delta: float) -> void:
@@ -184,7 +185,7 @@ func _counters(view: BenchView) -> Dictionary:
 	for p: int in PIPES:
 		pipes += int(Performance.get_monitor(p))
 	return {"pipes": pipes, "later": int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION)), "video": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
-		"scripts": int(lab.get("worked")), "rules": int(lab.get("ruled")), "him": view.him, "dead": view.dead, "effects": view.effects(), "nodes": _nodes}
+		"scripts": int(lab.get("worked")), "rules": int(lab.get("ruled")), "him": view.him, "dead": view.dead, "effects": view.effects(), "sound": int(lab.get("heard")), "nodes": _nodes}
 
 
 func _stop(ms: float, is_: Dictionary, gpu: float, cpu: float) -> void:
@@ -192,7 +193,7 @@ func _stop(ms: float, is_: Dictionary, gpu: float, cpu: float) -> void:
 		"told": " ".join(lab.get("told") as Array), "where": (lab.get("sim") as ValeSim).here_name}
 	for k: String in is_:
 		s[k] = float(is_[k]) - float(_was[k])
-	for k: String in ["scripts", "rules", "him", "dead", "effects"]:
+	for k: String in ["scripts", "rules", "him", "dead", "effects", "sound"]:
 		s[k] = maxf(0.0, s[k] / 1000.0)
 	_stops.append(s)
 
@@ -204,7 +205,7 @@ static func cause(s: Dictionary) -> String:
 	var half: float = 0.5 * s["ms"]
 	if s["scripts"] > half:
 		var most := "rules"
-		for k: String in ["him", "dead", "effects"]:
+		for k: String in ["him", "dead", "effects", "sound"]:
 			if s[k] > s[most]:
 				most = k
 		return "the game's own scripts" + (", mostly " + most if s[most] > 0.5 * s["scripts"] else "")
@@ -277,10 +278,10 @@ func _write() -> void:
 		path = "user://bench.txt"
 		_put(path, _out)
 	_put(path.get_basename() + ".csv", _csv)
-	var stops: Array[String] = ["case,second,loading,ms,usual ms,cause,pipelines,prepared in the background,scripts ms,rules ms,him ms,dead ms,effects ms,hand over ms,GPU ms,video MB more,new nodes,place,what had just happened"]
+	var stops: Array[String] = ["case,second,loading,ms,usual ms,cause,pipelines,prepared in the background,scripts ms,rules ms,him ms,dead ms,effects ms,sound ms,hand over ms,GPU ms,video MB more,new nodes,place,what had just happened"]
 	for s: Dictionary in _stops:
-		stops.append("\"%d %s\",%.2f,%s,%.2f,%.2f,\"%s\",%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.1f,%d,\"%s\",\"%s\"" % [s["case"] + 1, _cases[s["case"]][0], s["at"], "yes" if s["loading"] else "no", s["ms"], s["usual"], cause(s),
-			s["pipes"], s["later"], s["scripts"], s["rules"], s["him"], s["dead"], s["effects"], s["cpu"], s["gpu"], s["video"], s["nodes"], s["where"], s["told"]])
+		stops.append("\"%d %s\",%.2f,%s,%.2f,%.2f,\"%s\",%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.1f,%d,\"%s\",\"%s\"" % [s["case"] + 1, _cases[s["case"]][0], s["at"], "yes" if s["loading"] else "no", s["ms"], s["usual"], cause(s),
+			s["pipes"], s["later"], s["scripts"], s["rules"], s["him"], s["dead"], s["effects"], s["sound"], s["cpu"], s["gpu"], s["video"], s["nodes"], s["where"], s["told"]])
 	_put(path.get_basename() + ".stops.csv", stops)
 	var each: Array[String] = ["case,frame,ms"]
 	for c: int in _all.size():

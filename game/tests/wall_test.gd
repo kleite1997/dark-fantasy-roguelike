@@ -143,6 +143,26 @@ static func _pulls(check: Callable) -> void:
 	for t: int in 60:
 		sim.step(Vector2.ZERO, [{"do": "heavy"}] if t == 1 else [])
 	check.call("the wolf leaps no wall it cannot clear", sim.vale().fits(sim.pos, 0.3, 0.65))
+	var bitten: Array[bool] = []
+	for tall: float in [0.7, 1.3]:      # it goes at them, not over them: a low wall it clears, one to its chest it does not
+		sim = _yard(true, [[0.0, -2.5, 5.0, 0.1, tall]])
+		f = ReeveTest._foe(sim, 5.0)
+		sim.step(Vector2.ZERO, [])
+		bitten.append("leapt" in ReeveTest._wait(sim, 31, [{"do": "heavy"}]))
+	check.call("the low leap clears a wall of 0.7 m and is stopped by one of 1.3", bitten[0] and not bitten[1])
+	sim = _yard(true, [])
+	f = ReeveTest._foe(sim, 0.9)
+	var left := sim.pos
+	sim.prey = f
+	sim._from = left
+	sim.action = "leap"
+	var back := (f.pos - left).normalized().dot(f.pos - (f.pos - left).normalized() * (f.radius + sim._short()) - left)
+	check.call("and leaping at someone who stands close it does not land behind where it left", back > -0.01)
+	var turning := Turning.new()
+	turning.turn(500.0, 0.0, Vector3.ZERO)
+	turning.turn(501.0, 1.2, Vector3.ZERO)
+	turning.turn(3.0, -1.0, Vector3.ZERO)
+	check.call("a body put on again, whose clock begins anew, keeps no turn from the last time", turning.eyes == 0.0 and turning.chest == 0.0 and turning.hips == 0.0)
 
 
 static func _climbs(check: Callable) -> void:

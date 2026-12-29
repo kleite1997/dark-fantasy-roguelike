@@ -11,6 +11,7 @@ $results = Join-Path $here "resultados"
 $homes = Join-Path $here "pastas_de_teste"
 try { New-Item -ItemType Directory -Force $results, $homes -ErrorAction Stop | Out-Null }
 catch { Write-Host "Nao consigo escrever nesta pasta. Extrai o zip para outra (por exemplo, Documentos) e tenta outra vez."; Read-Host "Enter para fechar"; exit 1 }
+if (-not (Test-Path (Join-Path $here "VAELORN.exe"))) { Write-Host "Falta o VAELORN.exe ao lado deste ficheiro. Extrai o zip inteiro."; Read-Host "Enter para fechar"; exit 1 }
 $smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue).Source
 $cores = [Environment]::ProcessorCount
 $asked = $Parte -eq ""
@@ -36,6 +37,7 @@ function Measure-Game([string]$Name, [string]$UserFolder, [string[]]$Options, [s
     $env:APPDATA = $folder      # only for the game started on the next line
     try { $game = Start-Process (Join-Path $here "VAELORN.exe") -ArgumentList (@("--resolution", $Size, "--", "--size=$Size", "--bench=`"$out`"") + $Options) -PassThru }
     finally { $env:APPDATA = $mine }
+    if (-not $game) { Write-Host "O Windows nao deixou abrir o jogo."; exit 1 }
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $cpuWas = 0.0; $was = 0.0
     while (-not $game.HasExited) {
@@ -59,7 +61,7 @@ function Measure-Game([string]$Name, [string]$UserFolder, [string[]]$Options, [s
 
 # What was prepared by an earlier run of this resolution must be there before the fights are measured.
 function Measure-Fights([string]$Name, [string]$Size, [string[]]$Options) {
-    $folder = "quente_$Name"
+    $folder = "quente_${Name}_" + (Get-Item (Join-Path $here "VAELORN.exe")).LastWriteTime.ToString("yyyyMMdd_HHmmss", $c)   # another build prepares its own
     if (-not (Test-Path (Join-Path $homes $folder))) { Measure-Game "${stamp}_${Name}_aquecimento" $folder ($Options + @("--bench-part=fights", "--bench-seconds=2")) $Size }
     Measure-Game "${stamp}_$Name" $folder ($Options + @("--bench-part=fights", "--bench-seconds=60")) $Size
 }

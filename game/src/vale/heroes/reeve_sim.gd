@@ -147,9 +147,9 @@ func _length() -> Array[Vector2]:
 	return ON_FOURS
 
 
-## Flat out it is longer than it is standing: its jaws are there, not its hips.
+## Flat out it is longer than it is standing: its jaws are there, not its hips. Never so far that it would land behind where it left.
 func _short() -> float:
-	return 0.95 if action == "leap" else super()
+	return clampf(_flat(_from, prey.pos) - prey.radius, 0.0, 0.95) if action == "leap" else super()
 
 
 ## It goes at them, not over them.

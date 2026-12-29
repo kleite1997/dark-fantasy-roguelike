@@ -14,3 +14,4 @@ Open problems that are not fixed yet, most severe first. Remove an entry when it
 | KI-012 | low | anatomy | Elbows tremble more in chained blows with the solver: man 33 turns back on himself against 16 | same | 2026-12-28 | bodies |
 | KI-013 | medium | combat | Hits are counted with more than 15 cm of air between iron and body (man heavy 24 of 57, Headsman's Reap 17 of 43) | `blow_audit.tscn` | 2026-12-28 | skill tree thread |
 | KI-014 | low | ground | On a 38 degree slope a foot that is lifted in a blow passes up to 15 cm through the ground | `ground_audit.tscn -- --on="steep ramp"` | 2026-12-28 | bodies |
+| KI-015 | low | combat | The wolf's low leap (0.42 m) is stopped by walls of about 0.9 m and more that the old one (1.25 m) cleared. Follows from the approved leap; on the real map 9 of 1200 leaps against 2 | `leap_audit.gd` | 2026-12-29 | Vale thread |

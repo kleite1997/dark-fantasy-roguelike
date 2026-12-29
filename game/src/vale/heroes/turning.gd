@@ -48,7 +48,7 @@ var _at: float = -9.0
 
 ## How far each part is behind, this tick. `clock` counts ticks; `yaw` is how the rules have him face, `vel` how he goes.
 func turn(clock: float, yaw: float, vel: Vector3) -> void:
-	if clock - _at > 1.5 or is_nan(_root):      # he comes out of a blow: all of him faces the same way
+	if absf(clock - _at) > 1.5 or is_nan(_root):      # he comes out of a blow, or has just been given this body, whose clock begins anew: all of him faces the same way
 		_root = yaw
 		eyes = 0.0
 		_goes = 0.0
