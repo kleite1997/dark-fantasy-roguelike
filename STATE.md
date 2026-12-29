@@ -120,7 +120,7 @@ arts playable but not judged by him.** Architecture and rules: ADR 0015. Code `g
 Man: Headsman's Reap (three grades), Guard Piercer, Iron Verdict. Wolf: Abyssal Fury (three blows), Beast's Charge, Earthbreaker.
 **Rework, 2026-12-28 (Keanu's quality brief, phases 1 and 2):** all six redrawn: planted feet, held grips, distinct silhouettes, the wolf fights as an animal.
 How and why: skill `combat-bodies`; measure with `game/tests/pose_audit.tscn`. His review of phases 1 to 5 comes before combos, the parry, the tree and ultimates.
-Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `--hour=night` for the wolf). A normal game cannot learn them yet.
+Play: `godot --path game res://scenes/vale.tscn -- --arts=all` (keys 1, 2, 3; `--hour=night` for the wolf). Since 2026-12-29 a normal game learns them at a bell (ADR 0019).
 Film: `res://scenes/arts_show.tscn -- --reel=/abs/reel.json --alone --near` (format in `arts_show.gd`). Tests: `--only=arts`; walls: `body_audit.gd`.
 Next: his verdict on the six, then phase 3 (combos). The old tree stays until the new screen exists (phase 5).
 
@@ -130,6 +130,13 @@ Corrections: bodies give way beside walls (`src/vale/heroes/body_room.gd`, suite
 from two planted feet and breaks posture (88 damage, 120 posture, provisional), Earthbreaker no longer lights the night. How: skill `combat-bodies`.
 Checked, with the feet on terrain merged in: 604 tests, `yard_audit` 4400 runs, `body_audit --every=3` 6204 runs, no fault; audit with answers in `audits/m1/2026-12-28-walls-and-fixes-code-qa.md`. Known: beside a wall the wolf can still show up to 0.3 m of a paw or jaw in stone for some ticks; a wolf that runs against a wall holds one foot up (gait).
 Next: anatomy (other thread), then counters, combos (ADR 0017 to write), tree, new skills, three ultimates, interface.
+
+**2026-12-29, skills, ultimates and the new tree** (ADR 0018, 0019). Damage follows the iron; 4 more Hunter, 4 Wolf and 6 Curse skills; three
+ultimates (`src/vale/arts/ultimate_poses.gd`, rules in `data/vale/arts/`); the three paths on one page (`art_page.gd`, `tree_page.json`, marks in
+`art_signs.gd`, moving picture in `art_mirror.gd`) in the place of the old tree. Try: `res://scenes/vale.tscn -- --page=last_sin --embers=500`,
+`--tree=hunter|wolf|curse`, `--arts=all --charged`. Tests: `--only=ultimate,page,curse,wild,called,arts`; bots: `tests/vale_balance.gd -- --who=arts|reeve`.
+Not judged by him yet: the 14 newer skills, the ultimates, the page. Not heard by anyone: their sounds. Never run: ramps and stairs with the
+new skills, transition audit over them, frame rate on his PC. Costs and numbers are by hand.
 
 ## Open decisions (need Keanu)
 - "Perfect defence" in his combo list: use the perfect dodge he has, or add a parry.

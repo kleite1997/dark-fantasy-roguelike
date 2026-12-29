@@ -1,7 +1,7 @@
 extends Node3D
 ## The Vale: a small open region to test exploration and blows thrown by hand (Keanu, 2026-12-26). Next to the Horde Lab,
 ## which stays as it was. godot --path game res://scenes/vale.tscn
-##   -- --fresh             ignores the saved world          -- --tree=reaper|toller|debtor   the whole branch, not saved
+##   -- --fresh             ignores the saved world          -- --tree=hunter|wolf|curse   the whole path, not saved; --embers=500 --page=iron_verdict   the page at a bell
 ##   -- --bot               plays itself, saves nothing      -- --route=chapel,graves,keep    where the bot goes
 ##   -- --from=90           skips ahead (seconds, bot plays) -- --at=orchard                  starts at that place, saves nothing
 ##   -- --hour=night        day, dusk, last_light, night or dawn
@@ -70,6 +70,7 @@ func _ready() -> void:
 	layer.add_child(hud)
 	hud.visible = not Args.has("clean")
 	hud.node_wanted.connect(func(id: String) -> void: Replay.push_command({"do": "buy", "id": id}))
+	hud.art_wanted.connect(func(c: Dictionary) -> void: Replay.push_command(c))
 	hud.refund_wanted.connect(func() -> void: Replay.push_command({"do": "refund"}))
 	hud.leave_wanted.connect(func() -> void: Replay.push_command({"do": "leave"}))
 	hud.wait_wanted.connect(func() -> void: Replay.push_command({"do": "wait"}))
@@ -85,7 +86,7 @@ func _ready() -> void:
 	walls.visible = Args.has("colliders")
 	walls.fight = Args.get_value("colliders") == "fight"
 	hud.sound = sound
-	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "yard", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts", "mask"].any(func(a: String) -> bool: return Args.has(a))
+	_keeps = Replay.mode == Replay.Mode.LIVE and not ["bot", "bench", "yard", "stand", "crowd", "at", "tree", "do", "before", "life", "capture-frames", "arts", "mask", "embers", "page"].any(func(a: String) -> bool: return Args.has(a))
 	_open(_keeps and not Args.has("fresh"))
 	if Args.has("bench"):
 		var bench := ValeBench.new()
@@ -102,13 +103,7 @@ func _match_pixels() -> void:
 func _open(from_save: bool) -> void:
 	if view != null:
 		view.queue_free()
-	var owned: Array[String] = []
-	if Args.has("tree"):
-		for b: Dictionary in HordeTree.new(ValeSim.TREE).data["branches"]:
-			if b["id"] == Args.get_value("tree"):
-				for n: Dictionary in b["nodes"]:
-					owned.append(n["id"])
-	sim = YardSim.new(SEED) if Args.has("yard") else ArtsSim.new(int(Args.get_value("seed", str(SEED))), owned)
+	sim = YardSim.new(SEED) if Args.has("yard") else ArtsSim.new(int(Args.get_value("seed", str(SEED))))
 	if from_save and FileAccess.file_exists(SAVE):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if d is Dictionary:
@@ -121,6 +116,11 @@ func _open(from_save: bool) -> void:
 				kit.grant(one.id)
 		for id: String in named:
 			kit.grant(StringName(id))
+	if Args.has("tree") and sim is ArtsSim:
+		for one: Art in ArtBook.open().learnt(ValeBot.PATHS.find(Args.get_value("tree"))):
+			(sim as ArtsSim).kit.grant(one.id)
+	if Args.has("embers"):   # to try the page at a bell
+		sim.tree.embers = int(Args.get_value("embers"))
 	if Args.has("at"):
 		var p := sim.vale().place(Args.get_value("at"))
 		var away := (-(p["at"] as Vector2)).normalized() if (p["at"] as Vector2).length() > 1.0 else Vector2(0, 1)
@@ -158,7 +158,7 @@ func _open(from_save: bool) -> void:
 	_start = sim.pos
 	if Args.has("bot") or Args.has("bench"):
 		bot = ValeBot.new()
-		bot.branch = ValeBot.NODES.get(Args.get_value("tree", "reaper"), 0)
+		bot.branch = maxi(0, ValeBot.PATHS.find(Args.get_value("tree", "hunter")))
 		if Args.has("route"):
 			bot.route.assign(Args.get_value("route").split(","))
 		bot.careless = Args.has("careless")
@@ -181,6 +181,12 @@ func _open(from_save: bool) -> void:
 	if Args.has("at"):
 		hud._help_t = 0.0
 	hud.screen = "play"
+	if Args.has("page"):   # --page=iron_verdict: the bell's page, open at that art
+		sim.phase = "rest"
+		hud.screen = "rest"
+		hud.page = ArtPage.new(hud)
+		hud.page.chosen = StringName(Args.get_value("page", "headsmans_reap"))
+		hud.page._by_keys = true
 	_hold = 0
 	_late = []
 	_yaw = sim.yaw

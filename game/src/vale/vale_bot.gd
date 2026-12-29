@@ -3,7 +3,7 @@ extends RefCounted
 ## Walks and fights in the Vale through the same commands a player sends: for balance runs, replays and videos.
 ## Follows the roads, visits the places in `route`, fights what notices it, dodges late enough to be fair.
 
-const NODES: Dictionary = {"reaper": 0, "toller": 1, "debtor": 2}
+const PATHS: Array[String] = ["hunter", "wolf", "curse"]
 
 var route: Array[String] = ["chapel", "orchard", "tower", "gate"]
 var branch: int = 0
@@ -26,6 +26,12 @@ func face(yaw: float) -> void:
 
 
 func think(sim: ValeSim) -> Dictionary:
+	if sim.phase == "rest" and sim is ArtsSim:   # first what is on the path it was given, then whatever it can pay
+		var kit := (sim as ArtsSim).kit
+		for one: Art in kit.book.learnt(branch) + kit.book.learnt():
+			if kit.blocked(one.id, sim.tree.embers) == "":
+				return {"stick": Vector2.ZERO, "cmds": [{"do": "learn", "id": one.id}]}
+		return {"stick": Vector2.ZERO, "cmds": [{"do": "leave"}]}
 	if sim.phase == "rest":
 		for n: Dictionary in sim.tree.data["branches"][branch]["nodes"]:
 			if sim.tree.blocked(n["id"]) == "":
@@ -58,6 +64,8 @@ func think(sim: ValeSim) -> Dictionary:
 			cmds.append({"do": "ultimate"})
 		elif sim.stamina < 18.0 or sim.heal_t > 0:
 			want = -d.normalized() * 0.7 + d.normalized().cross(Vector3.UP) * 0.7
+		elif _art(sim as ArtsSim, dist) > 0:
+			cmds.append({"do": "art%d" % _art(sim as ArtsSim, dist)})
 		elif _third(sim as PiercedSim, dist):
 			cmds.append({"do": "third"})
 		elif dist > 2.0:
@@ -91,6 +99,16 @@ func think(sim: ValeSim) -> Dictionary:
 	var a := deg_to_rad(_yaw)
 	var stick := Vector2(want.dot(Vector3(cos(a), 0, -sin(a))), want.dot(Vector3(-sin(a), 0, -cos(a))))
 	return {"stick": Vector2(snappedf(stick.x, 0.001), snappedf(stick.y, 0.001)), "cmds": cmds}
+
+
+## The button of an art that is sharp and would reach, or 0. Never two breaths in a row: it still has to be able to dodge.
+func _art(sim: ArtsSim, dist: float) -> int:
+	if sim == null or sim.action != "" or sim.stamina < 45.0 or dist > 2.2:
+		return 0
+	for i: int in ArtKit.SLOTS:
+		if sim.kit.at(sim.beast, i) != null and sim.why_not(sim.kit.at(sim.beast, i)) == "":
+			return i + 1
+	return 0
 
 
 ## His own button: by day once the Hound is wide awake, or the chain if that is what he has, by night through more than one of them.

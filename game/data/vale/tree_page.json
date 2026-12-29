@@ -1,0 +1,33 @@
+{
+	"about": "Where each art stands on the page (x, y in a picture 1280 by 720), and which poses show it. What needs what, and what it costs, is in the arts themselves.",
+	"paths": [
+		{"name": "THE HUNTER", "text": "distance and judgement", "at": [170, 592]},
+		{"name": "THE WOLF", "text": "weight and hunger", "at": [752, 592]},
+		{"name": "THE CURSE", "text": "what is between them", "at": [455, 520]}
+	],
+	"arts": {
+		"predators_step": {"at": [70, 498], "shows": [["predators_step", "man"]]},
+		"guard_piercer": {"at": [170, 498], "shows": [["guard_piercer", "man"]]},
+		"headsmans_reap": {"at": [270, 498], "shows": [["headsmans_reap", "man"], ["headsmans_return", "man"], ["headsmans_sentence", "man"]]},
+		"judgement": {"at": [70, 396], "shows": [["judgement", "man"]]},
+		"iron_verdict": {"at": [170, 396], "shows": [["iron_verdict", "man"]]},
+		"dance_of_blades": {"at": [270, 396], "shows": [["dance_of_blades", "man"], ["dance_left", "man"], ["dance_right", "man"], ["dance_end", "man"]]},
+		"silent_execution": {"at": [70, 294], "shows": [["silent_execution", "man"]]},
+		"hunters_requiem": {"at": [170, 166], "shows": [["hunters_requiem", "man"]]},
+		"offensive_metamorphosis": {"at": [455, 424], "shows": [["offensive_metamorphosis", "man"]]},
+		"echo_of_the_beast": {"at": [362, 330], "shows": [["echo_claw", "man"]]},
+		"flesh_memory": {"at": [455, 330], "shows": [["offensive_metamorphosis", "man"]]},
+		"human_vestige": {"at": [548, 330], "shows": [["human_vestige", "wolf"]]},
+		"last_fragment": {"at": [362, 236], "shows": [["taken_back_wolf", "man"]]},
+		"convergence": {"at": [502, 236], "shows": [["metamorphosis_man", "wolf"]]},
+		"last_sin": {"at": [455, 142], "shows": [["last_sin", "man"]]},
+		"abyssal_fury": {"at": [752, 498], "shows": [["abyssal_fury", "wolf"], ["abyssal_rise", "wolf"], ["abyssal_fall", "wolf"]]},
+		"beast_charge": {"at": [650, 396], "shows": [["beast_crouch", "wolf"], ["beast_strike", "wolf"]]},
+		"earthbreaker": {"at": [752, 396], "shows": [["earthbreaker", "wolf"]]},
+		"predators_rend": {"at": [850, 396], "shows": [["predators_rend", "wolf"], ["rend_bite", "wolf"]]},
+		"wild_hunt": {"at": [650, 294], "shows": [["hunt_rake", "wolf"]]},
+		"bonebreaker": {"at": [790, 294], "shows": [["bonebreaker", "wolf"]]},
+		"carnivores_instinct": {"at": [884, 294], "shows": [["predators_rend", "wolf"], ["abyssal_fury", "wolf"]]},
+		"soul_devourer": {"at": [734, 166], "shows": [["soul_devourer", "wolf"]]}
+	}
+}

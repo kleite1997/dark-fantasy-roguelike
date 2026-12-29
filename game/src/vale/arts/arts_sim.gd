@@ -121,7 +121,9 @@ func _command(c: Dictionary) -> void:
 		"learn":
 			if phase == "rest":
 				tree.embers -= kit.learn(StringName(str(c.get("id", ""))), tree.embers)
-		"unlearn":
+		"buy":
+			pass   # there is nothing left to buy in the old tree: the three paths are in its place
+		"unlearn", "refund":
 			if phase == "rest":
 				tree.embers += kit.unlearn()
 				blunt.clear()
@@ -820,6 +822,9 @@ func keep() -> Dictionary:
 ## A world saved before there were arts opens as it was, with none learnt.
 func recall(d: Dictionary) -> void:
 	super(d)
+	if not tree.owned.is_empty():   # what he had paid for in the old tree is his again, to spend on the three paths
+		tree.refund()
+		_rebuild()
 	kit.recall(d["arts"] if d.get("arts") is Dictionary else {})
 
 

@@ -97,7 +97,7 @@ func open(p_sim: ValeSim, hearth: Array[Vector3]) -> void:
 	sim = p_sim
 	_hearth = hearth
 	_windups.clear()
-	_owned = sim.tree.owned.size()
+	_owned = _learnt()
 	_step_at = sim.pos
 	_hot = 0.0
 	_hush = 0
@@ -165,9 +165,9 @@ func _free(from: Array) -> Node:
 ## Once per tick of the world: things that have no event of their own.
 func watch() -> void:
 	_hush = maxi(0, _hush - 1)
-	if sim.tree.owned.size() > _owned:
+	if _learnt() > _owned:
 		play("bought")
-	_owned = sim.tree.owned.size()
+	_owned = _learnt()
 	var seen := {}
 	for o: HordeSim.Foe in sim.foes:
 		var f := o as ValeSim.Dead
@@ -270,9 +270,9 @@ func tell(events: Array[Dictionary]) -> void:
 				play("guard", at, clampf(float(e["force"]) * 0.12 - 3.0, -2.0, 4.0))
 			"instinct":
 				if e["on"]:
-					play("howl", at, -9.0)
+					play("wake_cur", at, -5.0)
 			"other_body":
-				play("howl" if e["beast"] else "parry", at, -7.0)
+				play("wake_cur" if e["beast"] else "parry", at, -5.0)
 			"in_time":
 				play("glint", at, -8.0)
 			"parried":
@@ -331,6 +331,15 @@ func tell(events: Array[Dictionary]) -> void:
 				_hush = 0
 				play("slam", null, 4.0)
 				play("rite_last", null, 3.0 * float(e["k"]))
+
+
+## How much he has bought or learnt.
+func _learnt() -> int:
+	var out := sim.tree.owned.size()
+	if sim is ArtsSim:
+		for g: int in (sim as ArtsSim).kit.known.values():
+			out += g
+	return out
 
 
 ## Every drawn frame: where the ears are, which fires are near, and which music is on top.

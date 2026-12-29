@@ -4,7 +4,7 @@ extends KnightsView
 ## it from the art (Art, ArtBlow); there is nothing here about any one of them.
 
 ## How dark it gets round him in an ultimate. The Devourer's is the darkest, and even there who is about to strike is seen.
-const DARK: Dictionary = {&"hunters_requiem": 0.30, &"soul_devourer": 0.62, &"last_sin": 0.42}
+const DARK: Dictionary = {&"hunters_requiem": 0.24, &"soul_devourer": 0.38, &"last_sin": 0.32}
 const NEARER: float = 0.86         # the camera's distance in one: closer, never led away from the player
 const RAISES: float = 0.2          # of the way, a tick, that the shaft comes up; it is there before a parry can be over
 
