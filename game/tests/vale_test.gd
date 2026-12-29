@@ -4,6 +4,13 @@ extends RefCounted
 
 
 static func run(check: Callable) -> void:
+	var stuck: Array[String] = []
+	for seed_: int in range(1, 13):
+		var world := ArtsSim.new(seed_)
+		for f: HordeSim.Foe in world.foes:
+			if not world.vale().fits(f.pos, f.radius * 0.8, 0.75):
+				stuck.append("%d %s" % [seed_, f.kind])
+	check.call("vale: none of the dead stands in stone when the world begins %s" % [stuck], stuck.is_empty())
 	_land(check)
 	_steel(check)
 	_death(check)
