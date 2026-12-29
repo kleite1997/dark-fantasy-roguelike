@@ -1,0 +1,26 @@
+{
+  "start_embers": 0,
+  "branches": [
+    {"id": "reaper", "name": "THE REAPER", "text": "The fork and the claws", "color": "#ff6d5e", "nodes": [
+      {"id": "long_haft", "name": "Long Haft", "text": "Reach +15%", "cost": 20, "stats": {"scythe_area": 0.15}},
+      {"id": "honed_edge", "name": "Honed Edge", "text": "Damage of your blows +20%", "cost": 30, "stats": {"scythe_damage": 0.2}},
+      {"id": "third_swing", "name": "Third Swing", "text": "The third light blow in a row cuts all around you, 60% harder", "cost": 45, "flag": true},
+      {"id": "executioner", "name": "Executioner", "text": "+40% damage to anything below 35% life", "cost": 60, "flag": true},
+      {"id": "nine_cuts", "name": "Final Cut", "text": "LAST RITE: the seventh cut hits twice as hard and executes the weak", "cost": 110, "flag": true, "capstone": true}
+    ]},
+    {"id": "toller", "name": "THE TOLLER", "text": "The bells", "color": "#ffc24d", "nodes": [
+      {"id": "deep_lungs", "name": "Deep Lungs", "text": "+25 stamina", "cost": 20, "stats": {"stamina": 25}},
+      {"id": "heavy_bronze", "name": "Heavy Bronze", "text": "Your blows break stances 30% faster", "cost": 30, "stats": {"poise": 0.3}},
+      {"id": "answered_bell", "name": "Answered Bell", "text": "A perfect dodge rings out, wounding and shaking everything near you", "cost": 45, "flag": true},
+      {"id": "deep_chime", "name": "Deep Chime", "text": "The ultimate charges 30% faster", "cost": 60, "stats": {"ult_charge": 0.3}},
+      {"id": "endless_toll", "name": "Endless Toll", "text": "LAST RITE: the bells answer three more times, further out each time", "cost": 110, "flag": true, "capstone": true}
+    ]},
+    {"id": "debtor", "name": "THE DEBTOR", "text": "The pact", "color": "#5fd3b8", "nodes": [
+      {"id": "thick_blood", "name": "Thick Blood", "text": "Maximum life +25", "cost": 20, "stats": {"max_hp": 25}},
+      {"id": "blood_price", "name": "Blood Price", "text": "All damage +18%, but you take 10% more", "cost": 30, "stats": {"damage": 0.18, "frail": 0.1}},
+      {"id": "bitter_cup", "name": "Bitter Cup", "text": "+1 phial of ash", "cost": 45, "stats": {"flask": 1}},
+      {"id": "last_breath", "name": "Last Breath", "text": "Once between rests, a killing blow leaves you at 1 life and untouchable for 2 seconds", "cost": 60, "flag": true},
+      {"id": "the_pact", "name": "The Pact", "text": "LAST RITE becomes the DARK FORM: far stronger, but it drinks your life while it lasts", "cost": 110, "flag": true, "capstone": true}
+    ]}
+  ]
+}

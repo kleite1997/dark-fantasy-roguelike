@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="Art" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 11
+last = 21
+from_deg = 100.0
+to_deg = -100.0
+reach = 3.8
+damage = 36.0
+poise = 40.0
+push = 7.0
+points_only = true
+weight = 2
+mark = 1
+angles = PackedFloat32Array(100, 60, 38, 15, -2, -21, -46, -63, -74, -86, -100)
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 4
+last = 15
+metres = 0.85
+gap = 0.9
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"headsmans_sentence"
+by = 0
+when = 2
+many = 2
+first = 24
+last = 42
+grade = 3
+
+[sub_resource type="Resource" id="link_2"]
+script = ExtResource("link")
+to = &"iron_verdict"
+by = 1
+when = 1
+first = 30
+last = 48
+grade = 1
+
+[resource]
+script = ExtResource("art")
+id = &"headsmans_return"
+name = "Headsman's Return"
+part_of = &"headsmans_reap"
+path = 0
+form = 0
+pose = &"headsmans_return"
+gathers = true
+length = 56
+tracks = 8
+feint = 4
+dodges = 30
+frees = 38
+stamina = 16.0
+voice = &""
+bites = &"swing_heavy"
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2")])

@@ -1,0 +1,93 @@
+class_name Art
+extends Resource
+## What an art is, apart from how it is carried out (ArtRunner), learnt (ArtKit), moved (ArtPoses) and shown (ArtsView).
+## One file each in data/vale/arts. Adding one is adding a file and, if it has a body of its own, a pose.
+
+enum Path { HUNTER, WOLF, CURSE }
+enum Form { MAN, BEAST, EITHER }
+
+@export var id: StringName
+@export var name: String
+@export_multiline var text: String
+@export var path: Path = Path.HUNTER
+@export var form: Form = Form.MAN
+@export var part_of: StringName                   ## a further stage of another art: never learnt or worn by itself
+
+@export_group("Learning")
+@export var needs: Array[StringName] = []         ## arts that must be known first
+@export var grades: PackedStringArray             ## what each grade lets him do; as many as there are grades
+@export var costs: PackedInt32Array               ## embers for each
+@export var passive: bool = false
+@export var crest: bool = false                   ## a specialisation: only one of these on each path
+
+@export_group("Using it")
+@export var stamina: float = 16.0
+@export var whet: int = 3                         ## blows of his own that must land before it can be used again
+@export var tires: int = 600                      ## or so many ticks
+@export var on_ground: bool = true
+@export var ends_hunt: bool = false
+
+@export_group("Ticks, 60 a second")
+@export var length: int = 60
+@export var tracks: int = 8                       ## until then he still turns towards who he is after
+@export var gathers: bool = false                 ## turns towards the middle of all he can reach, and not to one
+@export var feint: int = 6                        ## until then a dodge breaks it off
+@export var dodges: int = 40                      ## and again from here
+@export var frees: int = 48                       ## from here any other blow may follow
+@export var firm: Vector2i = Vector2i(-1, -1)     ## between these, blows weaker than `bears` do not break it off
+@export var bears: float = 0.0
+@export var firm_grade: int = 1                   ## the grade from which it holds
+
+@export_group("Parts")
+@export var pose: StringName                      ## in ArtPoses; empty: he goes as he goes
+@export var four: bool = false                    ## the wolf is down on its hands
+@export var steps: Array[ArtStep] = []
+@export var blows: Array[ArtBlow] = []
+@export var links: Array[ArtLink] = []
+@export var voice: StringName                     ## what is heard when it begins, in ValeSound
+@export var bites: StringName = &"swing"          ## and when the iron goes
+
+
+func fits(beast: bool) -> bool:
+	return form == Form.EITHER or (form == Form.BEAST) == beast
+
+
+func most() -> int:
+	return grades.size()
+
+
+## What is wrong with it as data, each in a few words. Empty is right.
+func faults(book: ArtBook) -> Array[String]:
+	var out: Array[String] = []
+	if id == &"" or name == "":
+		out.append("no name")
+	if part_of == &"" and (grades.is_empty() or costs.size() != grades.size()):
+		out.append("grades and costs do not match")
+	if part_of == &"" and text == "":
+		out.append("no description")
+	if part_of != &"" and book.art(part_of) == null:
+		out.append("part of nothing")
+	for n: StringName in needs:
+		if book.art(n) == null:
+			out.append("needs %s, which does not exist" % n)
+	if passive:
+		return out
+	if frees > length or dodges > length or feint > dodges:
+		out.append("windows outside it")
+	for b: ArtBlow in blows:
+		if b.last < b.first or b.last >= length:
+			out.append("a blow outside it")
+		if b.first < 5:
+			out.append("a blow nobody can see coming")
+		if not b.angles.is_empty() and b.angles.size() != b.last - b.first + 1:
+			out.append("angles do not match the ticks")
+	for s: ArtStep in steps:
+		if s.last < s.first or s.last >= length:
+			out.append("a step outside it")
+	for l: ArtLink in links:
+		var next := book.art(l.to)
+		if next == null:
+			out.append("leads to %s, which does not exist" % l.to)
+		elif l.enters >= next.length or not next.blows.is_empty() and l.enters >= next.blows[0].first:
+			out.append("enters %s after its blow" % l.to)
+	return out

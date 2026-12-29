@@ -35,11 +35,20 @@ def main() -> int:
     a = ap.parse_args()
     ok = True
 
+    # A new class file is unknown until the project is imported, and the tests would then wait for ever.
+    out, _ = run([a.godot, "--headless", "--path", GAME, "--import"])
+    if "Parse Error" in out:
+        print("import: " + next(l for l in out.splitlines() if "Parse Error" in l))
+        return 1
+
     for suite in ["res://tests/run_tests.tscn", "res://tests/audit_m1_combat.tscn"]:
         out, code = run([a.godot, "--headless", "--path", GAME, suite])
-        last = out.strip().splitlines()[-1] if out.strip() else out
+        # Godot may complain about what it still holds as it closes, after the result: the result is the last line that counts.
+        last = next((x for x in reversed(out.splitlines()) if " passed, " in x), "no result")
         print(f"{suite}: {last}")
-        ok &= code == 0 and " 0 failed" in last
+        if "SCRIPT ERROR" in out:
+            print("  a script error stopped something in it")
+        ok &= code == 0 and " 0 failed" in last and "SCRIPT ERROR" not in out
 
     hashes = []
     for _ in range(2):
@@ -62,6 +71,26 @@ def main() -> int:
         same = lab_hashes[0] != "" and lab_hashes[0] == lab_hashes[1] and not errors
         print(f"lab variant {m} replay determinism: {'OK' if same else 'FAILED'} {lab_hashes[0]}{' (script errors)' if errors else ''}")
         ok &= same
+
+    # Horde Lab: a recorded bot night, played back twice.
+    horde = []
+    for _ in range(2):
+        out, code = run([a.godot, "--headless", "--path", GAME, "res://scenes/horde_lab.tscn", "--fixed-fps", "60", "--",
+                         "--replay=res://tests/fixtures/horde.replay.json", "--quit-at=2400"])
+        horde.append("" if "SCRIPT ERROR" in out or code != 0 else state_hash(out))
+    same = horde[0] != "" and horde[0] == horde[1]
+    print(f"horde lab replay determinism: {'OK' if same else 'FAILED'} {horde[0]}")
+    ok &= same
+
+    # The Vale: a bot that dies at the chapel and goes back for what it dropped, played back twice.
+    vale = []
+    for _ in range(2):
+        out, code = run([a.godot, "--headless", "--path", GAME, "res://scenes/vale.tscn", "--fixed-fps", "60", "--",
+                         "--replay=res://tests/fixtures/vale.replay.json", "--quit-at=4200"])
+        vale.append("" if "SCRIPT ERROR" in out or code != 0 else state_hash(out))
+    same = vale[0] != "" and vale[0] == vale[1]
+    print(f"vale replay determinism: {'OK' if same else 'FAILED'} {vale[0]}")
+    ok &= same
 
     if a.render:
         dirs = [tempfile.mkdtemp(), tempfile.mkdtemp()]

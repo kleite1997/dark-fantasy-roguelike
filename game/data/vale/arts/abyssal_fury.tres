@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="Art" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 0
+first = 16
+last = 21
+from_deg = -90.0
+to_deg = 85.0
+reach = 3.7
+damage = 40.0
+poise = 28.0
+push = 5.0
+weight = 2
+mark = 1
+angles = PackedFloat32Array(-90, -52, -10, 14, 39, 85)
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 13
+last = 20
+metres = 1.4
+gap = 0.9
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"abyssal_rise"
+by = 0
+when = 0
+first = 22
+last = 40
+
+[resource]
+script = ExtResource("art")
+id = &"abyssal_fury"
+name = "Abyssal Fury"
+text = "Three blows, each thrown from where the last one left the iron. It does not stop to aim, and it does not look away."
+path = 1
+form = 1
+pose = &"abyssal_fury"
+length = 52
+tracks = 12
+feint = 8
+dodges = 30
+frees = 38
+stamina = 14.0
+whet = 3
+voice = &""
+bites = &"swing_heavy"
+grades = PackedStringArray("Side, up, down: press again as each one ends.")
+costs = PackedInt32Array(40)
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])
+links = Array[ExtResource("link")]([SubResource("link_1")])

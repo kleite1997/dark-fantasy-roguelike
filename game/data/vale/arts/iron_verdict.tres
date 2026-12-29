@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Art" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 35
+last = 36
+reach = 3.5
+half_width = 0.75
+damage = 88.0
+poise = 120.0
+push = 7.0
+points_only = true
+to_broken = 1.5
+broken_grade = 2
+weight = 3
+mark = 2
+tilt = 1.45
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 23
+last = 34
+metres = 0.8
+gap = 1.0
+
+[resource]
+script = ExtResource("art")
+id = &"iron_verdict"
+name = "Iron Verdict"
+text = "The pole goes up over his head and stays there longer than anyone should wait. Then it is read out, once."
+path = 0
+form = 0
+pose = &"iron_verdict"
+length = 84
+tracks = 28
+feint = 14
+dodges = 58
+frees = 66
+stamina = 30.0
+whet = 4
+firm = Vector2i(22, 40)
+bears = 18.0
+voice = &""
+bites = &"swing_heavy"
+needs = Array[StringName]([&"guard_piercer"])
+grades = PackedStringArray("One blow, straight down, that breaks a stance sooner than the body. Small blows no longer stop him once the iron is on its way.", "Who is already broken takes half as much again.")
+costs = PackedInt32Array(45, 60)
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1")])

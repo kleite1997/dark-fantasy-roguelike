@@ -1,0 +1,27 @@
+{
+  "start_embers": 4,
+  "earn": {"per_minute": 1, "kills_per_ember": 120, "warden": 1, "sexton": 5},
+  "branches": [
+    {"id": "reaper", "name": "THE REAPER", "text": "The scythe", "color": "#ff6d5e", "nodes": [
+      {"id": "long_haft", "name": "Long Haft", "text": "Scythe reach +15%", "cost": 1, "stats": {"scythe_area": 0.15}},
+      {"id": "honed_edge", "name": "Honed Edge", "text": "Scythe damage +25%", "cost": 1, "stats": {"scythe_damage": 0.25}},
+      {"id": "third_swing", "name": "Third Swing", "text": "Every third swing is a heavy blow all around you, for 2.5x damage", "cost": 2, "flag": true},
+      {"id": "executioner", "name": "Executioner", "text": "+40% damage to anything below 35% life", "cost": 2, "flag": true},
+      {"id": "nine_cuts", "name": "Final Cut", "text": "LAST RITE: the seventh cut hits twice as hard and executes the weak", "cost": 4, "flag": true, "capstone": true}
+    ]},
+    {"id": "toller", "name": "THE TOLLER", "text": "The bells", "color": "#ffc24d", "nodes": [
+      {"id": "bronze", "name": "Resonant Bronze", "text": "Area of every attack +10%", "cost": 1, "stats": {"area": 0.1}},
+      {"id": "quick_tongue", "name": "Quick Tongue", "text": "Attack speed +8%", "cost": 1, "stats": {"haste": 0.08}},
+      {"id": "answered_bell", "name": "Answered Bell", "text": "Begin every night with Toll", "cost": 2, "flag": true},
+      {"id": "deep_chime", "name": "Deep Chime", "text": "The ultimate charges 30% faster", "cost": 2, "stats": {"ult_charge": 0.3}},
+      {"id": "endless_toll", "name": "Endless Toll", "text": "LAST RITE: the bells answer three more times, further out each time", "cost": 4, "flag": true, "capstone": true}
+    ]},
+    {"id": "debtor", "name": "THE DEBTOR", "text": "The pact", "color": "#5fd3b8", "nodes": [
+      {"id": "thick_blood", "name": "Thick Blood", "text": "Maximum life +20", "cost": 1, "stats": {"max_hp": 20}},
+      {"id": "blood_price", "name": "Blood Price", "text": "All damage +18%, but you take 10% more", "cost": 1, "stats": {"damage": 0.18, "frail": 0.1}},
+      {"id": "red_harvest", "name": "Red Harvest", "text": "Every 12th kill gives back 2 life", "cost": 2, "flag": true},
+      {"id": "last_breath", "name": "Last Breath", "text": "Once a night, a killing blow leaves you at 1 life and untouchable for 2 seconds", "cost": 2, "flag": true},
+      {"id": "the_pact", "name": "The Pact", "text": "LAST RITE becomes the DARK FORM: far stronger, but it drinks your life while it lasts", "cost": 4, "flag": true, "capstone": true}
+    ]}
+  ]
+}

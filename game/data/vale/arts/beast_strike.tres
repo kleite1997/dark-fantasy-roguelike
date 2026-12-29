@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="Art" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+[ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
+[ext_resource type="Script" path="res://src/vale/arts/art_step.gd" id="step"]
+[ext_resource type="Script" path="res://src/vale/arts/art_link.gd" id="link"]
+
+[sub_resource type="Resource" id="blow_1"]
+script = ExtResource("blow")
+shape = 1
+first = 10
+last = 11
+reach = 2.4
+half_width = 0.95
+damage = 74.0
+poise = 58.0
+push = 10.0
+lift = 4.0
+weight = 3
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("step")
+first = 1
+last = 10
+metres = 1.9
+gap = 0.8
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("step")
+first = 11
+last = 24
+metres = 0.9
+gap = 0.8
+ease_out = true
+
+[sub_resource type="Resource" id="link_1"]
+script = ExtResource("link")
+to = &"earthbreaker"
+by = 1
+when = 1
+first = 24
+last = 42
+
+[sub_resource type="Resource" id="link_2"]
+script = ExtResource("link")
+to = &"abyssal_fury"
+by = 1
+when = 1
+first = 20
+last = 42
+
+[resource]
+script = ExtResource("art")
+id = &"beast_strike"
+name = "Beast's Charge, the blow"
+part_of = &"beast_charge"
+path = 1
+form = 1
+pose = &"beast_strike"
+length = 48
+tracks = 5
+feint = 0
+dodges = 28
+frees = 34
+stamina = 0.0
+voice = &""
+bites = &"swing_heavy"
+blows = Array[ExtResource("blow")]([SubResource("blow_1")])
+steps = Array[ExtResource("step")]([SubResource("step_1"), SubResource("step_2")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2")])

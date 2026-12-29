@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Art" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
+
+[resource]
+script = ExtResource("art")
+id = &"beast_halt"
+name = "Beast's Charge, stone"
+part_of = &"beast_charge"
+path = 1
+form = 1
+pose = &"beast_halt"
+length = 36
+tracks = 0
+feint = 0
+dodges = 16
+frees = 24
+stamina = 0.0
+voice = &""
+bites = &""

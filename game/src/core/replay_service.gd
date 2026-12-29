@@ -49,6 +49,15 @@ func push_command(cmd: Dictionary) -> void:
 		_pending_cmds.append(cmd)
 
 
+## A bot plays through the same door as a player: its input for this frame, recorded like any other.
+func inject(input: Dictionary) -> void:
+	if mode == Mode.PLAY:
+		return
+	current = input
+	if mode == Mode.RECORD and not _is_empty(current):
+		_frames[str(frame)] = current
+
+
 func move_vector() -> Vector2:
 	var m: Array = current.get("move", [0.0, 0.0])
 	return Vector2(m[0], m[1])
