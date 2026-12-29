@@ -61,7 +61,8 @@ No agent approves its own work at T2 or T3. Threads do the creating; subagents a
 - Tests (headless): `godot --headless --path game res://tests/run_tests.tscn` (while fixing: `-- --only=arts,guard`)
 - After adding a class file: `godot --headless --path game --import`, or the tests hang
 - Before a joint version: `python tools/check_poc.py --godot <path-to-godot> [--render]` (suites and replays), then the audits that can fail:
-  `yard_audit`, `body_audit`, `regress_audit` (commands at the top of each file in `game/tests/`). The rest only print: read them
+  `yard_audit`, `body_audit`, `regress_audit` (commands at the top of each file in `game/tests/`). `ground_audit` always ends red on known faults: compare its
+  rows. The rest only print: read them
 - Rules of this file that a script can check: `python tools/check_workflow.py`
 
 ## Code

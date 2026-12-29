@@ -17,7 +17,7 @@ What "good" means here, so that acceptance criteria need not be invented each ti
 | Feel, look, sound | **Keanu says so.** No measurement replaces this | film, build |
 
 Most tools named `*_audit` only print. Those that fail by themselves: `yard_audit`, `body_audit`, `regress_audit`. `ground_audit` fails too, but
-always, on slopes and stairs already known to be hard, so compare its rows with the version before instead of its exit code.
+always: 33 of 102 rows on 2026-12-29, nearly all on slopes and stairs, one on flat ground (the man's light blow). So compare its rows with the version before instead of its exit code.
 
 Rules for proving it:
 - Never hide a fault with cloth, light, effects or the camera.

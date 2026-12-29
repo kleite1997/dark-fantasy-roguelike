@@ -10,7 +10,7 @@ Compiled 2026-12-29 from project memory, which holds the links to his messages. 
 | --- | --- | --- | --- |
 | Looks of the man and the Wolf, from his two model sheets | 12-27 | `8848345` | eye |
 | Transformation, its camera timing included | 12-27 | `8848345` | eye |
-| Walks (the man's is walk C), idles, gallop, steady head | 12-27 | `2f27f05` | eye; suite `skeleton` holds only joints, stretch and slipping feet |
+| Walks (the man's is walk C), idles, gallop, steady head | 12-27 | `2f27f05` | eye; suite `skeleton` holds joints, stretch and slipping feet in the gallop only |
 | Planted feet of the first six skills: the standard for every later animation. Those six are not rebuilt | 12-28 | `1dc3b20` | eye; `ground_audit` and `pose_audit`, compared row by row |
 | Turns shared along the body, lean 13 to 16 degrees | 12-28 | `8848345` | eye; `turn_audit` prints |
 | The Wolf's leap is variant B, Investida Predatoria: low, no chasing prey in the air. A and C stay behind `--leap=a\|c` | 12-29 | `06c174b` | suite `reeve` holds the rules; the look: eye |

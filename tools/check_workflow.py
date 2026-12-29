@@ -22,12 +22,16 @@ def git(*args: str, may_fail: bool = False) -> str:
 
 
 def fetch() -> None:
-    if subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*"], cwd=ROOT).returncode:
+    if subprocess.run(["git", "fetch", "-q", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*"], cwd=ROOT).returncode:
         print("note: could not reach GitHub, so other branches may be older than they are there")
 
 
 def branches() -> list[str]:
     return [b for b in git("for-each-ref", "refs/remotes/origin", "--format=%(refname)").split() if not b.endswith("/HEAD")]
+
+
+def adrs_here() -> set[str]:
+    return {p.name for p in (ROOT / "docs/decisions").glob("[0-9][0-9][0-9][0-9]-*")}  # what is not committed counts too
 
 
 def adr_files(ref: str) -> set[str]:
@@ -36,6 +40,7 @@ def adr_files(ref: str) -> set[str]:
 
 def next_numbers() -> None:
     adrs, issues = set(), set()
+    adrs |= {int(n[:4]) for n in adrs_here()}
     for ref in [*branches(), "HEAD"]:
         adrs |= {int(n[:4]) for n in adr_files(ref)}
         issues |= {int(n) for f in ("KNOWN_ISSUES.md", "STATE.md") for n in re.findall(r"KI-(\d{3})", git("show", f"{ref}:{f}", may_fail=True))}
@@ -74,10 +79,10 @@ def check() -> int:
             if now != on_joint and re.search(r"status:?\W*accepted", git("show", f"{base}:{path}"), re.I):
                 changed.add(path)
     bad += [f"{path} is accepted and was changed: write a new ADR that supersedes it" for path in sorted(changed)]
-    here = adr_files("HEAD")
+    here = adrs_here()
     numbers: dict[str, set[str]] = {}
-    for ref in [*branches(), "HEAD"]:
-        for name in adr_files(ref):
+    for names in [here, *(adr_files(ref) for ref in branches())]:
+        for name in names:
             numbers.setdefault(name[:4], set()).add(name)
     for number, names in sorted(numbers.items()):
         if len(names) > 1 and names & here and number not in OLD_TWINS:

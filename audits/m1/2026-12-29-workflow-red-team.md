@@ -76,3 +76,28 @@ Fix: cite those, and KI-010, KI-011 and KI-018 as what is open.
 
 ## Not checked
 Counts that need git (309 commits, 64 of 235 merges), sizes in KB, "13 of 17" and "4 of 17", PR 21, project memory, Keanu's messages, and anything that needs a run.
+
+## Second look (qa-engineer, 2026-12-29)
+Range `7af918a..b1cbf53`, facts against `8848345`. `check_workflow.py` was run in a throwaway clone with a local origin, and once here. No game suite was run.
+**Verdict: PASS WITH FIXES.** Nothing high is left. N1 and N2 are medium; fix both before the merge.
+- **H1 gone.** `b1cbf53` merged into `8848345` without conflict, and `CLAUDE.md`, `INDEX.md` and `session-handoff` come out as here. The rule only works once this is in `main`.
+- **H2 gone as a promise; the three checks are still unwritten** (listed as debt in `architecture.md`). Low: the row "Walks" credits `skeleton` with joints, stretch and
+  slipping feet, but `skeleton_test.gd` measures those only in the Wolf's gallop. For the walks it checks only cloth over the hands.
+- **M1 gone.** On a branch off the joint branch with this merged, ADR 0018 edited or deleted, committed or not, is BROKEN; so are 0007 and an edit on a detached HEAD.
+  Low: once the edit is pushed to the joint branch it passes, and `fetch` has no `--prune`, so a joint branch deleted on GitHub passes in an old clone (after a prune: BROKEN).
+- **M2 gone.** The three audits listed do exit 1 on a fault; `vigil` is noted as debt. Low: "The rest only print" is not true of `ground_audit`.
+- **M3 gone as a false promise; the audit is still red.** Claim confirmed: 33 of 102 rows, one on flat (man, light, floats 0.062), counting the first `sinks` number as
+  the tool does. Low: `quality-bar.md` blames only "slopes and stairs already known" and leaves the flat row out.
+- **M4 gone in the text**, and the note over 80 lines works (238 on the joint branch). The new folder breaks the check: N1.
+- **M5 gone**: commit and push come last. The new order opens N2.
+- **M6 gone.** All four commits exist and are in `8848345`; the five stops are the same at `1dc3b20`. The dates of his word were not checked (project memory).
+- **M7 gone.** `HELD` is in `anatomy_test.gd`, both suites are in the default run, and the three KI ids exist on the joint branch.
+- **L1 gone. L2 gone**: chain right; 18 unreached scripts, 150,411 bytes, counted again. **L4 gone** in the file; whether Keanu was told is not known. **L5 gone.**
+- **L3 half gone.** Both descriptions are narrowed. Nothing tells `developer` that its worktree may start without the Vale; where it starts was not tested.
+- **L6 gone for committed work**: it fetches, and says so when it cannot. Uncommitted ADRs: N2.
+
+New:
+- **N1, medium. The check fails for everybody.** `CLAUDE.md` and `INDEX.md` name `docs/production/state/`, which is on no branch, so `python tools/check_workflow.py` on
+  the clean `b1cbf53` prints two BROKEN lines and exits 1. It is the alarm that always rings again. Fix: commit a short `README.md` there; with one it exits 0 (tried).
+- **N2, medium. A number used twice passes where the skill runs the check.** `session-handoff` step 3 checks, then commits; `check_workflow.py:77` reads `HEAD`. A new
+  `docs/decisions/0018-twin.md`, untracked: "passed", exit 0. The same file committed: BROKEN. Fix: read the names in the working tree for `here` and `numbers`.
