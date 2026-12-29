@@ -530,10 +530,16 @@ func _step_clear() -> void:
 	var body := float(rules["player"]["radius"]) - 0.03   # as wide as he walks: a crack that took him in and did not let him go again swallowed him for good
 	if not vale().fits(pos, body, float(rules["player"]["step_up"])):
 		pos = vale().push_out(pos, float(rules["player"]["radius"]), float(rules["player"]["step_up"]), false)
-		if not vale().fits(pos, body, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5 and absf(terrain.floor_at(_sound, _sound.y, 0.1) - _sound.y) < 0.12:   # fallen into a crack too narrow for him: he stays on its lip, if there is ground on it
+		if not vale().fits(pos, body, float(rules["player"]["step_up"])) and _sound.distance_to(pos) < 1.5:   # fallen into a crack too narrow for him: he stays on its lip
 			pos = _sound
 			vel.y = 0.0
 			on_ground = true
+			if absf(terrain.floor_at(_sound, _sound.y, 0.1) - _sound.y) > 0.12:   # with nothing under it he slides off to the side, a little each tick: nobody should see him jump there
+				var off := _nearest_free(_sound, body) - _sound
+				var aside := _sound + Vector3(off.x, 0, off.z).limit_length(0.1)
+				if vale().fits(aside, body, float(rules["player"]["step_up"])):
+					pos = aside
+					_sound = pos
 			return
 		if not vale().fits(pos, body, float(rules["player"]["step_up"])):
 			pos = _nearest_free(pos, body)
