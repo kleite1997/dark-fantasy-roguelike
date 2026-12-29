@@ -31,7 +31,7 @@ var guard: Guard:                                  # made when first asked for: 
 		return guard
 var ways: ComboWays = ComboWays.new()
 ## Which Last Sin: "" the one in the game, or one of those shown to Keanu for him to choose: a, b, c, d. None is in the game until he has.
-static var sin: String = Args.get_value("sin")
+static var sin: String = _asked()
 var vigil: Vigil:
 	get:
 		if vigil == null:
@@ -152,6 +152,8 @@ func _own() -> Array:
 func _fill() -> void:
 	super()
 	guard.forget()
+	if sin != "":
+		vigil.end(self)   # rested, or on his way somewhere: it is behind him
 	met = false
 	dodged_ago = 999
 	slipped_ago = 999
@@ -929,4 +931,13 @@ func recall(d: Dictionary) -> void:
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment] + " gauge=%.2f blunt=%s knows=%s" % [gauge, blunt, knows]
+	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment] + " gauge=%.2f blunt=%s knows=%s" % [gauge, blunt, knows] + ("" if sin == "" else " vigil=%d:%d:%d:%.1f" % [vigil.left, vigil.marks.size(), vigil.again.size(), vigil.budget])
+
+
+## Which of the ways on trial was asked for; a letter that is none of them is said, and the game stays as it is.
+static func _asked() -> String:
+	var way := Args.get_value("sin")
+	if way in ["", "a", "b", "c", "d"]:
+		return way
+	push_warning("--sin=%s is not one of a, b, c, d: the Last Sin stays as it is" % way)
+	return ""

@@ -17,6 +17,7 @@ static func run(check: Callable) -> void:
 		ArtsSim.sin = way
 		_watch(check, way)
 		_runs_out(check, way)
+		_stopped(check, way)
 	ArtsSim.sin = "d"
 	_places(check)
 	_walls(check)
@@ -170,6 +171,24 @@ static func _walls(check: Callable) -> void:
 	check.call("with no wall there it does", _lone(b, Vector3.FORWARD * 2.1)[0] > 0.0)
 
 
+## Broken off between his first stroke and the vigil, by a dodge or a blow: nothing of it stays.
+static func _stopped(check: Callable, way: String) -> void:
+	var one := ArtBook.open().art(StringName("last_sin_" + way))
+	var left_over: Array[String] = []
+	for by: String in ["dash", "blow"]:
+		for at: int in range(one.blows[0].first - 1, one.vigil + 4):
+			var got := UltimateTest._ready_with(&"last_sin", 30.0)
+			var sim: ArtsSim = got[0]
+			ArtsTest._go(sim, 1, {0: "ultimate"})
+			ArtsTest._go(sim, at)
+			if by == "blow":
+				sim._hurt(40.0, got[1].pos, "test")
+			ArtsTest._go(sim, 60, {0: "dash"} if by == "dash" else {})
+			if not sim.vigil.open() and not sim.vigil.marks.is_empty():
+				left_over.append("%s %d" % [by, at])
+	check.call("%s: stopped before the vigil opens, no Vestige is left behind %s" % [way, left_over], left_over.is_empty())
+
+
 static func _bounds(check: Callable) -> void:
 	var b := _sweep()
 	var left := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(60.0)) * 2.0
@@ -182,6 +201,10 @@ static func _bounds(check: Callable) -> void:
 		var f := ArtsTest._dummy(sim, 30.0)
 		f.pos = sim.pos + Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(8.0 * i)) * 2.0
 		crowd.append(f)
+	var worst := 0.0
+	for luck: int in 24:
+		worst = maxf(worst, _crowd(b, luck, 0.35 if luck % 2 == 1 else 0.0))
+	check.call("whatever his luck and what he has learnt, still no more (%.0f)" % worst, worst > 200.0 and worst <= float(spec["budget"]) + 0.5)
 	var stood := crowd.map(func(f: ValeSim.Dead) -> Vector3: return f.pos)
 	sim.vigil.begin(sim)
 	for i: int in 5:
@@ -208,3 +231,36 @@ static func _ends(check: Callable) -> void:
 		ArtsTest._go(sim, 90 if i == 0 and sim.phase != "dead" else 3)
 	was = was and sim.phase == "dead"
 	check.call("he dies in it: it is over", was and not sim.vigil.open() and sim.vigil.marks.is_empty())
+	got = UltimateTest._ready_with(&"last_sin", 30.0)
+	sim = got[0]
+	sim.vigil.begin(sim)
+	for i: int in 3:
+		sim.vigil.keep(sim, sim.pos, Vector3.FORWARD, _sweep(), "last_sin_d")
+	sim.vigil.release()
+	ArtsTest._go(sim, 4)
+	for i: int in 2:
+		sim._hurt(9999.0, got[1].pos, "test")
+		ArtsTest._go(sim, 90 if i == 0 and sim.phase != "dead" else 3)
+	check.call("he dies with them on their way: none of them strikes any more", sim.phase == "dead" and sim.vigil.again.is_empty())
+
+
+## What five Vestiges do to twelve of them, with that luck and so much more damage.
+static func _crowd(b: ArtBlow, luck: int, more: float) -> float:
+	var sim := ArtsTest._with(&"bonebreaker")
+	sim.rng.seed = 1000 + luck
+	sim.stats["damage"] += more
+	var crowd: Array = []
+	for i: int in 12:
+		var f := ArtsTest._dummy(sim, 30.0)
+		f.pos = sim.pos + Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(8.0 * i)) * 2.0
+		crowd.append([f, f.pos])
+	sim.vigil.begin(sim)
+	for i: int in 5:
+		sim.vigil.keep(sim, sim.pos, Vector3.FORWARD, b, "last_sin_d")
+	sim.vigil.release()
+	for t: int in 90:
+		for one: Array in crowd:
+			one[0].pos = one[1]
+			one[0].wait = 100000
+		ArtsTest._go(sim, 1)
+	return crowd.reduce(func(sum: float, one: Array) -> float: return sum + one[0].max_hp - one[0].hp, 0.0)
