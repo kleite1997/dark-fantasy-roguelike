@@ -170,7 +170,7 @@ func still() -> Vector3:
 
 
 func off(speed: Vector3) -> void:
-	s = 1.0
+	s = 1.03      # its feet left the ground within this tick; it does not hang there for one
 	_t = 0
 	go = speed
 

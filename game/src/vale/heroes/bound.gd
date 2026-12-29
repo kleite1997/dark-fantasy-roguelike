@@ -20,9 +20,9 @@ const KEYS: Dictionary = {
 	# Low, long and flat: all of it is stretched at whoever runs before it. The stretch runs along it, rump, breast, neck, and the breast is
 	# still opening as its feet leave the ground. The hands hang from the wrists as they are swung up, then reach, then open for the ground.
 	"b": [
-		{"t": 4.6, "hip": Vector3(0, 0.68, -0.30), "hipr": Vector3(84, 0, 0), "chestr": Vector3(20, 0, 0), "neckr": Vector3(86, 0, 0), "look": Vector3(5, 0, 0), "jaw": 6.0, "hl": Vector3(0.17, 0.17, 0.42), "hr": Vector3(-0.18, 0.25, 0.50), "hock": 0.0, "wrist": -22.0, "claws": 0.0},
-		{"t": 7.6, "hip": Vector3(0, 0.75, -0.17), "hipr": Vector3(73, 0, 0), "chestr": Vector3(15, 0, 0), "neckr": Vector3(84, 0, 0), "hl": Vector3(0.16, 0.42, 0.72), "hr": Vector3(-0.17, 0.54, 0.84), "hock": 14.0, "wrist": -58.0},
-		{"t": 10.0, "hip": Vector3(0, 0.87, -0.04), "hipr": Vector3(69, 0, 0), "chestr": Vector3(1, 0, 0), "neckr": Vector3(81, 0, 0), "look": Vector3(6, 0, 0), "jaw": 22.0, "hl": Vector3(0.18, 0.72, 1.14), "hr": Vector3(-0.18, 0.82, 1.28), "fl": Vector3(0.16, 0.02, -1.16), "fr": Vector3(-0.16, 0.02, -1.06), "rl": 70.0, "rr": 66.0, "hock": 34.0, "wrist": -52.0, "claws": 0.1},
+		{"t": 5.4, "hip": Vector3(0, 0.82, -0.30), "hipr": Vector3(71, 0, 0), "chestr": Vector3(13, 0, 0), "neckr": Vector3(86, 0, 0), "look": Vector3(5, 0, 0), "jaw": 6.0, "hl": Vector3(0.17, 0.28, 0.46), "hr": Vector3(-0.18, 0.36, 0.52), "hock": 0.0, "wrist": -22.0, "claws": 0.0},
+		{"t": 7.6, "hip": Vector3(0, 0.82, -0.17), "hipr": Vector3(71, 0, 0), "chestr": Vector3(11, 0, 0), "neckr": Vector3(84, 0, 0), "hl": Vector3(0.16, 0.39, 0.64), "hr": Vector3(-0.17, 0.48, 0.74), "hock": 14.0, "wrist": -58.0},
+		{"t": 10.0, "hip": Vector3(0, 0.85, -0.05), "hipr": Vector3(69, 0, 0), "chestr": Vector3(8, 0, 0), "neckr": Vector3(81, 0, 0), "look": Vector3(6, 0, 0), "jaw": 22.0, "hl": Vector3(0.18, 0.56, 0.90), "hr": Vector3(-0.18, 0.68, 1.06), "fl": Vector3(0.16, 0.02, -1.16), "fr": Vector3(-0.16, 0.02, -1.06), "rl": 70.0, "rr": 66.0, "hock": 34.0, "wrist": -52.0, "claws": 0.1},
 		{"t": 12.8, "hip": Vector3(0, 0.885, -0.02), "hipr": Vector3(75, 0, 0), "chestr": Vector3(-12, 0, 0), "neckr": Vector3(80, 0, 0), "jaw": 34.0, "hl": Vector3(0.21, 0.92, 1.48), "hr": Vector3(-0.20, 0.90, 1.58), "fl": Vector3(0.15, 0.25, -1.42), "fr": Vector3(-0.15, 0.32, -1.33), "rl": 108.0, "rr": 104.0, "hock": 54.0, "wrist": -36.0, "claws": 0.3},
 		{"t": 15.8, "hip": Vector3(0, 0.875, -0.05), "hipr": Vector3(86, 0, 0), "chestr": Vector3(-8, 0, 0), "neckr": Vector3(83, 0, 0), "look": Vector3(8, 0, 0), "jaw": 40.0, "hl": Vector3(0.21, 0.78, 1.56), "hr": Vector3(-0.21, 0.66, 1.52), "fl": Vector3(0.16, 0.37, -1.27), "fr": Vector3(-0.17, 0.44, -1.14), "rl": 98.0, "rr": 90.0, "hock": 44.0, "wrist": -20.0, "claws": 0.75},
 		{"t": 18.2, "hipr": Vector3(96, 0, 0), "chestr": Vector3(1, 0, 0), "neckr": Vector3(86, 0, 0), "hl": Vector3(0.19, 0.36, 1.38), "hr": Vector3(-0.19, 0.27, 1.26), "fl": Vector3(0.18, 0.37, -0.92), "fr": Vector3(-0.18, 0.41, -0.76), "rl": 62.0, "rr": 52.0, "hock": 15.0, "wrist": -2.0, "claws": 1.0},
@@ -41,7 +41,7 @@ const KEYS: Dictionary = {
 ## How its weight comes down: how quickly it is caught (radians a tick; less goes deeper and lasts longer), and degrees the breast bows for each metre.
 const TAKES: Dictionary = {"a": Vector2(0.27, 50.0), "b": Vector2(0.24, 62.0), "c": Vector2(0.19, 45.0)}
 const LIMBS: Array[String] = ["fl", "fr", "hl", "hr"]
-const PLANTS: Array[Vector2] = [Vector2(0.04, 0.62), Vector2(0.0, 0.54)]      # the part of the gathering in which each hind foot goes to where it will push
+const PLANTS: Array[Vector2] = [Vector2(0.0, 0.80), Vector2(0.0, 0.66)]      # the part of the gathering in which each hind foot goes to where it will push
 const HOME: Array[Vector3] = [Vector3(0.18, 0, -0.42), Vector3(-0.18, 0, -0.52)]   # and where they come down behind its hands, against where its middle is then
 
 var way: String
@@ -73,6 +73,8 @@ func _init(p_way: String, rest: Dictionary) -> void:
 func draw(p: Dictionary, here: Transform3D, vault: Vault, gait: Gait, last: Dictionary, was: Transform3D) -> void:
 	var s := vault.s
 	var t := s * 10.0
+	if way == "b" and s >= 1.0 and s < 2.0:      # it is flung open: most of the stretch follows at once on the push, and the rest dies out
+		t = 10.0 + 10.0 * pow(clampf(s - 1.0, 0.0, 0.9999), 0.7)
 	var back := here.affine_inverse()
 	var part := int(s)
 	var keyed := _keys.at(t)
@@ -147,7 +149,7 @@ func _gathers(p: Dictionary, keyed: Dictionary, s: float, here: Transform3D, vau
 	for i: int in 2:
 		var id: String = LIMBS[i + 2]
 		var foot := gait.feet[i + 2]
-		p[id] = (keyed[id] as Vector3) + (back * _from[i + 2] - (_keys.at(0.0)[id] as Vector3)).limit_length(0.9) * (1.0 - k) if s > 0.0 else back * _from[i + 2]
+		p[id] = (keyed[id] as Vector3) + (back * _from[i + 2] - (_keys.at(0.0)[id] as Vector3)).limit_length(0.9) * (1.0 - smoothstep(0.0, 0.95, s)) if s > 0.0 else back * _from[i + 2]
 		foot.down = false
 		foot.air = 0.5
 		foot.spent = 0.0

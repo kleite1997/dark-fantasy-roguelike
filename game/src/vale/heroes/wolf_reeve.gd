@@ -453,7 +453,7 @@ func _between() -> String:
 
 
 func _takes(now: String) -> float:
-	return 5.0 if now == "vault" else super(now)
+	return 9.0 if now == "vault" else super(now)
 
 
 func _stands_by_itself(now: String) -> Array:
