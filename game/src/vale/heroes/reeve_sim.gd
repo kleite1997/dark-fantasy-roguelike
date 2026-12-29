@@ -341,7 +341,8 @@ func _cleave(reach: float, arc: float, much: float, push: float, poise: float, w
 		if arc < 400.0 and _past_iron({"verdict": "verdict", "fell": "cut_fall", "cleft": "cut_back" if combo == 2 else "cut_down"}.get(what, ""), f):
 			continue
 		if by_turns:   # each when the iron comes past him, not all of them at once
-			if _reaped.has(f.id) or action_t < iron.when("verdict", rad_to_deg(action_face.signed_angle_to(_dir_to(f), Vector3.UP))):
+			var comes := iron.when("verdict", rad_to_deg(action_face.signed_angle_to(_dir_to(f), Vector3.UP)))
+			if _reaped.has(f.id) or action_t < comes or action_t > comes + 1 and action_t > action_hit + 1:   # nor whoever steps in after it
 				continue
 			_reaped[f.id] = true
 		n += 1

@@ -53,8 +53,11 @@ func buy(id: String) -> bool:
 
 
 func refund() -> void:
-	for id: String in owned:
-		embers += int(node(id)["cost"])
+	var paid: Dictionary[String, bool] = {}
+	for id: String in owned:   # a save may name one twice, or one there is no more
+		if not paid.has(id) and not node(id).is_empty():
+			embers += int(node(id)["cost"])
+		paid[id] = true
 	owned.clear()
 
 

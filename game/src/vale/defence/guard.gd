@@ -186,6 +186,7 @@ func _parried(sim: ArtsSim, f: ValeSim.Dead, e: Dictionary, opens: bool) -> void
 
 func _blocked(sim: ArtsSim, f: ValeSim.Dead, e: Dictionary, much: float, through: float) -> void:
 	var force := float(e["force"])
+	var whole := sim.fragment
 	_shoves = (e["dir"] as Vector3) * n("push") * force
 	sim._spend(force * n("stamina_per_force"))
 	sim._to(f, "recover")
@@ -196,15 +197,20 @@ func _blocked(sim: ArtsSim, f: ValeSim.Dead, e: Dictionary, much: float, through
 		sim._bleed(much * float(b["through"]), f.pos, "%s: %s" % [f.kind, f.blow["name"]])
 		sim.iframes = maxi(sim.iframes, int(sim.rules["player"]["hurt_iframes"]))   # as after any wound
 		sim.events.append(e.merged({"e": "guard_broken"}))
-		if sim.phase == "run":
+		if sim.phase == "run" and not _taken_over(sim, whole):
 			sim._start(REEL, int(b["length"]), 0)
 		return
 	if through > 0.0:
 		sim._bleed(much * through, f.pos, "%s: %s" % [f.kind, f.blow["name"]])
 	sim.events.append(e.merged({"e": "guarded"}))
-	if sim.phase == "run":
+	if sim.phase == "run" and not _taken_over(sim, whole):
 		var span: Array = spec["recoil"]
 		sim._start(BLOCK, clampi(roundi(force * n("recoil_per_force")), int(span[0]), int(span[1])), 0)
+
+
+## What came through would have ended him and the other body has taken it (Last Fragment): the change goes before the recoil.
+func _taken_over(sim: ArtsSim, whole: bool) -> bool:
+	return whole and not sim.fragment and sim.action == ArtsSim.ART
 
 
 static func to_flat(f: ValeSim.Dead) -> Vector3:

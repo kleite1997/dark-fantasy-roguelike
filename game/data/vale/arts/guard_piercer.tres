@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Art" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="Art" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/vale/arts/art.gd" id="art"]
 [ext_resource type="Script" path="res://src/vale/arts/art_blow.gd" id="blow"]
@@ -48,6 +48,15 @@ first = 22
 last = 40
 grade = 2
 
+[sub_resource type="Resource" id="link_3"]
+script = ExtResource("link")
+to = &"dance_of_blades"
+by = 1
+when = 1
+first = 22
+last = 40
+grade = 2
+
 [resource]
 script = ExtResource("art")
 id = &"guard_piercer"
@@ -69,4 +78,4 @@ grades = PackedStringArray("A long thrust that breaks off the blow of anyone up 
 costs = PackedInt32Array(30, 45)
 blows = Array[ExtResource("blow")]([SubResource("blow_1")])
 steps = Array[ExtResource("step")]([SubResource("step_1")])
-links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2")])
+links = Array[ExtResource("link")]([SubResource("link_1"), SubResource("link_2"), SubResource("link_3")])

@@ -97,7 +97,7 @@ func take(event: InputEvent, can_learn: bool) -> bool:
 		go(way)
 		return true
 	if key in [KEY_ENTER, KEY_KP_ENTER] or pad == JOY_BUTTON_A:
-		if can_learn:
+		if can_learn and not event.is_echo():   # one press, one grade
 			learn(chosen)
 		return true
 	var slot := {KEY_1: 0, KEY_2: 1, KEY_3: 2}.get(key, -1) as int if key != 0 else {JOY_BUTTON_X: 0, JOY_BUTTON_Y: 1, JOY_BUTTON_RIGHT_SHOULDER: 2}.get(pad, -1) as int
@@ -123,6 +123,10 @@ func _lean(event: InputEventJoypadMotion) -> bool:
 		_rests = false
 		go(Vector2(signf(_leant.x), 0) if absf(_leant.x) > absf(_leant.y) else Vector2(0, signf(_leant.y)))
 	return true
+
+
+func lets_go() -> void:
+	_spots.clear()
 
 
 func click(at: Vector2) -> bool:
@@ -342,9 +346,13 @@ func _panel(can_learn: bool) -> void:
 			for i: int in ArtKit.SLOTS:
 				var on := kit().at(one.form == Art.Form.BEAST, i) == one
 				_press(Rect2(x + i * 34.0, foot - 28.0, 29, 28), str(i + 1), wear.bind(id, i), true, on)
+		var crowns := one.ultimate and grade > 0
+		if crowns:   # of two he knows for one body, the one that is on Q
+			var worn := [false, true].any(func(b: bool) -> bool: return one.fits(b) and kit().at(b, ArtKit.SLOTS) == one)
+			_press(Rect2(x, foot - 28.0, 97, 28), "Q" if worn else "Put on Q", wear.bind(id, ArtKit.SLOTS), true, worn)
 		if why == "":
-			_press(Rect2(x + (112.0 if some else 0.0), foot - 28.0, wide - (112.0 if some else 0.0), 28), "Learn   %d embers" % one.costs[grade], learn.bind(id), true, false)
-		elif some:
+			_press(Rect2(x + (112.0 if some or crowns else 0.0), foot - 28.0, wide - (112.0 if some or crowns else 0.0), 28), "Learn   %d embers" % one.costs[grade], learn.bind(id), true, false)
+		elif some or crowns:
 			_line(Vector2(x + 112.0, foot - 9.0), "Learnt in full" if why == "Mastered" else why, 13, METAL.lightened(0.35) if why == "Mastered" else INK.lightened(0.35), wide - 112.0, HORIZONTAL_ALIGNMENT_LEFT)
 	elif why != "Mastered":
 		_line(Vector2(x, foot - 9.0), "Arts are learnt where a bell keeps him", 12, FADED, wide, HORIZONTAL_ALIGNMENT_LEFT)

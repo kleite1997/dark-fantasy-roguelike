@@ -50,6 +50,8 @@ var _stick: Vector2
 var _way: Vector3                  # where he looked, or pushed, as this art began
 var busy_on: Dead                                     # who he is busy with, for arts that keep their face on one
 var _whet_t: int = -1
+var _whetted: bool = false           # the blow he is in has sharpened them already
+var _bound: Vector3 = Vector3.ZERO    # an art that goes one way and no other
 var flung: Dictionary[int, Vector2] = {}   # foe id -> metres off the ground, metres a second
 
 
@@ -345,6 +347,7 @@ func comes_first(one: Dead, other: Dead) -> bool:
 
 func _start(anim: String, length: int, hit_at: int) -> void:
 	met = false
+	_whetted = false
 	super(anim, length, hit_at)
 
 
@@ -364,11 +367,12 @@ func wants_beast() -> bool:
 
 
 ## Whether the wolf could stand up where he is now. If not, nothing begins and nothing is spent.
-func _fits_here() -> bool:
+func _fits_here(tells: bool = true) -> bool:
 	var at := room_near()
 	if at != Vector3.INF and _flat(at, pos) < ROOM:
 		return true
-	events.append({"e": "cramped", "pos": pos})
+	if tells:
+		events.append({"e": "cramped", "pos": pos})
 	return false
 
 
@@ -404,7 +408,7 @@ func _pass_time() -> void:
 	borrowed = maxi(1, borrowed - 1)
 	if borrowed == 1 and _may_be_taken():
 		borrowed = 0
-		_enter(kit.book.art(&"taken_back_man" if beast else &"taken_back_wolf"), 0)
+		_enter(kit.book.art(&"taken_back_man" if beast else &"taken_back_wolf"), 0, false)
 
 
 ## It does not tear him out of a blow; it waits for the end of one.
@@ -413,7 +417,7 @@ func _may_be_taken() -> bool:
 		return false
 	if not (action == "" or action == ART and doing.busy() and doing.may_strike() or _swinging() and action_t >= int(_blow_spec()["next"])):
 		return false
-	return beast or t % 12 == 0 and _fits_here()
+	return beast or t % 12 == 0 and _fits_here(false)   # he asks again and again; he is not told each time
 
 
 func _pays() -> void:
@@ -421,6 +425,8 @@ func _pays() -> void:
 	phase = "dead"
 	events.append({"e": "dead", "pos": pos})
 	_down_t = 0
+	action = ""
+	doing.stop()
 	zones.clear()
 	_drop()
 
@@ -435,9 +441,13 @@ func _last_fragment(from: Vector3) -> void:
 	var next := kit.book.art(&"taken_back_man" if beast else &"taken_back_wolf")
 	if kit.grade(&"last_fragment") > 1:   # and it strikes back
 		next = kit.book.art(&"metamorphosis_man" if beast else &"offensive_metamorphosis")
-		facing = (from - pos).slide(Vector3.UP).normalized() if _flat(from, pos) > 0.1 else facing
 	if beast or _fits_here():
-		_enter(next, 0)
+		_enter(next, 0, false)
+		if not next.blows.is_empty() and _flat(from, pos) > 0.1:   # at the one who did it, wherever the stick points
+			_bound = (from - pos).slide(Vector3.UP).normalized()
+			_way = _bound
+			action_face = _bound
+			facing = _bound
 
 
 ## Which bodies have struck him lately: x the man, y the wolf.
@@ -460,13 +470,16 @@ func _converges(f: Dead) -> void:
 				blunt.erase(id)
 
 
-func _enter(next: Art, enters: int) -> void:
-	var root := kit.book.root(next).id
+## `asked`: he did it himself. What the hour or a last blow does with him blunts nothing.
+func _enter(next: Art, enters: int, asked: bool = true) -> void:
+	var whole := kit.book.root(next)
+	var root := whole.id
+	_bound = Vector3.ZERO
 	var goes_on := _goes_on(kit.book.root(next))
 	if root not in doing.chain:
 		doing.chain.append(root)
-		if not next.ultimate:
-			blunt[root] = Vector2i(next.whet, next.tires)
+		if asked and not whole.ultimate and not whole.passive:   # a part costs what the whole costs
+			blunt[root] = Vector2i(whole.whet, whole.tires)
 	if next.next_prey:
 		busy_on = _another(busy_on)
 	_way = stick_to_world(_stick).normalized() if _stick.length() > 0.2 and not (next.keeps_face and action == ART) else facing
@@ -526,18 +539,20 @@ func _breathe() -> void:
 ## His own blows sharpen the arts again: one for each blow that lands, however many it hits.
 func _strike(f: Foe, dmg: float, push: Vector3, source: String) -> void:
 	met = met or action != "" and GAUGE.has(source)
-	if action != ART and GAUGE.has(source) and not f.dead and _whet_t != t:
+	if action != ART and GAUGE.has(source) and not f.dead and _whet_t != t and not (action != "" and _whetted):   # a wide one lands over several ticks
 		_whet_t = t
+		_whetted = action != ""
 		for id: StringName in blunt:
 			blunt[id] -= Vector2i(1, 0)
 	var lived := not f.dead
 	super(f, dmg, push, source)
-	if GAUGE.has(source) and lived:
+	if lived and f.dead:   # whoever falls by him falls in his place, whatever it was that did it
+		debt = 0
+	if GAUGE.has(source) and lived and not (action == ART and doing.busy() and doing.art.ultimate):   # an ultimate cannot itself make ready what Convergence asks for
 		var by: Vector2i = knows.get(f.id, Vector2i.ZERO)
 		knows[f.id] = Vector2i(by.x, t + KNOWS) if beast else Vector2i(t + KNOWS, by.y)
 		if f.dead:
 			knows.erase(f.id)
-			debt = 0
 	if beast and GAUGE.has(source) and lived:
 		_presses(f.dead)
 
@@ -634,6 +649,8 @@ func looks_again() -> void:
 
 
 func turn_to_aim() -> void:
+	if _bound != Vector3.ZERO:
+		return
 	var want := _middle(4.6) if doing.art.gathers else Vector3.ZERO
 	if want == Vector3.ZERO:
 		want = _busy_with(doing.art)
@@ -677,6 +694,8 @@ func _busy_with(one: Art) -> Vector3:
 func advance(metres: float, side: float = 0.0) -> float:
 	var was := pos
 	_carry_him(action_face.rotated(Vector3.UP, deg_to_rad(side)) * metres)
+	if not beast and doing.busy() and doing.tick < doing.art.becomes and not _fits_here(false):   # not where the wolf could not stand up
+		pos = was
 	return _flat(was, pos)
 
 
@@ -825,8 +844,9 @@ func recall(d: Dictionary) -> void:
 	if not tree.owned.is_empty():   # what he had paid for in the old tree is his again, to spend on the three paths
 		tree.refund()
 		_rebuild()
+		flasks = mini(flasks, max_flasks())
 	kit.recall(d["arts"] if d.get("arts") is Dictionary else {})
 
 
 func state_string() -> String:
-	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment]
+	return super() + " art=%s:%d guard=%s:%d:%d ways=%s:%d:%d:%d instinct=%d:%d:%d body=%d:%d:%d:%s" % [doing.art.id if doing.busy() else &"-", doing.tick, guard.held, guard.since, guard.parries, met, dodged_ago, slipped_ago, changed_ago, instinct, _instinct_t, _pressed.x, borrowed, echo, debt, fragment] + " gauge=%.2f blunt=%s knows=%s" % [gauge, blunt, knows]

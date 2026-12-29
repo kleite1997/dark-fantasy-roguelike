@@ -16,6 +16,7 @@ static func run(check: Callable) -> void:
 	_vestige(check)
 	_converges(check)
 	_fragment(check)
+	_audited(check)
 	for them: Array in [[MAN, &"headsmans_reap", "curse, the man"], [WOLF, &"bonebreaker", "curse, the wolf"]]:
 		CalledTest._walls(check, them[0], them[1], them[2])
 		CalledTest._crowds(check, them[0], them[1], them[2])
@@ -243,3 +244,58 @@ static func _fragment(check: Callable) -> void:
 	falls[0]._hurt(9999.0, falls[1].pos, "test")
 	falls[0]._hurt(9999.0, falls[1].pos, "test")
 	check.call("curse: struck again while he changes he is not hit twice by one blow", falls[0].phase == "run")
+
+
+static func _audited(check: Callable) -> void:   # what the audit of 2026-12-29 found
+	for left: float in [40.0, 1.0]:   # the guard holds, and the guard breaks
+		var got := _begun(false, 1)
+		got[0].hp = 2.0
+		got[0].stamina = left
+		got[1].blow = got[0].rules["foes"]["husk"]["blows"][0]
+		got[0].guard._blocked(got[0], got[1], {"force": 1.0, "dir": Vector3.BACK}, 400.0, 0.5)
+		_tells(got[0], 40)
+		check.call("audit: a fatal blow through the guard (breath %d) still gives him to the wolf" % left, got[0].beast and got[0].phase == "run")
+	for source: String in ["rite", "howl"]:
+		var paid := _begun(false, 1)
+		paid[0]._hurt(9999.0, paid[1].pos, "test")
+		paid[0]._strike(paid[1], 9999.0, Vector3.ZERO, source)
+		check.call("audit: someone felled by the %s falls in his place too" % source, paid[0].debt == 0)
+	var claws := _begun(false, 1, 1.4)
+	claws[0].echo = 300
+	claws[0]._enter(claws[0].kit.book.art(&"echo_claw"), 0)
+	check.call("audit: a claw does not end the echo", claws[0].blunt.is_empty())
+	var cost: Array[Vector2i] = []
+	for beast: bool in [false, true]:
+		var got := _begun(beast, 2)
+		_tells(got[0], 3, {1: "change"})
+		cost.append(got[0].blunt.get(&"offensive_metamorphosis", Vector2i.ZERO))
+	check.call("audit: the change costs both bodies the same %s" % [cost], cost[0] == cost[1] and cost[0].x == 5)
+	var hour := _begun(false, 1)
+	hour[0].become(true)
+	hour[0].borrowed = 2
+	_tells(hour[0], 40)
+	check.call("audit: what the hour does with him is not his doing", not hour[0].beast and not hour[0].blunt.has(&"offensive_metamorphosis"))
+	for stick: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		var got := _begun(false, 2)
+		var hp: float = got[1].hp
+		got[0]._stick = stick
+		got[0]._hurt(9999.0, got[1].pos, "test")
+		for i: int in 40:
+			got[0].step(stick, [])
+		check.call("audit: the change strikes back at who did it, stick %s" % stick, got[1].hp < hp or got[1].dead)
+	var pit := _begun(true, 1, 1.7, "husk", [[-0.75, 0.0, 0.3, 4.0, 4.0], [0.75, 0.0, 0.3, 4.0, 4.0]])
+	pit[0].set_hour("night")
+	pit[0].become(false)
+	pit[0].borrowed = 2
+	var times := 0
+	for i: int in 300:
+		pit[0].step(Vector2.ZERO, [])
+		for e: Dictionary in pit[0].events:
+			times += int(e["e"] == "cramped")
+		pit[0].events.clear()
+	check.call("audit: waiting for room he is not told so five times a second (%d, wolf %s)" % [times, pit[0].beast], times <= 1)
+	var tree := HordeTree.new()
+	tree.embers = 0
+	tree.owned.assign(["no such thing"])
+	tree.refund()
+	check.call("audit: a node there is no more gives nothing back and is gone", tree.embers == 0 and tree.owned.is_empty())

@@ -15,6 +15,7 @@ static func run(check: Callable) -> void:
 	_gives(check)
 	_sin(check)
 	_foes(check)
+	_audited(check)
 	for them: Array in [[MAN, &"headsmans_reap", "ultimates, the man"], [WOLF, &"bonebreaker", "ultimates, the wolf"]]:
 		CalledTest._walls(check, them[0], them[1], them[2])
 		CalledTest._crowds(check, them[0], them[1], them[2])
@@ -183,3 +184,33 @@ static func _foes(check: Callable) -> void:
 					met[e["which"]] = int(met.get(e["which"], 0)) + 1
 			said[kind] = [met.size(), int(had - got[1].hp), met.values().max()]
 		check.call("%s: how many of its blows land, what they take, how often each %s" % [id, said], said.values().all(func(v: Array) -> bool: return v[0] >= 3 and v[2] == 1 and v[1] >= 200))
+
+
+static func _audited(check: Callable) -> void:   # what the audit of 2026-12-29 found
+	var late: Array[bool] = []
+	for steps_in: int in [0, 46]:
+		var sim := ArtsTest._with(&"headsmans_reap")
+		var f := ArtsTest._dummy(sim, 1.7)
+		var hp := f.hp
+		var at := f.pos
+		if steps_in > 0:
+			f.pos += Vector3(30, 0, 30)
+		for i: int in 60:
+			if i == steps_in and i > 0:
+				f.pos = at
+			sim.step(Vector2.ZERO, [{"do": "heavy"}] if i == 1 else [])
+			sim.events.clear()
+		late.append(f.hp < hp)
+	check.call("audit: the heavy blow meets who stands there, and not who steps in once the iron has gone by %s" % [late], late == [true, false])
+	var walls: Array = [[-0.75, -4.6, 0.3, 3.0, 4.0], [0.75, -4.6, 0.3, 3.0, 4.0]]   # a passage that begins a little way on
+	var seen: Array[String] = []
+	for side: float in [1.0, -1.0]:
+		var sim := ArtsTest._with(&"last_sin", walls.map(func(w: Array) -> Array: return [w[0], w[1] * side, w[2], w[3], w[4]]))
+		sim._enter(sim.kit.book.art(&"last_sin"), 0)
+		var became := false
+		for i: int in 100:
+			sim.step(Vector2.ZERO, [])
+			if sim.beast and not became:
+				became = true
+				seen.append("room" if sim._fits_here(false) else "none")
+	check.call("audit: the Last Sin does not walk him to where the wolf has no room %s" % [seen], seen.size() == 2 and "none" not in seen)

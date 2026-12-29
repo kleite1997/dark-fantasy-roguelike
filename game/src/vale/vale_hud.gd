@@ -10,7 +10,7 @@ signal art_wanted(command: Dictionary)   # to learn one, or to put it on a butto
 
 const HELP: Array[String] = ["WASD  move     Mouse  look     Space  jump     Shift  dodge", "Left click  light blow     Right click  heavy blow, or a leap by night",
 	"Left Ctrl or side button  hold to block, press just before a blow lands to parry",
-	"1 2 3  the arts you have learnt     F  the chain, or a roll by night     Q  ultimate",
+	"1 2 3  the arts you have learnt     C  the other body, once learnt     F  the chain, or a roll by night     Q  ultimate",
 	"R  drink a phial     Tab  lock on     E  use     M  map     Esc  pause"]
 
 var _note: String = ""
@@ -247,6 +247,11 @@ func _draw_down() -> void:
 ## Whether the page of the arts is what is open.
 func _on_page() -> bool:
 	return screen in ["rest", "paused"] and sim is ArtsSim
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and page != null:   # its buttons hold it, and it holds them
+		page.lets_go()
 
 
 func _draw_tree(can_buy: bool) -> void:
