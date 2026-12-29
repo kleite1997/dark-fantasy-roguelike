@@ -197,6 +197,10 @@ func _act() -> void:
 				stir = 0.0
 
 
+func _saws(f: Foe, reach: float) -> bool:
+	return _flat(f.pos, pos + action_face * 0.6) <= reach + f.radius
+
+
 ## Twice over, hilt outwards. It goes through the light ones and is slowed by the heavy; everyone it opens smells of it after.
 func _roll() -> void:
 	if action_t < WHEEL.y or action_t > WHEEL.z:
@@ -206,7 +210,7 @@ func _roll() -> void:
 	_carry_him(action_face * ROAD / (WHEEL.z - WHEEL.y + 1) * (0.35 if slow else 1.0))
 	var reach := (1.7 + 0.5 * heat) * _reach()
 	for f: Foe in struck(pos, reach + 1.6):
-		if _flat(f.pos, pos + action_face * 0.6) > reach + f.radius or action_t - int(_sawn.get(f.id, -99)) < 9:
+		if action_t - int(_sawn.get(f.id, -99)) < 9 or not _saws(f, reach):
 			continue
 		_sawn[f.id] = action_t
 		scent[f.id] = mini(MOST, int(scent.get(f.id, 0)) + 2)

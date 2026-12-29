@@ -9,6 +9,8 @@ extends Node
 const PLACES: Dictionary = {"flat": [Vector2(-42, -48), 0.0], "ramp": [Vector2(-14, 12), 3.2], "steep ramp": [Vector2(0, 12), 2.6], "stairs": [Vector2(14, 12), 1.0], "broken stairs": [Vector2(-14, -34), 1.0], "bent ramp": [Vector2(0, -34), 2.6]}
 const ACTS: Array[String] = ["stand", "walk", "run", "light", "heavy", "dash", "guard", "arts", "change"]
 const ARTS: Dictionary = {false: ["headsmans_reap", "guard_piercer", "iron_verdict"], true: ["abyssal_fury", "beast_charge", "earthbreaker"]}
+const NEWER: Dictionary = {false: ["dance_of_blades", "dance_thrust", "dance_end", "predators_step", "judgement", "silent_execution", "headsmans_return", "headsmans_sentence", "echo_claw", "offensive_metamorphosis", "hunters_requiem", "last_sin"],
+	true: ["wild_hunt", "hunt_rake", "bonebreaker", "predators_rend", "rend_bite", "human_vestige", "abyssal_rise", "abyssal_fall", "metamorphosis_man", "soul_devourer"]}   # --act=newer or --art=<id>
 const LIMITS: Dictionary = {"sinks": 0.05, "floats": 0.06}
 
 var sim: YardSim
@@ -37,17 +39,24 @@ func _ready() -> void:
 		for place: String in PLACES:
 			if not places.is_empty() and place not in places:
 				continue
-			for one: String in ACTS:
+			for one: String in ACTS + ["newer"]:
+				if one == "newer" and act != one:
+					continue
 				if act != "" and act != one or one == "guard" and beast:
 					continue
 				var sum := {}
 				for turn: float in [0.0, PI, PI * 0.5]:
-					for id: String in ARTS[beast] if one == "arts" else [""]:
+					for id: String in _ids(one, beast):
 						_run(place, beast, turn, one, id, sum)
 				print("%-5s %-11s %-6s sinks %.3f / %.3f  floats %.3f  off %4.1f  slides %.2f  knee %3.0f to %3.0f, %4.1f a tick  hips %5.1f   (%s)" % ["wolf" if beast else "man", place, one, sum.get("sinks", 0.0), sum.get("dips", 0.0), sum.get("floats", 0.0),
 					sum.get("off", 0.0), sum.get("slides", 0.0), sum.get("least", 0.0), sum.get("most", 0.0), sum.get("snaps", 0.0), sum.get("jolts", 0.0) * 1000.0, sum.get("where", "")])
 				bad = bad or sum.get("sinks", 0.0) > LIMITS["sinks"] or sum.get("floats", 0.0) > LIMITS["floats"]
 	get_tree().quit(1 if bad else 0)
+
+
+func _ids(act: String, beast: bool) -> Array:
+	var only := Args.get_value("art").split(",", false)
+	return ARTS[beast] if act == "arts" else [""] if act != "newer" else NEWER[beast].filter(func(id: String) -> bool: return only.is_empty() or id in only)
 
 
 func _run(place: String, beast: bool, turn: float, act: String, id: String, sum: Dictionary) -> void:
@@ -74,6 +83,9 @@ func _run(place: String, beast: bool, turn: float, act: String, id: String, sum:
 	var long: int = {"stand": 40, "walk": 130, "run": 60, "arts": 110, "dash": 40}.get(act, 130)
 	var slid := 0.0
 	_changes = act == "change"
+	if id != "":
+		long = maxi(long, sim.doing.art.length + 20)
+		_changes = false
 	for i: int in long:
 		var asked: Array = []
 		if act in ["light", "heavy"] and i % 26 == 0 or act in ["dash", "guard"] and i == 0:

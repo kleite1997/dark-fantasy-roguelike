@@ -2,6 +2,7 @@ extends Node
 ## Every way from one thing he does into another, broken off at several moments, as the game draws it. Finds what a body cannot do:
 ## a hand, elbow, head, hip, foot or iron that is somewhere else from one tick to the next.
 ##   godot --headless --path game res://tests/transition_audit.tscn -- [--who=man,wolf] [--from=light,art1] [--to=dash] [--every=6] [--met] [--tell] [--trace] [--alone]
+## --arts=hunters_requiem,judgement: out of these (begun by hand) into everything; --wear=wild_hunt: these on the buttons, art1 to art3.
 ## --alone: also the jumps each move has by itself, which are taken off the others; with --tell how far each part goes in each tick.
 ## --met: his blows count as having met someone, so the ways of ComboWays that ask for it are open.
 ## A jump is a tick in which a part goes much further than in the tick before and in the one after, in his own space (feet: in the
@@ -43,6 +44,10 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+func _long(what: String) -> int:
+	return int(LONG[what]) if LONG.has(what) else sim.kit.book.art(StringName(what)).length
+
+
 func _wanted(all: Array[String], key: String) -> Array:
 	var only := Args.get_value(key).split(",", false)
 	return all.filter(func(s: String) -> bool: return only.is_empty() or s in only)
@@ -51,8 +56,9 @@ func _wanted(all: Array[String], key: String) -> Array:
 func _meet(beast: bool) -> void:
 	sim = ArtsTest._with(&"abyssal_fury" if beast else &"headsmans_reap")
 	var worn: Array = [&"abyssal_fury", &"beast_charge", &"earthbreaker"] if beast else [&"headsmans_reap", &"guard_piercer", &"iron_verdict"]
+	var other := Args.get_value("wear").split(",", false)
 	for i: int in 3:
-		sim.kit.wear(worn[i], beast, i)
+		sim.kit.wear(StringName(other[i]) if i < other.size() else worn[i], beast, i)
 	_worn = true                        # the view on show is of the last one
 
 
@@ -60,9 +66,12 @@ func _body(beast: bool, every: int) -> void:
 	var name_ := "wolf" if beast else "man"
 	_meet(beast)
 	var froms := _wanted(WOLF if beast else MAN, "from")
+	var arts := Array(Args.get_value("arts").split(",", false)).filter(func(id: String) -> bool: return sim.kit.book.art(StringName(id)).fits(beast))
+	if Args.has("arts"):
+		froms = arts
 	var tos := _wanted(TO_WOLF if beast else TO_MAN, "to")
 	var own := {}
-	for what: String in (WOLF if beast else MAN):
+	for what: String in Array(WOLF if beast else MAN) + arts:
 		if what in froms or what in tos:
 			own[what] = _alone(beast, what)
 			if Args.has("alone"):
@@ -79,7 +88,7 @@ func _body(beast: bool, every: int) -> void:
 			var worst := {"much": 0.0}
 			var bad := 0
 			var n := 0
-			for at: int in range(2, int(LONG[a]) + 1, every):
+			for at: int in range(2, _long(a) + 1, every):
 				var got := _pass(beast, a, b, at, own)
 				runs += 1
 				n += 1
@@ -186,7 +195,11 @@ func _do(what: String, t: int) -> void:
 		"idle":
 			pass
 		_:
-			asked = [{"do": what}] if t == 0 else []
+			if sim.kit.book.arts.has(StringName(what)):
+				if t == 0:
+					sim._enter(sim.kit.book.art(StringName(what)), 0)
+			else:
+				asked = [{"do": what}] if t == 0 else []
 	_step(stick, asked)
 
 
@@ -194,8 +207,8 @@ func _do(what: String, t: int) -> void:
 func _alone(beast: bool, what: String) -> Dictionary:
 	_begin(beast, what)
 	var seen: Array = [_look()]
-	for t: int in int(LONG[what]) + 20:
-		_do(what if t < int(LONG[what]) or what in ["run", "walk"] else "idle", t)
+	for t: int in _long(what) + 20:
+		_do(what if t < _long(what) or what in ["run", "walk"] else "idle", t)
 		seen.append(_look())
 	if Args.has("alone") and tells:
 		print("%s, centimetres a tick" % what)
