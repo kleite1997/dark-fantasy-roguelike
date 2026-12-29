@@ -174,12 +174,19 @@ engine's own counters with software drawing; not measured on the PC yet. A new e
 speck there. The 3.2 s frame while loading remains. A life bar beside the camera no longer gets coordinates in the millions
 ("triangulation failed").
 
+**Enemies (2026-12-29, brief step 8).** `FoeMind` decides what they do between blows (ADR 0020, skill `enemy-combat-ai`): two blows never begin
+or land together, those who wait circle and threaten, a parry, a broken guard, a Warden's fall and the change make them hesitate. New: the lid
+bearer (shield) and the mourner (throws nails), in place of husks at the graves, keep and tower. Life, damage and blows of the others unchanged.
+`--old-minds` plays the old way. Bot, 10 seeds: blows within 12 ticks of each other from up to 18% to 0%; more of them come from behind; life lost
+about the same. Audit: `audits/m1/2026-12-29-foe-minds-code-qa.md`, pass with fixes, fixes not re-audited. Includes the arts thread's 677850a.
+Nobody has played it; the look, names and numbers wait for Keanu. Next: regression tests and demo films (steps 9, 10).
+
 **Joint version 01153ad (2026-12-29).** The movement version below plus option C, the newer arts, the ultimates, the page of the paths
 (arts thread, ADR 0018, 0019) and the body fixes of 91833a6. Checked: 1013 tests; walls and yard 0 faults; crowds overlap 1.5% at most;
 `blow_audit`, hits with over 15 cm of air: man light 14 to 0, heavy 24 to 1, Verdict 6 to 0, wolf light 18 to 2 (KI-013 closed). The page of
 the paths took about 8 s of frames the first time it opened in the cloud, 1.4 s now that it is prepared while loading (`page_stop.tscn`).
 The bot now fights against the tower's corners for longer, where the camera stands in stone that is not drawn (2.3% against 0.3%).
-Not checked: ramps and stairs with the newer arts, Windows, a person playing. Next: enemies.
+Not checked: ramps and stairs with the newer arts, Windows, a person playing.
 
 **Joint version of the movement brief, steps 1 to 10 (8073cfe, 2026-12-29).** Holds the anatomy layer (51a9ea7), shared turns and the low
 leap, the reworked blows, parry and combos (b6b580c). Not in it: the eight new arts, the Curse and `true_iron` as the rule (04ce99f). Also:
