@@ -34,7 +34,7 @@ A paragraph or table with no mark of its own takes the mark of its heading or le
 | `canon/enemies.md` | What each enemy is, and Wardens who need not die |
 | `story.md` | D0 to D6, double proofs, side stories, secrets |
 | `endings.md` | The four endings |
-| `prologue.md` | The first playable story: the Hollow Chapel |
+| `prologue.md`, `prologue-script.md` | The first playable story, the Hollow Chapel: why it is so, and the whole script |
 | `gameplay-links.md` | Ultimates, skill tree, systems, text that has to change |
 
 ## Rules of the telling (APPROVED)

@@ -7,6 +7,9 @@ the player first understood things. It uses the map, clock, enemies and transfor
 
 **The first understanding, which it breaks:** "I am a hunter with a beast inside, sent to mend a bell."
 
+The full script is `prologue-script.md`. Where the two differ, the script is newer. Keanu finds the encounter with Vester interesting and validates the whole prologue before it is
+integrated for good (2026-12-29).
+
 ## Beats
 
 | | Where and when | What happens | What the player does |
@@ -56,6 +59,11 @@ salute twice: "Still here? Good." What was fought and read stays done.
 - The transformation, the most frightening thing in the game, is the first moment somebody is glad to see the hero.
 - The man is kept out and the beast is let in.
 - Vester comes back: he teaches the words that relieve the Warden of the Keep (`canon/enemies.md`), and how he ends is a choice (`story.md`).
+
+## The decision
+
+At dawn Vester asks what to write in the watch book for the night: the night watch, a beast, or Aurel's own name. It is the first proof of pillar 5: a small line that stays because of what
+the player said. Combat does not change, no story closes, nothing is counted.
 
 ## Needed to build it, smallest first
 
